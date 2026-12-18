@@ -105,3 +105,17 @@ There he was under the watering can. Our camera described him simply as a snail.
 ### The glass and the frog
 
 The first drill strike hit a passing butterfly. The next one cracked the porthole. Behind it lay a pond full of floating debris. We opened a ball of paper on page six, watched a frog jump off the drawing, and carried it back to the pond. Dropping it on the red button put it straight back on the bank. Time to learn to jump.
+
+The frog could ride the paper all the way off the page. We learned that the wet way. For the [successful crossing](album-laboratory.md#pond-route) we logged the positions of the moving debris and used a script to click the frog at normal speed. We jumped to the paper, a leaf, a raft moving the other way and one last leaf. Each time, the landing sent the same message back to the frog.
+
+The fifth jump got the very same reply, but from the button. The pond drained. The book opened again. This time the eyes were blue.
+
+### The missing hundred grams
+
+A 100-gram compass and a 20-gram snail weighed 20 grams together. The compass did answer the scale. Its message just arrived after the tally closed. We tried the same notebook with the objects moved onto the page going first in the message order. This time the needle climbed to 120, and the Factory opened.
+
+Then everything stopped moving. The last line in the log mentioned a conveyor turning 270 degrees. Sampling the running code caught ScummVM asking a point variable to handle an unfamiliar attribute. The point kept asking itself the same question.
+
+Delegating unfamiliar attributes to the base class got the belts moving. Now the log could tell us what the Factory had actually asked for. It wanted to write to a coordinate with no name. The missing name was right there in the published project, between `debug` and `y`. The next experiment is to see what the original player does with that blank.
+
+We could finally turn three junctions and watch the parcels change course. A couple of minutes in, ScummVM stopped again. This time it caught an invalid rectangle. We saved the approach to the Factory so we can replay the same turns and catch the code that drew up those coordinates. Four statuettes are safe in a separate notebook.

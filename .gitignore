@@ -48,6 +48,8 @@
 !/patches/unconstrained-drag.patch
 !/patches/thereware-tracker.patch
 !/patches/windows-textes-labo.patch
+!/patches/windows-scale-order.patch
+!/patches/variable-attribute-fallback.patch
 !/patches/worldmanager-cursor-element.patch
 !/patches/worldmanager-hotspot.patch
 !/patches/dev/

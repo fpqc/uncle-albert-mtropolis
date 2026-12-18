@@ -75,4 +75,36 @@ Visit p06 (104,42), click the paper at (363,107), papier_grenouille 1a4e19. The 
 
 Click near (320,427) on the frog. Script 18a37 sends (900,313) and (900,314) with angle 90. On landing 7388b asks (900,754), and 12fa64 can answer (900,755) from a raft. Click the frog again to jump. Drifting off the edge resulted in (900,757) and (900,758), then a reset. Saved via both prompts for the private Pond frog test.
 
+A fresh process restored the frog and the moving rows. Our first post-restore click led straight to a splash. After the reset the frog jumped normally. The successful run used a private position trace to time ordinary mouse clicks at normal speed, seed 1998. No changes to the game scripts, speed or outcomes. Click the frog itself on each jump. The target coordinates below describe one run, not a fixed macro.
+
+| Click on frog | What lined up |
+| --- | --- |
+| (318,437) | SUPP06 paper at x344, moving left |
+| (302,351) | SUPP01 leaf at x339, moving left faster |
+| (205,283) | Rightward raft at x181 |
+| (452,207) | Top leaf at x471, moving left |
+| (256,124) | Button, zone_bouton centered at (254,35) |
+
+Wait for each landing. Aiming slightly ahead of the frog worked. All four floating objects returned (900,755) via 12fa64. The fifth reply came from e888c instead. Nine seconds later the reward scene opened. This is a timed test. In Album Playtest the Pond frog checkpoint starts before the crossing and creates a new trial each time. Please compare scale, alignment and clickability with the original, especially the sprite extending below the screen.
+
+On returning to the Pond we moved the blue statuette from (321,235) to (487,152) and saved. The private Four statuettes checkpoint includes all eight files. A separate process verified the drained Pond and blue reward.
+
+## Testing 120 grams
+
+The clue is at MPX 0xfb29996. v_poids_a_atteindre at 0xfb2a302 contains 120. The lab lists 100 g for the compass and 20 g for the champion snail. From the Four statuettes checkpoint use p31 (495,442), drag Speedy from (142,246) to (28,115), select Pyramid (301,42), drag the compass (371,355) to (602,185), then p29 (445,441). After Tape, drag the right square (562,165) to (319,246), center the compass (350,268) to (314,274), then the left square (39,131) to (311,280). Speedy may crawl. Recenter him if needed. The private Scale 120 notebook has both on the tray. A separate warning from 1a41d5 change_scene_cardass on the compass pickup needs investigation.
+
+In 07-A-bascule 1a0720, df23c asks (900,270). The snail Messenger 20912 answers (900,271) with weight 248de. The paper and compass use the same MiniScript 39c73 (MPL 0x59c79, send flags 4) with 3e372 and 3c2f4 respectively. The compass's weight variable is at MPL 0x573e33. On build a67022462863 the paper reply arrived before 19e435 closed the tally (900,467), but the compass reply arrived after 1a5768 submitted (900,468). The display stopped at 020, even after turning the page and after a fresh process restored both items.
+
+[Order experiment](../patches/windows-scale-order.patch). On identical saves, placing transferred children first made the compass reply precede the final Messenger. The scale reached 120 and opened 07-B-usine 19e2d4. This changes neither weights nor timers. The v1.1 Reference Guide 13.252 describes traversal order and 15.288-289 explains reparenting. It does not specify the insertion index there. Test in the editor with Player Emulation off, reparent two labeled objects in sequence and inspect the resulting tree and replies relative to a preexisting listener. Until then only use this for reparenting into the English Windows scale. Verify multiple transfers and return visits.
+
+Factory loaded at MPX 0xfea778e. On two runs the player then stopped producing frames with a busy CPU while restoring v5 1a5000. The last logged send was 19efe3 delivering tourne_droit (900,497) with 270. MPL 1a10a0 at 0x4601b and 1a1f43 at 0x4686b both received it. The latter assigns the incoming angle to tourner (local reference 1da07 at 0x468f7). Sampling the spinning thread identified PointVariableModifier::writeRefAttribute in modifiers.cpp. Its fallback called itself for any attribute except x or y. [Delegate to the base](../patches/variable-attribute-fallback.patch) and correct the matching vector fallback too. Only the point recursion was sampled.
+
+The final diagnostic logged v_dir 1a44e6 and 1a24a7 writing an **empty** attribute in 19efe3, not a failed angle assignment in 1a1f43. MPL 19efe3 starts at 0x487e8. Its attribute table after 0x48f88 holds etat, debug, a one-byte zero string and y. For type 5, after sending 270 at 0x48c9c it assigns 0 to slot 2 and 9 to slot 3. For type 6 it sends 0, then assigns 0 to slot 3 and 9 to slot 2. The missing slot looks like x. Compare with 0x4adba where x is spelled out. Do not silently map all empty attributes. Inspect the same project on an original player, or export a point.x setter under the matching toolchain, and compare the two initial straight sections before touching anything.
+
+The scoped reparenting change and fallback fix let the Factory run for over two minutes. In the private Scale 120 trial choose ac and wait for the transition. On entry v4 1a3d86 is a corner at 180 degrees. Message (900,488) set_tapis showed parcels reaching entree, 13 and 24. Click (210,216), (314,218), (375,218) to rotate v4, v3 and v2 respectively. With v4 at 90 degrees the observed path only reached 13. Three more clicks at (211,219) cycled v4 through corner 0, straight 270 and straight 0. At straight 0 a parcel reached 13 and disappeared. The first Factory frame had a partly assembled belt and some junctions had white corners.
+
+The probe then stopped at 04:05:47 with isValidRect() in common/rect.h:201, the four-coordinate constructor. Last logged events were be401 posting bouge_tapis (900,494), b602 posting bouge_tapis2 (900,495) to entree 1a05f5, and If Messenger 1a276e consuming it. This establishes timing only. Capture the caller, x1/y1/x2/y2 and affected element at the assertion before assuming a collision or timer bug. Check an untouched run against the same switch sequence. The Factory reward remains unverified.
+
+Windows build 83bab52aaa7e passed isolated startup. A smoke test of the shared changes with a private World Broke detector reached HMI, WNET, share, d, Shared Scene and intro. Later scenes remain untested in this build.
+
 The clean Windows preview a67022462863 passed startup.

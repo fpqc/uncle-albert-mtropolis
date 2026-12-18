@@ -1,0 +1,21 @@
+diff --git a/engines/mtropolis/modifiers.cpp b/engines/mtropolis/modifiers.cpp
+--- a/engines/mtropolis/modifiers.cpp
++++ b/engines/mtropolis/modifiers.cpp
+@@ -3439,7 +3439,7 @@
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+ 
+-	return writeRefAttribute(thread, result, attrib);
++	return VariableModifier::writeRefAttribute(thread, result, attrib);
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -3554,7 +3554,7 @@
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+ 
+-	return writeRefAttribute(thread, writeProxy, attrib);
++	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
