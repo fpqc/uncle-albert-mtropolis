@@ -1,0 +1,91 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -9552,6 +9552,9 @@
+ 	} else if (attrib == "direct") {
+ 		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetDirect, true>::create(this, writeProxy);
+ 		return kMiniscriptInstructionOutcomeContinue;
++	} else if (attrib == "globalposition") {
++		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetGlobalPosition, &VisualElement::scriptWriteRefGlobalPositionAttribute>::create(this, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
+ 	} else if (attrib == "position") {
+ 		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -9797,6 +9800,35 @@
+ 	return kMiniscriptInstructionOutcomeFailed;
+ }
+ 
++MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value) {
++	if (value.getType() != DynamicValueTypes::kPoint)
++		return kMiniscriptInstructionOutcomeFailed;
++
++	DynamicValue local;
++	local.setPoint(value.getPoint() - getParentOrigin());
++	return scriptSetPosition(thread, local);
++}
++
++MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &value) {
++	int32 coordinate = 0;
++	if (!value.roundToInt(coordinate))
++		return kMiniscriptInstructionOutcomeFailed;
++
++	DynamicValue local;
++	local.setInt(coordinate - getParentOrigin().x);
++	return scriptSetPositionX(thread, local);
++}
++
++MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &value) {
++	int32 coordinate = 0;
++	if (!value.roundToInt(coordinate))
++		return kMiniscriptInstructionOutcomeFailed;
++
++	DynamicValue local;
++	local.setInt(coordinate - getParentOrigin().y);
++	return scriptSetPositionY(thread, local);
++}
++
+ MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
+ 	if (value.getType() == DynamicValueTypes::kPoint) {
+ 		Common::Point destPoint = value.getPoint();
+@@ -9963,6 +9995,18 @@
+ 	}
+ 
+ 	return kMiniscriptInstructionOutcomeContinue;
++}
++
++MiniscriptInstructionOutcome VisualElement::scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
++	if (attrib == "x") {
++		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetGlobalPositionX, true>::create(this, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	} else if (attrib == "y") {
++		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetGlobalPositionY, true>::create(this, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	return kMiniscriptInstructionOutcomeFailed;
+ }
+ 
+ MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -2918,8 +2918,11 @@
+ 	bool loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID);
+ 
+ 	MiniscriptInstructionOutcome scriptSetDirect(MiniscriptThread *thread, const DynamicValue &dest);
++	MiniscriptInstructionOutcome scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetPosition(MiniscriptThread *thread, const DynamicValue &dest);
++	MiniscriptInstructionOutcome scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &dest);
+ 	MiniscriptInstructionOutcome scriptSetPositionX(MiniscriptThread *thread, const DynamicValue &dest);
++	MiniscriptInstructionOutcome scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &dest);
+ 	MiniscriptInstructionOutcome scriptSetPositionY(MiniscriptThread *thread, const DynamicValue &dest);
+ 	MiniscriptInstructionOutcome scriptSetCenterPosition(MiniscriptThread *thread, const DynamicValue &dest);
+ 	MiniscriptInstructionOutcome scriptSetCenterPositionX(MiniscriptThread *thread, const DynamicValue &dest);
+@@ -2930,6 +2933,7 @@
+ 	MiniscriptInstructionOutcome scriptSetHeight(MiniscriptThread *thread, const DynamicValue &dest);
+ 	MiniscriptInstructionOutcome scriptSetLayer(MiniscriptThread *thread, const DynamicValue &dest);
+ 
++	MiniscriptInstructionOutcome scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
+ 	MiniscriptInstructionOutcome scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
+ 	MiniscriptInstructionOutcome scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
+ 	MiniscriptInstructionOutcome scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);

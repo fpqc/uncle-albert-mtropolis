@@ -1,0 +1,12 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -6945,7 +6945,7 @@
+ 		for (size_t oldIndex = 0; oldIndex < oldCollidingElements.size();) {
+ 			Common::SharedPtr<VisualElement> oldColElement = oldCollidingElements[oldIndex].lock();
+ 			if (oldColElement.get() == nullptr) {
+-				collidingElements.remove_at(oldIndex);
++				oldCollidingElements.remove_at(oldIndex);
+ 				continue;
+ 			}
+ 

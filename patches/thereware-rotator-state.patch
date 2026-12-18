@@ -1,0 +1,78 @@
+diff --git a/engines/mtropolis/plugin/thereware.cpp b/engines/mtropolis/plugin/thereware.cpp
+--- a/engines/mtropolis/plugin/thereware.cpp
++++ b/engines/mtropolis/plugin/thereware.cpp
+@@ -26,7 +26,7 @@
+ 
+ namespace Thereware {
+ 
+-RotatorModifier::RotatorModifier() {
++RotatorModifier::RotatorModifier() : _angle(0), _hasSize(false) {
+ }
+ 
+ RotatorModifier::~RotatorModifier() {
+@@ -34,6 +34,42 @@
+ 
+ bool RotatorModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data) {
+ 	return true;
++}
++
++// Script state only. Pixel transforms and the kit's pivot rules remain unimplemented.
++bool RotatorModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "angle") {
++		result.setFloat(_angle);
++		return true;
++	}
++	if (attrib == "size") {
++		if (!_hasSize) {
++			Structural *owner = findStructuralOwner();
++			if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual())
++				return false;
++			const Common::Rect &rect = static_cast<VisualElement *>(owner)->getRelativeRect();
++			_size = Common::Point(rect.width(), rect.height());
++			_hasSize = true;
++		}
++		result.setPoint(_size);
++		return true;
++	}
++	return Modifier::readAttribute(thread, result, attrib);
++}
++
++MiniscriptInstructionOutcome RotatorModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "angle") {
++		DynamicValueWriteFloatHelper<double>::create(&_angle, result);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++	if (attrib == "size") {
++		DynamicValue initialSize;
++		if (!readAttribute(thread, initialSize, attrib))
++			return kMiniscriptInstructionOutcomeFailed;
++		DynamicValueWritePointHelper::create(&_size, result);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++	return Modifier::writeRefAttribute(thread, result, attrib);
+ }
+ 
+ bool RotatorModifier::respondsToEvent(const Event &evt) const {
+diff --git a/engines/mtropolis/plugin/thereware.h b/engines/mtropolis/plugin/thereware.h
+--- a/engines/mtropolis/plugin/thereware.h
++++ b/engines/mtropolis/plugin/thereware.h
+@@ -80,6 +80,9 @@
+ 	RotatorModifier();
+ 	~RotatorModifier();
+ 
++	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++
+ 	bool load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data);
+ 
+ 	bool respondsToEvent(const Event &evt) const override;
+@@ -93,6 +96,9 @@
+ #endif
+ 
+ private:
++	double _angle;
++	Common::Point _size;
++	bool _hasSize;
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };

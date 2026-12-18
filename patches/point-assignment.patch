@@ -1,0 +1,18 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -2122,12 +2122,12 @@
+ MiniscriptInstructionOutcome DynamicValueWritePointHelper::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset) {
+ 	DynamicValue derefValue = value.dereference();
+ 
+-	if (value.getType() != DynamicValueTypes::kPoint) {
++	if (derefValue.getType() != DynamicValueTypes::kPoint) {
+ 		thread->error("Can't set point to invalid type");
+ 		return kMiniscriptInstructionOutcomeFailed;
+ 	}
+ 
+-	*static_cast<Common::Point *>(objectRef) = value.getPoint();
++	*static_cast<Common::Point *>(objectRef) = derefValue.getPoint();
+ 
+ 	return kMiniscriptInstructionOutcomeContinue;
+ }

@@ -1,0 +1,17 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -10692,6 +10692,13 @@
+ }
+ 
+ bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	// Album's placer_photo0 reads .object on a string containing an absolute project path.
++	if (attrib == "object" && getStaticGUID() == 0x1a2677 && getName() == "v_self"
++			&& thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows
++			&& thread->getRuntime()->getProject()->getName() == "album41") {
++		varGetValue(result);
++		return result.getType() == DynamicValueTypes::kString;
++	}
+ 	if (attrib == "value") {
+ 		varGetValue(result);
+ 		return true;

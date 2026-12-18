@@ -1,0 +1,15 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -4809,6 +4809,11 @@
+ 
+ 			if (objectToShow && objectToShow->isElement() && static_cast<Element *>(objectToShow)->isVisual()) {
+ 				VisualElement *visual = static_cast<VisualElement *>(objectToShow);
++				// The library scene can be loaded without ever receiving a scene start.
++				// Initialize visible descendants of the copy after its parent is settled.
++				const auto &children = visual->getChildren();
++				for (size_t i = children.size(); i > 0; --i)
++					executeSceneChangeRecursiveVisibilityChange(children[i - 1].get(), true);
+ 				if (!visual->isVisible() && !visual->isVisibleByDefault())
+ 					continue;
+ 				Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kElementShow, 0), DynamicValue(), objectToShow->getSelfReference()));

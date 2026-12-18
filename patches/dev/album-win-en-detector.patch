@@ -1,0 +1,25 @@
+diff --git a/engines/mtropolis/detection_tables.h b/engines/mtropolis/detection_tables.h
+--- a/engines/mtropolis/detection_tables.h
++++ b/engines/mtropolis/detection_tables.h
+@@ -604,9 +604,9 @@
+ 	{ // Uncle Albert's Magical Album (English, Windows)
+ 	  // Published by VTech, 1999
+ 		{
+ 			"albert1",
+-			MetaEngineDetection::GAME_NOT_IMPLEMENTED,
++			nullptr,
+ 			{
+ 				{"ALBUM.EXE",    0, "0e513dac9d2a0d7cfcdc670cab2a9bda", 757760},
+ 				{"album411.MPL", 0, "ad34822a1d7a4fd2c69487566c383b2e", 17658069},
+ 				// {"album412.MPX", 0, "a2d01cdbed904f875fde71734b25f8d7", 308697831},
+@@ -619,9 +619,9 @@
+ 			},
+ 			Common::EN_ANY,
+ 			Common::kPlatformWindows,
+-			ADGF_UNSUPPORTED,
++			ADGF_NO_FLAGS,
+ 			GUIO0()
+ 		},
+ 		GID_ALBERT1,
+ 		0,
+ 		MTBOOT_ALBERT1_WIN_EN,

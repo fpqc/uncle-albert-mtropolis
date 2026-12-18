@@ -1,0 +1,92 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -345,22 +345,16 @@
+ ObjectRefRemapper::ObjectRefRemapper(const Common::HashMap<RuntimeObject *, RuntimeObject *> &objectRemaps) : _objectRemaps(objectRemaps) {
+ }
+ 
++// ObjectCloner has already replaced the owned children. Walk that new tree
++// after the entire mapping exists so sibling and forward references resolve.
+ void ObjectRefRemapper::visitChildStructuralRef(Common::SharedPtr<Structural> &structural) {
+-	RuntimeObject *obj = structural.get();
+-	if (obj) {
+-		Common::HashMap<RuntimeObject *, RuntimeObject *> ::const_iterator it = _objectRemaps.find(obj);
+-		if (it != _objectRemaps.end())
+-			structural = it->_value->getSelfReference().lock().staticCast<Structural>();
+-	}
++	if (structural)
++		structural->visitInternalReferences(this);
+ }
+ 
+ void ObjectRefRemapper::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) {
+-	RuntimeObject *obj = modifier.get();
+-	if (obj) {
+-		Common::HashMap<RuntimeObject *, RuntimeObject *>::const_iterator it = _objectRemaps.find(obj);
+-		if (it != _objectRemaps.end())
+-			modifier = it->_value->getSelfReference().lock().staticCast<Modifier>();
+-	}
++	if (modifier)
++		modifier->visitInternalReferences(this);
+ }
+ 
+ void ObjectRefRemapper::visitWeakStructuralRef(Common::WeakPtr<Structural> &structural) {
+@@ -2298,7 +2292,7 @@
+ void MessengerSendSpec::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
+ 	visitor->visitWeakModifierRef(_resolvedModifierDest);
+ 	visitor->visitWeakStructuralRef(_resolvedStructuralDest);
+-	visitor->visitWeakModifierRef(_resolvedVarSource);
++	with.visitInternalReferences(visitor);
+ }
+ 
+ void MessengerSendSpec::resolveDestination(Runtime *runtime, Modifier *sender, RuntimeObject *triggerSource, Common::WeakPtr<Structural> &outStructuralDest, Common::WeakPtr<Modifier> &outModifierDest, RuntimeObject *customDestination) const {
+@@ -3638,8 +3632,17 @@
+ 	return _children;
+ }
+ 
+-void Structural::addChild(const Common::SharedPtr<Structural>& child) {
+-	_children.push_back(child);
++void Structural::addChild(const Common::SharedPtr<Structural> &child, const Structural *after) {
++	size_t index = _children.size();
++	if (after) {
++		for (size_t i = 0; i < _children.size(); ++i) {
++			if (_children[i].get() == after) {
++				index = i + 1;
++				break;
++			}
++		}
++	}
++	_children.insert_at(index, child);
+ 	child->setParent(this);
+ }
+ 
+@@ -5344,7 +5347,9 @@
+ 		ObjectRefRemapper remapper(objectRemaps);
+ 		remapper.visitChildStructuralRef(structuralRef);
+ 
+-		structuralRef->getParent()->addChild(structuralRef);
++		// The clone's Previous Element and the original's Next Element must
++		// refer to one another even when the template has later siblings.
++		structuralRef->getParent()->addChild(structuralRef, static_cast<Structural *>(object));
+ 
+ 		_pendingPostCloneShowChecks.push_back(structuralRef);
+ 
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -1137,7 +1137,6 @@
+ 	LinkType _linkType;
+ 	Common::WeakPtr<Structural> _resolvedStructuralDest;
+ 	Common::WeakPtr<Modifier> _resolvedModifierDest;
+-	Common::WeakPtr<Modifier> _resolvedVarSource;
+ 
+ private:
+ 	void resolveHierarchyStructuralDestination(Runtime *runtime, Modifier *sender, Common::WeakPtr<Structural> &outStructuralDest, Common::WeakPtr<Modifier> &outModifierDest, bool (*compareFunc)(Structural *structural)) const;
+@@ -2213,7 +2212,7 @@
+ 	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
+ 
+ 	const Common::Array<Common::SharedPtr<Structural> > &getChildren() const;
+-	void addChild(const Common::SharedPtr<Structural> &child);
++	void addChild(const Common::SharedPtr<Structural> &child, const Structural *after = nullptr);
+ 	void removeAllChildren();
+ 	void removeAllModifiers();
+ 	void removeChild(Structural *child);

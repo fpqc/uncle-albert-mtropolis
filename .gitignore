@@ -1,0 +1,61 @@
+# Track project-authored source and notes by explicit inclusion.
+/*
+!/.gitignore
+!/.gitattributes
+!/AGENTS.md
+!/README.md
+!/HANDOFF.md
+!/Uncle Albert ScummVM Technical Specification.md
+!/notes/
+/notes/*
+!/notes/*.md
+!/patches/
+/patches/*
+!/patches/album-load-startup-page-index.patch
+!/patches/album-merge-pending-page-changes.patch
+!/patches/album-restore-factory-sauve.patch
+!/patches/behavior-child-attributes.patch
+!/patches/boundary-fully-exited.patch
+!/patches/clone-sibling-references.patch
+!/patches/hoologic-empty-bitmap.patch
+!/patches/list-edit.patch
+!/patches/loop-attribute.patch
+!/patches/modifier-element-reference.patch
+!/patches/movie-stop.patch
+!/patches/mtoon-asset-preload.patch
+!/patches/object-reference-comparison.patch
+!/patches/palette-image-ink.patch
+!/patches/point-assignment.patch
+!/patches/post-clone-show.patch
+!/patches/scaled-mtoon.patch
+!/patches/scene-child-hotload.patch
+!/patches/simple-motion-slide.patch
+!/patches/text-label-edit-events.patch
+!/patches/text-label-refresh-calculated-fields.patch
+!/patches/thereware-rotator-state.patch
+!/patches/vector.patch
+!/patches/visibility-events.patch
+!/patches/visual-global-position.patch
+!/patches/windows-album-clone-completion.patch
+!/patches/hoologic-photo.patch
+!/patches/object-reference-sender.patch
+!/patches/structural-clone-command.patch
+!/patches/windows-photo-reference.patch
+!/patches/collision-expired-element.patch
+!/patches/windows-position-restore.patch
+!/patches/structural-descendant-show.patch
+!/patches/thereware-rotator-transform.patch
+!/patches/unconstrained-drag.patch
+!/patches/worldmanager-cursor-element.patch
+!/patches/worldmanager-hotspot.patch
+!/patches/dev/
+/patches/dev/*
+!/patches/dev/album-win-en-detector.patch
+!/tools/
+/tools/*
+!/tools/build-windows-preview.sh
+!/tools/refresh-windows-preview.py
+/Album Playtest/
+
+# Keep public notes textual. Put every disc, extract, emulator image,
+# original binary, save, dump and authoring artifact under /.private/.

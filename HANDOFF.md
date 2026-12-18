@@ -1,0 +1,39 @@
+# Handoff
+
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows *Magical Album* now renders the first spread, supports the whistle pickup and draggable object tutorial and opens the frog spread. Keep the [developer detector](patches/dev/album-win-en-detector.patch) separate. The retail row stays unsupported.
+
+## Where to resume
+
+See [Cellar, Desert and Cave](notes/album-cellar.md) for the latest gameplay and [camera and dragon](notes/album-camera.md) for the preceding route. Windows build 7b7f6db0804a includes 37 engine patches plus the separate Album detector. The two [English Windows sequels](notes/sequel-launch.md) reached the attic sequence with private detector overrides. No sequel changes ship here.
+
+Two unassisted statuettes on one notebook, yellow and white. Restored full-size objects are visible again and coordinates survive the tested reloads. All eight slime covers, the Workshop drill, the Cellar hole, the Desert papyrus and Sarcophagus torch worked via normal-speed input. Use the private Tester checkpoints under Album Playtest, run Start.cmd and pick ac. Cave fuse predates the torch. Cave torch includes it. Open Two statuettes for the post-mouse Cellar save. The normal-speed fuse replay followed the shuffled light via mouse moves. Switch on the underground light before selecting the camera, turn it off, then click the mouse with minimal hover. Two statuettes passed a fresh reload. Resume at Four Stones with the ant. The ship on the map only closed it. Keep the separate assisted red trial out of this notebook.
+
+1. See [timed games and rocket](notes/album-timed-games.md) for the seeded normal-speed asteroid win, five private checkpoints and assisted woodlice reward. Earlier routes are in [gameplay progress and puzzle routes](notes/album-progress.md) and the [first-page route](notes/album-depart.md). Use normal speed for acceptance. A private 3x `_playTime` probe shortened debugging, but video and sound use separate clocks. Never include probe input, speed changes or tracing in the playtest.
+2. For earlier failures consult [boot](notes/album-windows-boot.md), [notebook input](notes/album-windows-entry.md) and [factory restore](notes/album-windows-factory-state.md). For media staging use the release fingerprints in the [specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md). The full MPX is 308,697,831 bytes. Ignore the duplicate 286-byte ISO artifact.
+3. Use the [Windows kit probe](notes/windows-kit-probe.md) to check ThereWare Rotator masking and Hoologic photo capture. The Frog ladybug's animation renders with default ink, indexed 90×90 source and white corner index 255. Ordinary inventory sprites already use background matte. Check which modifier supplies masking in the original before changing any default ink. Confirm cel selection, angle, scale, shadow and hit tests against the original.
+4. Rerun the [World Broke smoke test](notes/album-depart.md#world-broke-smoke-test) for shared changes. Avoid applying the common list, behavior, movie Stop, hotload, slide and vector fixes twice. Test authored progress separately from the shipped notebook template.
+
+## Local state
+
+- Supplied discs and the completed authoring archive remain in `uncle albert/`. The clean engine, restoration code and original logs remain in the sibling restoration repository.
+- Private Voyage PE extracts are in `.private/reversing/ua2-win/`. Recreate them from `Uncle Voyage.iso` → `voyage/Data/RESOURCE/` if they are absent. They and the original downloads are ignored by Git.
+- Private Album media and startup logs are under `.private/album-boot/`. Its `build-path` file points to the disposable Arch WSL build. WSL works with escalated service access. The original title player and authoring tool were not run. Ghidra and guest runtime work remain pending.
+- Keep the retail unsupported row while completing normal-input and Bitmap acceptance checks.
+
+## Windows playtest
+
+`Album Playtest/Play.cmd` launches the last verified Windows x64 build. Each player version lives in `builds/`. The active marker points to the checked version. The playtest keeps its own game directory, saves, `player.ini`, screenshots and logs.
+
+When engine patches change, use an MSYS2 UCRT64 shell with Git for Windows on PATH. Build to a new ignored staging directory. Keep the build and temp directories on the workspace drive. Use the [build instructions](README.md#build-the-windows-x64-player) to create the source archive.
+
+```sh
+bash tools/build-windows-preview.sh .private/source.tar .private/album-win64-staging-NEXT
+```
+
+From the workspace root in PowerShell, run the refresh with Windows Python:
+
+```powershell
+python tools/refresh-windows-preview.py .private/album-win64-staging-NEXT
+```
+
+Add `--media .private/album-boot/game` only when the playtest lacks a game directory. The refresh verifies the package and media, tests native startup through name selection with a disposable profile, and switches the marker only after the test passes. It keeps the existing saves, settings, screenshots and previous player versions. Local build/probe output and the playtest are ignored.

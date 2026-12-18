@@ -1,0 +1,12 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -3043,7 +3043,7 @@
+ #endif
+ 		DynamicValueWriteDiscardHelper::create(result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+-	} else if (attrib == "cursor") {
++	} else if (attrib == "cursor" || attrib == "cursorelement") {
+ 		DynamicValueWriteFuncHelper<WorldManagerInterface, &WorldManagerInterface::setCursor, true>::create(this, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	}

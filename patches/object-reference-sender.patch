@@ -1,0 +1,49 @@
+diff --git a/engines/mtropolis/plugin/standard.cpp b/engines/mtropolis/plugin/standard.cpp
+--- a/engines/mtropolis/plugin/standard.cpp
++++ b/engines/mtropolis/plugin/standard.cpp
+@@ -506,6 +506,20 @@
+ 	storage->_object.reset();
+ 
+ 	return true;
++}
++
++bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const {
++	return _setToSourceParentWhen.respondsTo(evt);
++}
++
++VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	Common::SharedPtr<RuntimeObject> source = msg->getSource().lock();
++	RuntimeObject *parent = source ? getObjectParent(source.get()) : nullptr;
++	DynamicValue value;
++	if (parent)
++		value.setObject(parent->getSelfReference());
++	scriptSetObject(nullptr, value);
++	return kVThreadReturn;
+ }
+ 
+ // Object reference variables are somewhat unusual in that they don't store a simple value,
+diff --git a/engines/mtropolis/plugin/standard.h b/engines/mtropolis/plugin/standard.h
+--- a/engines/mtropolis/plugin/standard.h
++++ b/engines/mtropolis/plugin/standard.h
+@@ -173,6 +173,9 @@
+ public:
+ 	ObjectReferenceVariableModifier();
+ 
++	bool respondsToEvent(const Event &evt) const override;
++	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
++
+ 	bool load(const PlugInModifierLoaderContext &context, const Data::Standard::ObjectReferenceVariableModifier &data);
+ 
+ 	bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) override;
+diff --git a/engines/mtropolis/modifiers.h b/engines/mtropolis/modifiers.h
+--- a/engines/mtropolis/modifiers.h
++++ b/engines/mtropolis/modifiers.h
+@@ -1118,6 +1118,8 @@
+ 
+ 	IModifierContainer *getChildContainer() override;
+ 
++	IModifierContainer *getMessagePropagationContainer() override { return this; }
++
+ 	bool isCompoundVariable() const override { return true; }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE

@@ -1,0 +1,144 @@
+diff --git a/engines/mtropolis/elements.h b/engines/mtropolis/elements.h
+--- a/engines/mtropolis/elements.h
++++ b/engines/mtropolis/elements.h
+@@ -387,6 +387,10 @@
+ 	bool _isBitmap;
+ 	Common::SharedPtr<KeyboardEventSignaller> _editSignaller;
+ 	bool _replaceOnType = false;
++	bool _hasCalculatedText = false;
++	Common::String _calculatedText;
++
++	void updateCalculatedFields();
+ 	uint32 _assetID;
+ 
+ 	Common::String _text;
+diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
+--- a/engines/mtropolis/elements.cpp
++++ b/engines/mtropolis/elements.cpp
+@@ -1995,6 +1995,7 @@
+ 
+ TextLabelElement::TextLabelElement(const TextLabelElement &other)
+ 	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
++	, _hasCalculatedText(other._hasCalculatedText), _calculatedText(other._calculatedText)
+ 	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
+ 	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
+ 	, _renderedText(nullptr) {
+@@ -2093,6 +2094,7 @@
+ 	}
+ 
+ 	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
++	_hasCalculatedText = false;
+ 
+ 	if (textAsset->isBitmap()) {
+ 		_renderedText = textAsset->getBitmapSurface();
+@@ -2103,11 +2105,65 @@
+ 		_isBitmap = false;
+ 		_text = textAsset->getString();
+ 		_macFormattingSpans = textAsset->getMacFormattingSpans();
++		updateCalculatedFields();
++	}
++}
++
++void TextLabelElement::updateCalculatedFields() {
++	// Formatting spans index the source string and need remapping when it changes.
++	if (_isBitmap || !_macFormattingSpans.empty() || _text.find('<') == Common::String::npos)
++		return;
++
++	Common::String display;
++	for (uint pos = 0; pos < _text.size();) {
++		if (_text[pos] != '<') {
++			display += _text[pos++];
++			continue;
++		}
++		const uint end = _text.find('>', pos + 1);
++		if (end == Common::String::npos) {
++			display += _text.substr(pos);
++			break;
++		}
++
++		const Common::String name = _text.substr(pos + 1, end - pos - 1);
++		const VariableModifier *variable = nullptr;
++		for (Structural *owner = this; owner && !variable; owner = owner->getParent()) {
++			for (const auto &modifier : owner->getModifiers()) {
++				if (modifier->isVariable() && modifier->getName().equalsIgnoreCase(name)) {
++					variable = static_cast<const VariableModifier *>(modifier.get());
++					break;
++				}
++			}
++		}
++
++		DynamicValue value;
++		if (variable)
++			variable->varGetValue(value);
++		if (value.getType() == DynamicValueTypes::kString)
++			display += value.getString();
++		else if (value.getType() == DynamicValueTypes::kInteger)
++			display += Common::String::format("%d", value.getInt());
++		else
++			display += _text.substr(pos, end - pos + 1);
++
++		pos = end + 1;
++	}
++
++	if (!_hasCalculatedText || _calculatedText != display) {
++		_calculatedText = display;
++		_hasCalculatedText = true;
++		_needsRender = true;
++		_contentsDirty = true;
+ 	}
+ }
+ 
+ VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
+ 	const Event &event = msg->getEvent();
++	if (event == Event(EventIDs::kElementUpdatedCalculated, 0)) {
++		updateCalculatedFields();
++		return kVThreadReturn;
++	}
+ 	if (event == Event(EventIDs::kElementEnableEdit, 0)) {
+ 		if (!_editSignaller)
+ 			_editSignaller = runtime->getProject()->notifyOnKeyboardEvent(this);
+@@ -2234,21 +2290,22 @@
+ 			break;
+ 		}
+ 
++		const Common::String &displayText = _hasCalculatedText ? _calculatedText : _text;
+ 		int line = 0;
+ 		uint32 lineStart = 0;
+-		while (lineStart < _text.size()) {
++		while (lineStart < displayText.size()) {
+ 			bool noMoreLines = false;
+-			uint32 lineEndPos = _text.find('\r', lineStart);
++			uint32 lineEndPos = displayText.find('\r', lineStart);
+ 			if (lineEndPos == Common::String::npos) {
+-				lineEndPos = _text.size();
++				lineEndPos = displayText.size();
+ 				noMoreLines = true;
+ 			}
+ 
+ 			Common::String lineStr;
+-			if (lineStart != 0 || lineEndPos != _text.size())
+-				lineStr = _text.substr(lineStart, lineEndPos - lineStart);
++			if (lineStart != 0 || lineEndPos != displayText.size())
++				lineStr = displayText.substr(lineStart, lineEndPos - lineStart);
+ 			else
+-				lineStr = _text;
++				lineStr = displayText;
+ 
+ 			// Split the line into sublines
+ 			while (lineStr.size() > 0) {
+@@ -2374,6 +2431,7 @@
+ 	}
+ 
+ 	_text = value.getString();
++	_hasCalculatedText = false;
+ 	_needsRender = true;
+ 	_isBitmap = false;
+ 	_contentsDirty = true;
+@@ -2404,6 +2462,7 @@
+ 		_text += derefValue.getString();
+ 	}
+ 
++	_hasCalculatedText = false;
+ 	_needsRender = true;
+ 	_isBitmap = false;
+ 	_contentsDirty = true;

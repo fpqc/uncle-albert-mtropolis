@@ -1,0 +1,608 @@
+diff --git a/engines/mtropolis/plugin/hoologic.h b/engines/mtropolis/plugin/hoologic.h
+--- a/engines/mtropolis/plugin/hoologic.h
++++ b/engines/mtropolis/plugin/hoologic.h
+@@ -52,6 +52,8 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
++	Common::SharedPtr<BitmapSlot> getBitmapSlot() const override;
++
+ private:
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+@@ -74,7 +76,13 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
+-private:
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
++
++private:
++	VarReference _bitmap;
++	Event _applyWhen;
++
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+@@ -96,7 +104,14 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
+-private:
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
++
++private:
++	VarReference _bitmap;
++	Event _applyWhen;
++
++	VarReference _path;
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+@@ -118,7 +133,16 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
+-private:
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
++
++private:
++	VarReference _bitmap;
++	Event _applyWhen;
++	Event _removeWhen;
++	Common::Point _originalSize;
++	bool _applied = false;
++
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+@@ -140,7 +164,14 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
+-private:
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
++
++private:
++	VarReference _bitmap;
++	Event _applyWhen;
++
++	int32 _mode = 0;
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+@@ -162,7 +193,14 @@
+ 	void debugInspect(IDebugInspectionReport *report) const override;
+ #endif
+ 
+-private:
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
++
++private:
++	VarReference _bitmap;
++	Event _applyWhen;
++
++	VarReference _path;
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+diff --git a/engines/mtropolis/plugin/hoologic.cpp b/engines/mtropolis/plugin/hoologic.cpp
+--- a/engines/mtropolis/plugin/hoologic.cpp
++++ b/engines/mtropolis/plugin/hoologic.cpp
+@@ -22,22 +22,36 @@
+ #include "mtropolis/plugin/hoologic.h"
+ #include "mtropolis/plugins.h"
+ 
++#include "graphics/managed_surface.h"
++#include "common/config-manager.h"
++#include "common/savefile.h"
++#include "common/system.h"
++#include "common/util.h"
++#include "image/bmp.h"
+ namespace MTropolis {
+ 
+ namespace Hoologic {
+ 
+ class BitmapStorage : public VariableStorage {
+ public:
++	Common::SharedPtr<BitmapSlot> slot{new BitmapSlot()};
++
+ 	Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime) override {
+ 		return Common::SharedPtr<ModifierSaveLoad>();
+ 	}
+ 
+ 	Common::SharedPtr<VariableStorage> clone() const override {
+-		return Common::SharedPtr<VariableStorage>(new BitmapStorage(*this));
++		Common::SharedPtr<BitmapStorage> copy(new BitmapStorage());
++		copy->slot->pixels = slot->pixels;
++		return copy;
+ 	}
+ };
+ 
+ BitmapVariableModifier::BitmapVariableModifier() : VariableModifier(Common::SharedPtr<VariableStorage>(new BitmapStorage())) {
++}
++
++Common::SharedPtr<BitmapSlot> BitmapVariableModifier::getBitmapSlot() const {
++	return static_cast<BitmapStorage *>(_storage.get())->slot;
+ }
+ 
+ bool BitmapVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
+@@ -45,17 +59,43 @@
+ 		varGetValue(result);
+ 		return true;
+ 	}
+-
++	if (attrib == "width" || attrib == "height") {
++		const auto &pixels = getBitmapSlot()->pixels;
++		result.setInt(pixels ? (attrib == "width" ? pixels->w : pixels->h) : 0);
++		return true;
++	}
+ 	return VariableModifier::readAttribute(thread, result, attrib);
+ }
+ 
+-// Until Capture and Import provide pixels, only empty bitmaps can be copied.
+ bool BitmapVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
+-	return value.getType() == DynamicValueTypes::kNull;
++	if (value.getType() == DynamicValueTypes::kNull) {
++		getBitmapSlot()->pixels.reset();
++		return true;
++	}
++	if (value.getType() != DynamicValueTypes::kObject)
++		return false;
++	auto obj = value.getObject().object.lock();
++	if (!obj || !obj->isModifier())
++		return false;
++	auto source = static_cast<Modifier *>(obj.get())->getBitmapSlot();
++	if (!source)
++		return false;
++	getBitmapSlot()->pixels = source->pixels;
++	return true;
+ }
+ 
+ void BitmapVariableModifier::varGetValue(DynamicValue &dest) const {
+-	dest = DynamicValue();
++	if (getBitmapSlot()->pixels)
++		dest.setObject(getSelfReference());
++	else
++		dest.clear();
++}
++
++static VisualElement *getVisualOwner(Modifier *modifier) {
++	Structural *owner = modifier->findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual())
++		return nullptr;
++	return static_cast<VisualElement *>(owner);
+ }
+ 
+ BitmapVariableModifier::~BitmapVariableModifier() {
+@@ -97,18 +137,44 @@
+ }
+ 
+ bool CaptureBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::CaptureBitmapModifier &data) {
+-	return true;
++	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
++		return false;
++	const auto &ref = data.unknown2VarRef;
++	if (ref.type != Data::PlugInTypeTaggedValue::kVariableReference)
++		return false;
++	_bitmap = VarReference(ref.value.asVarRefGUID, "");
++	return true;
++}
++
++void CaptureBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_bitmap.linkInternalReferences(scope);
++}
++
++void CaptureBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_bitmap.visitInternalReferences(visitor);
+ }
+ 
+ bool CaptureBitmapModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _applyWhen.respondsTo(evt);
+ }
+ 
+ VThreadState CaptureBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	auto *owner = getVisualOwner(this);
++	auto variable = _bitmap.resolution.lock();
++	auto slot = variable ? variable->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	if (owner && slot) {
++		// A copy made in the same event chain must see the next redraw.
++		// Allocate the shared result now and fill that surface in the compositor.
++		slot->pixels.reset(new Graphics::ManagedSurface());
++		owner->pendingCapture = slot;
++		runtime->setSceneGraphDirty();
++	}
+ 	return kVThreadReturn;
+ }
+ 
+ void CaptureBitmapModifier::disable(Runtime *runtime) {
++	if (auto *owner = getVisualOwner(this))
++		owner->pendingCapture.reset();
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -131,15 +197,85 @@
+ ImportBitmapModifier::~ImportBitmapModifier() {
+ }
+ 
++static Common::String bitmapFileName(const VarReference &path) {
++	auto var = path.resolution.lock();
++	if (!var || !var->isVariable())
++		return Common::String();
++	DynamicValue value;
++	static_cast<VariableModifier *>(var.get())->varGetValue(value);
++	if (value.getType() != DynamicValueTypes::kString)
++		return Common::String();
++	Common::String name = value.getString();
++	name.toLowercase();
++	// The player-relative path is a logical name. Keep it in the target's
++	// save namespace and never pass the project's path to the host.
++	if (!name.hasPrefix("<player>/") || name.size() <= 9 || name.size() > 120)
++		return Common::String();
++	name = name.substr(9);
++	for (uint i = 0; i < name.size(); ++i) {
++		if (name[i] == '/')
++			name.setChar('-', i);
++		else if (!Common::isAlnum(name[i]) && name[i] != '_')
++			return Common::String();
++	}
++	return ConfMan.getActiveDomainName() + ".bitmap-" + name + ".bmp";
++}
++
++static void importBitmap(Runtime *runtime, const Common::String &name, BitmapSlot &slot) {
++	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(name));
++	if (!in)
++		return;
++	// Only read the bounded, uncompressed BMPs written by this plug-in.
++	if (in->readUint16BE() != 0x424d || !in->seek(14) || in->readUint32LE() != 40)
++		return;
++	uint32 w = in->readUint32LE(), h = in->readUint32LE();
++	if (!w || !h || w > 4096 || h > 4096 || in->readUint16LE() != 1)
++		return;
++	uint16 depth = in->readUint16LE();
++	if ((depth != 8 && depth != 24) || in->readUint32LE() != 0 || !in->seek(0))
++		return;
++	Image::BitmapDecoder decoder;
++	if (!decoder.loadStream(*in) || !decoder.getSurface())
++		return;
++	Common::SharedPtr<Graphics::ManagedSurface> pixels(new Graphics::ManagedSurface(w, h, runtime->getRenderPixelFormat()));
++	pixels->blitFrom(*decoder.getSurface(), &decoder.getPalette());
++	slot.pixels = pixels;
++	runtime->setSceneGraphDirty();
++}
++
++void ImportBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_bitmap.linkInternalReferences(scope);
++	_path.linkInternalReferences(scope);
++}
++
++void ImportBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_bitmap.visitInternalReferences(visitor);
++	_path.visitInternalReferences(visitor);
++}
++
+ bool ImportBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ImportBitmapModifier &data) {
++	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
++		return false;
++	const auto &path = data.unknown4VarRef;
++	const auto &bitmap = data.unknown5VarRef;
++	if (path.type == Data::PlugInTypeTaggedValue::kVariableReference && bitmap.type == Data::PlugInTypeTaggedValue::kVariableReference) {
++		_path = VarReference(path.value.asVarRefGUID, "");
++		_bitmap = VarReference(bitmap.value.asVarRefGUID, "");
++	}
+ 	return true;
+ }
+ 
+ bool ImportBitmapModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _applyWhen.respondsTo(evt);
+ }
+ 
+ VThreadState ImportBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	auto var = _bitmap.resolution.lock();
++	auto slot = var ? var->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	Common::String name = bitmapFileName(_path);
++	if (!slot || name.empty())
++		return kVThreadReturn;
++	importBitmap(runtime, name, *slot);
+ 	return kVThreadReturn;
+ }
+ 
+@@ -167,18 +303,68 @@
+ }
+ 
+ bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
+-	return true;
++	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
++		return false;
++	if (data.removeWhen.type != Data::PlugInTypeTaggedValue::kEvent || !_removeWhen.load(data.removeWhen.value.asEvent))
++		return false;
++	const auto &ref = data.unknown3VarRef;
++	if (ref.type != Data::PlugInTypeTaggedValue::kVariableReference)
++		return false;
++	_bitmap = VarReference(ref.value.asVarRefGUID, "");
++	return true;
++}
++
++void DisplayBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_bitmap.linkInternalReferences(scope);
++}
++
++void DisplayBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_bitmap.visitInternalReferences(visitor);
+ }
+ 
+ bool DisplayBitmapModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _applyWhen.respondsTo(evt) || _removeWhen.respondsTo(evt);
+ }
+ 
+ VThreadState DisplayBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	auto *owner = getVisualOwner(this);
++	if (_removeWhen.respondsTo(msg->getEvent())) {
++		disable(runtime);
++		return kVThreadReturn;
++	}
++	auto variable = _bitmap.resolution.lock();
++	auto slot = variable ? variable->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	if (owner && slot) {
++		const Common::Rect &rect = owner->getRelativeRect();
++		if (!_applied)
++			_originalSize = Common::Point(rect.width(), rect.height());
++		_applied = true;
++		owner->displayedBitmap = slot;
++		if (slot->pixels && !slot->pixels->empty()) {
++			Common::Rect resized = rect;
++			resized.setWidth(slot->pixels->w);
++			resized.setHeight(slot->pixels->h);
++			owner->setRelativeRect(resized);
++			owner->bitmapOverride = slot->pixels;
++		}
++		runtime->setSceneGraphDirty();
++	}
+ 	return kVThreadReturn;
+ }
+ 
+ void DisplayBitmapModifier::disable(Runtime *runtime) {
++	if (!_applied)
++		return;
++	_applied = false;
++	if (auto *owner = getVisualOwner(this)) {
++		owner->displayedBitmap.reset();
++		owner->bitmapOverride.reset();
++		Common::Rect rect = owner->getRelativeRect();
++		rect.setWidth(_originalSize.x);
++		rect.setHeight(_originalSize.y);
++		owner->setRelativeRect(rect);
++		runtime->setSceneGraphDirty();
++	}
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -202,14 +388,60 @@
+ }
+ 
+ bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
+-	return true;
++	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
++		return false;
++	const auto &ref = data.unknown2VarRef;
++	if (ref.type != Data::PlugInTypeTaggedValue::kVariableReference)
++		return false;
++	_bitmap = VarReference(ref.value.asVarRefGUID, "");
++	if (data.unknown4Int.type != Data::PlugInTypeTaggedValue::kInteger)
++		return false;
++	_mode = data.unknown4Int.value.asInt;
++	return true;
++}
++
++void ScaleBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_bitmap.linkInternalReferences(scope);
++}
++
++void ScaleBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_bitmap.visitInternalReferences(visitor);
+ }
+ 
+ bool ScaleBitmapModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _applyWhen.respondsTo(evt);
+ }
+ 
+ VThreadState ScaleBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	auto variable = _bitmap.resolution.lock();
++	auto slot = variable ? variable->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	if (!slot || !slot->pixels || slot->pixels->empty())
++		return kVThreadReturn;
++	const auto &image = slot->pixels;
++	const DynamicValue &value = msg->getValue();
++	int32 w, h;
++	if (value.getType() == DynamicValueTypes::kPoint) {
++		w = value.getPoint().x;
++		h = value.getPoint().y;
++	} else if (value.roundToInt(w))
++		h = w;
++	else
++		return kVThreadReturn;
++
++	if (_mode != 1) {
++		if (w > 10000 || h > 10000 || w < 0 || h < 0)
++			return kVThreadReturn;
++		w = image->w * w / 100;
++		h = image->h * h / 100;
++	}
++	w = MAX<int32>(1, w);
++	h = MAX<int32>(1, h);
++	if (w > 4096 || h > 4096 || (w == image->w && h == image->h))
++		return kVThreadReturn;
++	Common::SharedPtr<Graphics::ManagedSurface> scaled(new Graphics::ManagedSurface(w, h, image->format));
++	scaled->blitFrom(*image, Common::Rect(image->w, image->h), Common::Rect(w, h));
++	slot->pixels = scaled;
++	runtime->setSceneGraphDirty();
+ 	return kVThreadReturn;
+ }
+ 
+@@ -236,15 +468,45 @@
+ SaveBitmapModifier::~SaveBitmapModifier() {
+ }
+ 
++void SaveBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_bitmap.linkInternalReferences(scope);
++	_path.linkInternalReferences(scope);
++}
++
++void SaveBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_bitmap.visitInternalReferences(visitor);
++	_path.visitInternalReferences(visitor);
++}
++
+ bool SaveBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::SaveBitmapModifier &data) {
++	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
++		return false;
++	const auto &path = data.unknown5VarRef;
++	const auto &bitmap = data.unknown2VarRef;
++	if (path.type == Data::PlugInTypeTaggedValue::kVariableReference && bitmap.type == Data::PlugInTypeTaggedValue::kVariableReference) {
++		_path = VarReference(path.value.asVarRefGUID, "");
++		_bitmap = VarReference(bitmap.value.asVarRefGUID, "");
++	}
+ 	return true;
+ }
+ 
+ bool SaveBitmapModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _applyWhen.respondsTo(evt);
+ }
+ 
+ VThreadState SaveBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	auto var = _bitmap.resolution.lock();
++	auto slot = var ? var->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	Common::String name = bitmapFileName(_path);
++	if (!slot || name.empty())
++		return kVThreadReturn;
++	if (slot->pixels && !slot->pixels->empty()) {
++		Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(name, false));
++		if (out && Image::writeBMP(*out, slot->pixels->rawSurface(), runtime->getGlobalPalette().getPalette()))
++			out->finalize();
++		if (!out || out->err())
++			warning("Failed to save mTropolis bitmap");
++	}
+ 	return kVThreadReturn;
+ }
+ 
+diff --git a/engines/mtropolis/plugin/hoologic_data.h b/engines/mtropolis/plugin/hoologic_data.h
+--- a/engines/mtropolis/plugin/hoologic_data.h
++++ b/engines/mtropolis/plugin/hoologic_data.h
+@@ -74,7 +74,7 @@
+ 
+ struct DisplayBitmapModifier : public PlugInModifierData {
+ 	PlugInTypeTaggedValue unknown1Event;
+-	PlugInTypeTaggedValue unknown2VarRef;
++	PlugInTypeTaggedValue removeWhen;
+ 	PlugInTypeTaggedValue unknown3VarRef;
+ protected:
+ 	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
+diff --git a/engines/mtropolis/plugin/hoologic_data.cpp b/engines/mtropolis/plugin/hoologic_data.cpp
+--- a/engines/mtropolis/plugin/hoologic_data.cpp
++++ b/engines/mtropolis/plugin/hoologic_data.cpp
+@@ -60,7 +60,7 @@
+ 	if (prefix.plugInRevision != 0)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+-	if (!unknown1Event.load(reader) || !unknown2VarRef.load(reader) || !unknown3VarRef.load(reader))
++	if (!unknown1Event.load(reader) || !removeWhen.load(reader) || !unknown3VarRef.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+ 	return kDataReadErrorNone;
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -2827,6 +2827,10 @@
+ 	bool _isDirty;
+ };
+ 
++struct BitmapSlot {
++	Common::SharedPtr<Graphics::ManagedSurface> pixels;
++};
++
+ class VisualElement : public Element {
+ public:
+ 	VisualElement();
+@@ -2868,6 +2872,10 @@
+ 	virtual Common::Rect getRelativeCollisionRect() const;
+ 
+ 	void setRelativeRect(const Common::Rect &rect);
++
++	Common::WeakPtr<BitmapSlot> pendingCapture;
++	Common::WeakPtr<BitmapSlot> displayedBitmap;
++	Common::SharedPtr<Graphics::ManagedSurface> bitmapOverride;
+ 
+ 	// The cached absolute origin is from the last time the element was rendered.
+ 	// Do not rely on it mid-frame.
+@@ -3053,6 +3061,7 @@
+ 	virtual bool isVariable() const;
+ 	virtual bool isBehavior() const;
+ 	virtual bool isCompoundVariable() const;
++	virtual Common::SharedPtr<BitmapSlot> getBitmapSlot() const { return Common::SharedPtr<BitmapSlot>(); }
+ 	virtual bool isKeyboardMessenger() const;
+ 	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
+ 
+diff --git a/engines/mtropolis/render.cpp b/engines/mtropolis/render.cpp
+--- a/engines/mtropolis/render.cpp
++++ b/engines/mtropolis/render.cpp
+@@ -237,7 +237,7 @@
+ 			item.element = visualElement;
+ 			item.sceneStackDepth = sceneStackDepth;
+ 
+-			if (visualElement->isVisible()) {
++			if (visualElement->isVisible() || !visualElement->pendingCapture.expired()) {
+ 				if (visualElement->isDirectToScreen())
+ 					directBucket.push_back(item);
+ 				else
+@@ -262,8 +262,39 @@
+ }
+ 
+ static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
+-	item.element->render(mainWindow);
+-	item.element->finalizeRender();
++	auto *element = item.element;
++	auto display = element->displayedBitmap.lock();
++	if (display && display->pixels && !display->pixels->empty()) {
++		if (element->bitmapOverride != display->pixels) {
++			Common::Rect rect = element->getRelativeRect();
++			rect.setWidth(display->pixels->w);
++			rect.setHeight(display->pixels->h);
++			element->setRelativeRect(rect);
++		}
++		element->bitmapOverride = display->pixels;
++		element->displayedBitmap.reset();
++	}
++
++	const Common::Point origin = element->getCachedAbsoluteOrigin();
++	Graphics::ManagedSurface &surface = *mainWindow->getSurface();
++	if (element->isVisible() && element->bitmapOverride) {
++		const auto &image = element->bitmapOverride;
++		surface.blitFrom(*image, origin);
++	} else if (element->isVisible())
++		element->render(mainWindow);
++
++	auto capture = element->pendingCapture.lock();
++	if (capture && !element->isDirectToScreen()) {
++		element->pendingCapture.reset();
++		Common::Rect bounds = element->getRelativeRect();
++		bounds.moveTo(origin);
++		bounds.clip(Common::Rect(surface.w, surface.h));
++		if (!bounds.isEmpty() && capture->pixels && capture->pixels->empty()) {
++			capture->pixels->create(bounds.width(), bounds.height(), surface.format);
++			capture->pixels->blitFrom(surface, bounds, Common::Point(0, 0));
++		}
++	}
++	element->finalizeRender();
+ }
+ 
+ static void renderDirectElement(const RenderItem &item, Window *mainWindow) {

@@ -1,0 +1,47 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -3038,6 +3038,9 @@
+ #endif
+ 		DynamicValueWriteDiscardHelper::create(result);
+ 		return kMiniscriptInstructionOutcomeContinue;
++	} else if (attrib == "cursorhotspot") {
++		DynamicValueWritePointHelper::create(&_cursorHotspot, result);
++		return kMiniscriptInstructionOutcomeContinue;
+ 	} else if (attrib == "cursor" || attrib == "cursorelement") {
+ 		DynamicValueWriteFuncHelper<WorldManagerInterface, &WorldManagerInterface::setCursor, true>::create(this, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -6984,10 +6987,11 @@
+ 		return;
+ 
+ 	Common::Point elementPos = element->getGlobalPosition();
+-	if (elementPos != _cachedMousePosition) {
++	const Common::Point target = _cachedMousePosition - _worldManagerInterface->getCursorHotspot();
++	if (elementPos != target) {
+ 		VisualElement::OffsetTranslateTaskData *taskData = _vthread->pushTask("VisualElement::offsetTranslateTask", element.get(), &VisualElement::offsetTranslateTask);
+-		taskData->dx = _cachedMousePosition.x - elementPos.x;
+-		taskData->dy = _cachedMousePosition.y - elementPos.y;
++		taskData->dx = target.x - elementPos.x;
++		taskData->dy = target.y - elementPos.y;
+ 	}
+ }
+ 
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -2130,6 +2130,7 @@
+ class WorldManagerInterface : public RuntimeObject {
+ public:
+ 	WorldManagerInterface();
++	const Common::Point &getCursorHotspot() const { return _cursorHotspot; }
+ 
+ 	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
+ 	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
+@@ -2141,6 +2142,7 @@
+ 	MiniscriptInstructionOutcome setWinSndBufferSize(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome setCursor(MiniscriptThread *thread, const DynamicValue &value);
+ 
++	Common::Point _cursorHotspot;
+ 	int32 _opInt;
+ 	bool _gameMode;
+ 	bool _combineRedraws;

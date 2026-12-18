@@ -1,0 +1,204 @@
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -3061,6 +3061,7 @@
+ 	virtual bool isVariable() const;
+ 	virtual bool isBehavior() const;
+ 	virtual bool isCompoundVariable() const;
++	virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const { return false; }
+ 	virtual Common::SharedPtr<BitmapSlot> getBitmapSlot() const { return Common::SharedPtr<BitmapSlot>(); }
+ 	virtual bool isKeyboardMessenger() const;
+ 	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
+diff --git a/engines/mtropolis/plugin/thereware.cpp b/engines/mtropolis/plugin/thereware.cpp
+--- a/engines/mtropolis/plugin/thereware.cpp
++++ b/engines/mtropolis/plugin/thereware.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "mtropolis/plugin/thereware.h"
+ #include "mtropolis/plugins.h"
++#include "mtropolis/miniscript.h"
+ 
+ namespace MTropolis {
+ 
+@@ -33,10 +34,32 @@
+ }
+ 
+ bool RotatorModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data) {
+-	return true;
+-}
+-
+-// Script state only. Pixel transforms and the kit's pivot rules remain unimplemented.
++	if (data.unknown4Int.type == Data::PlugInTypeTaggedValue::kInteger)
++		_angle = data.unknown4Int.value.asInt;
++
++	// Offset from the sprite centre to the rotation axis (e.g. clock hands).
++	if (data.unknown7Point.type == Data::PlugInTypeTaggedValue::kPoint) {
++		const Data::Point &pt = data.unknown7Point.value.asPoint;
++		_pivot = Common::Point(pt.x, pt.y);
++	}
++	// The authored sprite dimensions differ from the square rotation canvas.
++	if (data.unknown19Point.type == Data::PlugInTypeTaggedValue::kPoint) {
++		const Data::Point &pt = data.unknown19Point.value.asPoint;
++		if (pt.x > 0 && pt.y > 0) {
++			_size = Common::Point(pt.x, pt.y);
++			_hasSize = true;
++		}
++	}
++	return true;
++}
++
++bool RotatorModifier::getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const {
++	degrees = _angle;
++	size = _size;
++	pivot = _pivot;
++	return _hasSize;
++}
++
+ bool RotatorModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
+ 	if (attrib == "angle") {
+ 		result.setFloat(_angle);
+@@ -59,6 +82,7 @@
+ 
+ MiniscriptInstructionOutcome RotatorModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
+ 	if (attrib == "angle") {
++		thread->getRuntime()->setSceneGraphDirty();
+ 		DynamicValueWriteFloatHelper<double>::create(&_angle, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+@@ -66,6 +90,7 @@
+ 		DynamicValue initialSize;
+ 		if (!readAttribute(thread, initialSize, attrib))
+ 			return kMiniscriptInstructionOutcomeFailed;
++		thread->getRuntime()->setSceneGraphDirty();
+ 		DynamicValueWritePointHelper::create(&_size, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+diff --git a/engines/mtropolis/plugin/thereware.h b/engines/mtropolis/plugin/thereware.h
+--- a/engines/mtropolis/plugin/thereware.h
++++ b/engines/mtropolis/plugin/thereware.h
+@@ -79,6 +79,7 @@
+ public:
+ 	RotatorModifier();
+ 	~RotatorModifier();
++	bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const override;
+ 
+ 	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
+ 	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
+@@ -98,6 +99,7 @@
+ private:
+ 	double _angle;
+ 	Common::Point _size;
++	Common::Point _pivot;
+ 	bool _hasSize;
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
+--- a/engines/mtropolis/elements.cpp
++++ b/engines/mtropolis/elements.cpp
+@@ -1288,6 +1288,63 @@
+ 	_name = project->getAssetNameByID(_assetID);
+ }
+ 
++struct RotatedCelTransform {
++	RotatedCelTransform(double angle, Common::Point size, Common::Point pivot) : _size(size), _pivot(pivot) {
++		const double radians = angle * (M_PI / 180.0);
++		_c = cos(radians);
++		_s = sin(radians);
++	}
++
++	bool map(double dx, double dy, double &u, double &v) const {
++		if (_size.x <= 0 || _size.y <= 0)
++			return false;
++		u = (dx * _c - dy * _s + _pivot.x) / _size.x + 0.5;
++		v = (dx * _s + dy * _c + _pivot.y) / _size.y + 0.5;
++		return u >= 0 && u < 1 && v >= 0 && v < 1;
++	}
++
++	Common::Point _size, _pivot;
++	double _c, _s;
++};
++
++// Windows Album's Rotator draws a white-keyed sprite about the centre of
++// a larger square canvas. Keep the canvas for script coordinates.
++static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src,
++		const Common::Rect &rect, const Palette &palette) {
++	double angle = 0;
++	Common::Point size, pivot;
++	for (const auto &modifier : element->getModifiers()) {
++		if (!modifier->getRotation(angle, size, pivot))
++			continue;
++		RotatedCelTransform transform(angle, size, pivot);
++		const Common::Rect &canvas = element->getRelativeRect();
++		Common::Rect bounds = canvas;
++		bounds.moveTo(element->getCachedAbsoluteOrigin());
++		const double cx = bounds.left + bounds.width() * 0.5;
++		const double cy = bounds.top + bounds.height() * 0.5;
++		bounds.clip(Common::Rect(dest.w, dest.h));
++		if (bounds.isEmpty() || rect.isEmpty() || !Common::Rect(src.w, src.h).contains(rect))
++			return true;
++
++		const byte *colors = palette.getPalette();
++		for (int y = bounds.top; y < bounds.bottom; ++y) {
++			for (int x = bounds.left; x < bounds.right; ++x) {
++				const double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
++				double u, v;
++				if (!transform.map(dx, dy, u, v))
++					continue;
++				const uint32 pixel = src.getPixel(rect.left + int(u * rect.width()), rect.top + int(v * rect.height()));
++				const byte *rgb = colors + pixel * 3;
++				if (rgb[0] != 255 || rgb[1] != 255 || rgb[2] != 255)
++					dest.setPixel(x, y, pixel);
++			}
++		}
++		dest.addDirtyRect(bounds);
++		return true;
++	}
++	return false;
++}
++
+ void ImageElement::render(Window *window) {
+ 	if (_cachedImage) {
+ 		VisualElementRenderProperties::InkMode inkMode = _renderProps.getInkMode();
+@@ -1315,6 +1372,12 @@
+ 				optimized->setPalette(palette->getPalette(), 0, 256);
+ 			}
+ 		}
++
++		if (inkMode == VisualElementRenderProperties::kInkModeDefault && optimized->format.bytesPerPixel == 1
++				&& window->getSurface()->format.bytesPerPixel == 1 && getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows
++				&& getRuntime()->getProject()->getName() == "album41"
++				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect, getRuntime()->getGlobalPalette()))
++			return;
+ 
+ 		uint8 alpha = _transitionProps.getAlpha();
+ 
+@@ -1628,6 +1691,11 @@
+ 				// Frame rect is a sub-area of the rendered rect
+ 				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
+ 			}
++			if (inkMode == VisualElementRenderProperties::kInkModeDefault && palette && window->getSurface()->format.bytesPerPixel == 1
++					&& getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows && getRuntime()->getProject()->getName() == "album41"
++					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette))
++				return;
++
+ 			destRect = scaleMToonFrame(frameRect, _metadata->rect, _rect);
+ 			if (destRect.isEmpty() || _rect.isEmpty())
+ 				return;
+@@ -1675,6 +1743,17 @@
+ 	relativeY -= _rect.top;
+ 
+ 	if (_renderSurface) {
++		// Exclude unused canvas outside the rotated sprite. Default ink still
++		// accepts the interior of the sprite rectangle, including white pixels.
++		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault && _renderSurface->format.bytesPerPixel == 1
++				&& getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows && getRuntime()->getProject()->getName() == "album41") {
++			double angle, u, v;
++			Common::Point size, pivot;
++			for (const auto &modifier : getModifiers()) {
++				if (modifier->getRotation(angle, size, pivot))
++					return RotatedCelTransform(angle, size, pivot).map(relativeX + 0.5 - _rect.width() * 0.5, relativeY + 0.5 - _rect.height() * 0.5, u, v);
++			}
++		}
+ 		Common::Rect frameRect = _metadata->frames[_renderedFrame].rect;
+ 
+ 		Common::Rect scaled = scaleMToonFrame(frameRect, _metadata->rect, _rect);

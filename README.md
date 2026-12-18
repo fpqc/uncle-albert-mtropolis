@@ -1,0 +1,77 @@
+# Uncle Albert on ScummVM
+
+Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album**, English Windows edition. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
+
+## How far does it play?
+
+**Two of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence. The separate assisted woodlice test does not count. The endgame is unverified.
+
+| What works or remains open | Investigation |
+| --- | --- |
+| Intro, notebook naming, factory page index and save restoration | [Boot](notes/album-windows-boot.md) · [Text input](notes/album-windows-entry.md) · [Factory state](notes/album-windows-factory-state.md) |
+| Opening spread, whistle, inventory, Help and Tape | [First interaction](notes/album-depart.md) · [Page routes](notes/album-progress.md) |
+| Asteroids, rocket, planet, flute and woodlice tests | [Timed games](notes/album-timed-games.md) |
+| Hoologic Bitmap capture, photo delivery and collision cleanup | [Dragon route](notes/album-camera.md) · [Plug-in research](notes/windows-kit-probe.md) |
+| Restored positions, rotated sprites, snail trail, drill, Desert papyrus, torch, fuses and mouse delivery | [Cellar through underground](notes/album-cellar.md) |
+| Four Stones and the laboratory entrance | [Latest handoff](HANDOFF.md) |
+| Voyage and Island reached the attic using private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
+
+See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.
+
+## Build the Windows x64 player
+
+Use Windows, Git for Windows, Python 3.10 or newer and an MSYS2 **UCRT64** shell. Keep a separate copy of your saves. From UCRT64, with Git on PATH, install the build dependencies and enter this checkout.
+
+```sh
+pacman -S --needed make tar mingw-w64-ucrt-x86_64-{gcc,pkgconf,sdl2-compat,sdl3,libiconv,libpng,zlib}
+git clone https://github.com/fpqc/uncle-albert-mtropolis.git
+cd uncle-albert-mtropolis
+mkdir -p .private/tmp
+export TMPDIR="$PWD/.private/tmp"
+export TEMP="$(cygpath -w "$TMPDIR")" TMP="$(cygpath -w "$TMPDIR")"
+git init .private/upstream
+git -C .private/upstream fetch --depth=1 https://github.com/scummvm/scummvm.git 2bbefad4a420d18cb50a67e18749df05638f1c9e
+git -C .private/upstream archive --format=tar FETCH_HEAD > .private/source.tar
+bash tools/build-windows-preview.sh .private/source.tar .private/stage-01
+```
+
+The script checks the Git archive commit ID, extracts the source, applies the [English Windows developer detector](patches/dev/album-win-en-detector.patch) separately and then applies the top-level [engine patches](patches/) in filename order. The detector enables this one unsupported row for testing. A separate World Broke patch stack is unnecessary. For engine-only review, omit the detector. Use a fresh staging name for each build. Set `JOBS=2` before the build command to cut parallelism.
+
+The packaging step expects the SDL2 compatibility DLL backed by SDL3, PNG, iconv, both zlib DLL names and their license directories in /ucrt64. If packaging fails, check the filenames in [the build script](tools/build-windows-preview.sh) against your MSYS2 packages. Use a checkout with LF patch files.
+
+## Stage the game
+
+Use the Windows filesystem of the English VTech hybrid disc. Copy the **contents** of `ALBUM/DATA` recursively to `.private/media`. Put the full `album412.MPX` from the disc root alongside the MPL. Preserve resource subdirectories and supporting files. When a hybrid extractor shows duplicates, choose the full Windows data, including the 23,892-byte lab text file. The 286-byte MPX entry will not work.
+
+```text
+.private/media/
+  ALBUM.EXE             757760 bytes
+  album411.MPL        17658069
+  album412.MPX       308697831
+  liste_pages           121811
+  SAUVE                  18497
+  TEXTES_LABO.DAT        23892
+  ALBUM.ICO
+  RESOURCE/
+    BASIC.X95
+    BITMAP.R95
+    CURSORS.C95
+    EXTRAS.R95
+    ROTATORK.R95
+  PHOTO1/ ... PHOTO10/
+```
+
+Keep ALBUM.EXE for detection. Launch ScummVM. The [installer and startup test](tools/refresh-windows-preview.py) checks sizes and first-5,000-byte MD5s of the EXE, MPL and MPX plus the full SHA-256 of liste_pages. These checks do not validate every auxiliary resource.
+
+## Launch
+
+From Windows PowerShell in the checkout run
+
+```powershell
+python -B tools/refresh-windows-preview.py .private/stage-01 --media .private/media
+& ".\Album Playtest\Play.cmd"
+```
+
+The first run copies the media to `Album Playtest/game`, verifies a clean-profile startup through name selection and activates the build. If the test fails, inspect the reported probe's startup.log. For subsequent builds use the new stage path and omit --media. Existing staged media, saves and settings are retained. Choose an empty notebook, type a name, start it and try the whistle on the first spread. Save with the game's quit dialog. Reload by selecting the same notebook.
+
+For bug reports include the build ID from `Album Playtest/active-build.txt`, page, steps, expected result, observed result and whether you loaded a notebook. Review log excerpts for private information. Keep game files, photos, traces, saves and third-party development kits out of issues and commits.
