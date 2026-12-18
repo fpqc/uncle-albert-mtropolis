@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. The current work is **Fabulous Voyage**, English Windows. Keep the developer detectors separate from the engine patches.
 
+## Shared engine checkpoint
+
+Read [the behavioral review](notes/quirks.md) before splitting the patch series. The final element patch supersedes the scale-only rule. Keep clone timing provisional. World Broke regression tests must use the original MPX (7ecf6295 prefix). The previously edited copy was an experiment. The current source handles MN15 in memory. Windows previews 43d16ef68b67 (Album) and ccfde2440304 (Voyage) passed startup. See the review for the exact gameplay test boundary.
+
 ## Where to resume
 
 Start with [Bangkok and Borneo](notes/voyage.md#bangkok-and-borneo). Two pieces (01 Istanbul and 03 Cairo) placed in a297b. The assisted route includes a private Nile collision bypass, then mouse input, a cold load with ordinary collision logic, Dakar, the Bombay temple and Shiva photo, assembly and the Borneo map photo. Keep the bypass and steering probes out of every distribution. The human test for the Nile is still needed.

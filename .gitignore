@@ -85,3 +85,6 @@
 !/patches/zzz-voyage-restore.patch
 !/patches/zzz-voyage-rotator.patch
 !/patches/zzz-voyage-frog.patch
+!/patches/zzzz-game-quirks.patch
+!/patches/zzzzz-clone-layers.patch
+!/patches/zzzzz-rotator-dimensions.patch

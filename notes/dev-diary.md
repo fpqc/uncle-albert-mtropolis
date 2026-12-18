@@ -275,3 +275,15 @@ The [temple](voyage.md#dakar-to-bombay) offered six statue parts and three mirro
 I used the project's target positions and angle messages to guide the mouse. Shiva appeared and the labeled print opened the assembly page. The second piece kept refusing the second slot. It belonged in the third. Two of six numbered slots are now filled. A picture taken directly from the world map then opened [Borneo](voyage.md#bangkok-and-borneo), where the dragonfly has to ferry pollen past hungry plants.
 
 The dragonfly made 22 deliveries across attempts. The best streak was three. Each capture resets the lily pad to its first frame, so the cumulative total buys us nothing. The next pilot needs to watch the plants as well as the flowers. I also checked that the saved map picture opens the rain forest again after restarting. If the picture lands above the Bangkok frame, grab the center again.
+
+### Who gets weighed last?
+
+The scale once showed 020 with a snail and a compass on it. The compass weighed 100 grams. Its answer arrived after the scale had already announced the total. We had made one scale accept new children at the front of the line, and the question was whether every parent did that.
+
+Album and Voyage have different executables but identical code sections. Following the two calls in Ghidra explained why the opening spread and the scale wanted different things. A clone goes beside its template. A child that changes parents goes to the front. We removed the scale check and [watched the replies](album-laboratory.md) arrive from the snail, compass and paper before the total. The Factory opened. The [Istanbul frog](voyage.md) also jumped away and left the parchment on a normal-speed mouse replay.
+
+### The kit that stayed shut
+
+Our first World Broke run reached Manny twice. The control bar came up, the kit received the click and nothing happened. An experimental copy with a single changed byte passed. Going back to the original files exposed exactly why that distinction mattered. The last frame of MN15 set the disabled flag while restoring the other controls.
+
+The World Broke suite now handles that one write in memory. A fresh install retained the original segment hash. The same two conversations, kit, artifacts and menu passed with those original bytes. The [review guide](quirks.md) records how to repeat the experiment, including the checks we still need in the original player. These were checkpoint tests with automated mouse input.
