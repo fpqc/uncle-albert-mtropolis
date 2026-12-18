@@ -287,3 +287,11 @@ Album and Voyage have different executables but identical code sections. Followi
 Our first World Broke run reached Manny twice. The control bar came up, the kit received the click and nothing happened. An experimental copy with a single changed byte passed. Going back to the original files exposed exactly why that distinction mattered. The last frame of MN15 set the disabled flag while restoring the other controls.
 
 The World Broke suite now handles that one write in memory. A fresh install retained the original segment hash. The same two conversations, kit, artifacts and menu passed with those original bytes. The [review guide](quirks.md) records how to repeat the experiment, including the checks we still need in the original player. These were checkpoint tests with automated mouse input.
+
+### The movie that refused to hurry
+
+Three times the engine speed bought us precisely nothing during the first briefing movie. Its audio still took 27 seconds to play. Our input driver got tired of waiting. We restarted with the private SDL timer and dummy audio mixer moving together and the same movie took nine seconds.
+
+The [fresh World Broke replay](quirks.md#synchronized-3x-replay-on-original-media) ran from New Game to shutdown in 29 minutes 18 seconds. We waited longer at the elevator and the input shield. All 1,024 actions landed in order on the first attempt. The last scene closed the player on its own. Three warnings about postponing redraws remain in the briefing.
+
+That whole adventure never visits the particular Manny conversation that can break the kit. We tested it separately at normal speed and watched the kit reopen after MN15. Both tests used the original five files. The tiny change to the game script from the old experiment is unnecessary.

@@ -6,6 +6,8 @@ The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the 
 
 Read [the behavioral review](notes/quirks.md) before splitting the patch series. The final element patch supersedes the scale-only rule. Keep clone timing provisional. World Broke regression tests must use the original MPX (7ecf6295 prefix). The previously edited copy was an experiment. The current source handles MN15 in memory. Windows previews 43d16ef68b67 (Album) and ccfde2440304 (Voyage) passed startup. See the review for the exact gameplay test boundary.
 
+The [latest full World Broke replay](notes/quirks.md#synchronized-3x-replay-on-original-media) supersedes the accelerated runs below. Private r4full, r4driver.log, r4run.py, r3launch.py and r3verify.py under .private/depart. The synchronized SDL test used r4build.sh. Keep the speed changes private. All 1,024 inputs matched without retries. The separate original-data r4-natural-busy and r4-shop tests passed at normal speed.
+
 ## Where to resume
 
 Start with [Bangkok and Borneo](notes/voyage.md#bangkok-and-borneo). Two pieces (01 Istanbul and 03 Cairo) placed in a297b. The assisted route includes a private Nile collision bypass, then mouse input, a cold load with ordinary collision logic, Dakar, the Bombay temple and Shiva photo, assembly and the Borneo map photo. Keep the bypass and steering probes out of every distribution. The human test for the Nile is still needed.

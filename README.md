@@ -14,7 +14,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 | What works or remains open | Investigation |
 | --- | --- |
-| Shared engine review. Album scale and Voyage rings and frog passed. World Broke kit passed with original data. | [Ghidra findings, per-game quirks and test cases](notes/quirks.md) |
+| Shared engine review. Album scale and Voyage rings and frog passed. World Broke passed the [full 3x replay](notes/quirks.md#synchronized-3x-replay-on-original-media) and separate normal-speed kit test with original data. | [Ghidra findings, per-game quirks and test cases](notes/quirks.md) |
 | Intro, notebook naming, factory page index and save restoration | [Boot](notes/album-windows-boot.md) · [Text input](notes/album-windows-entry.md) · [Factory state](notes/album-windows-factory-state.md) |
 | Opening spread, whistle, inventory, Help and Tape | [First interaction](notes/album-depart.md) · [Page routes](notes/album-progress.md) |
 | Asteroids, rocket, planet, flute and woodlice tests | [Timed games](notes/album-timed-games.md) |
