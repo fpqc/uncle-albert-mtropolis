@@ -67,3 +67,37 @@ The [page list](https://fr.wikipedia.org/wiki/L%27Album_secret_de_l%27oncle_Erne
 From Woodlice go directly to p16 (355,39). On 05-C click (361,316). Mouse Up at 10:33:48 reached 19e529 which sent ouvre_pierre (408) to 1a3169 at MPX 0xa0bfa07. Path 19edab sent attribute 24 value 920 and pierre_tombee (409) to zone_trou 1a036f at 0xa0c052d. The slab shifted slightly and continued to cover most of the pit. Check the rotation and hit area against the original. The zone has a small authored rectangle (359,310)–(369,320). Collision Messenger 1a0025 repeatedly sent tombe (412), including to the stone. The clue at 0xa0c0f3d suggests fire. Select the torch (146,455), move immediately behind a scorpion and follow it toward the pit. The scorpions moved but no 412 targeting scorpion, 413 or 405 was confirmed. Dragging a scorpion did not place it in the pit.
 
 Next log world bounds of each scorpion and the zone when 1a0025 checks collision. Compare bounds with the drawn bodies and verify the recipient of 412, including child elements. Distinguish a near miss from a collision or dispatch bug before making an engine change. Keep the scorpion photo trial separate from this run.
+
+### Two falls and two photos
+
+Replayed Seven statuettes at normal speed on the 45-patch player with private position logging and automated mouse input. No new collision fix was needed. Click p16, then the slab (361,316). Before moving the scorpions select the camera (233,459), hover briefly, then click a body. (258,244) gave scorpion. Drag the print from (331,220) to (22,116).
+
+MPL 1a1158 starts at 0x9a272. There are two instances, each with an 81 by 81 visible collision rectangle. Its animation 19eda7 at 0x9f9f3 uses a larger canvas. In the previous run 412 hit the animation 883 times without hitting the body. Runtime::recursiveFindColliders and checkCollisions distinguish these objects. The slab center moved to (392,298), but zone_trou stayed at (364,315). Select the torch (146,456). Aim **22 pixels behind the body center** along a line to the zone. Recompute about every 240 ms while the animal moves. The earlier 53-pixel offset barely helped.
+
+At 10:46:22 and 10:46:36 bodies near (322,309) and (321,277) disappeared into the pit. Collision Messenger 1a0025 delivered tombe (412) to scorpion itself. MPL a446b remonte sent scorp_in_trou (405) to the coffin both times. The second triggered 1a2770 and ouvre_sarcophage (402). The anticipated detour through 413 was unnecessary.
+
+The glove intercepted (484,210). Select camera, aim lower at (476,287) and click 1a2aa1 momie. Drag the labeled print to (604,126). Select p14 (300,42). The left print snapped into 19e906 (196,140) behind the postcard. Move the right print onto 1a4459 (476,130), checking actual print position after it leaves the margin. Both 159 confirmations preceded 05-D-ile au tresor 1a363d at 10:48:28. A scorpion print briefly carried onto the next page.
+
+### Looking through the telescope
+
+Click 19ea1e at (336,120). Move the pointer near the rim of the **right** lens to move the crosshair on the left. Move straight back to the center to stop. Mouse clicks on the map did not move the crosshair. MPX 1a02a1 at 0xa5f818e handles bouge_mire (428) from timer 19fd2e. A short movement near (385,294) brought the crosshair to (192,144) in this trial. Click the visible treasure **in the lens**. The live center of 1a2d39 was (456,228), distinct from 1a01b0 (184,109) on the map. At 10:52:16 this started 19da70 O5-D_transition1 and the island zoom sequence.
+
+### Seven deliveries and the treasure
+
+The zooms 1a0f5c, 1a3f2f, 19dfa2 and 1a325e led to 1a546d (05-E-grotte) at 10:53:42. Allow about 37 seconds for Tape. In a repeat, a click near the rim at (507,270) missed, then (449,288) worked. Aim well inside the lens with the island treasure in view.
+
+Use the right margin (607,154) and optionally (592,305) to carry one or two statuettes at a time. Return via the p18 tab (408,40). Drag from the square's center even when its miniature looks offset. These are tested pickup points and observed destination centers in 640 by 480 game coordinates. The destinations correspond to MPX objects in the 0xb02ad44 to 0xb02b7f3 range. The black one also snapped home from a drop near (511,351), so exact alignment appears unnecessary.
+
+| Color | Page and tab | Pickup | Grotto target and center | Placement animation |
+| --- | --- | --- | --- | --- |
+| White | Cellar 22 (507,40) | 475,139 | 40fe1 (445,253) | 16acd8 |
+| Yellow | Cellar 22 (507,40) | 286,126 | 3f75e (290,356) | 16cebd |
+| Red | Woodlice 28 (414,441) | 465,161 | 42488 (406,159) | 152d15 |
+| Blue | Pond 32 (519,439) | 486,145 | 41597 (389,342) | 16ca4a |
+| Green | Spiderweb 10 (198,40) | 181,347 | 428e4 (293,133) | 16901e |
+| Orange | Stadium 25 (343,442) | 222,347 | 44575 (217,294) | 168634 |
+| Black | Factory 30 (469,441) | 270,370 | 44d77 (214,192) | 167e44 |
+
+Each placement produced fin_place_totem (766). At 10:58:18 Miniscript 115e33 sent tresor_trouve (800) to 7d3fd gestion_tresor. Scene 78371 lagrotte1 started at 10:58:21, 7ba2c lagrotte2 at 10:59:01, then 05-E returned at 10:59:59 with animated gold (ca206 tresor_mt) and a movable fifth reel. The book stayed open. This is the story win condition. No automatic exit or credits observed.
+
+Two fresh processes restored separate copies via the first notebook ac. **Last statuette** reopened on six filled sockets. Take black from the Factory, return and drag from (596,142) to (214,192). The second 800 arrived at 11:13:13 and both scenes started again. **Treasure found** reopened directly on the gold. These private checkpoints are for regression testing. The same 45 engine patches and separate detector sufficed throughout this last stretch.

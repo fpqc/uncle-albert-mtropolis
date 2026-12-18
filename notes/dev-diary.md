@@ -171,3 +171,17 @@ The woodlice took just under a minute to get through the wrapping on our main ru
 The driver kept clicking stones during the victory drag, which explains why red ended up in the top right corner. We restarted without that driver. Red was there, and the mouse could pick it up. The [save inspection](album-timed-games.md#seventh-statuette) shows **seven different colors on one notebook**.
 
 We still need to reach the treasure. The [next lead](album-cellar.md#pit-trial-on-the-seven-reward-notebook) is a stone slab, two scorpions and a torch. We saw the pit activate and the scorpions run from the flame. We have yet to see one fall in.
+
+### The flame was too far away
+
+The first trace counted 883 hits on a scorpion animation without a single fall. The game was watching a smaller body inside that picture. We also had a poor way of steering. The slab moved when the pit opened, but the target stayed put. We aimed at the original hole and kept the torch just 22 pixels behind each moving body. This time the coffin heard [two falls](album-cellar.md#two-falls-and-two-photos), fourteen seconds apart. No engine change was needed.
+
+We took the scorpion photo before chasing it into the hole. For the mummy we had to aim below a glove that intercepted the camera. The two prints unlocked Treasure Island. I spent a while clicking the map. The [telescope](album-cellar.md#looking-through-the-telescope) has its own controls. You steer with the rim of the right lens and click the treasure inside it.
+
+### The book stays open
+
+Earning seven statuettes was only half the errand. We went back for them, carried them in the margins and placed them around the Grotto. The last one came from the Factory. Its placement sent **tresor_trouve**. Two scenes later the book opened again, with gold moving in the middle of the page.
+
+The most satisfying test was starting over from [six occupied sockets](album-cellar.md#seven-deliveries-and-the-treasure). Black was still waiting in the Factory. We brought it back and saw the ending a second time. A separate restart after the win went straight to the treasure.
+
+That's a complete English Windows story route on one notebook, with normal-speed mouse automation and live position readings for tricky parts. The notebook never needed an edited score or a forced win. A human playthrough still matters, particularly for timing and artwork that can look wrong even when the script accepts the click.
