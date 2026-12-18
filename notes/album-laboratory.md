@@ -122,3 +122,97 @@ A separate trial treated the empty attribute on the two suspect points as x. It 
 After the fix the untouched replay logged 33 sends and the switch trial 26. Both reset at 21 and kept rendering. In the second run wait about 52 seconds after entry, click v3 (314,218) four times and v2 (375,218) three times at 0.86 second intervals. With v4 still at its default, set_tapis now reports entree → 13 → 24 → v3 → v2 → 20 → v1. Cycle v1 (484,218) six times to set straight 0 again by hand. On both sides of that cycle the parcel reached v1. Collision Messenger 23510 (GUID at MPX 0xfeb7814) sent tue_objet (900,489), followed by Hide. No delivery confirmed. Next log the collider owner and bounds, parcel center and type, and exit detector 2e8d6 sending quel_colis (900,480). Compare v1 with the other two exit routes before changing blank attribute handling. The Factory reward remains open.
 
 Reapplying the separate detector and 42 engine patches at the pin reproduced the checked source files. Clean Windows preview 550cbf2db2e2 passed startup. The gameplay runs used private instrumented builds. With the private World Broke detector a 65-second check stopped at d. A longer run reached Shared Scene and intro after HMI, WNET, share and d.
+
+## The three Factory exits
+
+English Windows Album, same files and fingerprints as [the gauge test](#parcel-21-and-the-gauge). Private normal-speed mouse replay in the 42-patch engine with seed 1998. No game data changes or forced deliveries. The original guess that a straight line to the right leads to Z was one row too high. At 640×480 the unlabelled element 21d3d carrying 23510 occupies (519,205)–(553,235). It removes a parcel on the upper row. The actual Z detector starts at (529,232). Turning down at v1, then right at v8, reaches it. No collision code change was necessary.
+
+| Exit | Parcel | Zone GUID | MPX type_zone name | Observed rectangle |
+| --- | --- | --- | --- | --- |
+| X, left | 3 | 19ff22 | 0xfea9b68 | (63,232)–(92,286) |
+| Y, bottom | 1 | 1a0988 | 0xfea8cfb | (373,401)–(431,423) |
+| Z, right | 2 | 19f624 | 0xfea91ce | (529,232)–(553,292) |
+
+At MPX 0xfeb6555, 0xfeb662d and 0xfeb6705 the type_colis names precede values 3, 2 and 1 on colis3b, colis2b and colis1b. The versions without b carry the same numbers at 0xfeb67dc, 0xfeb68b3 and 0xfeb698a. Each zone's 2e8d6 sends quel_colis (900,480). Messenger ba659 replies je_suis_colis (481). MPL 34f92 at 0x440c3 compares the incoming value to type_zone. A match increments compteur, sends allume_lumiere (482) to the panel and bon_colis (675). A mismatch sends mauvais_colis (674), starts blinking and clears that counter. MPL 2fa55 at 0x4472f then removes the parcel. A Hide alone is inconclusive.
+
+### Switch settings
+
+Start at Scale 120, notebook ac. Let the talking suitcase close. Click centers below. The switch cycle is corner 270 → corner 180 → corner 90 → corner 0 → straight 270 → straight 0 → repeat. Values are from tourne_coin and tourne_droit. Retain the other switches when changing destination.
+
+| Switch | Center | Setting | Clicks from this save |
+| --- | --- | --- | --- |
+| v1 | 484,218 | corner 0 | 4 |
+| v3 | 314,218 | straight 0 | 4 |
+| v5 | 157,275 | corner 270 | 2 |
+| v6 | 430,330 | corner 0 | 1 |
+| v7 | 375,330 | corner 180 | 0 |
+| v8 | 484,275 | corner 180 | 1 |
+| v4 | 210,218 | X uses corner 270, Y and Z use corner 180 | 5 or 0 |
+| v2 | 375,218 | Y uses corner 0, Z uses straight 0, X bypasses this switch | 1 or 3 |
+
+The private driver read Element Show (222,0) for each parcel, then clicked v4 and v2 as needed. The long way around the cycle takes five clicks. Check the actual turn messages after each burst. A delayed input can send a parcel down the previous route. In the first trial v5 at corner 90 lost a parcel to eebc and an unregistered v8 click sent another to 1dc8c.
+
+### Fifth statuette
+
+The winning sequence after the last error was Z X Z Y X X Y X Z Y Z Y. Four correct deliveries per destination lit the panels. At 09:14:41, 09:15:09 and 09:15:15, 2dfc6 sent zone_acheve (900,478) to usine_gerant 19dd89 for X, Z then Y. MPX 1a2e8d at 0xfea8428 tracks paneau1 through paneau3. When all three were true it sent totem_acheve (900,479) at 0xfea8840. The game entered totem 527c1 and returned automatically after about 46 seconds. The movie still had black side panels. More parcels ran after the award. Dragged 1a62eb from (320,235) to (269,369), quit at (613,446) and confirmed twice at (278,254). Preserve all eight files of the private Five statuettes checkpoint.
+
+## Garden door and the woodlouse
+
+The fifth statuette reappeared below the middle belt on a clean restart. The gauge and parcels can run again. The earlier 19efe3 warning is still visible. Keep all eight files of the Five statuettes notebook together.
+
+The [page guide](https://fr.wikipedia.org/wiki/L%27Album_secret_de_l%27oncle_Ernest#Liste_des_pages_de_l%27album) separates the secret door from Flowers. English Windows p08 (148,42) starts with 02-A-jardin, GUID 19db4c, name at MPX 0x7c015df. The hint at 0x7c0377f associates the code with two photographs. The frames want pomme (pine cone, 0x7c0224c) and coccinelle (ladybug, 0x7c01e9d). The watering can at p31 (125,151) activates the tool at (183,459), but watering the printed poppy here did not grow anything.
+
+* On Frog p06 select the camera (231,458) and photograph the cone (471,362). 12e457 objets_divers was the hit target. Drag the print from (328,216) to the left margin (21,190), then choose p08. Look for photo_placee (900,148) to 19e424.
+* On p11 hit coccinelle_originale 1a31b3. It wanders. Private automation detected a red cluster in screenshots and clicked immediately. A delay after hovering let it escape. Successful examples at (403,133) and (533,175) sent prend_photo with 1a22ca. Drag the print to the **right** margin (616,302) before p08. Confirm photo_placee to 19dded. The left margin left the photo vulnerable to an insect. Each frame accepted its own photo in separate trials. A picture can remain visible across pages without unlocking the code.
+
+### When a photo stops dragging
+
+On 02-A-jardin take a disposable shot of the background near (321,208). Wait for cloporte 1a2316 to touch it. In the control, MPL clonage_behavior 1a5082 at 0xe4e8 received je_suis (900,144), sent stop_mvt (179), disable_draguer (139) and je_suis_cloporte (178), then failed with a read-only object error. The photo would still receive Mouse Down but no longer moved.
+
+The script writes comp.v_cadre and comp.destination, then assigns comp.parent at 0xe8b6–0xe90a and kills the previous container via this.parent.kill at 0xe910–0xe96e. MPX 0x2182b holds GUID 19e971 for comp. Modifier::writeRefAttribute in engines/mtropolis/runtime.cpp exposed the old parent as the assignment target. RuntimeObject::ParentWriteProxyInterface already handles both a direct parent change and chained writes through the current parent. The v1.1 Reference Guide 15.288 describes parent assignment for elements. This behavior transfer is inferred from the Album script.
+
+Using the proxy alone removed the error. The old behavior 1a11a4 received Kill before comp could report Parent Changed. Album defers transfers during clone enumeration. Allowing **all** transfers ahead of a pending Kill broke restoration in a trial. The background appeared without the usual objects and a woodlouse intercepted the camera button. Keep the exception narrow.
+
+[The modifier patch](../patches/windows-modifier-parent.patch) uses the existing parent proxy. When a Kill is pending and the first queued transfer moves a modifier, it lets the transfer run before Kill. It preserves FIFO order. A structural transfer at the front can still delay a later modifier transfer. Test that mixed case in a tiny project before generalizing. Also test moving into a sibling while deleting the old behavior in the original editor, recording the order of Parent Changed, Parent Enabled and Kill.
+
+In the same saved Garden the patched comp received Parent Changed (227) and enabled its children. 19fc4a sent mange_photo (184) to the woodlouse and 19fe64 dispatched the successive bites to cadre 1a1c7b through mange_photo12 (164). The print disappeared. This is a gameplay hazard. Carry **both** pictures at once to reduce exposure.
+
+### Door trial
+
+From Five statuettes, take the ladybug picture on p11 first, drag it to the right margin, then go straight to Frog. Photograph the cone at (466,369) and drag it left. Enter p08. Both 148 replies and both 159 messages appeared. Move the stone, stamp and leaves away from the upper right door. On entry 1a42ca papier_code was shown but immediately hidden after loop_restaure_plat 110bf2 sent restaure_plat (300). Nudging the placed pine cone (174,143) toward (227,220) triggered a fresh 148 and revealed the code 0.0.7 in this run. Read each notebook's own code.
+
+The door MToon porte_mt has GUID 1a2660 at MPX 0x7c04cb8, layer 15. Its Graphic modifier 19ffd0 starts at 0x7c04cee and specifies Background Matte (0x224). The visible number elements num1–3 have GUIDs 1a3023, 1a1ecc and 19f573 at 0x7c057a4, 0x7c05819 and 0x7c0588e on layers 9–11. Click (474,94), (494,94) and (514,94). The 43-patch trial delivered all three clicks to porte_mt. MPL 19f839 at 0x39ed5, in gerer_num, increments cel on Mouse Up and wraps after 10. See the v1.1 Reference Guide, Ink Effects, Background Matte. Transparent areas should let the mouse through. Background Transparent has separate event semantics.
+
+The fix is [windows-mtoon-matte.patch](../patches/windows-mtoon-matte.patch). MToonElement::render and isMouseCollisionAtPoint in elements.cpp now share mToonColorKey for indexed frames. The old hit test used ARGBToColor on the indexed format. Use the first RGB match in the element palette or global fallback, leaving duplicate warnings in rendering. No change to Background Transparent. At local (13,12), (33,12) and (53,12) the sampled index and key were both 255. After restarting, the code paper survived but only the cone print was visible. Check the ladybug save and restore separately. One click per digit took 834 to 945. Another 1, 6 and 2 clicks gave 007. Clicking (495,156) reached 1c869 acces and loaded 1a0de2.
+
+### Flowers to Spiderweb
+
+English Windows album412.MPX, same disc as above. Search at 0x80d4aa7 for 02-B-fleurs, 0x80d7b33 for graine, 0x80d8824 and 0x80d8b83 for fleurs and papillon citron, 0x80d9afe for zone_fleur and 0x80da214 for terre. These are string locations. Take the watering can via p31 (494,441) and (125,151), return via p09 (173,42). Move grille2.pct by its handle at (426,290). Drag 19e6e7 GRAINES.PCT (442,301) onto the bed (143,337). Messenger 1a3a19 sends choc_terre (350) to 1a2fe9 and 1a34fc sends it to the seeds. They fade out. Move the roaming snail and any paper off the soil. Select 1a1219 at (185,460), hold on the bed at (145,337) for three seconds. Several fleur_mt blossoms and 19fa03 papillon appeared.
+
+Select the camera (232,459). A first shot at (132,334) caught the snail. The one at (144,281) gave flowers. Drag the center of the new print to (202,148). For the butterfly, normal-speed mouse automation followed moving yellow pixels from screenshots, hovered briefly and clicked. Two clicks on papillon failed to give a usable print before (393,367) produced the brimstone butterfly. Drag from (300,210) to (393,126). Messenger 19e4a1 sent photo_placee2 (159) to cadre and **02-C-araignee** (19e177) started immediately. Let the video finish before quitting to save. The first Quit during the video left the web active.
+
+The 44 engine patches and separate detector applied at the pin reproduced the checked sources. Clean Windows preview 41d1f2601735 passed startup. A separate World Broke detector smoke reached HMI, WNET, share, d, Shared Scene and intro. Gameplay observations here are from instrumented ScummVM, with no original-runtime comparison yet.
+
+### The fly and two timers
+
+The Spiderweb notebook reopened in a new player with the fly at upper left. [The page guide](https://fr.wikipedia.org/wiki/L%27Album_secret_de_l%27oncle_Ernest#Liste_des_pages_de_l%27album) describes leading it to a hole without touching the threads. English Windows album411.MPL records start at 0x50fd07 for mouche 5370d, 0x5109a2 for Timer Messenger 52d5a, 0x510a36 for script 53ae6 and 0x5112cc for suit 58480. Both timers have flags 0xf0000000 including kTimerFlagLooping. MPX web 1a057c starts at 0x85d28f2. Hole 1a0d25 starts at 0x85d82f6 with rectangle (495,374)–(555,425).
+
+Hover at (134,163). In build 41d1f2601735, 52d5a sent check_mouse (453) five times per second. Nearby, 53ae6 kept sending suit_mouse (615), otherwise fin_suit (616). Timer 58480 was scheduled hundreds of times without triggering. Scheduler::insertEvent in runtime.cpp preserves insertion order for ties. At each 200 ms deadline the first loop ran first and its script canceled the second loop before it could run.
+
+The v1.1 Reference Guide pp. 12.217–218 describes looping until termination but leaves simultaneous re-execution unclear. A private control suppressed restarts of this specific timer. It sent unit_suit (617) and the fly moved. [The general change](../patches/windows-timer-due.patch) in TimerMessengerModifier::consumeMessage preserves an already due looping event when Execute arrives. Termination still wins. Earlier restarts and one-shot timers keep their old behavior. No GUID check ships. For direct comparison author two equal-period loops where one starts the second on every tick. Count outputs and vary the second period to 190, 200 and 210 ms. Also compare changing payloads and simultaneous termination in the original runtime.
+
+Move slowly near the fly without holding a button. In the general build the fly followed the cursor past the page center. On contact 3362d sent touche_toile (359) and 19d908 sent araignee_toile (360). After the spider ate the fly, click BOITE_m-01.PCT 1a484c at (131,96) to release another. The 45-patch source comparison and clean-profile startup passed for Windows preview 58b8722bdf53. The private World Broke smoke reached Shared Scene and intro again.
+
+### Sixth statuette
+
+Two routes toward the upper right lost flies. The winning attempt in the general timer build used this lower route after clicking (130,94). Private normal-speed mouse input, no puzzle or media edits. Interpolate moves roughly every 6 pixels with 152 ms between them. Pause half a second over the start.
+
+```text
+132,98  110,160  108,243  169,236  205,227  212,261  247,317
+279,366  307,378  354,369  393,367  395,404  410,415  449,415
+471,395  519,391
+```
+
+The web still registered touches, including (440,399). Keep moving. At 10:07:54, If Messengers 70657 and 19d8ed sent mouche_gagne (777) to 19eaea and 5370d. Two seconds later totem 527c1 began and the green eyes appeared.
+
+When the game returned to Spiderweb, dragged 1a62eb from (320,232) to (179,346). Quit and confirmed both prompts. The save at 10:09:01 brought back green at the lower left of Spiderweb in a fresh process at 10:11:04. The private Six statuettes checkpoint starts here. The earlier Spiderweb checkpoint is the live challenge. Both use the first notebook ac.

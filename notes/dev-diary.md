@@ -129,3 +129,35 @@ The clue was a little red gauge above the left door. It starts with twenty parce
 We let an empty gauge occupy zero pixels and left the rectangle check in place. [Here’s the counter script and the two replays](album-laboratory.md#parcel-21-and-the-gauge).
 
 The untouched run reached 33 parcels and the switch trial reached 26. We routed parcels all the way to the last junction on the right. They disappeared there without a confirmed delivery. Four statuettes are still safely in the notebook.
+
+### One row too high
+
+We had been sending parcels straight into the wall. The Z sign sits beside two belts. The upper one leads to a rectangle that removes a package. The lower one checks its label. Turning down at the last junction and back to the right put our first parcel through Z.
+
+Getting a delivery wrong cost us every light on that panel. We used the game log to read each parcel as it appeared and a mouse driver to turn the switches at normal speed. Twelve correct deliveries in a row lit all three panels. The Factory opened the reward scene on its own.
+
+[The switch settings and winning sequence](album-laboratory.md#the-three-factory-exits) explain how to repeat it. We earned the fifth statuette on the same notebook as the other four. The engine already had what it needed for this puzzle.
+
+### Following the woodlouse
+
+A woodlouse touched our ladybug print and the picture stopped moving. That looked like an input bug until we found the script deliberately switching off dragging. The insect was supposed to eat the photograph.
+
+The script hands a behavior from the picture to the insect and discards its old container. ScummVM first refused the handoff. Fixing that uncovered a timing problem. By the time the move ran, the old container was gone. Moving everything earlier interfered with saved objects, so we narrowed the change to modifiers waiting ahead of a Kill.
+
+On the same save we saw the transfer, twelve bites, and an empty space where our test print had been. [The Garden trace](album-laboratory.md#garden-door-and-the-woodlouse) also records a safer way to carry the two prints. We took the ladybug in the right margin and the pine cone in the left, then opened the Garden with both at once.
+
+### A door you could see through
+
+We could see three digits through the little windows in the Garden door. Every click went to the door itself. The renderer had looked up the transparent color in a palette. The mouse code had skipped that lookup. At each window the pixel was number 255, exactly the entry the renderer was leaving clear. Sharing the lookup let the clicks through. Our notebook's combination was 007.
+
+On the other side we planted seeds and watered the bed. The first photograph of our flowers came back labeled “snail”. It had wandered into the shot. The next attempt caught the blossoms. We followed the yellow wings across successive screenshots and got a print labeled “brimstone butterfly”. Dropping it into the second frame turned the page straight to the spider's web.
+
+[The door and photo route](album-laboratory.md#door-trial) records the clicks and the normal-speed mouse assistance. One loose end remains at the door. After a restart the code and pine cone were visible, but we couldn't see the ladybug print. We still have five statuettes.
+
+### A fly that could never move
+
+We could hover right over the fly and watch the script ask it to follow. It never budged. The game checked our pointer every fifth of a second. The follow timer also needed a fifth of a second. Each time it was ready, the pointer check ran first and started the countdown over.
+
+We let a looping timer that was already due take its turn. The fly followed us across the page, where the spider promptly ate it. Clicking the picture of a fly in the corner gave us another go.
+
+After two losses we went low. The fly squeezed along the bottom of the page with the spider behind it. We touched several strands on the way. The pursuit mattered right up to the hole, where the game announced mouche_gagne and awarded the green statuette. That's six on one notebook, with normal-speed mouse automation. [The winning path](album-laboratory.md#sixth-statuette) includes the timings and the [timer investigation](album-laboratory.md#the-fly-and-two-timers) explains how to repeat the test.

@@ -48,6 +48,9 @@
 !/patches/unconstrained-drag.patch
 !/patches/thereware-tracker.patch
 !/patches/windows-textes-labo.patch
+!/patches/windows-mtoon-matte.patch
+!/patches/windows-modifier-parent.patch
+!/patches/windows-timer-due.patch
 !/patches/windows-scale-order.patch
 !/patches/variable-attribute-fallback.patch
 !/patches/nonnegative-element-size.patch
