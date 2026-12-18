@@ -67,3 +67,13 @@
 
 # Keep public notes textual. Put every disc, extract, emulator image,
 # original binary, save, dump and authoring artifact under /.private/.
+
+!/patches/zz-worldbroke-engine.patch
+!/patches/zzz-album-mono.patch
+!/tools/make-albert-fonts.py
+!/fonts/
+/fonts/*
+!/fonts/ua-mono-*.bdf
+!/fonts/OFL.txt
+!/fonts/README.md
+!/patches/zzz-albert-startup.patch

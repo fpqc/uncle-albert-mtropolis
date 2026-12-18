@@ -197,3 +197,25 @@ The next miss was recorded action 841. In 166dfe the click at (270,347) went to 
 There is a separate compatibility question. The Album stack with private World Broke detection and test hooks stopped in GlobalAssets (eebdf) after the intro skip. Adding the sibling shared, slots and autoplay patches reached dc71f7 but the recorded click at (30,190) failed to advance. The first stop still needs a backtrace. Compare shared scene lifetime and hit layers at the second stop before choosing which fixes to share. The accelerated control uses the sibling release patches. It cannot certify a combined player.
 
 **The accelerated run finished in 30 minutes 56 seconds**, including the two stops for investigation. From 11:09:33 to 11:40:29 it passed every ordered checkpoint in the unmodified tools/check_full.py, through waterfall, ending and normal shutdown (exit 0). Comparing the input stream separately confirmed all 1,024 recorded actions in order plus the two retries, 1,026 delivered actions total. We compared scene, operation and coordinates, allowing new timestamps and sequence numbers. The original two rejected attempts were never part of the delivered recording. The first driver stopped at Manny and the two continuations used the same running game. This was an assisted pass. For an unattended repeat, wait for visible dialogue choices and a released input shield before clicking.
+
+### One engine, two restoration projects
+
+The first accelerated World Broke win raised a practical question. Could Album's build do the same? On its own it had stopped in the global scene. We applied both patch series separately to the pinned engine, compared the results and merged the overlapping implementations. The two public repositories now carry [complementary](../patches/zz-worldbroke-engine.patch) [patches](https://github.com/fpqc/The-Day-the-World-Broke-Restoration/blob/4f3cbb7/patches/albert-engine.patch). Each builds from its own checkout. Each enables only its own target.
+
+An image asset needs two kinds of write. World Broke can replace the image by name. Album can ask for its asset to be preloaded. The same proxy now handles both. The two implementations of calculated text also became one. It keeps the template separate from the displayed value, so a character's next line can refresh without losing the field name.
+
+A screenshot caught a mistake the compiler couldn't. The load menu had pale strips behind pale names. We had lost World Broke's copy-ink fill while reconciling text rendering. Restoring the background brought back the black strips. Another check failed because I'd used the uncorrected disc data for a test that depends on the existing Manny correction. We repeated it on a verified private copy of the corrected installation. Both the event and pixel tests passed on the [0.2.0 Windows executable](https://github.com/fpqc/The-Day-the-World-Broke-Restoration/releases/tag/v0.2.0). The game data didn't need a new edit.
+
+For scale, the World Broke configuration after the background fix adds 2,225 lines and removes 147 across 22 engine files against the pin. This includes its optional replay code and excludes its detector and our speed probe. Counting both original patch series would count shared work twice.
+
+### A space is a word break
+
+Album asks for Courier New. The fallback code recognized just one size. We generated [redistributable bitmap fonts](../fonts/README.md) from Cousine to cover the sizes in the English projects, with regular and bold faces. The preview loads them from its build directory.
+
+The notebook instructions then split the word "start" between the s and the t. The renderer looked for characters *below* space. Ordinary spaces didn't count. With that comparison fixed, the second line starts with the whole word. We checked the saved initials, the prompt and the last statuette again. The warning text along the very top still needs investigation.
+
+### The next two books
+
+Voyage hides its page index in plain sight. The ISO calls it LISTE_PA.GES. Island has a different surprise, 49 paths and 50 names. The [factory files](sequel-launch.md#merged-engine-and-factory-data) have one extra list compared with Album. Our reader was already checking each child against the project, so extending the startup file selection was enough to load all 21 variables in both sequels.
+
+Voyage opened on the lizard and bell. Island opened on the map and porthole. We have mouse hits on both spreads, with more to learn about which objects should receive them. Those are our first gameplay checkpoints for the sequels.

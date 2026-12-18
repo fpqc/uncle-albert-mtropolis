@@ -38,6 +38,7 @@ bash configure --disable-all-engines --enable-engine=mtropolis --disable-detecti
 make -j"${JOBS:-7}"
 
 mkdir -p "$staging/licenses-runtime"
+cp "$repo"/fonts/{ua-mono-*.bdf,OFL.txt} "$staging/"
 strip -o "$staging/scummvm.exe" scummvm.exe
 cp /ucrt64/bin/{SDL2,SDL3,libiconv-2,libpng16-16,libz-1,zlib1,libwinpthread-1}.dll "$staging/"
 cp -r AUTHORS COPYRIGHT COPYING LICENSES "$staging/"
@@ -51,5 +52,5 @@ cp -r /ucrt64/share/licenses/{sdl2-compat,SDL3,libiconv,libpng,zlib,libgcc,libst
 } >"$staging/BUILD.txt"
 (
     cd "$staging"
-    sha256sum scummvm.exe ./*.dll >SHA256SUMS
+    sha256sum scummvm.exe ./*.dll ua-mono-*.bdf OFL.txt >SHA256SUMS
 )

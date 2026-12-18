@@ -21,9 +21,13 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Flute, stone defense and the seventh reward | [Woodlice](notes/album-timed-games.md#return-to-the-flute-with-six-statuettes) · [Saved colors](notes/album-timed-games.md#seventh-statuette) · [Pyramid clues](notes/album-cellar.md#pyramid-lead-after-spiderweb) |
 | Garden, combination lock, Flowers and Spiderweb | [Woodlouse behavior](notes/album-laboratory.md#garden-door-and-the-woodlouse) · [Door hit testing](notes/album-laboratory.md#door-trial) · [Brimstone butterfly](notes/album-laboratory.md#flowers-to-spiderweb) · [Fly timer](notes/album-laboratory.md#the-fly-and-two-timers) · [Winning path](notes/album-laboratory.md#sixth-statuette) |
 | Scorpion pit, mummy and scorpion prints, Treasure Island, Grotto and ending saves | [Two photos](notes/album-cellar.md#two-falls-and-two-photos) / [Telescope](notes/album-cellar.md#looking-through-the-telescope) / [Seven placements and ending](notes/album-cellar.md#seven-deliveries-and-the-treasure) |
-| Voyage and Island reached the attic using private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
+| Voyage and Island loaded factory state and opened their first spreads with private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
 
 See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.
+
+## Shared engine and fonts
+
+The [World Broke restoration](https://github.com/fpqc/The-Day-the-World-Broke-Restoration) and this project share the merged engine work. See the [integration diary](notes/dev-diary.md#one-engine-two-restoration-projects) for the differences between builds. The Windows player includes [UA Mono](fonts/README.md), derived from Cousine under the [SIL Open Font License](fonts/OFL.txt). No installed Windows font is required for the tested notebook labels. A manual launch can use `--extrapath` pointing at the fonts directory. The preview configures this automatically.
 
 ## Build the Windows x64 player
 

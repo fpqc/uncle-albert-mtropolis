@@ -36,7 +36,7 @@ set "SDL_AUDIODRIVER="
 set "SDL_VIDEO_DRIVER="
 set "SDL_AUDIO_DRIVER="
 if exist "%root%playtest.log" copy /y "%root%playtest.log" "%root%previous.log" >nul
-start "" /D "%root%." "%player%" --config="%root%player.ini" --path="%root%game" --savepath="%root%saves" --screenshotpath="%root%screenshots" --logfile="%root%playtest.log" --gfx-mode=surfacesdl --no-fullscreen --debuglevel=3 --language=en --platform=windows mtropolis:albert1
+start "" /D "%root%." "%player%" --extrapath="%root%builds\%build%" --config="%root%player.ini" --path="%root%game" --savepath="%root%saves" --screenshotpath="%root%screenshots" --logfile="%root%playtest.log" --gfx-mode=surfacesdl --no-fullscreen --debuglevel=3 --language=en --platform=windows mtropolis:albert1
 exit /b
 :missing
 echo Album Playtest is missing its active player or game files.
@@ -83,6 +83,9 @@ def verify_build(build):
         seen.add(filename)
     if "scummvm.exe" not in seen or "SDL2.dll" not in seen:
         raise SystemExit("Windows build checksum list is incomplete")
+    fonts = {f"ua-mono-{size}{suffix}.bdf" for size in (7, 8, 9, 10, 11, 12, 14, 16) for suffix in ("", "b")}
+    if not (fonts | {"OFL.txt"}) <= seen:
+        raise SystemExit("Missing Album font files or license in build checksums")
     return hashlib.sha256(manifest).hexdigest()[:12]
 
 
@@ -108,6 +111,7 @@ def smoke_test(build, game):
         str(build / "scummvm.exe"),
         f"--config={probe / 'scummvm.ini'}",
         f"--path={game}",
+        f"--extrapath={build}",
         f"--savepath={probe / 'saves'}",
         f"--logfile={logfile}",
         "--gfx-mode=surfacesdl", "--no-fullscreen", "--debuglevel=3",
@@ -125,6 +129,7 @@ def smoke_test(build, game):
                 if "ERROR:" in trace or "Unable to read object indexed attribute 'chemin'" in trace:
                     break
                 if ("Loaded Album page index (1990 paths, 2068 names)" in trace
+                        and "using ua-mono-" in trace
                         and "Loading scene 'liste_nom'" in trace):
                     print(f"Windows startup passed: {logfile}")
                     return

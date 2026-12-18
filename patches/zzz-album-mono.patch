@@ -1,0 +1,47 @@
+diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
+--- a/engines/mtropolis/elements.cpp
++++ b/engines/mtropolis/elements.cpp
+@@ -24,7 +24,9 @@
+ #include "video/avi_decoder.h"
+ 
+ #include "common/file.h"
++#include "common/file.h"
+ #include "common/substream.h"
++#include "graphics/fonts/bdf.h"
+ 
+ #include "graphics/macgui/macfontmanager.h"
+ #include "graphics/fontman.h"
+@@ -2649,9 +2651,24 @@
+ 		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
+ 		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
+ 
++		Common::ScopedPtr<Graphics::BdfFont> mono;
+ 		const Graphics::Font *font = nullptr;
+ 		if (_fontFamilyName.size() > 0) {
+ 			font = FontMan.getFontByName(_fontFamilyName.c_str());
++			// Optional OFL strikes supplied separately from the disc. The original
++			// named font, if registered, still has precedence.
++			if (!font && _fontFamilyName.equalsIgnoreCase("Courier New") &&
++					getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows &&
++					getRuntime()->getProject()->getName() == "album41") {
++				const Common::String strike = Common::String::format("ua-mono-%u%s.bdf", static_cast<uint>(_size), _styleFlags.bold ? "b" : "");
++				Common::File stream;
++				if (stream.open(Common::Path(strike))) {
++					mono.reset(Graphics::BdfFont::loadFont(stream));
++					font = mono.get();
++					if (font)
++						debug(3, "Text label %x using %s", getStaticGUID(), strike.c_str());
++				}
++			}
+ 			if (!font)
+ 				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
+ 		} else if (_macFontID != 0) {
+@@ -2726,7 +2743,7 @@
+ 				size_t lineCommitted = 0;
+ 				bool prevWasWhitespace = true;
+ 				for (size_t i = 0; i <= lineStr.size(); i++) {
+-					bool isWhitespace = (i == lineStr.size() || lineStr[i] < ' ');
++					bool isWhitespace = (i == lineStr.size() || static_cast<byte>(lineStr[i]) <= ' ');
+ 
+ 					if (isWhitespace) {
+ 						if (!prevWasWhitespace) {
