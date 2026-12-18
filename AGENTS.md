@@ -23,3 +23,7 @@ Start with [HANDOFF.md](HANDOFF.md) and the latest gameplay trace. Consult the r
 
 - At the end of a session that changes the Album player, rebuild and refresh the ignored `Album Playtest/` folder when possible. Use the [preview steps](HANDOFF.md#windows-playtest). Activate a build only after the clean-profile Windows smoke test passes. Keep the previous verified build active if the refresh is blocked and report why.
 - Keep all build trees, temporary files, packages and smoke-test output inside this workspace. Reuse the installed compiler in place. The refresh must preserve game data, saves, player settings and screenshots.
+
+## Public updates
+
+Keep the [development diary](notes/dev-diary.md) current at gameplay or investigation checkpoints. Explain a concrete observation, what it changed and what was verified. Link the trace, distinguish assisted tests and keep private files out. Update the README progress table and handoff. The public repository uses a separate history. In the original research checkout, publish only reviewed snapshots descending from the local public branch to origin/main. Never push the private research history.

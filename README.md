@@ -2,6 +2,8 @@
 
 Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album**, English Windows edition. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
 
+**[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to a scorpion distracted by a snail. Contains puzzle spoilers.
+
 ## How far does it play?
 
 **Two of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence. The separate assisted woodlice test does not count. The endgame is unverified.

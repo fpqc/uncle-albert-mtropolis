@@ -1,0 +1,75 @@
+# Getting Uncle Albert back on the page
+
+[Project and build guide](../README.md) · [Current handoff](../HANDOFF.md) · [Technical specification](../Uncle%20Albert%20ScummVM%20Technical%20Specification.md)
+
+These first entries reconstruct the investigation from our saved handoffs, patch history and [working rules](../AGENTS.md). Dates are the dates of the work. The tests use the English Windows edition of *Uncle Albert’s Magical Album*. There are puzzle spoilers below.
+
+## December 17, 2026
+
+### The album that looked ready
+
+The first encouraging screenshot was also a bad test. We could get all the way to the notebook selector with a one-row change to ScummVM's detector. The opening films ran. The player was already in trouble.
+
+In the background, the game had asked for `liste_pages`, an index of the paths and names it would use to find things throughout the book. ScummVM had looked for a saved game. A new player didn't have one. The game cheerfully announced that initialization was finished anyway. When the first script went looking for a page, the list was empty.
+
+That gave us a useful habit. When a page breaks, go back to the first failed request, even if the game has played several perfectly good movies since then. We kept the change that lets the game launch [separate from the change that loads the index](album-windows-boot.md).
+
+### A fresh notebook needs a save
+
+The other game on the workbench was *The Day the World Broke*. Both games use mTropolis, so we had a starting point for [text entry](album-windows-entry.md) and a way to check that shared changes still let another title start. Getting a name into a notebook exposed a second problem. Even the very first visit to the album needs the state shipped on the disc in a file called `SAUVE`.
+
+The [factory restore trace](album-windows-factory-state.md) is where the distinction between a clean player profile and a blank world became important. We could throw away a test profile and still expect the game to know what belonged on each page.
+
+### The whistle and its next-door neighbor
+
+The first page kept failing on a list index. We fixed list insertion. Still broken. We repaired references inside the cloned object. Still broken.
+
+The giveaway was a message addressed to *Previous Element*. ScummVM put a new copy at the end of the list. The game expected to find the template immediately behind it. The wrong neighbor was answering a perfectly reasonable question. Inserting the copy beside its template let the reply travel back through *Next Element*. The script picked entry six of eight.
+
+Then came a better test than a screenshot. Pick up the whistle, carry it into the margin and see whether the tutorial lets you turn the page. It did. [The first spread, Help and Tape](album-depart.md) has the exact message exchange.
+
+### Be honest about the rocket
+
+For the asteroid game we fixed the random seed so we could practice the same sequence. We still had to send the right movements and shots at normal speed. The rocket flew. In the woodlice game we used a research shortcut to see what lay beyond a difficult sequence. That reward lives in a different notebook and stays off the count.
+
+The [timed games log](album-timed-games.md) records which route is which. This matters because a timer can be the part of the engine that is wrong. Speeding up the game clock leaves sound and video on clocks of their own.
+
+## December 18, 2026
+
+### The camera worked. Where was the dragon?
+
+A photograph of the ground was good news for the Bitmap plug-in. It was a poor souvenir of a trip to another planet.
+
+The game waited 50 seconds and asked for a dragon. A compound object contained a reference that needed to hear that request. Even after the message got through, the reference still didn't point back to the sender's parent. Fixing both steps let the dragon take flight. We brought the picture back to Space Base and earned the yellow statuette.
+
+Turning pages with a photo in the margin also exposed a crash when a collision partner disappeared. The [camera and dragon investigation](album-camera.md) includes that failure. Our checkpoint now has to survive a page turn and a restart.
+
+### The invisible prize
+
+We could drag the reward by grabbing apparently empty paper. That told us where to look. The parent existed. Its animated child and shadow were hidden. Restoring their visibility produced a white square almost twice as wide as the figure.
+
+The artwork occupied a smaller rectangle inside a canvas with room to rotate. Once we could draw that rectangle, the clock hands gave us a more demanding test. A hand turns around a pin near one end. The clock opened the cabinet at 10:10 and gave us the drill.
+
+Another bug was hiding in the saved coordinates. The game's Windows scripts exchanged x and y on load. We compensated for the three affected lists and left the save files alone. A good test is to put the prize somewhere far from the diagonal. A point like (200,200) can survive a thoroughly broken coordinate swap.
+
+### What else can a snail do?
+
+In the Cellar the snail uncovered a trail one patch at a time. Seven patches cleared, then it stopped. A short drag got the eighth. The game opened the Cave after 21 drill hits. On another run we could drill the same outline from memory.
+
+The Cave needed fire. The torch was in an Egyptian tomb. To get there we had to reassemble a papyrus while a scorpion guarded one piece. A missing movement update in ScummVM explained why the first four pieces wouldn't move. The fifth was working exactly as the game intended. We went back for the snail. The scorpion followed it, the last piece came free and the tomb opened.
+
+### Two photographs of darkness
+
+One fuse stole the mouse from another because its empty rotation canvas covered the starter. We reused the drawing transform to decide which cable the pointer was over. A private replay watched the game announce each lit cable and moved the pointer in response. All nine lit at normal speed. We'd still like human feedback on how readable that sequence is.
+
+Underground, we found a mouse by looking for two bright eyes. Twice we moved the viewfinder onto the mouse, then clicked the darkness it had left behind. Clicking directly caught it. The game even labeled the print *mouse*. We carried it back to the Cellar and earned a second statuette, this one with white eyes.
+
+We moved it across the spread, saved and closed the player. Both figures and the print were still in place when we reopened the notebook. [Cellar to the second reward](album-cellar.md) gives the steps and the caveats.
+
+### The wrong insect
+
+The ant made it all the way from the Cellar to Four Stones. It walked straight over a stone. Nothing happened. The name of the collision message was a clue in French, `es_tu_cocci`. Are you a ladybug?
+
+On the Frog page we first picked up a blue ball by mistake. A flying ladybug was hard to catch. Once one landed we could drag it into the margin and take it to Four Stones. This time the stone got an answer. The ladybug wandered around the page and the stones rolled away, revealing dials.
+
+Dragging a dial still gave the wrong answer. The game checked the angle on release, but ScummVM had an empty implementation of ThereWare Tracker. The next test was whether the pointer could turn a dial and convince the script it was facing north.
