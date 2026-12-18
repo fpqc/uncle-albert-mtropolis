@@ -73,3 +73,11 @@ The ant made it all the way from the Cellar to Four Stones. It walked straight o
 On the Frog page we first picked up a blue ball by mistake. A flying ladybug was hard to catch. Once one landed we could drag it into the margin and take it to Four Stones. This time the stone got an answer. The ladybug wandered around the page and the stones rolled away, revealing dials.
 
 Dragging a dial still gave the wrong answer. The game checked the angle on release, but ScummVM had an empty implementation of ThereWare Tracker. The next test was whether the pointer could turn a dial and convince the script it was facing north.
+
+### Which way is north?
+
+Our first attempt at [turning the dials](album-laboratory.md) failed before we had a chance to get the trigonometry wrong. Tracker needs the ID of the thing it should turn. The two numbers in a plug-in label come off the disc in the opposite order to an ordinary label. We were looking for a dial called 6.
+
+Once Tracker found the right Rotator, we had a better test than squinting at the artwork. Each time you let go, the page takes attendance. Every dial in the right position sends a little message back, `je_suis_place` ("I'm in place"). We could count the replies in the log.
+
+Three replies in one run. The top left dial worked in a separate run. Getting all four together still depends on where the ladybug wanders and which controls the stones decide to sit on. One of them even covered Quit.
