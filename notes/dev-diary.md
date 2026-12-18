@@ -119,3 +119,13 @@ Then everything stopped moving. The last line in the log mentioned a conveyor tu
 Delegating unfamiliar attributes to the base class got the belts moving. Now the log could tell us what the Factory had actually asked for. It wanted to write to a coordinate with no name. The missing name was right there in the published project, between `debug` and `y`. The next experiment is to see what the original player does with that blank.
 
 We could finally turn three junctions and watch the parcels change course. A couple of minutes in, ScummVM stopped again. This time it caught an invalid rectangle. We saved the approach to the Factory so we can replay the same turns and catch the code that drew up those coordinates. Four statuettes are safe in a separate notebook.
+
+### The twenty-first parcel
+
+The last message before the crash said a parcel had touched the belt. We replayed the Factory twice, once turning three junctions and once keeping our hands off the switches. Both runs failed on exactly the same parcel.
+
+The clue was a little red gauge above the left door. It starts with twenty parcels to go and shrinks by four pixels each time. On parcel twenty-one, the script asks for a bar **minus four pixels tall**. It then resets the counter. By the time ScummVM drew the frame, the bottom of the image was four pixels above its top.
+
+We let an empty gauge occupy zero pixels and left the rectangle check in place. [Here’s the counter script and the two replays](album-laboratory.md#parcel-21-and-the-gauge).
+
+The untouched run reached 33 parcels and the switch trial reached 26. We routed parcels all the way to the last junction on the right. They disappeared there without a confirmed delivery. Four statuettes are still safely in the notebook.
