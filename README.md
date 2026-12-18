@@ -6,7 +6,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 ## How far does it play?
 
-**Two of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence. The separate assisted woodlice test does not count. The endgame is unverified.
+**Three of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. A photograph of Speedy earned the third at the Stadium. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence. The separate assisted woodlice test does not count. The endgame is unverified.
 
 | What works or remains open | Investigation |
 | --- | --- |
@@ -15,7 +15,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Asteroids, rocket, planet, flute and woodlice tests | [Timed games](notes/album-timed-games.md) |
 | Hoologic Bitmap capture, photo delivery and collision cleanup | [Dragon route](notes/album-camera.md) · [Plug-in research](notes/windows-kit-probe.md) |
 | Restored positions, rotated sprites, snail trail, drill, Desert papyrus, torch, fuses and mouse delivery | [Cellar through underground](notes/album-cellar.md) |
-| Four Stones and the laboratory entrance | [Ladybug and dial trace](notes/album-laboratory.md) and [latest handoff](HANDOFF.md) |
+| Four Stones, the laboratory, Speedy and the Pond | [Laboratory and Stadium trace](notes/album-laboratory.md) and [latest handoff](HANDOFF.md) |
 | Voyage and Island reached the attic using private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
 
 See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.

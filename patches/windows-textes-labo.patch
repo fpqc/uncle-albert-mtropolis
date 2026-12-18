@@ -1,0 +1,65 @@
+diff --git a/engines/mtropolis/runtime.h b/engines/mtropolis/runtime.h
+--- a/engines/mtropolis/runtime.h
++++ b/engines/mtropolis/runtime.h
+@@ -2488,6 +2488,7 @@
+ 
+ 	bool loadAlbumPageLists(Modifier &target);
+ 	bool loadAlbumFactoryState(Modifier &target);
++	bool loadAlbumLabText(Modifier &target);
+ 	const ProjectPresentationSettings &getPresentationSettings() const;
+ 
+ 	bool isProject() const override;
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -7947,6 +7947,35 @@
+ 	return true;
+ }
+ 
++bool Project::loadAlbumLabText(Modifier &target) {
++	if (!target.isVariable() || !static_cast<VariableModifier &>(target).isListVariable() || target.getName() != "l_texte")
++		return false;
++	Standard::ListVariableModifier &variable = static_cast<Standard::ListVariableModifier &>(target);
++	if (variable.getPreferredContentType() != DynamicValueTypes::kString)
++		return false;
++
++	Common::ScopedPtr<Common::SeekableReadStream> file(_rootArchive->createReadStreamForMember(_projectRootDir.appendComponent("TEXTES_LABO.DAT")));
++	if (!file)
++		return false;
++
++	// The exported list has its own GUID, distinct from the scene's l_texte.
++	Data::DataReader reader(0, *file, Data::kDataFormatWindows, _runtimeVersion, false);
++	uint32 prefix;
++	Data::PlugInModifier header;
++	Common::SharedPtr<DynamicList> lines(new DynamicList());
++	if (!reader.readU32(prefix) || prefix != 0 || !readAlbumNativePlugin(reader, header)
++			|| !readAlbumNativeList(reader, file->size(), header, DynamicValueTypes::kString, *lines)
++			|| reader.tell() != file->size())
++		return false;
++
++	DynamicValue value;
++	value.setList(lines);
++	if (!variable.varSetValue(nullptr, value))
++		return false;
++	debug(1, "Loaded Album laboratory text (%u strings)", static_cast<uint>(lines->getSize()));
++	return true;
++}
++
+ bool Project::loadAlbumFactoryState(Modifier &target) {
+ 	if (!target.isCompoundVariable())
+ 		return false;
+diff --git a/engines/mtropolis/modifiers.cpp b/engines/mtropolis/modifiers.cpp
+--- a/engines/mtropolis/modifiers.cpp
++++ b/engines/mtropolis/modifiers.cpp
+@@ -469,6 +469,11 @@
+ 			succeeded = runtime->getProject()->loadAlbumPageLists(*static_cast<Modifier *>(obj));
+ 			if (!succeeded)
+ 				warning("Could not load Album page index 'liste_pages'");
++		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "textes_labo.dat"
++				&& runtime->getProject()->getPlatform() == kProjectPlatformWindows && runtime->getProject()->getName() == "album41") {
++			succeeded = runtime->getProject()->loadAlbumLabText(*static_cast<Modifier *>(obj));
++			if (!succeeded)
++				warning("Could not load Album laboratory text 'textes_labo.dat'");
+ 		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "sauve"
+ 				&& runtime->getProject()->getPlatform() == kProjectPlatformWindows && runtime->getProject()->getName() == "album41"
+ 				&& obj->getStaticGUID() == 0x19fbbe && !runtime->getLoadProvider()->namedSaveExists(_fileName)) {

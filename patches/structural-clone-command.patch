@@ -1,12 +1,15 @@
 diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
 --- a/engines/mtropolis/runtime.cpp
 +++ b/engines/mtropolis/runtime.cpp
-@@ -3879,6 +3879,9 @@
+@@ -3879,6 +3879,12 @@
  			CORO_AWAIT_MINISCRIPT(locals->writeProxy.pod.ifc->write(locals->miniscriptThread.get(), params->msg->getValue(), locals->writeProxy.pod.objectRef, locals->writeProxy.pod.ptrOrOffset));
  
  			CORO_RETURN;
 +		CORO_ELSE_IF(params->msg->getEvent().eventType == EventIDs::kClone)
 +			params->runtime->queueCloneObject(params->self->getSelfReference());
++			CORO_RETURN;
++		CORO_ELSE_IF(params->msg->getEvent().eventType == EventIDs::kKill)
++			params->runtime->queueKillObject(params->self->getSelfReference());
 +			CORO_RETURN;
  		CORO_ELSE_IF(params->msg->getEvent().eventType == EventIDs::kAttribGet)
  			locals->attribID = params->msg->getEvent().eventInfo;

@@ -80,4 +80,28 @@ Our first attempt at [turning the dials](album-laboratory.md) failed before we h
 
 Once Tracker found the right Rotator, we had a better test than squinting at the artwork. Each time you let go, the page takes attendance. Every dial in the right position sends a little message back, `je_suis_place` ("I'm in place"). We could count the replies in the log.
 
-Three replies in one run. The top left dial worked in a separate run. Getting all four together still depends on where the ladybug wanders and which controls the stones decide to sit on. One of them even covered Quit.
+We got three replies. Then we had to wait for the ladybug.
+
+### Four replies and a silent machine
+
+The last stone moved just far enough to leave a crescent of metal showing. We grabbed the edge, pulled north, and got four replies in the same second. The book turned the page on its own. [Inside the laboratory](album-laboratory.md#all-four-together) there was a little television, a bank of test tubes and a machine waiting for a specimen.
+
+The log said it couldn't open a save. Why would a brand new laboratory expect us to have saved anything? The filename gave it away. The disc already had the file. It contained 400 strings in the same format we had worked out to get the notebook open in the first place.
+
+Two entries were about snails. One made a trail. The other had been trained to race. Then we checked the name the Stadium photo frame wanted. Speedy.
+
+### The snail with too many legs
+
+A drop from the pipette turned the snail into a spider-snail. Another drop turned it back. Except the snail still had legs.
+
+The machine was talking to two animals on exactly the same spot. When the transformation finished, the script had asked the engine to remove the original. ScummVM understood that command as a script property but ignored it as a message. Wiring the message to the existing removal queue took three lines. We ran the experiment twice more, and the snail got its old body back.
+
+### A race we never ran
+
+We went looking for a way to make Speedy in the lab. Then we looked in the factory notebook. The game already had a place for him on page 31.
+
+There he was under the watering can. Our camera described him simply as a snail. The Stadium knew the difference. We dragged his picture into the frame, the book flipped open, and out came [statuette number three](album-laboratory.md#third-statuette). The racetrack is still waiting for its first proper test.
+
+### The glass and the frog
+
+The first drill strike hit a passing butterfly. The next one cracked the porthole. Behind it lay a pond full of floating debris. We opened a ball of paper on page six, watched a frog jump off the drawing, and carried it back to the pond. Dropping it on the red button put it straight back on the bank. Time to learn to jump.

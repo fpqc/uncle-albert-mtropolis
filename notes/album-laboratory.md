@@ -37,7 +37,42 @@ A notebook saved with the blue ball in the right margin stalled at Please wait, 
 
 The clean-profile Windows test passed for f18eeedace0c. World Broke reached HMI, WNET, share, Shared Scene and intro using the sibling detector. Full regression and original runtime comparisons remain open.
 
+## All four together
 
-## Gameplay checkpoint
+Replayed the private Four Stones ladybug notebook with normal-speed mouse automation and seed 1998. The right pair was already exposed on this save. Bottom right first, then top right using the table above. The ladybug answered boule3 31 seconds after page entry. Grabbed the exposed top left at (154,128) and released at (178,113). Three replies. Dragging a flying insect or placing it directly on a stone was unreliable. Tried repositioning the ladybug near (229,230) and let it roam. About seven minutes after entry, Collision Messenger 19fba8 asked the question and 1a26ac answered boule2 19f5b2. The lower left was now accessible at (156,318). Released at (180,309).
 
-Normal-speed mouse probes produced three replies on one page and accepted the upper left separately. All four individual drags have worked. A single four-reply poll and entry into the laboratory remain unverified. The probe predates the final restriction to enabled behaviors. Repeat in the packaged build.
+In the same second, 19eab8 received (900,381), a1753 posted **four** (900,383) replies to 19f0d3, and 03-B-laboratoire 19fd87 loaded automatically. No puzzle bypass. The private probe used the earlier Tracker implementation described above. Wait for the introductory film to close before quitting. Both confirmations then worked and updated all three notebook files. Keep the existing four prints with them.
+
+## The missing laboratory text
+
+On scene entry Save And Restore Modifier 54320 consumed (101,0) and tried the save manager's albert1.textes_labo.dat. The published project supplies a read-only file instead. MPX 0x8dc8468 names the string list l_texte (ccf90). At 0x8dc850d the filename follows the startup segment folder token. TEXTES_LABO.DAT is 23,892 bytes, SHA-256 `5aee2576f9d3a3f4ab219ac72cd176fc73a03f5714a6ce39a9ec0c967707d925`. A zero word of four bytes precedes a revision 1001 ListMod record. Its GUID d8c4c8 differs from the destination's. Starting at byte 76 there are 400 tagged strings (102, two little-endian lengths, terminated bytes), ending exactly at EOF. Entries 8-10 and 14-16 distinguish an ordinary snail from a racing snail.
+
+[Lab loader](../patches/windows-textes-labo.patch) handles this one startup resource in Windows album41. It reuses readAlbumNativePlugin and readAlbumNativeList, checks the target and EOF, then assigns the completed list. No copied files in saves, no changes to general save lookup.
+
+A new process opened directly in the laboratory with all 400 strings loaded. From p15 Desert (332,42) drag the shell at (300,197) to (34,143), return to p12 (259,42) and drag the card at (50,150) to slide 1a265f at (320,337). The analysis script 1a25d6 consumed (900,144). A blue scan appeared. Clicking d55aa down at (363,256) displayed the snail heading and its 20 gram weight. Tested on the English Windows disc only.
+
+## Two animals on one slide
+
+Drag the left pipette 5979d at (117,132) to (320,325). If Messenger 5f35e posted (900,863) and 2704b at MPX 0x8dc2487 posted (900,827) to metamorph_mt 78455. Wait about 15 seconds. Ordinary snail 1a61fc becomes spider-snail 114891. Repeat to reverse. Before the fix 7dbf7 sent Kill (228) to the original and the engine logged an ignored command. Collision Messenger 2c0a2 then sent (900,122) to **both** animals on the next drag. The snail had spider legs after changing back.
+
+[Structural command dispatch](../patches/structural-clone-command.patch) now calls Runtime::queueKillObject next to the Clone case. Runtime::executeKillObject already generates Hide, Kill notification and Parent Disabled before teardown. Replayed both transformations. Each original received the notification and only the replacement remained on the tray. Hovering the pipette can still trigger 53178 at MPX 0x8dc684b reading a missing type. This needs a separate trace. World Broke with its private detector reached HMI, WNET, share, d, Shared Scene and intro. Startup only.
+
+## Third statuette
+
+The lab's MPX script compares escargot at 0x8dc39cf and speedy at 0x8dc3b48. They are separate animals. The lab can turn a normal snail into a spider-snail. The factory notebook already includes the racing snail.
+
+* In SAUVE, object paths in the ListMod at 0xd3 have Speedy at zero-based index 21 (name at 0x5ff). The corresponding integer in the list at 0x1608 is 31. The point list at 0xd82 contains the words 223 and 105. The MPL object name is at 0x2e9a3c and its photo path at 0x2ef581.
+* Select p31 (495,442). Wait for Tape to close. In 11-A-hublot 1a1b3a use the camera (232,459), then click the reddish shell, here (142,246). Check the hit reached 25ffb speedy. cd28e delivered (900,76) with object 1f50f. The caption just says snail. Move the new print from (311,209) to (35,114).
+* Select Stadium p25 (342,441), 08-A-stade 1a3e32. Move the print over the right frame. The first drag stopped short. A second drag (315,156) to (449,226) worked. MPX nom_photo at 0xe8dc09c contains speedy. 3b0d5 sent (900,148) to 1a1fb2 and 19e4a1 sent (900,159) to 1a1c7b. The game opened totem 527c1, then returned to Stadium after about 46 seconds. No race was needed. Dragged the third reward (322,234) to (224,352) and saved. Keep the three notebook files and five BMPs together.
+
+A new process reopened Stadium with Speedy's photo in the right frame and the third totem at the lower left. The private Three statuettes checkpoint is from this run. No forced wins or merged saves.
+
+## Pond route
+
+On p31 the If Messenger references marteau_curs (MPX 0x1028e9c7). Click the Workshop drill (98,456) then hit casse_mt be9c0 (414,235). A butterfly intercepted our first attempt. Click the broken glass (432,240) to enter 11-B-mare 19ea29, MPX 0x105a3d6a. The drill is no longer selected.
+
+Visit p06 (104,42), click the paper at (363,107), papier_grenouille 1a4e19. The name near MPX 0x4142e75 and reference at 0x41447df led to this. Wait for the drawing to jump out. Drag the green frog 722dd to the margin (31,166), select p32 (518,437) and drag the square (27,157) onto the pond. Dropping it on the button still put it at the start. It appears very large and the miniature is offset. Test scaling separately.
+
+Click near (320,427) on the frog. Script 18a37 sends (900,313) and (900,314) with angle 90. On landing 7388b asks (900,754), and 12fa64 can answer (900,755) from a raft. Click the frog again to jump. Drifting off the edge resulted in (900,757) and (900,758), then a reset. Saved via both prompts for the private Pond frog test.
+
+The clean Windows preview a67022462863 passed startup.
