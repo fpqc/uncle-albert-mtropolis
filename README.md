@@ -4,6 +4,8 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 **[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to the two scorpions guarding the treasure. Contains puzzle spoilers.
 
+> **Validation in progress.** The English Windows story is complete on an assisted route. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
+
 ## How far does it play?
 
 **Treasure found.** We earned and placed all seven statuettes on one notebook, watched both ending sequences and reopened the book on the gold after restarting. The dragon photograph earned yellow. The mouse photograph earned white. A photograph of Speedy earned the third at the Stadium. The frog drained the Pond for the blue statuette. Twelve correct Factory deliveries earned the fifth. The fly escaped through the web for green, the sixth. Protecting the woodlice exposed red, the seventh. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence, Pond crossing, Factory sorting, Spiderweb and stone defense. The last test used live stone positions to aim clicks. The earlier trial with edited puzzle values is excluded. This is an assisted completion of the English Windows story. Manual timing, optional activities, visual fidelity and other editions still need testing.

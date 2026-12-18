@@ -43,3 +43,9 @@ python tools/refresh-windows-preview.py .private/album-win64-staging-NEXT
 ```
 
 Add `--media .private/album-boot/game` only when the playtest lacks a game directory. The refresh verifies the package and media, tests native startup through name selection with a disposable profile, and switches the marker only after the test passes. It keeps the existing saves, settings, screenshots and previous player versions. Local build/probe output and the playtest are ignored.
+
+## Validation and sequels
+
+The [3x World Broke test](notes/dev-diary.md#the-3x-replay) on the separate restoration passed check_full.py with two retries. The private first driver exited on divergence, the player stayed running and closed normally after the resumed inputs. For a repeat inspect .private/depart/full3, drivew.py, resume.py and assisted.py. Make the resume index a lookup by reference serial before reuse. The Album-only compatibility probe stopped in GlobalAssets. No speed or sibling test changes ship.
+
+For the sequels review [launch evidence](notes/sequel-launch.md) and compare the factory data and starting inventory on the current stack, with separate private detectors.
