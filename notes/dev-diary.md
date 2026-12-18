@@ -295,3 +295,13 @@ Three times the engine speed bought us precisely nothing during the first briefi
 The [fresh World Broke replay](quirks.md#synchronized-3x-replay-on-original-media) ran from New Game to shutdown in 29 minutes 18 seconds. We waited longer at the elevator and the input shield. All 1,024 actions landed in order on the first attempt. The last scene closed the player on its own. Three warnings about postponing redraws remain in the briefing.
 
 That whole adventure never visits the particular Manny conversation that can break the kit. We tested it separately at normal speed and watched the kit reopen after MN15. Both tests used the original five files. The tiny change to the game script from the old experiment is unnecessary.
+
+### The tenth trip to the lily
+
+The hungry plants won the first two attempts after five and six deliveries. Waiting a short distance from the lily when a plant covered the flower made the difference. On the tenth return the lily disappeared and the parchment surfaced. The mouse driver used logged positions at normal speed with collisions enabled. Our earlier Nile bypass is still part of this notebook's history.
+
+On a cold start, [the assembly page](voyage.md#normal-speed-dragonfly-win) showed Istanbul, Cairo and Borneo in slots 01, 03 and 06. Half the parchment is in place.
+
+### Remembering a sandbank
+
+The Bangkok key opened Manila's lock. The motorboat met the shore, and a script stopped while asking which patch of sand it had hit. The authoring manual describes a read-only integer called objectID. ScummVM already gives each live element its own identity, even when several were cloned from one template. We exposed it to the script. Two trips into the sand and back out produced [the expected block and release messages](voyage.md#manila-motorboat). The full World Broke replay above predates this addition.

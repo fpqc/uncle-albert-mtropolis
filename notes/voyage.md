@@ -97,6 +97,24 @@ On a cold load the Borneo label survived. The first drag from the Bangkok margin
 
 The 3x pilot used logged positions for pointer movement only. It registered 22 addPollen messages across attempts, at most three between resets. MPL 1708ce (0x6e5556) sends 983 at 0x6e5a3b or looseGame (986) at 0x6e5c7d. The latter arms 103855 for 2000 ms. Its InitGame (990) leads through 54805 and 4f33a back to cel 1. MPX 543fd (0x660ac7d) increments cel on 992. The winning branch of 52ac9 sends 991 at 0x660a926. It never fired. Check consecutive deliveries with plant avoidance before assuming an engine defect.
 
+### Normal-speed dragonfly win
+
+English Windows Voyage. The first assisted mouse driver avoided the six plant rectangles but lost after five and six deliveries. The second approach completed the game without changing collision handling. The notebook came through the earlier assisted Nile route.
+
+Use flower pollen 4f261 or 52af9 while visible. Aim about seven pixels to the lily side. Expand the six sensor boxes (51b82, 54302, 55911, 52660, 54f10 and 50eb9) by roughly half the dragonfly size. Estimate velocity from two positions. If a box is likely to cover the target in the next three observations, wait near the lily. Otherwise steer toward the flower, checking candidate paths for clearance. When carried pollen 175f8a becomes visible, aim back at (328,270). The private helper used logged positions, choosing only mouse movements. No event injection or save edits. A human test is still needed.
+
+On the winning attempt 1708ce sent PutPollen ten times without a reset. Nine addPollen events advanced the lily. At 16:43:33 the tenth drop caused 52ac9 to send wingame (900,991) to 1a363d. At 16:43:36 14024 appeared. Drag from (366,263) to (606,314). Two looseGame messages followed during and after the drag. They did not revoke the parchment. Save through the window icon, confirm save and decline exit. After the earlier Shiva unlock, p14 (305,43) opens a297b directly. Drag the margin card (599,323) to (326,200). 9580c sent inc_placed (900,1566) with 120ce and 61bcc piece06 appeared. A clean process with only the seven AC save files confirmed the same visible slots 01, 03 and 06. Slots 02, 04 and 05 stayed empty.
+
+### Manila motorboat
+
+The [GameBoomers route](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) suggests bringing the Bangkok key for the Manila padlock. On p15 take 433e4 (434,344) to (598,230). Click p17 (385,43) for 1a546d. Dropping the small key directly on the bottom of the lock returned it to the margin. Expand it first at (542,350). Then drag its center (559,366) onto (541,406). 7e126 sent Play with label 3/997 to 7c657. Save before pressing the exposed red button (544,369). Wait for the map to finish descending.
+
+VOYAGE2.MPX, MiniScript 7d068 bloque_sable at 0x6a71a64, attribute name 0x6a725de. Holding (318,320) on the map then releasing met sand 7eece. 79082 sent WhoAreYou (1053), 7e821 answered IAm (980) to 7b052, then 7d068 scheduled delaiSable (1158). It failed twice reading objectID. At 0x6a71ecf through 0x6a71eed the script saves the sender parent's ID into 7df36. It compares a later parent ID to that variable at 0x6a7241b through 0x6a7246f, with a branch that can send 1160 to map.
+
+The v1.1 Reference Guide 15.288 specifies a unique read-only integer for each element. In [the same x86 player](quirks.md#element-order), string RVA 9f7b4 leads through 55f5c to the field at +0xc at 56024 and integer helper 575f0. The [read-only implementation](../patches/zzzzzz-element-objectid.patch) reuses RuntimeObject::getRuntimeGUID for elements. ObjectCloner already allocates fresh identities. Numerical correspondence with the original and behavior across reloads are unverified. Compare a template and two clones in a minimal original project before relying on persistent values.
+
+**Repeat after the element change.** The isolated Manila notebook opened with the red button exposed. Press it, wait for the map to descend, then hold (318,320) for about 1.3 seconds and release. At 16:56:32 the script sent 1158 then bloqueSable (1159) with value 4 to 80663 map. Holding (222,213) for two seconds freed the boat. At 16:56:51 the same script sent DebloqueSable (1160). The map center moved from (629,653) to (629,673). Another approach at (318,320) and withdrawal at (211,201) gave 1159 then 1160 again. No 7d068 errors. Startup ba33b remains. This checks shore collisions only. Navigation, refueling and landing still need testing.
+
 ## Save and return
 
 At Marseilles use the bottom right window (618,449) then Yes (285,299) for save and again for exit. In the AC test the game wrote albert2.users.dat, albert2.sauve1, albert2.photos1.dat and two albert2.bitmap-photo1-photoN.bmp files. With only these copied to a fresh profile, choose the saved name (tested down, up, OK). Expect the attic movie before the page reopens.
