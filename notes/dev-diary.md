@@ -247,3 +247,31 @@ The first reload put the globe at the bottom of the screen. The sequel had inher
 In [Paris](voyage.md#istanbul-paris-and-the-archives) the lock barely seemed to move. Each correct dial asked the frog to croak. I used those messages to guide the clicks and the cabinet opened. One trip through the Archives later, all four gears clicked into place in Istanbul. The next question is how the game decides which of the three concentric rings the mouse is touching.
 
 A fresh player reopened the saved Istanbul page and sent the activation message to all three rings. Even after that, drags on three different bands all landed on the outer ring. That gives us a short reproduction for the next investigation.
+
+### Why all three rings click the outer one
+
+I tried to make the mouse pass through the gaps in the [Istanbul rings](voyage.md#istanbul-rings-and-frog). That broke the puzzle. The outer disc is supposed to catch every click. Its script measures how far you are from the center and chooses a ring. I threw out the hit-test change. The best clue was a click that moved the angle by thirteen degrees without moving a single painted tile.
+
+Album already knew how to rotate a sprite inside a larger square. Voyage used a different transparency setting, so the player stretched each drawing over the entire square instead. With the correct color key and transform the three rings fit together. Seven clicks from the test save earned three score messages. Then the cover stuck. Its script moves the pivot up 85 pixels, something the plug-in knew how to store but the script couldn't write.
+
+When the cover stopped, I dragged the frog onto the middle of the pattern. It jumped off and left the first parchment. The frog also had a faulty restart script that tried to get coordinates from a message sender. The repeat found the named point and finished the restart. These were scripted mouse tests at triple speed, guided by the project data.
+
+### A postcard from Cairo
+
+The [Sphinx](voyage.md#from-the-archives-to-the-nile) in the Archives made a useful control for the camera. I could read its name on the developed photo and Cairo accepted it. Saving with the picture on the book worked too. Saving with the very same subject in the margin left me staring at an empty space after reload. For now the checkpoint leaves the print on the book.
+
+### Thirty-three shipwrecks
+
+The [Nile](voyage.md#river-test-boundary) has a 140-second clock. An automated helmsman watched obstacle positions and steered with mouse movement. In one run it reached the big island twice in 33 losses. There's a narrow channel on the left, and a crocodile was waiting on the other side.
+
+I wanted to see what came next. Suppressing the explosion in a private player made the boat look fine while the game still counted a loss. The same collision script sends three messages. The last one stops the clock. With the outgoing messages from the two collision scripts suppressed, the game's own timer finally sent the win. All progress beyond this point includes that assist. The Windows playtest keeps the collisions and needs a human pilot.
+
+The ladybug wouldn't cooperate in [Zanzibar](voyage.md#zanzibar-and-the-second-parchment), so I went back to Marseilles for the big blue stone. It smashed the bottle. Cairo accepted the papyrus after I unrolled it and shifted it left. That earned a second parchment. I restarted without the bypass and found both pieces tucked into the left margin.
+
+### The mirrors get a second use out of Istanbul
+
+The [temple](voyage.md#dakar-to-bombay) offered six statue parts and three mirrors. The obvious place to grab the elephant head kept turning the mirror below it. The ear was hidden under a flower. Moving the flower and grabbing the head higher up finally let me finish the statue. This time I could see the mirrors turning. The same drawing fix that made the rings move worked here too.
+
+I used the project's target positions and angle messages to guide the mouse. Shiva appeared and the labeled print opened the assembly page. The second piece kept refusing the second slot. It belonged in the third. Two of six numbered slots are now filled. A picture taken directly from the world map then opened [Borneo](voyage.md#bangkok-and-borneo), where the dragonfly has to ferry pollen past hungry plants.
+
+The dragonfly made 22 deliveries across attempts. The best streak was three. Each capture resets the lily pad to its first frame, so the cumulative total buys us nothing. The next pilot needs to watch the plants as well as the flowers. I also checked that the saved map picture opens the rain forest again after restarting. If the picture lands above the Bangkok frame, grab the center again.

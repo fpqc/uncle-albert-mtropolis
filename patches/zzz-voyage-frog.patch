@@ -1,0 +1,18 @@
+diff --git a/engines/mtropolis/miniscript.cpp b/engines/mtropolis/miniscript.cpp
+--- a/engines/mtropolis/miniscript.cpp
++++ b/engines/mtropolis/miniscript.cpp
+@@ -117,6 +117,14 @@
+ 		// Fabulous Voyage, scroll animation and page inventory restoration.
+ 		repairLocal(0xed38, "ordre_layer", 0x1118c, "size_originale_anim");
+ 		repairLocal(0xaf2ef, "boucle_scene", 0xaebfb, "indice_page");
++		// The frog's restart script points to an unnamed Messenger.
++		if (it->guid == 0x1fd86 && it->name == "pos_min_depart") {
++			Common::SharedPtr<RuntimeObject> bound = it->resolution.lock();
++			Common::SharedPtr<RuntimeObject> point = scope->resolve(0x1ad6e).lock();
++			if (bound && bound->isModifier() && static_cast<Modifier *>(bound.get())->getName() == "Messenger" &&
++					point && point == scope->resolve("pos_min_depart", true).lock())
++				it->resolution = point;
++		}
+ 	}
+ 
+ 	for (Common::Array<GlobalRef>::iterator it = _globalRefs.begin(), itEnd = _globalRefs.end(); it != itEnd; ++it)

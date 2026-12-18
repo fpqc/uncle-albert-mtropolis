@@ -6,7 +6,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 > **Validation in progress.** The English Windows Album story is complete on an assisted route. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
 
-**Voyage has reached the Istanbul rings.** The bell, lever, map and camera respond. An assisted route cleared Harbor, opened the Paris cabinet and fitted all four gears. Wait for the narration before trying the controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
+**Voyage has reached Borneo.** An assisted route cleared Harbor, opened the Paris cabinet, aligned the Istanbul rings and earned the frog's parchment. Cairo accepted a Sphinx photograph after a cold load. A private Nile collision bypass allowed testing through Zanzibar, the temple and two of six parchment slots. The public build keeps the river challenge intact. Save with the loose print on the page, as a margin save lost the picture. Wait for the narration before trying the controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
 
 ## How far does it play?
 
@@ -23,7 +23,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Flute, stone defense and the seventh reward | [Woodlice](notes/album-timed-games.md#return-to-the-flute-with-six-statuettes) · [Saved colors](notes/album-timed-games.md#seventh-statuette) · [Pyramid clues](notes/album-cellar.md#pyramid-lead-after-spiderweb) |
 | Garden, combination lock, Flowers and Spiderweb | [Woodlouse behavior](notes/album-laboratory.md#garden-door-and-the-woodlouse) · [Door hit testing](notes/album-laboratory.md#door-trial) · [Brimstone butterfly](notes/album-laboratory.md#flowers-to-spiderweb) · [Fly timer](notes/album-laboratory.md#the-fly-and-two-timers) · [Winning path](notes/album-laboratory.md#sixth-statuette) |
 | Scorpion pit, mummy and scorpion prints, Treasure Island, Grotto and ending saves | [Two photos](notes/album-cellar.md#two-falls-and-two-photos) / [Telescope](notes/album-cellar.md#looking-through-the-telescope) / [Seven placements and ending](notes/album-cellar.md#seven-deliveries-and-the-treasure) |
-| Voyage cleared Harbor with assisted input. The Istanbul rings and seagull recognition need testing. | [Voyage tests](notes/voyage.md) |
+| Voyage passed the [rings and frog](notes/voyage.md#istanbul-rings-and-frog) with assisted input. [Two parchments placed](notes/voyage.md#dakar-to-bombay) after a private Nile bypass. Test steering at normal speed. | [Voyage tests](notes/voyage.md) |
 | Island opened its first spread with a private detector. | [Sequel launch tests](notes/sequel-launch.md) |
 
 See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.
