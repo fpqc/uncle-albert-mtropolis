@@ -219,3 +219,11 @@ The notebook instructions then split the word "start" between the s and the t. T
 Voyage hides its page index in plain sight. The ISO calls it LISTE_PA.GES. Island has a different surprise, 49 paths and 50 names. The [factory files](sequel-launch.md#merged-engine-and-factory-data) have one extra list compared with Album. Our reader was already checking each child against the project, so extending the startup file selection was enough to load all 21 variables in both sequels.
 
 Voyage opened on the lizard and bell. Island opened on the map and porthole. We have mouse hits on both spreads, with more to learn about which objects should receive them. Those are our first gameplay checkpoints for the sequels.
+
+### The merged replay reaches the ending
+
+The first merged attempt clicked the outer elevator door as it was going away. The red door appeared just after the click. We restarted with six more seconds on the game clock. At recorded action 57 the next elevator did the same thing. This time we stayed in the running game and clicked (260,221) again after the red door appeared. The dialogue readiness check worked at Manny's shop. We also allowed an extra 14 seconds of game time at action 841 for the input shield.
+
+The game opened at 11:48:01 and closed itself at 12:18:30. **30 minutes 29 seconds** at approximately 3x, including the pause to investigate. The public World Broke check_full.py passed all checkpoints through the waterfall, ending and normal shutdown. A separate comparison matched all 1,024 recorded actions in order, plus just that one elevator retry. The first driver stopped before action 58, the continuation finished, and the player exited with status 0.
+
+This was the first merged development build with private speed instrumentation and original disc data. It predated the copy-ink repair. The final release executable passed the separate normal-speed saved-game and pixel checks on the corrected data. We still need an uninterrupted replay of the exact release. On the Album side, the final instrumented wrap test replayed the last placement at 12:11:36 and returned to the Grotto at 12:13:16. The clean preview passed startup and font selection. The route proves both stories can reach their goals with assistance. We have no engine-wide coverage percentage.
