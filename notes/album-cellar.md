@@ -53,3 +53,17 @@ Applied the detector separately then sorted engine patches using git apply --whi
 On a fresh process the Two statuettes checkpoint restored both totems at their prior positions, the mouse print in the frame and the spare darkness photo in the margin. Returning to the Cellar from other pages preserved them too. On Pyramid the ship (382,141) and island (284,199) only closed the scroll. The camel hit region 1a25c1 is at MPX 0x96c7069.
 
 Four Stones trial, after transferring a Cellar ant 5951a via right margin (604,193), p11 (229,43), then dragging the card (596,187) to (321,235) in 03-A-entree laboratoire 19f9fa. Dropping the ant onto the upper-left boule3 fedd1 at (173,138) did not visibly move the stone. The next click (165,135) reached the ant. Trace what the stone expects on collision, including which insect or object type and whether it must walk onto the target. The guide suggests an insect and aligning dials north. Verify that against the scripts. This save was created at the puzzle and has not been replayed.
+
+## Pyramid lead after Spiderweb
+
+Separate copy of the six-reward notebook. Take p14 (301,42), unroll (321,175), select camel (389,181). A restored solved Desert retains the papyrus. Photograph the scorpion at (377,219) and drag the print into the left margin. The print carried to p16 (356,39), Sarcophagus, despite 1a5082 logging an unreadable type attribute during capture.
+
+The two Pyramid frames are for momie and scorpion (English Windows album412.MPX strings 0x96c55d3, 0x96c5947). Dragging or clicking the coffin lid alone did not reveal the mummy. Script 1a2770 at 0xa0be8c9 increments nbre_scorp on message 405, compares to nbre_ouvre (2 at 0xa0be8c5) and checks est_ouvert before sending 402. Script 1a03f2 at 0xa0bebb0 listens for 406. Follow 1a12cb forwarding 413 as 405 to 19f0ca. Try moving both scorpions into the trigger zones, then photograph the exposed mummy. This remains a hypothesis. Look for photo acceptance before testing the scroll again.
+
+The [page list](https://fr.wikipedia.org/wiki/L%27Album_secret_de_l%27oncle_Ernest#Liste_des_pages_de_l%27album) suggests the remaining destinations. MPX scene names start at 0xa5f2fce for 05-D (Treasure Island) and 0xb0265a5 for 05-E-grotte. Look for v_pos_tresor at 0xa5f7523 and r_totem_grotte at 0xb02718a. No runtime visit confirmed.
+
+### Pit trial on the seven-reward notebook
+
+From Woodlice go directly to p16 (355,39). On 05-C click (361,316). Mouse Up at 10:33:48 reached 19e529 which sent ouvre_pierre (408) to 1a3169 at MPX 0xa0bfa07. Path 19edab sent attribute 24 value 920 and pierre_tombee (409) to zone_trou 1a036f at 0xa0c052d. The slab shifted slightly and continued to cover most of the pit. Check the rotation and hit area against the original. The zone has a small authored rectangle (359,310)–(369,320). Collision Messenger 1a0025 repeatedly sent tombe (412), including to the stone. The clue at 0xa0c0f3d suggests fire. Select the torch (146,455), move immediately behind a scorpion and follow it toward the pit. The scorpions moved but no 412 targeting scorpion, 413 or 405 was confirmed. Dragging a scorpion did not place it in the pit.
+
+Next log world bounds of each scorpion and the zone when 1a0025 checks collision. Compare bounds with the drawn bodies and verify the recipient of 412, including child elements. Distinguish a near miss from a collision or dispatch bug before making an engine change. Keep the scorpion photo trial separate from this run.

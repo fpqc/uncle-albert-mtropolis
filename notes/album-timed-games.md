@@ -89,3 +89,33 @@ The 28 engine patches add 878 lines and remove 85, excluding the detector. Appro
 | 69 | [Slide motion](../patches/simple-motion-slide.patch) adapted from motion.patch with callback owner validation and wider interpolation |
 
 Apply only the sibling developer detector to the patched engine for World Broke. In runworldslide and runworldedge HMI → WNET → share → d → Shared Scene → intro completed without Miniscript errors. Full playthrough remains untested. Remove that detector before packaging Album. Windows build 15a91c81095f passed clean startup and its manifest matches the separate Album detector and all 28 patches. The first four trial launchers passed a dry run copying their three files. The gameplay tests used instrumented dummy SDL players.
+
+## Return to the flute with six statuettes
+
+Start from the green reward and click p27 at (389,441). Let the recording finish. Click the music at (215,250). The first notebook demonstrated 339 then 3398. After two accepted rounds, quit and save. A fresh process with the private replay seed 1998 returned to 09-A-flute magique 1a3a56 but started again at three notes, 741. Do not assume a partially completed melody survives a restart.
+
+Read 237aa joue_flute (690) for the complete demonstration. Wait until the sound stops before the first click and between notes. Pipe n is near (323 + 16n, 119 − 4n). Move off to (320,60) between clicks. Check a9941 rather than Mouse Up alone, and 125401 air_suivant (703). In a failed replay the click at (387,103) went to flute07 instead of flute04. Even a sweep past pipe 1 hit 7. Both MPX images share the rectangle (268,8)–(471,269), at 0xf050778 and 0xf04fc53. The prior highlight was still active. In the successful replay son_flute 121a96 sent Stop, then 44a3b sent cache (275) to 126fa9 before the next click. Allow 3.6 seconds per clicked note in this setup. Fifteen seconds to listen truncated the six-note tune. Retry with 24 seconds. Compare early clicks with the original runtime before changing image hit testing.
+
+### Stone reversals
+
+MPL 8455 at 0x6292d responds to Mouse Down by adding 180 to v_dir.angle and sending change_angle (376). On a separate original-data Woodlice checkpoint, a private driver watched the centers of 19b4a3, 19759c and 19b231. Click if approaching within 172 pixels of (322,248) and inside the page. Leave at least 380 ms between clicks on the same stone. Use the regular mouse path. This test reads live positions and automates inputs. No changes to original files, threshold, timer, messages or score. At 10:21:09, after about one minute at normal speed, 7deae sent joue_flash (714) to 78952 and stop (715) followed. The red statuette appeared. A human win remains unverified.
+
+On the six-reward notebook the first three demonstrations were 741, 7412 and 74128. The fourth played 741288. A replay sampling just 15 seconds saw 74128, then clicked through the final note of the demonstration. After extending the wait the fourth and fifth (7412889) both passed. At 10:29:40 the page automatically changed to 19fc47, 09-B-combat cloporte. Read the notes your game actually plays.
+
+### Seventh statuette
+
+With the same defense on the six-reward route the wrapping opened at 10:30:36. Both 714 and 715 reached 78952. The red eyes were visible. Mouse Down at (323,251) reached 1a62eb totem at 10:30:51. Automatic clicks continued after the win and interrupted the drag, leaving the token at upper right. Disable the driver on 715 in future tests. Quit and save through the two left buttons. The 10:31:10 private notebook contains seven distinct rewards. No merge or earlier assisted state was used.
+
+For a reproducible check on this particular mTSV v2 file, read L_objet_path, L_etat and L_pos as parallel lists of 55 entries. The first two are type 12 with big-endian 32-bit byte lengths. Positions are type 4 with signed big-endian 16-bit pairs. Offsets depend on the save. Here L_etat starts at 0x1099 and the first position at 0xc30. Select paths ending in /totem/totem. These are stored positions, not click centers.
+
+| Zero-based row | State | Position |
+| --- | --- | --- |
+| 0 | rouge | 446,140 |
+| 3 | vert | 161,329 |
+| 23 | noir | 251,349 |
+| 26 | orange | 204,333 |
+| 32 | bleu | 468,132 |
+| 36 | blanc | 456,118 |
+| 40 | jaune | 267,112 |
+
+Fresh restart at 10:33:14 without the stone driver restored the red statuette at upper right. At 10:33:24 Mouse Down (464,159) hit 1a62eb. The seven records are verified in the same file. Delivery to the final slots remains untested.

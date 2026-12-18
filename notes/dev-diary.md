@@ -161,3 +161,13 @@ We could hover right over the fly and watch the script ask it to follow. It neve
 We let a looping timer that was already due take its turn. The fly followed us across the page, where the spider promptly ate it. Clicking the picture of a fly in the corner gave us another go.
 
 After two losses we went low. The fly squeezed along the bottom of the page with the spider behind it. We touched several strands on the way. The pursuit mattered right up to the hole, where the game announced mouche_gagne and awarded the green statuette. That's six on one notebook, with normal-speed mouse automation. [The winning path](album-laboratory.md#sixth-statuette) includes the timings and the [timer investigation](album-laboratory.md#the-fly-and-two-timers) explains how to repeat the test.
+
+### Seven colors
+
+The flute asked for 7, 4, 1. We clicked 7, 4, 1. The game heard 7, 7, 1. While the first pipe was sounding, its picture could still catch the next click. Waiting for the note to stop solved that problem. Waiting long enough to hear the *entire* demonstration solved another. We passed all five rounds.
+
+The woodlice took just under a minute to get through the wrapping on our main run. Each stone click turns the stone around. We let the private mouse driver read the positions of the three stones and click the ones closing in on the middle. The woodlice stayed alive long enough to eat through the paper. Red appeared, first on the practice save and then on our main notebook. This time we kept the game's original scoring and decay. A human run is still an open challenge.
+
+The driver kept clicking stones during the victory drag, which explains why red ended up in the top right corner. We restarted without that driver. Red was there, and the mouse could pick it up. The [save inspection](album-timed-games.md#seventh-statuette) shows **seven different colors on one notebook**.
+
+We still need to reach the treasure. The [next lead](album-cellar.md#pit-trial-on-the-seven-reward-notebook) is a stone slab, two scorpions and a torch. We saw the pit activate and the scorpions run from the flame. We have yet to see one fall in.

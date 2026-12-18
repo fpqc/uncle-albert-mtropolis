@@ -6,7 +6,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 ## How far does it play?
 
-**Six of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. A photograph of Speedy earned the third at the Stadium. The frog drained the Pond for the blue statuette. Twelve correct Factory deliveries earned the fifth. The fly escaped through the web for green, the sixth. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence, Pond crossing, Factory sorting and Spiderweb. The separate assisted woodlice test does not count. The endgame is unverified.
+**Seven of seven statuettes** earned on one notebook and verified after restarting. The dragon photograph earned yellow. The mouse photograph earned white. A photograph of Speedy earned the third at the Stadium. The frog drained the Pond for the blue statuette. Twelve correct Factory deliveries earned the fifth. The fly escaped through the web for green, the sixth. Protecting the woodlice exposed red, the seventh. Normal-speed automated mouse input assisted the timed games on this route, including the Cave fuse sequence, Pond crossing, Factory sorting, Spiderweb and stone defense. The last test used live stone positions to aim clicks. The earlier trial with edited puzzle values is excluded. The endgame is unverified.
 
 | What works or remains open | Investigation |
 | --- | --- |
@@ -16,6 +16,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Hoologic Bitmap capture, photo delivery and collision cleanup | [Dragon route](notes/album-camera.md) · [Plug-in research](notes/windows-kit-probe.md) |
 | Restored positions, rotated sprites, snail trail, drill, Desert papyrus, torch, fuses and mouse delivery | [Cellar through underground](notes/album-cellar.md) |
 | Four Stones, the laboratory, Speedy, the Pond and Factory conveyors | [Laboratory through Factory](notes/album-laboratory.md) · [Gauge crash](notes/album-laboratory.md#parcel-21-and-the-gauge) · [Winning switch route](notes/album-laboratory.md#the-three-factory-exits) · [Latest handoff](HANDOFF.md) |
+| Flute, stone defense and the seventh reward | [Woodlice](notes/album-timed-games.md#return-to-the-flute-with-six-statuettes) · [Saved colors](notes/album-timed-games.md#seventh-statuette) · [Pyramid clues](notes/album-cellar.md#pyramid-lead-after-spiderweb) |
 | Garden, combination lock, Flowers and Spiderweb | [Woodlouse behavior](notes/album-laboratory.md#garden-door-and-the-woodlouse) · [Door hit testing](notes/album-laboratory.md#door-trial) · [Brimstone butterfly](notes/album-laboratory.md#flowers-to-spiderweb) · [Fly timer](notes/album-laboratory.md#the-fly-and-two-timers) · [Winning path](notes/album-laboratory.md#sixth-statuette) |
 | Voyage and Island reached the attic using private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
 
