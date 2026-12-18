@@ -1,0 +1,20 @@
+--- a/engines/mtropolis/detection_tables.h
++++ b/engines/mtropolis/detection_tables.h
+@@ -712,7 +712,7 @@
+ 	  // Published by Emme, 2000
+ 		{
+ 			"albert2",
+-			MetaEngineDetection::GAME_NOT_IMPLEMENTED,
++			nullptr,
+ 			{
+ 				{"voyage.exe",  0, "0e513dac9d2a0d7cfcdc670cab2a9bda", 757760},
+ 				{"voyage1.MPL", 0, "1859b9507c118f52402ecb248fa4ae9c", 25972983},
+@@ -726,7 +726,7 @@
+ 			},
+ 			Common::EN_ANY,
+ 			Common::kPlatformWindows,
+-			ADGF_UNSUPPORTED,
++			ADGF_NO_FLAGS,
+ 			GUIO0()
+ 		},
+ 		GID_ALBERT2,

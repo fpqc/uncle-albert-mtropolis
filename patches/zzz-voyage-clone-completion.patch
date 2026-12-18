@@ -1,0 +1,15 @@
+diff --git a/engines/mtropolis/runtime.cpp b/engines/mtropolis/runtime.cpp
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -4667,9 +4667,9 @@
+ 	_realTime = timeMillis - _realTimeBase;
+ 	_playTime = timeMillis - _playTimeBase;
+ 
+-	// Album's zero-interval object enumeration needs to finish its next
++	// Album and Voyage's zero-interval object enumeration needs to finish its next
+ 	// iteration before it receives Parent Changed from the previous clone.
+-	const bool deferParentChanges = _project && _project->getPlatform() == kProjectPlatformWindows && _project->getName() == "album41";
++	const bool deferParentChanges = _project && _project->getPlatform() == kProjectPlatformWindows && (_project->getName() == "album41" || _project->getName() == "voyage");
+ 	size_t readyParentChanges = _pendingParentChanges.size();
+ 	bool timersDrained = false;
+ 

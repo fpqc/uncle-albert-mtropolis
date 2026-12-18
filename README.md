@@ -1,10 +1,12 @@
 # Uncle Albert on ScummVM
 
-Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album**, English Windows edition. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
+Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album** and **Uncle Albert’s Fabulous Voyage**, English Windows editions. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
 
 **[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to the two scorpions guarding the treasure. Contains puzzle spoilers.
 
-> **Validation in progress.** The English Windows story is complete on an assisted route. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
+> **Validation in progress.** The English Windows Album story is complete on an assisted route. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
+
+**Voyage has reached the Istanbul rings.** The bell, lever, map and camera respond. An assisted route cleared Harbor, opened the Paris cabinet and fitted all four gears. Wait for the narration before trying the controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
 
 ## How far does it play?
 
@@ -21,7 +23,8 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Flute, stone defense and the seventh reward | [Woodlice](notes/album-timed-games.md#return-to-the-flute-with-six-statuettes) · [Saved colors](notes/album-timed-games.md#seventh-statuette) · [Pyramid clues](notes/album-cellar.md#pyramid-lead-after-spiderweb) |
 | Garden, combination lock, Flowers and Spiderweb | [Woodlouse behavior](notes/album-laboratory.md#garden-door-and-the-woodlouse) · [Door hit testing](notes/album-laboratory.md#door-trial) · [Brimstone butterfly](notes/album-laboratory.md#flowers-to-spiderweb) · [Fly timer](notes/album-laboratory.md#the-fly-and-two-timers) · [Winning path](notes/album-laboratory.md#sixth-statuette) |
 | Scorpion pit, mummy and scorpion prints, Treasure Island, Grotto and ending saves | [Two photos](notes/album-cellar.md#two-falls-and-two-photos) / [Telescope](notes/album-cellar.md#looking-through-the-telescope) / [Seven placements and ending](notes/album-cellar.md#seven-deliveries-and-the-treasure) |
-| Voyage and Island loaded factory state and opened their first spreads with private detection overrides. Neither is enabled here. | [Sequel launch tests](notes/sequel-launch.md) |
+| Voyage cleared Harbor with assisted input. The Istanbul rings and seagull recognition need testing. | [Voyage tests](notes/voyage.md) |
+| Island opened its first spread with a private detector. | [Sequel launch tests](notes/sequel-launch.md) |
 
 See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.
 
@@ -50,7 +53,37 @@ The script checks the Git archive commit ID, extracts the source, applies the [E
 
 The packaging step expects the SDL2 compatibility DLL backed by SDL3, PNG, iconv, both zlib DLL names and their license directories in /ucrt64. If packaging fails, check the filenames in [the build script](tools/build-windows-preview.sh) against your MSYS2 packages. Use a checkout with LF patch files.
 
-## Stage the game
+## Build and stage Fabulous Voyage
+
+Follow the setup above through creation of the source archive. Substitute the following build command for the Album command. It selects only the [Voyage developer override](patches/dev/voyage-win-en-detector.patch). The retail entry remains unsupported upstream.
+
+```sh
+bash tools/build-windows-preview.sh .private/source.tar .private/voyage-stage-01 voyage
+```
+
+Make a private folder named `.private/voyage-media`. Copy the matching English Windows files from your own disc, preserving the resource and video subdirectories. All files in that folder will be copied into the local playtest. Keep unrelated material outside it.
+
+```text
+.private/voyage-media/
+  VOYAGE.EXE
+  VOYAGE1.MPL
+  VOYAGE2.MPX
+  SAUVE
+  LISTE_PA.GES
+  TEXTESLA.DAT
+  RESOURCE/
+  Video/             (1.MOV through 8.MOV)
+```
+
+In Windows PowerShell from the repository root, run
+
+```powershell
+python -B tools/refresh-windows-preview.py .private/voyage-stage-01 --voyage --media .private/voyage-media
+```
+
+After the startup check passes, open `Voyage Playtest/Play.cmd`. Future refreshes can omit `--media`. The launcher uses its own saves, profile and log. For manual launches use `mtropolis:albert2` with the game directory as the path and the staged build as the extra path. Keep backups before testing save and exit. See [opening controls](notes/voyage.md#reproduce-the-opening).
+
+## Stage Magical Album
 
 Use the Windows filesystem of the English VTech hybrid disc. Copy the **contents** of `ALBUM/DATA` recursively to `.private/media`. Put the full `album412.MPX` from the disc root alongside the MPL. Preserve resource subdirectories and supporting files. When a hybrid extractor shows duplicates, choose the full Windows data, including the 23,892-byte lab text file. The 286-byte MPX entry will not work.
 

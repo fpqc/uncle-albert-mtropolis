@@ -27,7 +27,11 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Extracted build must be outside Git worktree discovery" >&2
     exit 2
 fi
-patches=("$repo/patches/dev/album-win-en-detector.patch" "$repo"/patches/*.patch)
+case ${3:-album} in
+    album|voyage) game=${3:-album} ;;
+    *) echo "Choose album or voyage" >&2; exit 2 ;;
+esac
+patches=("$repo/patches/dev/$game-win-en-detector.patch" "$repo"/patches/*.patch)
 for patch in "${patches[@]}"; do
     git apply --verbose --whitespace=error "$patch"
 done

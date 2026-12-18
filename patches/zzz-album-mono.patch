@@ -1,17 +1,15 @@
 diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
 --- a/engines/mtropolis/elements.cpp
 +++ b/engines/mtropolis/elements.cpp
-@@ -24,7 +24,9 @@
- #include "video/avi_decoder.h"
+@@ -25,6 +25,7 @@
  
  #include "common/file.h"
-+#include "common/file.h"
  #include "common/substream.h"
 +#include "graphics/fonts/bdf.h"
  
  #include "graphics/macgui/macfontmanager.h"
  #include "graphics/fontman.h"
-@@ -2649,9 +2651,24 @@
+@@ -2649,9 +2650,24 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -23,7 +21,7 @@ diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
 +			// named font, if registered, still has precedence.
 +			if (!font && _fontFamilyName.equalsIgnoreCase("Courier New") &&
 +					getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows &&
-+					getRuntime()->getProject()->getName() == "album41") {
++					(getRuntime()->getProject()->getName() == "album41" || getRuntime()->getProject()->getName() == "voyage")) {
 +				const Common::String strike = Common::String::format("ua-mono-%u%s.bdf", static_cast<uint>(_size), _styleFlags.bold ? "b" : "");
 +				Common::File stream;
 +				if (stream.open(Common::Path(strike))) {
@@ -36,7 +34,7 @@ diff --git a/engines/mtropolis/elements.cpp b/engines/mtropolis/elements.cpp
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2726,7 +2743,7 @@
+@@ -2726,7 +2742,7 @@
  				size_t lineCommitted = 0;
  				bool prevWasWhitespace = true;
  				for (size_t i = 0; i <= lineStr.size(); i++) {

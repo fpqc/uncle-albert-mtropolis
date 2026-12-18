@@ -77,3 +77,9 @@
 !/fonts/OFL.txt
 !/fonts/README.md
 !/patches/zzz-albert-startup.patch
+!/patches/dev/voyage-win-en-detector.patch
+!/patches/zzz-voyage-bindings.patch
+!/patches/zzz-voyage-clone-completion.patch
+!/patches/zzz-voyage-duplicate-id.patch
+!/patches/zzz-voyage-photos.patch
+!/patches/zzz-voyage-restore.patch

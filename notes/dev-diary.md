@@ -2,7 +2,7 @@
 
 [Project and build guide](../README.md) · [Current handoff](../HANDOFF.md) · [Technical specification](../Uncle%20Albert%20ScummVM%20Technical%20Specification.md)
 
-These first entries reconstruct the investigation from our saved handoffs, patch history and [working rules](../AGENTS.md). Dates are the dates of the work. The tests use the English Windows edition of *Uncle Albert’s Magical Album*. There are puzzle spoilers below.
+These first entries reconstruct the investigation from our saved handoffs, patch history and [working rules](../AGENTS.md). Dates are the dates of the work. The first entries use the English Windows edition of *Uncle Albert’s Magical Album*. There are puzzle spoilers below.
 
 ## December 17, 2026
 
@@ -227,3 +227,23 @@ The first merged attempt clicked the outer elevator door as it was going away. T
 The game opened at 11:48:01 and closed itself at 12:18:30. **30 minutes 29 seconds** at approximately 3x, including the pause to investigate. The public World Broke check_full.py passed all checkpoints through the waterfall, ending and normal shutdown. A separate comparison matched all 1,024 recorded actions in order, plus just that one elevator retry. The first driver stopped before action 58, the continuation finished, and the player exited with status 0.
 
 This was the first merged development build with private speed instrumentation and original disc data. It predated the copy-ink repair. The final release executable passed the separate normal-speed saved-game and pixel checks on the corrected data. We still need an uninterrupted replay of the exact release. On the Album side, the final instrumented wrap test replayed the last placement at 12:11:36 and returned to the Grotto at 12:13:16. The clean preview passed startup and font selection. The route proves both stories can reach their goals with assistance. We have no engine-wide coverage percentage.
+
+### Waiting for the bell
+
+I spent the first part of [Fabulous Voyage](voyage.md) clicking a bell that seemed dead. On the normal clock the lizard kept control for 46 seconds. Then the same click worked and the horn appeared below the book. Waiting also mattered at the lever. It did nothing for the endless progress bar in Marseilles.
+
+The page finder was trying to increment a timer. Once it had the right integer, two gulls appeared in the trace but the book still refused input. The last clone was announcing its new parent before the inventory loop finished. Album already knew how to delay that announcement. With the same ordering in Voyage the camera finally responded.
+
+### Two things numbered 972c5
+
+At the harbor I could flip the switch and watch a crate disappear. It never made the second conveyor. The data really did contain two objects with the same number. One was a timer and one was a place to store the number of the next crate. The script supplied the right name as well as the shared number. Using both got the belt running.
+
+The first assisted run scored seven. I was watching too little of the track. The [winning run](voyage.md#harbor) watched all three lower approaches, with automated clicks guided by internal positions and crate identities at 3×. The game counted ten, played the crossing and opened Istanbul. A human still needs to judge the clock and the X-ray cues.
+
+### A disappearing photograph
+
+The first reload put the globe at the bottom of the screen. The sequel had inherited Album's coordinate swap, down to the same three list IDs. Fixing it put the globe back, but the photos still seemed missing. Going back through the recording one frame at a time showed both prints while the page was turning. A few seconds later the game's photo-eating logic hid them. A correct seagull label and a protected print are still on the test list.
+
+In [Paris](voyage.md#istanbul-paris-and-the-archives) the lock barely seemed to move. Each correct dial asked the frog to croak. I used those messages to guide the clicks and the cabinet opened. One trip through the Archives later, all four gears clicked into place in Istanbul. The next question is how the game decides which of the three concentric rings the mouse is touching.
+
+A fresh player reopened the saved Istanbul page and sent the activation message to all three rings. Even after that, drags on three different bands all landed on the outer ring. That gives us a short reproduction for the next investigation.

@@ -1,4 +1,4 @@
-"""Smoke-test and activate a native Windows Album preview in this workspace."""
+"""Smoke-test and activate a native Windows Uncle Albert preview in this workspace."""
 
 import argparse
 import hashlib
@@ -12,11 +12,17 @@ import time
 
 REPO = Path(__file__).resolve().parents[1]
 PRIVATE = REPO / ".private"
-PREVIEW = REPO / "Album Playtest"
-FINGERPRINTS = {
+
+ALBUM = {
     "ALBUM.EXE": (757760, "0e513dac9d2a0d7cfcdc670cab2a9bda"),
     "album411.MPL": (17658069, "ad34822a1d7a4fd2c69487566c383b2e"),
     "album412.MPX": (308697831, "a2d01cdbed904f875fde71734b25f8d7"),
+}
+VOYAGE = {
+    "VOYAGE.EXE": (757760, "0e513dac9d2a0d7cfcdc670cab2a9bda"),
+    "VOYAGE1.MPL": (25972983, "1859b9507c118f52402ecb248fa4ae9c"),
+    "VOYAGE2.MPX": (254333940, "639428214b71e057c825f41402d3694e"),
+    "SAUVE": (16695, "8f7093efed2744679192e896269bcfc5"),
 }
 LAUNCHER = r"""@echo off
 setlocal
@@ -56,15 +62,20 @@ without replacing those files or the staged game data.
 """
 
 
-def verify_media(media):
-    for name, (size, checksum) in FINGERPRINTS.items():
+def verify_media(media, voyage):
+    for name, (size, checksum) in (VOYAGE if voyage else ALBUM).items():
         path = media / name
         with path.open("rb") as stream:
             actual = hashlib.md5(stream.read(5000)).hexdigest()
         if (path.stat().st_size, actual) != (size, checksum):
-            raise SystemExit(f"Unexpected Magical Album file {path}")
+            raise SystemExit(f"Unexpected game file {path}")
     expected = "c5bc85b9ebc71303174a672d54c151bd1c90e9106916aacc788b03659fa4c65b"
-    if hashlib.sha256((media / "liste_pages").read_bytes()).hexdigest() != expected:
+    index = media / "liste_pages"
+    if voyage:
+        expected = "fe21480521b989be338d233d3f2995bd0d1c6045a55e6d2d088c1bca0bf39159"
+        if not index.exists():
+            index = media / "LISTE_PA.GES"
+    if hashlib.sha256(index.read_bytes()).hexdigest() != expected:
         raise SystemExit(f"Unexpected factory page index in {media}")
 
 
@@ -89,8 +100,8 @@ def verify_build(build):
     return hashlib.sha256(manifest).hexdigest()[:12]
 
 
-def smoke_test(build, game):
-    probe = Path(tempfile.mkdtemp(prefix="album-win64-probe-", dir=PRIVATE))
+def smoke_test(build, game, voyage):
+    probe = Path(tempfile.mkdtemp(prefix="albert-win64-probe-", dir=PRIVATE))
     for name in ("profile", "saves", "tmp"):
         (probe / name).mkdir()
     logfile = probe / "startup.log"
@@ -115,7 +126,7 @@ def smoke_test(build, game):
         f"--savepath={probe / 'saves'}",
         f"--logfile={logfile}",
         "--gfx-mode=surfacesdl", "--no-fullscreen", "--debuglevel=3",
-        "--language=en", "--platform=windows", "mtropolis:albert1",
+        "--language=en", "--platform=windows", "mtropolis:albert2" if voyage else "mtropolis:albert1",
     ]
     with (probe / "output.txt").open("wb") as output:
         player = subprocess.Popen(
@@ -123,12 +134,15 @@ def smoke_test(build, game):
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
         try:
-            deadline = time.monotonic() + 90
+            deadline = time.monotonic() + (140 if voyage else 90)
+            counts = "39 paths, 39 names" if voyage else "1990 paths, 2068 names"
             while player.poll() is None and time.monotonic() < deadline:
                 trace = logfile.read_text(errors="replace") if logfile.exists() else ""
-                if "ERROR:" in trace or "Unable to read object indexed attribute 'chemin'" in trace:
+                if "ERROR:" in trace or any(
+                        "Unable to read object indexed attribute 'chemin'" in line
+                        and not (voyage and "(ba33b " in line) for line in trace.splitlines()):
                     break
-                if ("Loaded Album page index (1990 paths, 2068 names)" in trace
+                if (f"Loaded Album page index ({counts})" in trace
                         and "using ua-mono-" in trace
                         and "Loading scene 'liste_nom'" in trace):
                     print(f"Windows startup passed: {logfile}")
@@ -147,42 +161,52 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staging", type=Path)
     parser.add_argument("--media", type=Path, help="private staged media for the first installation")
+    parser.add_argument("--voyage", action="store_true", help="use the separate Fabulous Voyage preview")
     args = parser.parse_args()
+    preview = REPO / ("Voyage Playtest" if args.voyage else "Album Playtest")
+    launcher, readme = LAUNCHER, README
+    if args.voyage:
+        launcher = launcher.replace("album412.MPX", "VOYAGE2.MPX").replace("mtropolis:albert1", "mtropolis:albert2")
+        launcher = launcher.replace("Album Playtest", "Voyage Playtest")
+        readme = readme.replace("Magical Album", "Fabulous Voyage")
     if os.name != "nt":
         raise SystemExit("Run the preview check with Windows Python")
     stage = args.staging.resolve(strict=True)
     if not stage.is_relative_to(PRIVATE.resolve()):
         raise SystemExit("Build staging must be in the workspace's .private directory")
     build_id = verify_build(stage)
-    if not PREVIEW.resolve().is_relative_to(REPO):
+    detector = "voyage" if args.voyage else "album"
+    if f"{detector}-win-en-detector.patch" not in (stage / "BUILD.txt").read_text():
+        raise SystemExit(f"Expected the {detector} developer detector in BUILD.txt")
+    if not preview.resolve().is_relative_to(REPO):
         raise SystemExit("The playtest directory must be inside this workspace")
 
-    game = PREVIEW / "game"
+    game = preview / "game"
     if not game.exists():
         if args.media is None or not args.media.resolve().is_relative_to(PRIVATE.resolve()):
             raise SystemExit("Provide staged media under .private for the first installation")
-        verify_media(args.media)
+        verify_media(args.media, args.voyage)
         shutil.copytree(args.media, game)
-    verify_media(game)
+    verify_media(game, args.voyage)
 
     for name in ("builds", "saves", "screenshots", "tmp", "profile"):
-        (PREVIEW / name).mkdir(exist_ok=True)
-    build = PREVIEW / "builds" / build_id
+        (preview / name).mkdir(exist_ok=True)
+    build = preview / "builds" / build_id
     if not build.exists():
         shutil.copytree(stage, build)
     if verify_build(build) != build_id:
         raise SystemExit(f"Existing preview build differs: {build}")
-    smoke_test(build, game)
+    smoke_test(build, game, args.voyage)
 
-    for name, content in (("Play.cmd", LAUNCHER), ("README.txt", README)):
-        path = PREVIEW / name
+    for name, content in (("Play.cmd", launcher), ("README.txt", readme)):
+        path = preview / name
         if not path.exists():
             with path.open("x", encoding="ascii", newline="\r\n") as stream:
                 stream.write(content)
-    marker = PREVIEW / "active-build.next"
+    marker = preview / "active-build.next"
     marker.write_text(build_id + "\n", encoding="ascii")
-    marker.replace(PREVIEW / "active-build.txt")
-    print(f"Activated {build_id}. Launch with {PREVIEW / 'Play.cmd'}")
+    marker.replace(preview / "active-build.txt")
+    print(f"Activated {build_id}. Launch with {preview / 'Play.cmd'}")
 
 
 if __name__ == "__main__":

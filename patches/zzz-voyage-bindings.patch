@@ -1,0 +1,33 @@
+diff --git a/engines/mtropolis/miniscript.cpp b/engines/mtropolis/miniscript.cpp
+--- a/engines/mtropolis/miniscript.cpp
++++ b/engines/mtropolis/miniscript.cpp
+@@ -95,14 +95,21 @@
+ 	// e.g. "bArriveFromCutScene" in "Set bArriveFromCutScene on PE" in Obsidian
+ 	for (Common::Array<LocalRef>::iterator it = _localRefs.begin(), itEnd = _localRefs.end(); it != itEnd; ++it) {
+ 		it->resolution = scope->resolve(it->guid, it->name, false);
+-		// World Broke's Sculpture Garden button alias names "goal" but
+-		// carries the GUID of "x goal". Require both garden variables.
+-		if (it->guid == 0x3ead4 && it->name == "goal" && !it->resolution.expired() &&
+-				it->resolution.lock() == scope->resolve("x goal", true).lock()) {
+-			Common::SharedPtr<RuntimeObject> goal = scope->resolve(0xb70e8).lock();
+-			if (goal && goal == scope->resolve("goal", true).lock())
+-				it->resolution = goal;
+-		}
++		// A few copied scripts have stale reference IDs. Only rebind when
++		// both the displaced and intended local names and IDs agree.
++		auto repairLocal = [&](uint32 staleID, const char *staleName, uint32 intendedID, const char *intendedName) {
++			if (it->guid != staleID || it->name != intendedName || it->resolution.expired() ||
++					it->resolution.lock() != scope->resolve(staleName, true).lock())
++				return;
++			Common::SharedPtr<RuntimeObject> target = scope->resolve(intendedID).lock();
++			if (target && target == scope->resolve(intendedName, true).lock())
++				it->resolution = target;
++		};
++		// World Broke, Sculpture Garden button.
++		repairLocal(0x3ead4, "x goal", 0xb70e8, "goal");
++		// Fabulous Voyage, scroll animation and page inventory restoration.
++		repairLocal(0xed38, "ordre_layer", 0x1118c, "size_originale_anim");
++		repairLocal(0xaf2ef, "boucle_scene", 0xaebfb, "indice_page");
+ 	}
+ 
+ 	for (Common::Array<GlobalRef>::iterator it = _globalRefs.begin(), itEnd = _globalRefs.end(); it != itEnd; ++it)
