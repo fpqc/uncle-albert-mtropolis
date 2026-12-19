@@ -385,3 +385,19 @@ Dropping an ant on the termite page froze the picture. The trace kept growing. A
 After using a hummingbird to [turn the weather vane](sequel-launch.md#tower-and-observatory), I found an observatory missing its telescope. Another tab offered a canoe puzzle. The first picture of the notebook belonged in the bottom middle. Turning a page changed the identity of the print, even with the camera aimed at the same spot. I used the project fields to work out the [order of all nine prints](sequel-launch.md#canoe-and-river). The last one opened a river. A ladybug from the volcano took the wheel and the boat set off on its own.
 
 I saved while the boat was moving. On reopening the book I had to catch the ladybug again. With it back on the seat I could leave the mouse alone for all four screens. Both runs reached the [cabin](sequel-launch.md#cabin), where a parrot is perched beside a microphone and someone has crumpled up a secret phrase.
+
+### A borrowed shell
+
+I spent a while clicking the reel-to-reel in the corner of the book. It plays Uncle Albert's advice. The recorder I needed was walking around on the beach with a hermit crab inside. Once Bernie traded it for a shell I could bring it back to the parrot.
+
+In the [cabin](sequel-launch.md#recording-the-parrot) I heard all three parts of the phrase, pressed Play and got only the last one after some earlier chatter. Starting a recording can erase part of the tape. Playing it to the end between attempts preserved the good takes. I had a mouse driver use the trace to tell the lines apart and stop unwanted recordings early. It took 38 calls to the bird on the successful run. The chest opened and out came a spider. The telescope was tucked behind the scroll.
+
+### An island behind two strips of paper
+
+The telescope fitted the mount but wouldn't turn. The script checks where you grab it before telling Tracker to follow the mouse. We had only handled the case where the click itself starts tracking. Once [those messages worked](sequel-launch.md#tracking-the-telescope), the angle changed and I could see the Cyclops's eye moving in the log. The porthole still showed wooden boards.
+
+I clicked where the eye should be. A copy of the page caught the click. Looking at [two rectangles](sequel-launch.md#two-background-strips) in each image record explained the trick. The author had reused the background twice, showing a strip on each side to hide the edges of a moving landscape. We drew the whole page twice. Clipping the drawing and the mouse target exposed the island. This time the click turned the page.
+
+### A long walk up the cliffs
+
+The first trip ended in the water. I used the [robot's position relative to its map](sequel-launch.md#cliffs-and-the-second-fragment) to steer on the next attempt. That matters because the page scrolls under the robot for most of the trip. An assisted route up the middle and across the top got him to the ledge. He picked up the stone and I could drag it into the margin. On reopening the game the robot was gone from the starting point and I still had both fragments and both jewels. The [forest](sequel-launch.md#forest-leads) is next.

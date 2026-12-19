@@ -1,0 +1,72 @@
+--- a/engines/mtropolis/plugin/thereware.cpp
++++ b/engines/mtropolis/plugin/thereware.cpp
+@@ -194,32 +194,40 @@
+ 	Event start, stop;
+ 	if (data.unknown1Event.type == Value::kEvent && start.load(data.unknown1Event.value.asEvent)
+ 			&& data.unknown2Event.type == Value::kEvent && stop.load(data.unknown2Event.value.asEvent)
+-			&& start.eventType == EventIDs::kMouseDown && stop.eventType == EventIDs::kMouseUp
++			&& ((start.eventType == EventIDs::kMouseDown && stop.eventType == EventIDs::kMouseUp)
++				|| (start.eventType == EventIDs::kAuthorMessage && stop.eventType == EventIDs::kAuthorMessage && start != stop))
+ 			&& data.unknown3Label.type == Value::kLabel && data.unknown3Label.value.asLabel.superGroupID == 6
+-			&& data.unknown5Int.type == Value::kInteger && data.unknown5Int.value.asInt == 0)
++			&& data.unknown5Int.type == Value::kInteger && data.unknown5Int.value.asInt == 0) {
++		_start = start;
++		_stop = stop;
+ 		_rotatorID = data.unknown3Label.value.asLabel.labelID;
++	}
+ 	return true;
+ }
+ 
+ bool TrackerModifier::respondsToEvent(const Event &evt) const {
+-	return _rotatorID && (evt.eventType == EventIDs::kMouseDown || evt.eventType == EventIDs::kMouseUp ||
++	return _rotatorID && (_start.respondsTo(evt) || _stop.respondsTo(evt) ||
+ 			(_tracking && evt.eventType == EventIDs::kMouseTracking));
+ }
+ 
+ VThreadState TrackerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
+-	const EventIDs::EventID event = msg->getEvent().eventType;
+-	if (event == EventIDs::kMouseDown)
++	const Event &event = msg->getEvent();
++	if (_start.respondsTo(event))
+ 		_tracking = true;
+ 	if (!_tracking)
+ 		return kVThreadReturn;
+-	if (event == EventIDs::kMouseUp)
++	if (_stop.respondsTo(event))
+ 		_tracking = false;
+ 
+ 	Structural *owner = findStructuralOwner();
+ 	Common::SharedPtr<RuntimeObject> parent = getParent().lock();
+-	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual() || !parent || !parent->isModifier())
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual() || !parent)
+ 		return kVThreadReturn;
+-	IModifierContainer *siblings = static_cast<Modifier *>(parent.get())->getChildContainer();
++	IModifierContainer *siblings = nullptr;
++	if (parent->isModifier())
++		siblings = static_cast<Modifier *>(parent.get())->getChildContainer();
++	else if (parent.get() == owner)
++		siblings = owner;
+ 	if (!siblings || msg->getValue().getType() != DynamicValueTypes::kPoint)
+ 		return kVThreadReturn;
+ 
+@@ -253,7 +261,9 @@
+ #endif
+ 
+ Common::SharedPtr<Modifier> TrackerModifier::shallowClone() const {
+-	return Common::SharedPtr<Modifier>(new TrackerModifier(*this));
++	Common::SharedPtr<TrackerModifier> clone(new TrackerModifier(*this));
++	clone->_tracking = false;
++	return clone;
+ }
+ 
+ const char *TrackerModifier::getDefaultName() const {
+--- a/engines/mtropolis/plugin/thereware.h
++++ b/engines/mtropolis/plugin/thereware.h
+@@ -124,6 +124,7 @@
+ #endif
+ 
+ private:
++	Event _start, _stop;
+ 	uint32 _rotatorID = 0;
+ 	bool _tracking = false;
+ 

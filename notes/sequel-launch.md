@@ -178,3 +178,45 @@ Get de604 from Volcano 1a1b3a (495,440). Catch the moving ladybug by dragging it
 1a3e32. Collect the star fruit at (487,255). Avoid overlapping the pineapple in the margin. Click the crumpled paper (163,134) and let it unfold to read a secret phrase. A click on the notebook (348,342) revealed a beach illustration. Clicking the microphone alone did not open the chest. Cabin checkpoint saved after reading the paper, before turning the notebook page. Cold launch it18 restored the cabin, parrot, first fragment and both jewels. The star fruit was back on the page.
 
 MPX 55363 at 0xacda6c3 handles recorder close 3135 and can send 3055. Look for 2930 (16953c, spider), 2933 (668ec, parchment) and 2934 (61dd9, telescope). The trigger sequence still needs testing.
+
+## Recording the parrot
+
+English Windows Island, same segments as [the dock](#the-dock). it19 started from a copy of it16/saves in i7island. Assisted, normal clock, game mouse input only. The [French player discussion](https://www.jeuxvideo.com/forums/1-2718-8917348-1-0-1-0-0.htm) suggests assembling separate lines. The shipped English scripts give a precise test.
+
+* Leave Help off. The bottom left magneto plays Uncle Albert's advice. The portable recorder is 23503 radio from Beach (405,43). Move fcac7 from (530,100) to (260,292). When Bernie changes shells, drag the green radio to the right margin. Go to Cabin (379,443). The frame looked empty, but 23503 was at (578,268) and its animation at (675,347). Drag from the frame's center onto the page. Here the red and green controls were (256,216) and (278,216).
+* Click Record then the perched parrot (431,179). MPL 20e2a at 0x125b2b picks a message, including special cases for 13, 14, 15 and 19. Watch its 222 destination. 2897 announces the line. 1ba3c at 0x1264ab sends 2898 at the end. 3815f at 0xeade65 inserts the completed take into record_list if still recording. Stop early to reject. Rapid parrot clicks during a line did not reliably pick another.
+* Red again can overwrite a clip. 12cbb0 at 0xeacfc5 truncates to ind_current minus one when the index is positive. My first attempt at 13,14,15 left only 15 after older material. Green plays via 38756 at 0xeaea84. Check the actual sequence of destinations. 348c4 at 0xeaee68 checks current, previous and two back against 15,14,13 before sending 2885.
+
+* To clear older material I started playback and stopped during clip one. Start Record before each click on the bird. Stop Record during the unwanted lines and after the desired ones. Once you have a good take, play the whole tape to the end after **each** attempt to reset the index. This kept 13 through multiple misses, then 13 and 14, then all three. At 23:16:48 the game sent good_sentence to 1a3e32. 7502b consumed it, the chest opened and the spider appeared via 2930.
+
+Click (212,351) on the exposed telescope, to the right of the scroll. 2934 made 2933c available at (204,316). Drag into the right margin. Here the 13 by 52 object was at (587,248) inside another apparently empty frame. Use (534,40) for the observatory.
+
+## Tracking the telescope
+
+English Windows Island 07-B-observatoire 1a2135. Release the telescope at the center of the mount (202,243). From the card the first drop left its center at (211,284) so I dragged it a second time. 13eb6f sent 3091 at 23:18:47, then 2850 showed ef034 and 2573 started ece19. The shutter reached its last cel but the opening still looked boarded up. Check visibility separately from motion.
+
+Before the change, dragging from (201,161) via (217,161) to (235,168) sent 2848, two mouse tracking events and 2849. ed3fb at MPX 0x86a2c27 kept sending angle 90 to f075e, with ed15b fixed at (340,331). The Tracker name at MPX 0x86a1fd5 belongs to ebf5b. The tagged events are (900,2848) and (900,2849), the label targets 13b5e4 in group 6. Rotator and Tracker sit directly on ef034. The old code required mouse down/up and a modifier parent. The [patch](../patches/zzzzzzzzzzz-tracker-events.patch) matches the configured author messages and looks for siblings on the element too. It keeps the existing mouse case and clears transient tracking on clone.
+
+Cold launch it20 from it19/saves in i8island. At 23:23:45 ebf5b accepted the messages. The same drag rotated the sprite, changed the adjusted angle to 156.251 and moved the eye to x583. At 23:24:24 I got the eye to x450 but the click went to f0090 cache2. The whole opening showed wood.
+
+## Two background strips
+
+The GUIDs at MPX 0x86a1201 and 0x86a132a (ec096 cache1 and f0090 cache2) use the same image 0x22a7 on layers 120 and 121. Both rect1 fields cover (0,0)-(640,480). The second rectangles are (0,271)-(393,407) and (514,247)-(640,432). They leave an opening over ed15b on layer 119. The GUID at 0x86a1453 is the animated shutter ece19 on layer 122. Its two rectangles match.
+
+[Image clipping](../patches/zzzzzzzzzzzz-image-clip.patch) uses a proper contained rect2 for local draw and click limits in ImageElement. Keep rect1 as the origin and script geometry. For evidence, scan for the Windows image header 02 00 01 00 00 00 followed by size 56 + name length, GUID, name length and flags. Compare the eight signed shorts at +24. Among named matches, 0/26 in MPL and 13/189 in MPX differ, including river masks and small animal images. Check resized and rotated images against an original player before extending this interpretation. The current clip is local in element pixels and does not change the separate rotated blit path.
+
+On i9island, it21 restored the same Observatory save. Drag from (201,161) via (225,166) to (273,202). The view now shows the island. Click (450,331). At 23:28:31 efe96 sent 1478 and the game loaded 07-C-falaises two seconds later. This verifies rotation, panorama and hit testing together. Separately it22 cold-loaded the Ladybug save, took the insect back onto the boat and reached the cabin at 23:30:57 through B, C and D. No steering needed.
+
+## Cliffs and the second fragment
+
+English Windows Island, it21. 07-C-falaises 1a2af6. Save before starting for human timing tests. Click the robot 426cc at (378,385) and steer with the mouse. Clicking the destination first did nothing. Watch 4153e send 2654 and 3f2c7 send 1434 to 44878. Use the robot center minus the map center to measure progress. A route near the right bank reached (577,105) and fell. Wait for 1068 after a reset.
+
+The successful assisted run used mouse moves every ~0.3 seconds, sampling positions from the diagnostic player. I planned an eight-direction path on an eight-pixel grid with 27 pixels of clearance around the wall, water, hole and water_hole rectangles. Aim six grid steps ahead and adjust for the map scrolling. Approximate map-relative route from (25,684) up to (24,240), then (0,128), (-8,16), (88,-96), (168,-208), (168,-320), (192,-416), (304,-512), (352,-624), (464,-632), (576,-632) toward 3f97a at (641,-620). No teleport or state edit.
+
+At 23:36:18 3fc6b played take_stele and three seconds later 40f5b sent 2666. A second visible 41379 appeared at (529,119). Drag to the right margin (603,142). **Second stele fragment** is the post-pickup save. Cold process it23 reloaded it at the base of the cliffs with two 41379s at (14,123) and (591,119), plus both jewels.
+
+## Forest leads
+
+From the second fragment choose (396,441), 09-A-foret 19e81e. Click the two paper balls at (464,229) and (301,349). One mentions a recipe and the other hints at opening a door. MPX 595d5 at 0xbb2b5b7 tests the cursor object's explosif attribute on mouse down before sending 2880. Check 465d6 at 0xbb2bbfa and 3060. No successful opening yet.
+
+The zone GUID fields at MPX 0xbb2953e, 0xbb298ee and 0xbb29c96 identify 6b6ac (175,149), 6ac28 (467,145) and 65d4a (449,361). Their nom_photo targets are dynaste, gerboise and tarentule respectively. The Bay's check_position_dynaste is not evidence of a live beetle there. The saved object's l_page entry at index 42 in this save was 39, position (202,365). Confirm where that is before chasing it. The cabin spider is named araignee. Verify photo labels before assuming a match.
