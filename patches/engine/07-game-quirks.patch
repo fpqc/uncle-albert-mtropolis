@@ -1,0 +1,250 @@
+--- a/engines/mtropolis/hacks.cpp
++++ b/engines/mtropolis/hacks.cpp
+@@ -75,7 +75,165 @@
+ 	saveLoadMechanismHooks.push_back(hooks);
+ }
+ 
++bool GameQuirks::isPositionList(uint32 guid) const {
++	return transposeSavedPositions && (guid == 0x19ecbe || guid == 0x19e118 || guid == 0x1a14f5);
++}
++
++bool GameQuirks::isFactorySave(uint32 guid) const {
++	return nativeStartupFiles && guid == 0x19fbbe;
++}
++
++bool GameQuirks::isPhotoPath(const Modifier &variable) const {
++	return photoPathVariable && variable.getStaticGUID() == 0x1a2677 && variable.getName() == "v_self";
++}
++
+ namespace HackSuites {
++
++// Rebind copied references only if both objects still match this exact scope.
++static void repairLocal(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
++		Common::WeakPtr<RuntimeObject> &resolution, uint32 staleID, const char *staleName,
++		uint32 intendedID, const char *intendedName) {
++	if (guid != staleID || name != intendedName || resolution.expired() ||
++			resolution.lock() != scope.resolve(staleName, true).lock())
++		return;
++	Common::SharedPtr<RuntimeObject> target = scope.resolve(intendedID).lock();
++	if (target && target == scope.resolve(intendedName, true).lock())
++		resolution = target;
++}
++
++static void repairGardenButton(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
++		Common::WeakPtr<RuntimeObject> &resolution) {
++	repairLocal(scope, guid, name, resolution, 0x3ead4, "x goal", 0xb70e8, "goal");
++}
++
++static void repairVoyageLocal(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
++		Common::WeakPtr<RuntimeObject> &resolution) {
++	repairLocal(scope, guid, name, resolution, 0xed38, "ordre_layer", 0x1118c, "size_originale_anim");
++	repairLocal(scope, guid, name, resolution, 0xaf2ef, "boucle_scene", 0xaebfb, "indice_page");
++
++	// The frog restart reads coordinates from an unnamed Messenger.
++	if (guid == 0x1fd86 && name == "pos_min_depart") {
++		Common::SharedPtr<RuntimeObject> bound = resolution.lock();
++		Common::SharedPtr<RuntimeObject> point = scope.resolve(0x1ad6e).lock();
++		if (bound && bound->isModifier() && static_cast<Modifier *>(bound.get())->getName() == "Messenger" &&
++				point && point == scope.resolve(name, true).lock())
++			resolution = point;
++	}
++}
++
++void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
++	GameQuirks &q = hacks.game;
++	q.linearPresentation = true;
++	q.patternDissolveMS = 450;
++	q.swapMovieEndpoints = 0xd165;
++	q.clearCursorScript = 0xddbe0a;
++	// MN15 exits with the kit disabled even though the other controls
++	// are enabled. Keep the shared-scene assignment in this script intact.
++	q.clearBoolean = [](uint32 sender, uint32 variable, const Event &evt) {
++		return sender == 0x10c09d && variable == 0x12e8b7 && evt.eventType == EventIDs::kAtLastCel && evt.eventInfo == 0;
++	};
++	q.repairLocal = repairGardenButton;
++	// The terminal keys share three variables with Enter, but not their loop counters.
++	q.sharedAlias = [](uint32 parent, uint32 variable) -> uint32 {
++		if (parent != 0xf155)
++			return 0;
++		return variable == 0xf658 ? 191 : variable == 0xa950 ? 189 : variable == 0xfe6b ? 192 : 0;
++	};
++	// CR01NN's waitasec timer has no element ancestor.
++	q.useParentDestination = [](uint32 sender, uint32 parent) {
++		return sender == 0x53e8c5 && parent == 0xdc3eaf;
++	};
++	// PD03EE already selected the visible key during Parent Enabled.
++	q.skipDefaultShow = [](const Structural &obj) {
++		return (obj.getStaticGUID() == 0x16a42 && obj.getName() == "1 Key") ||
++				(obj.getStaticGUID() == 0x84f03 && obj.getName() == "1 Alternate Key");
++	};
++	q.showOnResume = [](const Structural &obj) {
++		return obj.getStaticGUID() == 0x11f59 && obj.getName() == "reddoor(t)_mToon";
++	};
++	q.resizeOnAssetChange = [](const Structural &obj, const Structural *scene) {
++		return scene && scene->getStaticGUID() == 0x137ab && obj.getStaticGUID() == 0x13850 && obj.getName() == "BLUE";
++	};
++	q.showOnAssetChange = [](const Structural &obj, const Structural *scene) {
++		return scene && obj.getName() == "Mask" &&
++				((scene->getStaticGUID() == 0x3c429 && obj.getStaticGUID() == 0x3993f) ||
++				 (scene->getStaticGUID() == 0x3507a && obj.getStaticGUID() == 0x39b88));
++	};
++	// VPVC01 ends in PodRoom. Its placeholder isn't an asset name.
++	q.fixMessage = [](uint32 sender, uint32 target, const Event &evt, DynamicValue &payload) {
++		if (sender == 0x10cbc9 && target == 0xd84434 && evt.eventType == EventIDs::kAuthorMessage &&
++				evt.eventInfo == 488 && payload.getType() == DynamicValueTypes::kString && payload.getString() == "ambient")
++			payload.setString("Pod Room Amb Final.aiff");
++	};
++	// BM03WWPush returns without re-enabling the room controls.
++	q.extraMessage = [](uint32 sender, uint32 target, const Event &evt, const Structural *scene) -> uint32 {
++		if (sender == 0xdbf01a && target == 0xeebdf && evt.eventType == EventIDs::kAuthorMessage &&
++				evt.eventInfo == 113 && scene && scene->getStaticGUID() == 0xdbd7d6)
++			return 340;
++		return 0;
++	};
++}
++
++static void addNotebookQuirks(GameQuirks &q) {
++	q.nativeStartupFiles = true;
++	q.transposeSavedPositions = true;
++	q.deferCloneReparent = true;
++	q.rotateDefaultInk = true;
++	q.useMonoStrikes = true;
++	q.photoPathVariable = true;
++}
++
++void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
++	GameQuirks &q = hacks.game;
++	q.expectedProject = "album41";
++	addNotebookQuirks(q);
++	q.laboratoryText = true;
++	q.mergePageRequests = true;
++}
++
++void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
++	GameQuirks &q = hacks.game;
++	q.expectedProject = "voyage";
++	addNotebookQuirks(q);
++	q.shortPageIndexName = true;
++	q.rotateKeyedInk = true;
++	q.preferNamedDuplicate = true; // noTemp2 shares its ID with Delai Demarre2.
++	q.repairLocal = repairVoyageLocal;
++}
++
++// The page can remove entries from l_plat_pos while reset_pos_plat is
++// walking it. Older notebooks can consequently retain individual y,x
++// pairs. Only recognize the reversed factory positions of fixed props.
++class IslandFixedPropHooks : public StructuralHooks {
++public:
++	IslandFixedPropHooks(int16 x, int16 y) : _position(x, y) {}
++
++	void onSetPosition(Runtime *runtime, Structural *, const Common::Point &, Common::Point &pt) override {
++		// The project guard can revoke the title policy after hook registration.
++		if (runtime->getHacks().game.expectedProject && pt.x == _position.y && pt.y == _position.x)
++			pt = _position;
++	}
++
++private:
++	const Common::Point _position;
++};
++
++void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
++	GameQuirks &q = hacks.game;
++	q.expectedProject = "ile_myst";
++	// reset_pos_plat must finish before the page deletes restored entries.
++	q.restorePositionTimer = 0x19ed8b;
++	hacks.addStructuralHooks(0x118997, Common::SharedPtr<StructuralHooks>(new IslandFixedPropHooks(114, 308))); // Shell B
++	hacks.addStructuralHooks(0x5f8cf, Common::SharedPtr<StructuralHooks>(new IslandFixedPropHooks(343, 48))); // Volcano note
++	hacks.addStructuralHooks(0x11178d, Common::SharedPtr<StructuralHooks>(new IslandFixedPropHooks(96, 157))); // Left hatch
++	addNotebookQuirks(q);
++	q.rotateKeyedInk = true;
++	// The shared scene hides these warnings before default visibility runs.
++	q.skipDefaultShow = [](const Structural &obj) {
++		return obj.getStaticGUID() == 0x6c471 || obj.getStaticGUID() == 0x6c012 || obj.getStaticGUID() == 0x68fb9;
++	};
++}
++
+ 
+ class ObsidianCorruptedAirTowerTransitionFix : public AssetHooks {
+ public:
+--- a/engines/mtropolis/hacks.h
++++ b/engines/mtropolis/hacks.h
+@@ -23,6 +23,7 @@
+ #define MTROPOLIS_HACKS_H
+ 
+ #include "common/rect.h"
++#include "common/str.h"
+ #include "common/ptr.h"
+ #include "common/hashmap.h"
+ 
+@@ -36,6 +37,51 @@
+ class SaveLoadMechanismHooks;
+ struct IAutoSaveProvider;
+ struct MTropolisGameDescription;
++
++class ObjectLinkingScope;
++class RuntimeObject;
++class Structural;
++class Project;
++class Modifier;
++struct DynamicValue;
++struct Event;
++
++// Installed per player. Do not infer the title from a script or element GUID.
++struct GameQuirks {
++	const char *expectedProject = nullptr;
++	bool nativeStartupFiles = false;
++	bool laboratoryText = false;
++	bool shortPageIndexName = false;
++	bool transposeSavedPositions = false;
++	bool deferCloneReparent = false;
++	bool mergePageRequests = false;
++	bool rotateDefaultInk = false;
++	bool rotateKeyedInk = false;
++	bool useMonoStrikes = false;
++	bool photoPathVariable = false;
++	bool preferNamedDuplicate = false;
++
++	bool linearPresentation = false;
++	uint32 patternDissolveMS = 0;
++	uint32 swapMovieEndpoints = 0;
++	uint32 clearCursorScript = 0;
++	uint32 restorePositionTimer = 0;
++	bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr;
++
++	void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr;
++	uint32 (*sharedAlias)(uint32 parent, uint32 variable) = nullptr;
++	bool (*useParentDestination)(uint32 sender, uint32 parent) = nullptr;
++	bool (*skipDefaultShow)(const Structural &) = nullptr;
++	bool (*showOnResume)(const Structural &) = nullptr;
++	bool (*resizeOnAssetChange)(const Structural &, const Structural *) = nullptr;
++	bool (*showOnAssetChange)(const Structural &, const Structural *) = nullptr;
++	void (*fixMessage)(uint32 sender, uint32 target, const Event &, DynamicValue &) = nullptr;
++	uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr;
++
++	bool isPositionList(uint32 guid) const;
++	bool isFactorySave(uint32 guid) const;
++	bool isPhotoPath(const Modifier &variable) const;
++};
+ 
+ struct Hacks {
+ 	Hacks();
+@@ -61,6 +107,7 @@
+ 	uint midiVolumeScale;	// 256 = 1.0
+ 
+ 	uint32 minTransitionDuration;
++	GameQuirks game;
+ 
+ 	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
+ 	Common::Point mainWindowOffset;		// Coordinate offset of the main window
+@@ -76,6 +123,11 @@
+ 
+ namespace HackSuites {
+ 
++void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks);
++void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks);
++void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks);
++void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks);
++
+ void addObsidianQuirks(const MTropolisGameDescription &desc, Hacks &hacks);
+ void addObsidianBugFixes(const MTropolisGameDescription &desc, Hacks &hacks);
+ void addObsidianAutoSaves(const MTropolisGameDescription &desc, Hacks &hacks, IAutoSaveProvider *autoSaveProvider);

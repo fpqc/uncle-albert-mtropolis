@@ -1,6 +1,6 @@
 # English Windows Magical Album boot trace
 
-ScummVM revision `2bbefad4a420d18cb50a67e18749df05638f1c9e` detects the staged English Windows build as `mtropolis:albert1`. The stock table marks it unsupported. The [developer detector patch](../patches/dev/album-win-en-detector.patch) opens exactly that row for testing. It does not change fingerprints, boot configuration or any retail flags in the [engine patch](../patches/album-load-startup-page-index.patch).
+ScummVM revision `2bbefad4a420d18cb50a67e18749df05638f1c9e` detects the staged English Windows build as `mtropolis:albert1`. The stock table marks it unsupported. The [developer detector patch](../patches/dev/album-win-en-detector.patch) opens exactly that row for testing. It does not change fingerprints, boot configuration or any retail flags in the [engine patch](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/album-load-startup-page-index.patch).
 
 ## First startup defect
 

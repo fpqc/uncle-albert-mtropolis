@@ -1,2 +1,4 @@
 *.patch text eol=lf
 /tools/build-windows-preview.sh text eol=lf
+
+/patches/series text eol=lf

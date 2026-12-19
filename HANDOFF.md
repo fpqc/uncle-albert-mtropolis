@@ -4,9 +4,9 @@ The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the 
 
 ## Current four-game build
 
-[Phase 1](CHECKLIST.md) passed. Build the default all target from a fresh pinned archive. [One executable](notes/dev-diary.md#one-executable-for-four-projects) passed four clean auto-detected launches. The local stage is .private/four80, manifest 1790c563c518. See [commands](README.md#one-player-four-directories). Use the three existing Playtest/game paths and the existing external World Broke installation in place. Do not copy World Broke assets into this repository. The separate restoration remains independent.
+[Phases 1 and 2](CHECKLIST.md) passed their review and launch gates. Read the [engine audit](notes/phase-2-audit.md) and [latest tests](notes/dev-diary.md#two-different-sizes). Current .private/four90 build f71b2a3b7288 is active in all three Albert previews. Phase 1 .private/four80 remains the baseline. Use [the launcher](README.md#one-player-four-directories) with external media in place. Keep the standalone World Broke repository independent.
 
-Next is the Phase 2 architecture and patch-series review. Preserve this build as a comparison baseline. Check the implementation inventory against the pinned tree. Keep all four developer overrides separate from the engine patches. The individual build numbers and route instructions below are historical.
+Next is Phase 3. Generate the symbol inventory from the pin and patches/series, with the four developer detectors separate. Compare the built .private/album-win64-build/album-win64.syFi9Y7k using tools/check-series.py and the local .private/depart/worldkit/work/source.tar archive. Private diag90 traces in .private/depart/ra91 and it90 cover Album startup through 00-depart and Island Triceratops through the lab. No retail clipping conclusion. Preserve the Phase 4 and 5 follow-ups. The individual build numbers and route instructions below are historical.
 
 ## Island checkpoint
 

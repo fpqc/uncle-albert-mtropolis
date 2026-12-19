@@ -1,0 +1,1166 @@
+--- a/engines/mtropolis/elements.cpp
++++ b/engines/mtropolis/elements.cpp
+@@ -25,11 +25,13 @@
+ 
+ #include "common/file.h"
+ #include "common/substream.h"
++#include "graphics/fonts/bdf.h"
+ 
+ #include "graphics/macgui/macfontmanager.h"
+ #include "graphics/fontman.h"
+ #include "graphics/font.h"
+ #include "graphics/managed_surface.h"
++#include "graphics/palette.h"
+ 
+ #include "mtropolis/assets.h"
+ #include "mtropolis/audio_player.h"
+@@ -542,6 +544,10 @@
+ }
+ 
+ bool MovieElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "asset") {
++		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
++		return true;
++	}
+ 	if (attrib == "range") {
+ 		result.setIntRange(_playRange);
+ 		return true;
+@@ -559,6 +565,10 @@
+ }
+ 
+ MiniscriptInstructionOutcome MovieElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "asset") {
++		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetAsset, true>::create(this, result);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	if (attrib == "range") {
+ 		DynamicValueWriteOrRefAttribFuncHelper<MovieElement, &MovieElement::scriptSetRange, &MovieElement::scriptRangeWriteRefAttribute>::create(this, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -618,7 +628,7 @@
+ 			CORO_CALL(ChangeVisibilityCoroutine, params->self, params->runtime, false);
+ 
+ 			params->self->_paused = true;
+-			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kPause, 0), DynamicValue(), params->self->getSelfReference()));
++			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kStop, 0), DynamicValue(), params->self->getSelfReference()));
+ 			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, params->self, false, true, false));
+ 
+ 			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
+@@ -691,6 +701,10 @@
+ 			if (getRuntime()->getHacks().removeQuickTimeEdits)
+ 				qtDecoder->flattenEditLists();
+ 
++			if (getRuntime()->getRenderPixelFormat().bytesPerPixel == 1 && qtDecoder->getPixelFormat().bytesPerPixel > 1) {
++				if (!qtDecoder->setDitheringPalette(getRuntime()->getGlobalPalette().getPalette()))
++					warning("Cannot dither QuickTime movie to active palette");
++			}
+ 			_timeScale = qtDecoder->getTimeScale();
+ 
+ 			_maxTimestamp = qtDecoder->getDuration().convertToFramerate(qtDecoder->getTimeScale()).totalNumberOfFrames();
+@@ -803,6 +817,29 @@
+ 		Common::Rect srcRect(0, 0, displaySurface->w, displaySurface->h);
+ 		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
+ 
++		// HMILOGO's QuickTime CLUT and Windows CLUT are identical except
++		// for exchanged black and white endpoints. Keep decoder frames
++		// intact: Cinepak uses them as references for subsequent deltas.
++		if (getRuntime()->getHacks().game.swapMovieEndpoints && getStaticGUID() == getRuntime()->getHacks().game.swapMovieEndpoints &&
++				displaySurface->format.bytesPerPixel == 1 && target->format.bytesPerPixel == 1) {
++			const byte *qt = _videoDecoder->getPalette();
++			const byte *win = getRuntime()->getGlobalPalette().getPalette();
++			if (qt && !memcmp(qt + 3, win + 3, 254 * 3) &&
++					!memcmp(qt, win + 765, 3) && !memcmp(qt + 765, win, 3) && memcmp(qt, win, 3)) {
++				Graphics::Surface mapped;
++				mapped.copyFrom(*displaySurface);
++				for (int y = 0; y < mapped.h; ++y) {
++					byte *row = static_cast<byte *>(mapped.getBasePtr(0, y));
++					for (int x = 0; x < mapped.w; ++x)
++						if (row[x] == 0 || row[x] == 255)
++							row[x] ^= 255;
++				}
++				target->blitFrom(mapped, srcRect, destRect);
++				mapped.free();
++				debug(4, "HMILOGO matched QuickTime endpoint swap");
++				return;
++			}
++		}
+ 		initFallbackPalette();
+ 		target->blitFrom(*displaySurface, srcRect, destRect, _fallbackPalette.get());
+ 	}
+@@ -1025,6 +1062,43 @@
+ 	return scriptSetRangeTyped(thread, value.getIntRange());
+ }
+ 
++MiniscriptInstructionOutcome MovieElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value) {
++	const DynamicValue name = value.dereference();
++	Project *project = thread->getRuntime()->getProject();
++	uint32 id = 0;
++	if (name.getType() != DynamicValueTypes::kString || !project->getAssetIDByName(name.getString(), id)) {
++		thread->error("Expected a movie asset name");
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++
++	Common::Array<Common::SharedPtr<Asset> > loaded;
++	if (!project->getAssetByID(id).lock() && thread->getRuntime()->getHacks().allowAssetsFromOtherScenes)
++		project->forceLoadAsset(id, loaded);
++	Common::SharedPtr<Asset> asset = project->getAssetByID(id).lock();
++	if (!asset || asset->getAssetType() != kAssetTypeMovie) {
++		thread->error("Movie asset unavailable or wrong type");
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++
++	if (id != _assetID || !_videoDecoder) {
++		deactivate();
++		_displayFrame = nullptr;
++		_scaledFrame.reset();
++		_fallbackPalette.reset();
++		_subtitles.reset();
++		_currentPlayState = kMediaStateStopped;
++		_needsReset = true;
++		_assetID = id;
++		activate();
++		thread->getRuntime()->setSceneGraphDirty();
++		if (!_videoDecoder) {
++			thread->error("Unable to open assigned movie");
++			return kMiniscriptInstructionOutcomeFailed;
++		}
++	}
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
+ MiniscriptInstructionOutcome MovieElement::scriptSetVolume(MiniscriptThread *thread, const DynamicValue &value) {
+ 	int32 asInteger = 0;
+ 	if (!value.roundToInt(asInteger)) {
+@@ -1095,11 +1169,11 @@
+ MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
+ 	if (attrib == "start") {
+ 		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetRangeStart, true>::create(this, result);
+-		return kMiniscriptInstructionOutcomeFailed;
++		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+ 	if (attrib == "end") {
+-		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetRangeStart, true>::create(this, result);
+-		return kMiniscriptInstructionOutcomeFailed;
++		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetRangeEnd, true>::create(this, result);
++		return kMiniscriptInstructionOutcomeContinue;
+ 	}
+ 
+ 	return kMiniscriptInstructionOutcomeFailed;
+@@ -1199,6 +1273,14 @@
+ 	if (!VisualElement::loadCommon(data.name, data.guid, data.rect1, data.elementFlags, data.layer, data.streamLocator, data.sectionID))
+ 		return false;
+ 
++	// A page can reuse one background in several disjoint strips. Keep
++	// the full element origin for scripts and children, and clip locally.
++	Common::Rect clip;
++	if (data.rect2.toScummVMRect(clip) && !clip.isEmpty() && clip != _rect && _rect.contains(clip)) {
++		clip.translate(-_rect.left, -_rect.top);
++		_imageClip = clip;
++	}
++
+ 	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
+ 	_assetID = data.imageAssetID;
+ 
+@@ -1206,6 +1288,10 @@
+ }
+ 
+ bool ImageElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "asset") {
++		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
++		return true;
++	}
+ 	if (attrib == "text") {
+ 		// Obsidian accesses this on an image element in the menus, and if it fails, the "save first" warning
+ 		// prompt buttons aren't layered correctly?
+@@ -1216,7 +1302,75 @@
+ 	return VisualElement::readAttribute(thread, result, attrib);
+ }
+ 
++// Activation loads the asset into the shared cache. Scripts may request
++// that it be prepared for the current display format ahead of the first draw.
++template<class T>
++struct AssetPreloadWriteProxy : DynamicValueWriteDiscardHelper {
++	static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr) {
++		return static_cast<T *>(objectRef)->scriptSetAsset(thread, value.dereference());
++	}
++
++	static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *objectRef, uintptr, const Common::String &attrib) {
++		if (attrib != "preload")
++			return kMiniscriptInstructionOutcomeFailed;
++
++		DynamicValueWriteFuncHelper<T, &T::scriptSetPreload, true>::create(static_cast<T *>(objectRef), proxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++};
++
++MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value) {
++	if (value.getType() != DynamicValueTypes::kBoolean || !_cachedImage)
++		return kMiniscriptInstructionOutcomeFailed;
++
++	if (value.getBool())
++		_cachedImage->optimize(thread->getRuntime());
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
++MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value) {
++	DynamicValue name = value.dereference();
++	Project *project = thread->getRuntime()->getProject();
++	uint32 id = 0;
++	if (name.getType() != DynamicValueTypes::kString || !project->getAssetIDByName(name.getString(), id))
++		return kMiniscriptInstructionOutcomeFailed;
++	Common::Array<Common::SharedPtr<Asset> > held;
++	Common::SharedPtr<Asset> asset = project->getAssetByID(id).lock();
++	if (!asset) {
++		project->forceLoadAsset(id, held);
++		asset = project->getAssetByID(id).lock();
++	}
++	if (!asset || asset->getAssetType() != kAssetTypeImage)
++		return kMiniscriptInstructionOutcomeFailed;
++	auto image = static_cast<ImageAsset *>(asset.get())->loadAndCacheImage(getRuntime());
++	if (!image)
++		return kMiniscriptInstructionOutcomeFailed;
++	_cachedImage = image;
++	_assetID = id;
++	_contentsDirty = true;
++	debug(3, "Image asset %x -> %s", getStaticGUID(), name.getString().c_str());
++	const GameQuirks &quirks = getRuntime()->getHacks().game;
++	const Structural *scene = getRuntime()->getActiveMainScene().get();
++	if (quirks.resizeOnAssetChange && quirks.resizeOnAssetChange(*this, scene)) {
++		const Common::Rect &bounds = static_cast<ImageAsset *>(asset.get())->getRect();
++		_rect.setWidth(bounds.width());
++		_rect.setHeight(bounds.height());
++		getRuntime()->setSceneGraphDirty();
++		debug(3, "Record bounds %d %d %d %d", _rect.left, _rect.top, _rect.width(), _rect.height());
++	}
++	if (quirks.showOnAssetChange && quirks.showOnAssetChange(*this, scene)) {
++		setVisible(getRuntime(), true);
++	}
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
+ MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
++	if (attrib == "asset") {
++		writeProxy.pod.objectRef = this;
++		writeProxy.pod.ptrOrOffset = 0;
++		writeProxy.pod.ifc = DynamicValueWriteInterfaceGlue<AssetPreloadWriteProxy<ImageElement> >::getInstance();
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	if (attrib == "text") {
+ 		DynamicValueWriteStringHelper::create(&_text, writeProxy);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -1256,6 +1410,85 @@
+ 	_name = project->getAssetNameByID(_assetID);
+ }
+ 
++// A Rotator can live directly on the element or in a shared behavior.
++static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot) {
++	for (const auto &modifier : container.getModifiers()) {
++		if (modifier->getRotation(angle, size, pivot))
++			return true;
++		IModifierContainer *children = modifier->getMessagePropagationContainer();
++		if (children && findRotation(*children, angle, size, pivot))
++			return true;
++	}
++	return false;
++}
++
++struct RotatedCelTransform {
++	RotatedCelTransform(double angle, Common::Point size, Common::Point pivot) : _size(size), _pivot(pivot) {
++		const double radians = angle * (M_PI / 180.0);
++		_c = cos(radians);
++		_s = sin(radians);
++	}
++
++	bool map(double dx, double dy, double &u, double &v) const {
++		if (_size.x <= 0 || _size.y <= 0)
++			return false;
++		u = (dx * _c - dy * _s + _pivot.x) / _size.x + 0.5;
++		v = (dx * _s + dy * _c + _pivot.y) / _size.y + 0.5;
++		return u >= 0 && u < 1 && v >= 0 && v < 1;
++	}
++
++	Common::Point _size, _pivot;
++	double _c, _s;
++};
++
++// Windows Album's Rotator draws a white-keyed sprite about the centre of
++// a larger square canvas. Keep the canvas for script coordinates.
++static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src,
++		const Common::Rect &rect, const Palette &palette, ColorRGB8 key = ColorRGB8(255, 255, 255)) {
++	double angle = 0;
++	Common::Point size, pivot;
++	if (findRotation(*element, angle, size, pivot)) {
++		RotatedCelTransform transform(angle, size, pivot);
++		const Common::Rect &canvas = element->getRelativeRect();
++		Common::Rect bounds = canvas;
++		bounds.moveTo(element->getCachedAbsoluteOrigin());
++		const double cx = bounds.left + bounds.width() * 0.5;
++		const double cy = bounds.top + bounds.height() * 0.5;
++		bounds.clip(Common::Rect(dest.w, dest.h));
++		if (bounds.isEmpty() || rect.isEmpty() || !Common::Rect(src.w, src.h).contains(rect))
++			return true;
++
++		const byte *colors = palette.getPalette();
++		for (int y = bounds.top; y < bounds.bottom; ++y) {
++			for (int x = bounds.left; x < bounds.right; ++x) {
++				const double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
++				double u, v;
++				if (!transform.map(dx, dy, u, v))
++					continue;
++				const uint32 pixel = src.getPixel(rect.left + int(u * rect.width()), rect.top + int(v * rect.height()));
++				const byte *rgb = colors + pixel * 3;
++				if (!(key == ColorRGB8(rgb[0], rgb[1], rgb[2])))
++					dest.setPixel(x, y, pixel);
++			}
++		}
++		dest.addDirtyRect(bounds);
++		return true;
++	}
++	return false;
++}
++
++// Voyage also uses Rotator with keyed ink. Keep the whole transparent
++// canvas interactive: the outer ring's script routes clicks by radius.
++static bool isRotatedKeyedInk(Runtime *runtime, VisualElementRenderProperties::InkMode ink) {
++	return (ink == VisualElementRenderProperties::kInkModeBackgroundTransparent ||
++			ink == VisualElementRenderProperties::kInkModeBackgroundMatte) &&
++			runtime->getHacks().game.rotateKeyedInk;
++}
++
++bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
++	return _imageClip.isEmpty() || _imageClip.contains(relativeX, relativeY);
++}
++
+ void ImageElement::render(Window *window) {
+ 	if (_cachedImage) {
+ 		VisualElementRenderProperties::InkMode inkMode = _renderProps.getInkMode();
+@@ -1266,6 +1499,23 @@
+ 		Common::SharedPtr<Graphics::ManagedSurface> optimized = _cachedImage->optimize(getRuntime());
+ 		Common::Rect srcRect(optimized->w, optimized->h);
+ 		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
++
++		// Copy blits to an indexed window need pixel indices, not packed RGB bytes.
++		if (optimized->format.bytesPerPixel > 1 && window->getSurface()->format.bytesPerPixel == 1 &&
++				(inkMode == VisualElementRenderProperties::kInkModeDefault || inkMode == VisualElementRenderProperties::kInkModeCopy)) {
++			const byte *rgb = getRuntime()->getGlobalPalette().getPalette();
++			if (!_indexedImage || _indexedAssetID != _assetID || memcmp(rgb, _indexedPalette, sizeof(_indexedPalette))) {
++				Graphics::Surface *indices = optimized->rawSurface().convertTo(Graphics::PixelFormat::createFormatCLUT8(),
++						nullptr, 0, rgb, Palette::kNumColors, Graphics::kDitherNaive);
++				_indexedImage.reset(new Graphics::ManagedSurface());
++				_indexedImage->copyFrom(*indices);
++				indices->free();
++				delete indices;
++				memcpy(_indexedPalette, rgb, sizeof(_indexedPalette));
++				_indexedAssetID = _assetID;
++			}
++			optimized = _indexedImage;
++		}
+ 
+ 		if (optimized->format.bytesPerPixel == 1) {
+ 			// FIXME: Pass palette to blit functions instead
+@@ -1284,6 +1534,29 @@
+ 			}
+ 		}
+ 
++		if (isRotatedKeyedInk(getRuntime(), inkMode) && optimized->format.bytesPerPixel == 1 && window->getSurface()->format.bytesPerPixel == 1
++				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect,
++						getPalette() ? *getPalette() : getRuntime()->getGlobalPalette(), _renderProps.getBackColor()))
++			return;
++
++		if (inkMode == VisualElementRenderProperties::kInkModeDefault && optimized->format.bytesPerPixel == 1
++				&& window->getSurface()->format.bytesPerPixel == 1 && getRuntime()->getHacks().game.rotateDefaultInk
++				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect, getRuntime()->getGlobalPalette()))
++			return;
++
++		if (!_imageClip.isEmpty()) {
++			Common::Rect clip = _imageClip;
++			clip.clip(Common::Rect(destRect.width(), destRect.height()));
++			if (clip.isEmpty())
++				return;
++			srcRect = Common::Rect(clip.left * optimized->w / destRect.width(), clip.top * optimized->h / destRect.height(),
++					clip.right * optimized->w / destRect.width(), clip.bottom * optimized->h / destRect.height());
++			if (srcRect.isEmpty())
++				return;
++			clip.translate(destRect.left, destRect.top);
++			destRect = clip;
++		}
++
+ 		uint8 alpha = _transitionProps.getAlpha();
+ 
+ 		Graphics::Surface *postShadingSource = optimized->surfacePtr();
+@@ -1298,20 +1571,77 @@
+ 
+ 		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
+ 			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
+-			uint32 transColor = optimized->format.ARGBToColor(0, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
+-
+-			// Awful hack to work around transBlit not working with either 0 or -1
+-			if (transColor == 0)
+-				transColor = optimized->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
+-
+-			window->getSurface()->transBlitFrom(*optimized, srcRect, destRect, transColor, false, alpha);
++			Graphics::ManagedSurface keyed;
++			const Graphics::ManagedSurface *source = optimized.get();
++			uint32 transColor = 0;
++			if (optimized->format.bytesPerPixel == 1) {
++				// Indexed blits compare source indices, not packed RGB.
++				if (_cachedImage->getOriginalColorDepth() == kColorDepthMode1Bit) {
++					transColor = transColorRGB8 == ColorRGB8(0, 0, 0) ? 1 : 0;
++				} else {
++					const Palette *palette = getPalette().get();
++					if (!palette)
++						palette = &getRuntime()->getGlobalPalette();
++					const byte *rgb = palette->getPalette();
++					// A Windows palette can contain duplicate colors. The blitter
++					// compares one index, while the project specifies an RGB key.
++					byte map[Palette::kNumColors];
++					uint matches = 0;
++					for (uint i = 0; i < Palette::kNumColors; ++i, rgb += 3) {
++						map[i] = i;
++						if (transColorRGB8 == ColorRGB8(rgb[0], rgb[1], rgb[2])) {
++							if (!matches++)
++								transColor = i;
++							map[i] = transColor;
++						}
++					}
++					if (matches > 1) {
++						keyed.copyFrom(*optimized);
++						for (int y = 0; y < keyed.h; ++y) {
++							byte *row = static_cast<byte *>(keyed.getBasePtr(0, y));
++							for (int x = 0; x < keyed.w; ++x)
++								row[x] = map[row[x]];
++						}
++						source = &keyed;
++					}
++				}
++			} else {
++				transColor = optimized->format.ARGBToColor(0, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
++				if (transColor == 0)
++					transColor = optimized->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
++			}
++
++			window->getSurface()->transBlitFrom(*source, srcRect, destRect, transColor, false, alpha);
+ 		} else if (inkMode == VisualElementRenderProperties::kInkModeDefault || inkMode == VisualElementRenderProperties::kInkModeCopy) {
+-			if (alpha != 255) {
++			// Use ordered coverage on indexed surfaces. Keep the real blit
++			// for scaling and clipping, then restore uncovered background pixels.
++			Graphics::ManagedSurface &dst = *window->getSurface();
++			if (alpha != 255 && dst.format.bytesPerPixel == 1) {
++				Common::Rect bounds = destRect;
++				bounds.clip(Common::Rect(dst.w, dst.h));
++				if (!alpha || bounds.isEmpty())
++					return;
++				static const byte threshold[4][4] = {
++					{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}
++				};
++				Graphics::ManagedSurface under(bounds.width(), bounds.height(), dst.format);
++				under.blitFrom(dst, bounds, Common::Point(0, 0));
++				dst.blitFrom(*optimized, srcRect, destRect);
++				for (int y = bounds.top; y < bounds.bottom; ++y) {
++					byte *out = static_cast<byte *>(dst.getBasePtr(bounds.left, y));
++					const byte *in = static_cast<const byte *>(under.getBasePtr(0, y - bounds.top));
++					for (int x = bounds.left; x < bounds.right; ++x)
++						if (alpha <= threshold[y & 3][x & 3] * 16 + 7)
++							out[x - bounds.left] = in[x - bounds.left];
++				}
++				debug(4, "Indexed image fade %x alpha %u", getStaticGUID(), alpha);
++			} else if (alpha != 255) {
+ 				warning("Alpha fade was applied to a default or copy image, this isn't supported yet");
+ 				_transitionProps.setAlpha(255);
++				dst.blitFrom(*optimized, srcRect, destRect);
++			} else {
++				dst.blitFrom(*optimized, srcRect, destRect);
+ 			}
+-
+-			window->getSurface()->blitFrom(*optimized, srcRect, destRect);
+ 		} else {
+ 			warning("Unimplemented image ink mode");
+ 		}
+@@ -1373,6 +1703,10 @@
+ }
+ 
+ bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "asset") {
++		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
++		return true;
++	}
+ 	if (attrib == "cel") {
+ 		result.setInt(_cel);
+ 		return true;
+@@ -1399,7 +1733,56 @@
+ 	return VisualElement::readAttribute(thread, result, attrib);
+ }
+ 
++MiniscriptInstructionOutcome MToonElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value) {
++	if (value.getType() != DynamicValueTypes::kBoolean || !_cachedMToon)
++		return kMiniscriptInstructionOutcomeFailed;
++
++	if (value.getBool())
++		_cachedMToon->optimize(thread->getRuntime());
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
++MiniscriptInstructionOutcome MToonElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value) {
++	DynamicValue name = value.dereference();
++	Project *project = thread->getRuntime()->getProject();
++	uint32 id = 0;
++	if (name.getType() != DynamicValueTypes::kString || !project->getAssetIDByName(name.getString(), id))
++		return kMiniscriptInstructionOutcomeFailed;
++	if (id == _assetID && _cachedMToon)
++		return kMiniscriptInstructionOutcomeContinue;
++
++	Common::Array<Common::SharedPtr<Asset> > held;
++	Common::SharedPtr<Asset> asset = project->getAssetByID(id).lock();
++	if (!asset) {
++		project->forceLoadAsset(id, held);
++		asset = project->getAssetByID(id).lock();
++	}
++	if (!asset || asset->getAssetType() != kAssetTypeMToon)
++		return kMiniscriptInstructionOutcomeFailed;
++	uint flags = 0;
++	auto media = static_cast<MToonAsset *>(asset.get())->loadAndCacheMToon(getRuntime(), flags);
++	if (!media || media->getMetadata()->frames.empty())
++		return kMiniscriptInstructionOutcomeFailed;
++	_assetID = id;
++	_cachedMToon = media;
++	_metadata = media->getMetadata();
++	_playRange = IntRange(1, _metadata->frames.size());
++	_renderSurface.reset();
++	_renderedFrame = 0;
++	_cel = 1;
++	_celStartTimeMSec = getRuntime()->getPlayTime();
++	_contentsDirty = true;
++	debug(3, "mToon asset %x -> %s", getStaticGUID(), name.getString().c_str());
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
+ MiniscriptInstructionOutcome MToonElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "asset") {
++		result.pod.objectRef = this;
++		result.pod.ptrOrOffset = 0;
++		result.pod.ifc = DynamicValueWriteInterfaceGlue<AssetPreloadWriteProxy<MToonElement> >::getInstance();
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	if (attrib == "cel") {
+ 		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -1515,6 +1898,35 @@
+ 	return _visible && !_paused;
+ }
+ 
++static Common::Rect scaleMToonFrame(const Common::Rect &frame, const Common::Rect &asset, const Common::Rect &element) {
++	if (asset.isEmpty() || element.isEmpty())
++		return frame;
++	return Common::Rect(frame.left * element.width() / asset.width(), frame.top * element.height() / asset.height(),
++	                    frame.right * element.width() / asset.width(), frame.bottom * element.height() / asset.height());
++}
++
++// Indexed matte pixels must use the same first matching palette entry
++// for drawing and hit testing. Only rendering reports duplicate entries.
++static uint32 mToonColorKey(const Palette &palette, const ColorRGB8 &color, bool *warned) {
++	const byte *data = palette.getPalette();
++	uint32 index = 0;
++	bool found = false;
++	for (uint i = 0; i < Palette::kNumColors; i++) {
++		if (!(color == ColorRGB8(data[i * 3], data[i * 3 + 1], data[i * 3 + 2])))
++			continue;
++		if (found && warned) {
++			warning("mToon is rendered color key but has multiple palette entries matching the transparent color, this may not render correctly");
++			*warned = true;
++			break;
++		}
++		index = i;
++		found = true;
++		if (!warned || *warned)
++			break;
++	}
++	return index;
++}
++
+ void MToonElement::render(Window *window) {
+ 	// Stopped mToons are not supposed to render
+ 	// FIXME: Should this also disable mouse collision?  Should we detect ths somewhere else?
+@@ -1562,7 +1974,20 @@
+ 				// Frame rect is a sub-area of the rendered rect
+ 				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
+ 			}
+-			destRect = Common::Rect(_cachedAbsoluteOrigin.x + frameRect.left, _cachedAbsoluteOrigin.y + frameRect.top, _cachedAbsoluteOrigin.x + frameRect.right, _cachedAbsoluteOrigin.y + frameRect.bottom);
++			if (isRotatedKeyedInk(getRuntime(), inkMode) && palette && _renderSurface->format.bytesPerPixel == 1
++					&& window->getSurface()->format.bytesPerPixel == 1
++					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette, _renderProps.getBackColor()))
++				return;
++
++			if (inkMode == VisualElementRenderProperties::kInkModeDefault && palette && window->getSurface()->format.bytesPerPixel == 1
++					&& getRuntime()->getHacks().game.rotateDefaultInk
++					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette))
++				return;
++
++			destRect = scaleMToonFrame(frameRect, _metadata->rect, _rect);
++			if (destRect.isEmpty() || _rect.isEmpty())
++				return;
++			destRect.translate(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y);
+ 
+ 			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
+ 				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
+@@ -1571,23 +1996,7 @@
+ 				if (_renderSurface->format.bytesPerPixel == 1) {
+ 					assert(palette);
+ 
+-					const byte *paletteData = palette->getPalette();
+-					bool foundColor = false;
+-					for (uint i = 0; i < Palette::kNumColors; i++) {
+-						if (transColorRGB8 == ColorRGB8(paletteData[i * 3 + 0], paletteData[i * 3 + 1], paletteData[i * 3 + 2])) {
+-							if (foundColor) {
+-								warning("mToon is rendered color key but has multiple palette entries matching the transparent color, this may not render correctly");
+-								_hasIssuedRenderWarning = true;
+-								break;
+-							} else {
+-								foundColor = true;
+-								transColor = i;
+-
+-								if (_hasIssuedRenderWarning)
+-									break;
+-							}
+-						}
+-					}
++					transColor = mToonColorKey(*palette, transColorRGB8, &_hasIssuedRenderWarning);
+ 				} else
+ 					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
+ 
+@@ -1606,15 +2015,31 @@
+ 	relativeY -= _rect.top;
+ 
+ 	if (_renderSurface) {
++		// Exclude unused canvas outside the rotated sprite. Default ink still
++		// accepts the interior of the sprite rectangle, including white pixels.
++		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault && _renderSurface->format.bytesPerPixel == 1
++				&& getRuntime()->getHacks().game.rotateDefaultInk) {
++			double angle, u, v;
++			Common::Point size, pivot;
++			if (findRotation(*this, angle, size, pivot))
++				return RotatedCelTransform(angle, size, pivot).map(relativeX + 0.5 - _rect.width() * 0.5, relativeY + 0.5 - _rect.height() * 0.5, u, v);
++		}
+ 		Common::Rect frameRect = _metadata->frames[_renderedFrame].rect;
+ 
+-		if (relativeX < frameRect.left || relativeY < frameRect.top || relativeX >= frameRect.right || relativeY >= frameRect.bottom)
++		Common::Rect scaled = scaleMToonFrame(frameRect, _metadata->rect, _rect);
++		if (!scaled.contains(relativeX, relativeY))
+ 			return false;
+ 
+ 		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeBackgroundMatte) {
+-			// TODO: This doesn't account for scaling
++			relativeX = frameRect.left + (relativeX - scaled.left) * frameRect.width() / scaled.width();
++			relativeY = frameRect.top + (relativeY - scaled.top) * frameRect.height() / scaled.height();
+ 			ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
+-			uint32 transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
++			uint32 transColor;
++			if (_renderSurface->format.bytesPerPixel == 1) {
++				const Palette *palette = getPalette().get();
++				transColor = mToonColorKey(palette ? *palette : getRuntime()->getGlobalPalette(), transColorRGB8, nullptr);
++			} else
++				transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
+ 
+ 			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
+ 				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
+@@ -1639,7 +2064,7 @@
+ }
+ 
+ Common::Rect MToonElement::getRelativeCollisionRect() const {
+-	Common::Rect colRect = _metadata->frames[_renderedFrame].rect;
++	Common::Rect colRect = scaleMToonFrame(_metadata->frames[_renderedFrame].rect, _metadata->rect, _rect);
+ 	colRect.translate(_rect.left, _rect.top);
+ 	return colRect;
+ }
+@@ -1717,6 +2142,21 @@
+ 		CORO_END_IF
+ 	CORO_END_FUNCTION
+ CORO_END_DEFINITION
++
++bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const {
++	const Common::String *name = getRuntime()->getProject()->findNameOfLabel(label);
++	if (!_metadata || !name)
++		return false;
++	for (const auto &range : _metadata->frameRanges) {
++		if (caseInsensitiveEqual(range.name, *name)) {
++			first = range.startFrame + 1;
++			last = range.endFrame + 1;
++			debug(3, "mToon cue %s on %x cels %d..%d", name->c_str(), getStaticGUID(), first, last);
++			return true;
++		}
++	}
++	return false;
++}
+ 
+ void MToonElement::playMedia(Runtime *runtime, Project *project) {
+ 	if (_paused)
+@@ -1739,6 +2179,8 @@
+ 	uint64 playTime = runtime->getPlayTime();
+ 	if (!_isPlaying) {
+ 		_isPlaying = true;
++		for (MediaCueState *cue : _mediaCues)
++			cue->checkTimestampChange(runtime, _cel, _cel, false, true);
+ 		_celStartTimeMSec = runtime->getPlayTime();
+ 	}
+ 
+@@ -1785,6 +2227,8 @@
+ 			targetCel = sanitizeMaxCel;
+ 
+ 		if (_cel != targetCel) {
++			for (MediaCueState *cue : _mediaCues)
++				cue->checkTimestampChange(runtime, _cel, targetCel, !isReversed && targetCel > _cel, true);
+ 			_cel = targetCel;
+ 			_contentsDirty = true;
+ 		}
+@@ -1967,6 +2411,11 @@
+ }
+ 
+ void MToonElement::onPauseStateChanged() {
++	// The World Works return ride resumes a hidden, preloaded red door.
++	// Its final cel and subsequent Hide drive the steel door's Play.
++	if (!_paused && !_visible && getRuntime()->getHacks().game.showOnResume && getRuntime()->getHacks().game.showOnResume(*this)) {
++		setVisible(getRuntime(), true);
++	}
+ 	_celStartTimeMSec = getRuntime()->getPlayTime();
+ }
+ 
+@@ -1995,6 +2444,7 @@
+ 
+ TextLabelElement::TextLabelElement(const TextLabelElement &other)
+ 	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
++	, _hasCalculatedText(other._hasCalculatedText), _calculatedText(other._calculatedText)
+ 	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
+ 	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
+ 	, _renderedText(nullptr) {
+@@ -2004,6 +2454,7 @@
+ }
+ 
+ TextLabelElement::~TextLabelElement() {
++	deactivate();
+ }
+ 
+ bool TextLabelElement::isTextLabel() const {
+@@ -2092,6 +2543,7 @@
+ 	}
+ 
+ 	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
++	_hasCalculatedText = false;
+ 
+ 	if (textAsset->isBitmap()) {
+ 		_renderedText = textAsset->getBitmapSurface();
+@@ -2102,10 +2554,113 @@
+ 		_isBitmap = false;
+ 		_text = textAsset->getString();
+ 		_macFormattingSpans = textAsset->getMacFormattingSpans();
+-	}
++		updateCalculatedFields();
++	}
++}
++
++void TextLabelElement::updateCalculatedFields() {
++	// Formatting spans index the source string and need remapping when it changes.
++	if (_isBitmap || !_macFormattingSpans.empty() || _text.find('<') == Common::String::npos)
++		return;
++
++	Common::String display;
++	for (uint pos = 0; pos < _text.size();) {
++		if (_text[pos] != '<') {
++			display += _text[pos++];
++			continue;
++		}
++		const uint end = _text.find('>', pos + 1);
++		if (end == Common::String::npos) {
++			display += _text.substr(pos);
++			break;
++		}
++
++		const Common::String name = _text.substr(pos + 1, end - pos - 1);
++		const VariableModifier *variable = nullptr;
++		for (Structural *owner = this; owner && !variable; owner = owner->getParent()) {
++			for (const auto &modifier : owner->getModifiers()) {
++				if (modifier->isVariable() && modifier->getName().equalsIgnoreCase(name)) {
++					variable = static_cast<const VariableModifier *>(modifier.get());
++					break;
++				}
++			}
++		}
++
++		DynamicValue value;
++		if (variable)
++			variable->varGetValue(value);
++		if (value.getType() == DynamicValueTypes::kString)
++			display += value.getString();
++		else if (value.getType() == DynamicValueTypes::kInteger)
++			display += Common::String::format("%d", value.getInt());
++		else
++			display += _text.substr(pos, end - pos + 1);
++
++		pos = end + 1;
++	}
++
++	if (!_hasCalculatedText || _calculatedText != display) {
++		_calculatedText = display;
++		_hasCalculatedText = true;
++		_needsRender = true;
++		_contentsDirty = true;
++	}
++}
++
++VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	const Event &event = msg->getEvent();
++	if (event == Event(EventIDs::kElementUpdatedCalculated, 0)) {
++		updateCalculatedFields();
++		return kVThreadReturn;
++	}
++	if (event == Event(EventIDs::kElementEnableEdit, 0)) {
++		if (!_editSignaller)
++			_editSignaller = runtime->getProject()->notifyOnKeyboardEvent(this);
++		_replaceOnType = true;
++	} else if (event == Event(EventIDs::kElementDisableEdit, 0)) {
++		if (!_editSignaller)
++			return kVThreadReturn;
++		deactivate();
++	} else if (event == Event(EventIDs::kElementSelect, 0)) {
++		_replaceOnType = true;
++	} else if (event == Event(EventIDs::kElementDeselect, 0)) {
++		_replaceOnType = false;
++	} else {
++		return VisualElement::asyncConsumeCommand(runtime, msg);
++	}
++
++	Common::SharedPtr<MessageProperties> props(new MessageProperties(event, DynamicValue(), getSelfReference()));
++	runtime->sendMessageOnVThread(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, this, false, true, false)));
++	return kVThreadReturn;
++}
++
++void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event) {
++	if (event.getKeyEventType() != Common::EVENT_KEYDOWN)
++		return;
++
++	const uint16 character = event.getKeyState().ascii;
++	Common::String text = _replaceOnType ? Common::String() : _text;
++	if (character == 8) {
++		if (!text.empty())
++			text.deleteLastChar();
++	} else if (character >= 32 && character <= 126) {
++		text += static_cast<char>(character);
++	} else {
++		return;
++	}
++
++	_replaceOnType = false;
++	DynamicValue value;
++	value.setString(text);
++	scriptSetText(nullptr, value);
+ }
+ 
+ void TextLabelElement::deactivate() {
++	if (_editSignaller) {
++		_editSignaller->removeReceiver(this);
++		_editSignaller.reset();
++	}
++	_replaceOnType = false;
+ }
+ 
+ void TextLabelElement::render(Window *window) {
+@@ -2129,9 +2684,23 @@
+ 		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
+ 		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
+ 
++		Common::ScopedPtr<Graphics::BdfFont> mono;
+ 		const Graphics::Font *font = nullptr;
+ 		if (_fontFamilyName.size() > 0) {
+ 			font = FontMan.getFontByName(_fontFamilyName.c_str());
++			// Optional OFL strikes supplied separately from the disc. The original
++			// named font, if registered, still has precedence.
++			if (!font && _fontFamilyName.equalsIgnoreCase("Courier New") &&
++					getRuntime()->getHacks().game.useMonoStrikes) {
++				const Common::String strike = Common::String::format("ua-mono-%u%s.bdf", static_cast<uint>(_size), _styleFlags.bold ? "b" : "");
++				Common::File stream;
++				if (stream.open(Common::Path(strike))) {
++					mono.reset(Graphics::BdfFont::loadFont(stream));
++					font = mono.get();
++					if (font)
++						debug(3, "Text label %x using %s", getStaticGUID(), strike.c_str());
++				}
++			}
+ 			if (!font)
+ 				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
+ 		} else if (_macFontID != 0) {
+@@ -2184,28 +2753,29 @@
+ 			break;
+ 		}
+ 
++		const Common::String &displayText = _hasCalculatedText ? _calculatedText : _text;
+ 		int line = 0;
+ 		uint32 lineStart = 0;
+-		while (lineStart < _text.size()) {
++		while (lineStart < displayText.size()) {
+ 			bool noMoreLines = false;
+-			uint32 lineEndPos = _text.find('\r', lineStart);
++			uint32 lineEndPos = displayText.find('\r', lineStart);
+ 			if (lineEndPos == Common::String::npos) {
+-				lineEndPos = _text.size();
++				lineEndPos = displayText.size();
+ 				noMoreLines = true;
+ 			}
+ 
+ 			Common::String lineStr;
+-			if (lineStart != 0 || lineEndPos != _text.size())
+-				lineStr = _text.substr(lineStart, lineEndPos - lineStart);
++			if (lineStart != 0 || lineEndPos != displayText.size())
++				lineStr = displayText.substr(lineStart, lineEndPos - lineStart);
+ 			else
+-				lineStr = _text;
++				lineStr = displayText;
+ 
+ 			// Split the line into sublines
+ 			while (lineStr.size() > 0) {
+ 				size_t lineCommitted = 0;
+ 				bool prevWasWhitespace = true;
+ 				for (size_t i = 0; i <= lineStr.size(); i++) {
+-					bool isWhitespace = (i == lineStr.size() || lineStr[i] < ' ');
++					bool isWhitespace = (i == lineStr.size() || static_cast<byte>(lineStr[i]) <= ' ');
+ 
+ 					if (isWhitespace) {
+ 						if (!prevWasWhitespace) {
+@@ -2256,6 +2826,19 @@
+ 	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
+ 
+ 	// TODO: Need to handle more modes
++	if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeCopy) {
++		// Copy ink paints the full field, including the area outside glyphs.
++		const ColorRGB8 &bg = _renderProps.getBackColor();
++		uint32 pixel;
++		if (target->format.bytesPerPixel == 1) {
++			const Graphics::Palette palette(getRuntime()->getGlobalPalette().getPalette(), Palette::kNumColors);
++			pixel = palette.findBestColor(bg.r, bg.g, bg.b);
++		} else {
++			pixel = target->format.RGBToColor(bg.r, bg.g, bg.b);
++		}
++		target->fillRect(destRect, pixel);
++	}
++
+ 	const ColorRGB8 &color = _renderProps.getForeColor();
+ 	const uint8 drawPalette[2 * 3] = {
+ 		0, 0, 0,
+@@ -2324,6 +2907,7 @@
+ 	}
+ 
+ 	_text = value.getString();
++	_hasCalculatedText = false;
+ 	_needsRender = true;
+ 	_isBitmap = false;
+ 	_contentsDirty = true;
+@@ -2354,6 +2938,7 @@
+ 		_text += derefValue.getString();
+ 	}
+ 
++	_hasCalculatedText = false;
+ 	_needsRender = true;
+ 	_isBitmap = false;
+ 	_contentsDirty = true;
+@@ -2434,6 +3019,10 @@
+ 		return false;
+ 
+ 	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
++	// Loading a scene for a script lookup also registers its sound receivers.
++	// Unpaused sounds start via the active scene's autoplay Play command.
++	// Initially paused sounds retain their ability to start on Unpause.
++	_shouldPlayIfNotPaused = _paused;
+ 	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
+ 	_leftVolume = data.leftVolume;
+ 	_rightVolume = data.rightVolume;
+--- a/engines/mtropolis/elements.h
++++ b/engines/mtropolis/elements.h
+@@ -142,6 +142,7 @@
+ 	MiniscriptInstructionOutcome scriptSetRangeStart(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetRangeEnd(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib);
++	MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetVolume(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetTimestamp(MiniscriptThread *thread, const DynamicValue &value);
+ 
+@@ -195,6 +196,7 @@
+ 	~ImageElement();
+ 
+ 	bool load(ElementLoaderContext &context, const Data::ImageElement &data);
++	MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value);
+ 
+ 	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
+ 	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) override;
+@@ -205,6 +207,7 @@
+ 	void tryAutoSetName(Runtime *runtime, Project *project) override;
+ 
+ 	void render(Window *window) override;
++	bool isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const override;
+ 
+ 	Common::SharedPtr<Structural> shallowClone() const override;
+ 	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
+@@ -216,12 +219,19 @@
+ #endif
+ 
+ private:
++	template<class T> friend struct AssetPreloadWriteProxy;
++	MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value);
++
+ 	MiniscriptInstructionOutcome scriptSetFlushPriority(MiniscriptThread *thread, const DynamicValue &value);
+ 
++	Common::Rect _imageClip;
+ 	bool _cacheBitmap;
+ 	uint32 _assetID;
+ 
+ 	Common::SharedPtr<CachedImage> _cachedImage;
++	Common::SharedPtr<Graphics::ManagedSurface> _indexedImage;
++	uint32 _indexedAssetID = 0;
++	byte _indexedPalette[256 * 3] = {};
+ 
+ 	Common::String _text;	// ...???
+ };
+@@ -230,6 +240,7 @@
+ public:
+ 	MToonElement();
+ 	~MToonElement();
++	bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override;
+ 
+ 	bool load(ElementLoaderContext &context, const Data::MToonElement &data);
+ 
+@@ -285,7 +296,10 @@
+ 
+ 	void playMedia(Runtime *runtime, Project *project) override;
+ 	MiniscriptInstructionOutcome scriptSetRate(MiniscriptThread *thread, const DynamicValue &value);
++	template<class T> friend struct AssetPreloadWriteProxy;
++	MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetCel(MiniscriptThread *thread, const DynamicValue &value);
++	MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetRange(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetRangeStart(MiniscriptThread *thread, const DynamicValue &value);
+ 	MiniscriptInstructionOutcome scriptSetRangeEnd(MiniscriptThread *thread, const DynamicValue &value);
+@@ -331,10 +345,13 @@
+ 	bool _hasIssuedRenderWarning;
+ };
+ 
+-class TextLabelElement : public VisualElement {
++class TextLabelElement : public VisualElement, public IKeyboardEventReceiver {
+ public:
+ 	TextLabelElement();
+ 	~TextLabelElement();
++
++	VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
++	void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &evt) override;
+ 
+ 	bool isTextLabel() const override;
+ 
+@@ -382,6 +399,12 @@
+ 	bool _needsRender;
+ 
+ 	bool _isBitmap;
++	Common::SharedPtr<KeyboardEventSignaller> _editSignaller;
++	bool _replaceOnType = false;
++	bool _hasCalculatedText = false;
++	Common::String _calculatedText;
++
++	void updateCalculatedFields();
+ 	uint32 _assetID;
+ 
+ 	Common::String _text;
+--- a/engines/mtropolis/render.cpp
++++ b/engines/mtropolis/render.cpp
+@@ -237,7 +237,7 @@
+ 			item.element = visualElement;
+ 			item.sceneStackDepth = sceneStackDepth;
+ 
+-			if (visualElement->isVisible()) {
++			if (visualElement->isVisible() || !visualElement->pendingCapture.expired()) {
+ 				if (visualElement->isDirectToScreen())
+ 					directBucket.push_back(item);
+ 				else
+@@ -262,8 +262,39 @@
+ }
+ 
+ static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
+-	item.element->render(mainWindow);
+-	item.element->finalizeRender();
++	auto *element = item.element;
++	auto display = element->displayedBitmap.lock();
++	if (display && display->pixels && !display->pixels->empty()) {
++		if (element->bitmapOverride != display->pixels) {
++			Common::Rect rect = element->getRelativeRect();
++			rect.setWidth(display->pixels->w);
++			rect.setHeight(display->pixels->h);
++			element->setRelativeRect(rect);
++		}
++		element->bitmapOverride = display->pixels;
++		element->displayedBitmap.reset();
++	}
++
++	const Common::Point origin = element->getCachedAbsoluteOrigin();
++	Graphics::ManagedSurface &surface = *mainWindow->getSurface();
++	if (element->isVisible() && element->bitmapOverride) {
++		const auto &image = element->bitmapOverride;
++		surface.blitFrom(*image, origin);
++	} else if (element->isVisible())
++		element->render(mainWindow);
++
++	auto capture = element->pendingCapture.lock();
++	if (capture && !element->isDirectToScreen()) {
++		element->pendingCapture.reset();
++		Common::Rect bounds = element->getRelativeRect();
++		bounds.moveTo(origin);
++		bounds.clip(Common::Rect(surface.w, surface.h));
++		if (!bounds.isEmpty() && capture->pixels && capture->pixels->empty()) {
++			capture->pixels->create(bounds.width(), bounds.height(), surface.format);
++			capture->pixels->blitFrom(surface, bounds, Common::Point(0, 0));
++		}
++	}
++	element->finalizeRender();
+ }
+ 
+ static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
+@@ -430,6 +461,22 @@
+ 	}
+ }
+ 
++// Use the immutable snapshots so the fade is independent of frame rate.
++template<typename Pixel>
++static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain) {
++	const Graphics::PixelFormat &fmt = dst.format;
++	for (int y = 0; y < dst.h; ++y) {
++		const Pixel *in = static_cast<const Pixel *>(src.getBasePtr(0, y));
++		Pixel *out = static_cast<Pixel *>(dst.getBasePtr(0, y));
++		for (int x = 0; x < dst.w; ++x) {
++			byte a, r, g, b;
++			fmt.colorToARGB(in[x], a, r, g, b);
++			out[x] = fmt.ARGBToColor(a, (r * gain + 128) >> 8, (g * gain + 128) >> 8, (b * gain + 128) >> 8);
++		}
++	}
++	dst.addDirtyRect(Common::Rect(dst.w, dst.h));
++}
++
+ static void safeCopyRectToSurface(Graphics::ManagedSurface &surface, const Graphics::ManagedSurface &srcSurface, int destX, int destY, const Common::Rect &subRect) {
+ 	if (subRect.width() == 0 || subRect.height() == 0)
+ 		return;
+@@ -457,10 +504,21 @@
+ 	case SceneTransitionTypes::kRandomDissolve:
+ 		runDissolveTransition<DissolveOrderedDitherRandomGenerator>(surface, oldFrame, newFrame, (currentTime - startTime) * 255 / duration);
+ 		break;
+-	case SceneTransitionTypes::kFade:
+-		// Fade transitions fade to black and then fade from black in the new scene
+-		warning("Fade transitions are not implemented");
+-		break;
++	case SceneTransitionTypes::kFade: {
++		const uint32 phase = (uint64(currentTime - startTime) * 512) / duration;
++		const Graphics::ManagedSurface &frame = phase < 256 ? oldFrame : newFrame;
++		const uint32 gain = phase < 256 ? 256 - phase : phase - 256;
++		if (surface.format.bytesPerPixel == 2)
++			fadeFrame<uint16>(surface, frame, gain);
++		else if (surface.format.bytesPerPixel == 4)
++			fadeFrame<uint32>(surface, frame, gain);
++		else {
++			warning("Unsupported fade pixel format");
++			safeCopyRectToSurface(surface, frame, 0, 0, Common::Rect(w, h));
++		}
++		debug(5, "Fade %u phase %u gain %u bpp %u", startTime, phase, gain, surface.format.bytesPerPixel);
++		break;
++	}
+ 	case SceneTransitionTypes::kSlide:
+ 	case SceneTransitionTypes::kPush: {
+ 			uint32 directionalOffset = 0;

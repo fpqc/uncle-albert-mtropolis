@@ -200,7 +200,7 @@ There is a separate compatibility question. The Album stack with private World B
 
 ### One engine, two restoration projects
 
-The first accelerated World Broke win raised a practical question. Could Album's build do the same? On its own it had stopped in the global scene. We applied both patch series separately to the pinned engine, compared the results and merged the overlapping implementations. The two public repositories now carry [complementary](../patches/zz-worldbroke-engine.patch) [patches](https://github.com/fpqc/The-Day-the-World-Broke-Restoration/blob/4f3cbb7/patches/albert-engine.patch). Each builds from its own checkout. Each enables only its own target.
+The first accelerated World Broke win raised a practical question. Could Album's build do the same? On its own it had stopped in the global scene. We applied both patch series separately to the pinned engine, compared the results and merged the overlapping implementations. The two public repositories now carry [complementary](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/zz-worldbroke-engine.patch) [patches](https://github.com/fpqc/The-Day-the-World-Broke-Restoration/blob/4f3cbb7/patches/albert-engine.patch). Each builds from its own checkout. Each enables only its own target.
 
 An image asset needs two kinds of write. World Broke can replace the image by name. Album can ask for its asset to be preloaded. The same proxy now handles both. The two implementations of calculated text also became one. It keeps the template separate from the displayed value, so a character's next line can refresh without losing the field name.
 
@@ -310,7 +310,7 @@ The Bangkok key opened Manila's lock. The motorboat met the shore, and a script 
 
 I sank the Manila motorboat trying to take a shortcut. On a wider run I missed the second fuel stop and ran out of petrol. The [route that worked](voyage.md#crocodile-island) approached the island from the far side. Four ants from the map obligingly turned the wheel. Nine seconds later ScummVM crashed.
 
-That gave us a very good test save. With all four ants waiting in the margin, the old player crashed in the code that moves an object from one point on its path to the next. The loop waited until the index was *greater than* the number of points. By then it had already tried to visit a point that did not exist. [One extra equals sign](../patches/zzzzzzz-path-loop.patch) got the sub into the water.
+That gave us a very good test save. With all four ants waiting in the margin, the old player crashed in the code that moves an object from one point on its path to the next. The loop waited until the index was *greater than* the number of points. By then it had already tried to visit a point that did not exist. [One extra equals sign](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/zzzzzzz-path-loop.patch) got the sub into the water.
 
 ### Four seconds at the porthole
 
@@ -510,3 +510,15 @@ Then I ran [the four-directory check](../README.md#one-player-four-directories).
 Build manifest ID `1790c563c518`. The executable SHA-256 was `653e5f57b461f340d43d391f87640d8d65d11a016317e501e425973433f7f7df`. The package verified again when the last test finished. World Broke read the original five files directly from its own directory. Its independent repository stays where it is.
 
 This closes the [first checklist phase](../CHECKLIST.md). The test used dummy audio and video and ended at startup. The full recorded route and the three Albert playthroughs remain separate validation work.
+
+## Two different sizes
+
+December 19, 2026. A Rotator in Island has two plausible sizes in the same record. One says 56 by 56. The other says 125 by 125. Almost every match in the three games would let us pick either and get away with it.
+
+The tie-breaker was the code that answers a script asking for the width. In the saved Ghidra analysis of the Windows kit, that getter reads the first pair. Following writes back to the resize routine explained another detail. Moving the axis changes the canvas even when the size stays the same. The plug-in keeps a separate inset so the picture can grow and shrink around the same point. We now use that calculation. The [audit](phase-2-audit.md#rotator-field-identification) records the addresses, selection rule and a small repeatable test.
+
+I reopened Triceratops with a private instrumented player. In scene 7bce0, the dinosaur handle 97c65 was at (610,170), card 93964 at (611,178) and animation 9624f at (621,181) with a 148-pixel square canvas. The art still reaches past the card. I selected the lab at (531,441), dragged the handle to (323,337) in 19ea29 and saw the dinosaur on the table and its X-ray on the monitor. The lever at (124,147) started the next sequence. These were automated inputs on an existing save. We still need the original player to settle clipping.
+
+On a fresh Album profile I entered a, b, Backspace, c and selected the first notebook. The diagnostic trace read 1,990 paths and 2,068 names, restored 20 factory SAUVE variables and enabled 19ead1, 00-depart. The loader no longer needs to know the names of the two special fields. This run checked entry to the page. Tool interactions remain separate regression cases.
+
+The [eight-patch series](../patches/series) replaced 69 incremental diffs. I checked all 27 engine files against the clean build. Windows manifest `f71b2a3b7288`, executable SHA-256 `14677fe1068d798ccdd4f4ac998465b62ce52fb861042f5cad448baf2289d755`, passed the [same four cold starts](#one-executable-for-four-projects) with dummy devices. All three Albert previews also passed their activation checks. The production build contains no private input driver. Full routes and the outstanding retail comparisons stay on the [checklist](../CHECKLIST.md).

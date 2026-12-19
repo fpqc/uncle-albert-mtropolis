@@ -13,7 +13,7 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 ## Validation status
 
-**[Four launches passed](notes/dev-diary.md#one-executable-for-four-projects)** on Windows build `1790c563c518`. The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/dev-diary.md#two-different-sizes)** on Windows build `f71b2a3b7288` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
 
 **The Day the World Broke** reached the credits on an earlier [recorded route](notes/quirks.md#synchronized-3x-replay-on-original-media). The [latest targeted checks](notes/sequel-launch.md#earlier-game-checks-after-the-timer-fix) cover Manny, inventory, text and rendering. Full-route validation on the combined player is pending.
 
@@ -33,6 +33,7 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 | What works or remains open | Investigation |
 | --- | --- |
+| Phase 2 reviewed the engine, narrowed quirk registration and corrected Rotator sizing. | [Exception register and series checks](notes/phase-2-audit.md) / [Retest](notes/dev-diary.md#two-different-sizes) |
 | All four titles auto-detected on one build. | [Launch evidence](notes/dev-diary.md#one-executable-for-four-projects) / [Checklist](CHECKLIST.md) |
 | Shared engine review. Album scale and Voyage rings and frog passed. World Broke passed the [full 3x replay](notes/quirks.md#synchronized-3x-replay-on-original-media) and separate normal-speed kit test with original data. | [Ghidra findings, per-game quirks and test cases](notes/quirks.md) |
 | Intro, notebook naming, factory page index and save restoration | [Boot](notes/album-windows-boot.md) · [Text input](notes/album-windows-entry.md) · [Factory state](notes/album-windows-factory-state.md) |
@@ -72,7 +73,7 @@ git -C .private/upstream archive --format=tar FETCH_HEAD > .private/source.tar
 bash tools/build-windows-preview.sh .private/source.tar .private/stage-01
 ```
 
-The script checks the archive’s commit ID and builds in a fresh directory. The default `all` mode applies four [developer detector overrides](patches/dev/) and the [engine patches](patches/) in C-locale filename order. Only the matching English Windows rows are enabled for testing. This does not change upstream support status. For a single-title diagnostic build, append one launcher argument from the table. Use a fresh stage name for each invocation. Set `JOBS=2` to reduce parallelism. BUILD.txt records the pin, detector selection and ordered patch hashes. SHA256SUMS covers the executable, runtime DLLs and fonts.
+The script checks the archive’s commit ID and builds in a fresh directory. The default `all` mode applies four [developer detector overrides](patches/dev/) and the [eight engine patches](patches/engine/) in [manifest order](patches/series). Only the matching English Windows rows are enabled for testing. This does not change upstream support status. For a single-title diagnostic build, append one launcher argument from the table. Use a fresh stage name for each invocation. Set `JOBS=2` to reduce parallelism. BUILD.txt records the pin, detector selection and ordered patch hashes. SHA256SUMS covers the executable, runtime DLLs and fonts.
 
 The packaging step expects the SDL2 compatibility DLL backed by SDL3, PNG, iconv, both zlib DLL names and their license directories in /ucrt64. If packaging fails, check the filenames in [the build script](tools/build-windows-preview.sh) against your MSYS2 packages. Use a checkout with LF patch files.
 

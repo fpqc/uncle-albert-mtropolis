@@ -38,7 +38,11 @@ patches=()
 for game in "${games[@]}"; do
     patches+=("$repo/patches/dev/$game-win-en-detector.patch")
 done
-patches+=("$repo"/patches/*.patch)
+while IFS= read -r entry; do
+    [[ $entry =~ ^engine/[0-9][0-9]-[a-z-]+\.patch$ ]] || { echo "Invalid patch: $entry" >&2; exit 2; }
+    patches+=("$repo/patches/$entry")
+done < "$repo/patches/series"
+(( ${#patches[@]} > ${#games[@]} )) || { echo "Empty engine series" >&2; exit 2; }
 for patch in "${patches[@]}"; do
     git apply --verbose --whitespace=error "$patch"
 done

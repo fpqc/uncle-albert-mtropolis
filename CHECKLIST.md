@@ -12,11 +12,13 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 2. Engine and quirk review
 
-- [ ] Replace the historical filename ordering with a documented reproducible series. Remove obsolete changes and verify the final tree against the baseline.
-- [ ] Audit generic changes, plug-ins, project defects and edition-specific workarounds. Trace suspicious shortcuts in the original kits where possible.
-- [ ] Recheck clone ownership, reparenting, layering, script binding, message ordering, timer scheduling and position restore.
-- [ ] Recheck visibility, rendering, collision rearming, text entry, Bitmap persistence and Rotator transforms.
-- [ ] Document every exception with title, trigger, GUID, evidence, failure, scope, test and removal criteria. Start with [the quirk review](notes/quirks.md).
+[Audit and exception register](notes/phase-2-audit.md) and [Phase 2 tests](notes/dev-diary.md#two-different-sizes). Checked items record source review. Retail comparisons and full regressions remain in phases 4 and 5.
+
+- [x] Replace the historical filename ordering with a documented reproducible series. Remove obsolete changes and verify the final tree against the baseline.
+- [x] Audit generic changes, plug-ins, project defects and edition-specific workarounds. Trace suspicious shortcuts in the original kits where possible.
+- [x] Recheck clone ownership, reparenting, layering, script binding, message ordering, timer scheduling and position restore.
+- [x] Recheck visibility, rendering, collision rearming, text entry, Bitmap persistence and Rotator transforms.
+- [x] Document every exception with title, trigger, GUID, evidence, failure, scope, test and removal criteria. Start with [the quirk review](notes/quirks.md).
 
 ## 3. Implementation inventory
 

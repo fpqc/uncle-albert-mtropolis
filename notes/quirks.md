@@ -1,6 +1,6 @@
 # Reviewing the mTropolis changes independently
 
-ScummVM base `2bbefad4a420d18cb50a67e18749df05638f1c9e`. Paths below are relative to `engines/mtropolis/`. Apply the [build guide](../README.md) stack once. Inspect the resulting source, since earlier patches still contain superseded workarounds. Keep detection and test inputs out of an upstream engine change.
+ScummVM base `2bbefad4a420d18cb50a67e18749df05638f1c9e`. Paths below are relative to `engines/mtropolis/`. Apply the [build guide](../README.md) stack once. See the [current exception register and Rotator correction](phase-2-audit.md). Historical patch links below point to the Phase 1 snapshot. Keep detection and test inputs out of an upstream engine change.
 
 ## Element order
 
@@ -23,7 +23,7 @@ The players share the same .text SHA-256 `c6d2b0f97b199d221a24ee0a314abe81155189
 3. At 49ce the clone path supplies the source twice to 1c0a0. Slot +23c at 1c1cd calls ae00 with zero, which splices the copy after the source without the tail walk. The element path differs from the modifier path through 3fd00 and 1c490.
 4. For eligible visual clones, 49ae calls 1b6f0 on the source subtree. The first available layer is its maximum plus one. 1b3b0 collects and sorts, comparator 1b2f0 reads layers via slot +200. 1b7c0 uses 1b610 to assign consecutive layers and 1b410 shifts every existing layer at or above the insertion point by the count. A gap does not stop the shift. The player has eligibility flags at +22 and +7e and type checks at +26 and +6c. Their exact correspondence to ScummVM classes remains open.
 
-**Implementation.** [Element patch](../patches/zzzzz-clone-layers.patch), runtime.cpp, Runtime::executeChangeObjectParent and executeCloneObject. Reuse Structural::addChild and the existing clone reference remapping. Reparenting now prepends structural children without testing the scale GUID. The layer helper uses visual elements in the detached copy and shifts layers in its scene before insertion. It declines to renumber on unsigned 16-bit overflow. Equal layers, nonvisual roots, disabled library items, signed limits and cross-scene moves need original-player comparisons. Avoid extending this rule to modifier lists without a matching trace.
+**Implementation.** [Element patch](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/zzzzz-clone-layers.patch), runtime.cpp, Runtime::executeChangeObjectParent and executeCloneObject. Reuse Structural::addChild and the existing clone reference remapping. Reparenting now prepends structural children without testing the scale GUID. The layer helper uses visual elements in the detached copy and shifts layers in its scene before insertion. It declines to renumber on unsigned 16-bit overflow. Equal layers, nonvisual roots, disabled library items, signed limits and cross-scene moves need original-player comparisons. Avoid extending this rule to modifier lists without a matching trace.
 
 **Checks.** In a private C++ harness using the actual helpers and mock objects, source layers 5 and 2 yielded copy layers 7 and 6. Unrelated layer 4 stayed put and 19 moved to 21. With 65534 as the highest layer, inserting two left all values unchanged and warned. These are implementation tests. To validate the model, export the same sparse example from the editor and read back layers after each operation in the Windows player. Test an inactive child and a second pending move in the same frame.
 
@@ -33,7 +33,7 @@ The players share the same .text SHA-256 `c6d2b0f97b199d221a24ee0a314abe81155189
 
 [Kit identification](windows-kit-probe.md) and [Voyage records and clicks](voyage.md). The Rotator export is 1000. Width and height strings 10094 and 10080 lead to reads at 20af and 2124 of signed words +a2 and +a4 in the size value at +a0. The separate axis pair is +2e and +30. Pair validation at 28fc and 2904 and scalar paths 29e8/2a06 and 2aa4/2ac2 reject dimensions below two. Changed dimensions reach 2f60.
 
-[Dimension patch](../patches/zzzzz-rotator-dimensions.patch), plugin/thereware.cpp, RotatorModifier::readAttribute and writeRefAttribute. Use a single size and dirty the scene on change. Synthetic checks covered a rejected (20,1), width 1, unchanged height, width 2, size.y 42 and a valid pair. The scalar upper guard is defensive. Conversion of non-integral inputs still needs comparison.
+[Dimension patch](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/zzzzz-rotator-dimensions.patch), plugin/thereware.cpp, RotatorModifier::readAttribute and writeRefAttribute. Use a single size and dirty the scene on change. Synthetic checks covered a rejected (20,1), width 1, unchanged height, width 2, size.y 42 and a valid pair. The scalar upper guard is defensive. Conversion of non-integral inputs still needs comparison.
 
 On a normal-speed Istanbul restore, click x 477, 450, 420, 477, 450, 420, 450 at y 240, allowing motion to finish. Three 628fe scores followed. Drag (36,169) to (320,245). 7e254 scored, the frog moved and the parchment appeared. This exercises rotation and axis handling. It does not establish use of the new scalar setters. Startup ba33b, second release 9adbe and the photo warning remain.
 
@@ -41,7 +41,7 @@ The original 2f60 also has a conditional resize path involving +fa and +90 (size
 
 ## Review the workarounds separately
 
-[Suite patch](../patches/zzzz-game-quirks.patch). Start at mtropolis.cpp registration and hacks.cpp HackSuites, then follow the hooks through hacks.h. Defaults are inactive. GameQuirks is a research integration point. For upstream, separate each confirmed engine behavior and reuse existing hooks wherever practical.
+[Suite patch](https://github.com/fpqc/uncle-albert-mtropolis/blob/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches/zzzz-game-quirks.patch). Start at mtropolis.cpp registration and hacks.cpp HackSuites, then follow the hooks through hacks.h. Defaults are inactive. GameQuirks is a research integration point. For upstream, separate each confirmed engine behavior and reuse existing hooks wherever practical.
 
 | Scope | Current policy | Evidence still needed |
 | --- | --- | --- |
