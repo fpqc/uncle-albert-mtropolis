@@ -428,3 +428,34 @@ The brass cover on the restored thermometer is deliberate in the script. 652ded 
 it57 on i12island from Cabin. Repeat the [recorder route](#recording-the-parrot) starting at Beach. The green recorder appeared at (569,254) in the margin. Drag back onto the page and use red (282,238) and green (304,238). Playback confirmed 13,14,15 and 2930 followed at 03:36:21. Take the telescope at (212,351) and drag to the right. The loose 2933c was visible at (602,260), 13 by 52. Some overhang remains. Go to (534,40). Drop from the card onto (202,243), then from (210,273) to (202,243). 13eb6f sent 3091 at 03:37:06. The shutter opened. Compare the card edges and change of drag offset when expanding with retail before altering Rotator again.
 
 Clean patch replay matched 68 engine patches and the separate Island detector. Normal Windows preview 90ef9c053d17 passed clean startup.
+
+## Checking the shipped gallery and cards
+
+English Windows Island, same extraction and hashes as above. These are static checks against the shipped project and plug-in, paired with ScummVM traces. No isolated Windows guest was available here. The screenshots and timings are from our player.
+
+**Gallery D.** At 03:28:20 in it52, sortie 7f19a received the click and 824de sent 71. At 03:28:23 the Yes button received Mouse Up, 1a1613 sent 276, 443ac sent 2005, MPL 15fc7c at 0x60d5f sent 58 and 3c529 sent 57 for the stele. The confirmation still animated away via 42667 and 273. There was no 254. Compare it56 at 03:33:35 where 254 let MPL 161144 at 0x60ddf send 2102, then 6320f sent 8 and 1a15d4 wrote the save.
+
+Search ile_myst2.MPX for the little-endian event bytes `84 03 00 00 fe 00 00 00`. The fin scene messengers have record signature `da 02 00 00 ea 03`, GUID at +14, send event at +52 and incoming 58 split across the record.
+
+| Page | Messenger offset | GUID |
+|---|---|---|
+| A | 0x5420c85 | 19e6f0 |
+| B | 0x56ee0b3 | f28ec |
+| C | 0x59bca35 | 108722 |
+| D | No 254 or fin scene in [0x5c2a64b, 0x5fb47b9) | Next block is 05-A-plage |
+
+The it52 exits from A and C posted exactly those messages at 03:24:06 and 03:24:47. The D result fits a missing project sender. Do not manufacture a save completion. In retail, save on C, note the named file's timestamp and page after restarting, repeat in D before and after 2189, then on the stele page. Check both the page and the piece after restarting. For now use Third stele fragment.
+
+**Inventory.** Windows x86 RESOURCE/ROTATORK.R95 SHA-256 `7bf5c27d0c5c393d165352aaf21a3154e003df5cd3ddc857d1277831e751d0ef`, Ghidra image base 10000000, entry RVA a110, export RVA 1000. Rechecked RVAs 2f60 and 43e0 against [the size script](#rotator-inventory-frames). Both use half sizes +a2/+a4 and absolute pivot +2e/+30. A width of 83 with pivot 20 and height 83 predicts a square of 148. At 2f60 position changes by old inset minus new inset (+ae/+b0), using +a8/+aa as reference dimensions. Verify odd rounding separately. This calculation has no card-size clamp.
+
+In it56 animation 9624f had that 148 square at (621,181), card 93964 was 44 by 42 at (611,178). In it57 telescope 2933c at (602,260) was 13 by 52 against card 2b068 at (600,255), 44 by 42. Bounds can exceed the frame. Opaque pixels, clipping and cursor attachment still need reference frames. Capture the right margin at 640 by 480 before pickup, on the first expanded frame and at release. Compare the distance from the pointer to the object's center at each step. No speculative clipping change.
+
+## Restore race reproduced
+
+Use a clean copy of Secret cache. Log index and point in ListVariableModifier::writeRefAttributeIndexed for l_plat_pos and the deleted index, value and path in readAttributeIndexed for l_plat_pos and l_plat_chemin. Each swap writes twice. Choose ac and skip the attic. Private probes it61 and it62 both finished all 77 swaps before the first deletion. To stress this, replace the diagnostic loop's 10 ms delay with 100 ms only on 414eca. Leave the game clock, input dispatch and notebook untouched.
+
+In it63 the last completed index before the first deletion was 26. The page removed index zero three times (parchemin, bijou, feu), with one swap between successive removals. The next original entries visited were therefore 28, 30 and 32. The new save, compared by path, had precisely the predicted reversals at original indices 27, 29 and 31. Papier (343,48), porte_int_g (96,157) and the dock hublot (297,115) were all reversed. The first two overlap the [earlier incident](#three-reversed-points). Which props break depends on frame timing.
+
+[Timer patch](../patches/zzzzzzzzzzzzzzzz-island-restore-timer.patch) makes TimerMessengerModifier::trigger reschedule Island's zero-period 19ed8b from its previous due time, retaining the one millisecond minimum. Previously each overdue tick discarded all remaining elapsed time. The normal queue delivers 45 and the finite script terminates its own loop with 44. No direct list edits, forced events or new coordinate replacements. The older prop hooks remain for already damaged notebooks. This prevents the observed race and cannot identify every previously reversed point.
+
+it64 repeated the same slow attic. Index 76 and 44 at 04:13:53, then the first deletion at 04:13:56. Click Exit and Yes. At 04:14:04 1a15d4 consumed 8. All 77 path/point pairs matched the input save. Cold launch it65 from a copy of that new save with the normal frame delay and no list tracing. Event 44 at 04:15:38, Secret Cache loaded at 04:15:40, save at 04:15:52. All 77 pairs still matched. Clean patch replay matched 69 engine patches plus the Island detector and Windows smoke passed on 95236ba27a00.

@@ -48,7 +48,7 @@ The original 2f60 also has a conditional resize path involving +fa and +90 (size
 | Album and Voyage | Windows project guards, startup files, saved position lists, photo paths, font fallback, deferred parent changes and default ink | Compare a fresh save and restore with a minimal list and object path. Log Parent Changed, Cloned and a zero-delay counter in an original player. Queue order alone cannot justify the frame delay. |
 | Album | Laboratory text and merged page requests | Compare two same-frame requests and repeat the lab page without merging. |
 | Voyage | Short index name, keyed ink, duplicate-ID choice and copied locals including the frog | Export two same-ID references with distinct names. Check binding after cloning before generalizing name preference. |
-| Island | Startup file handling only | No new playability claim. |
+| Island | Notebook handling, keyed ink, startup visibility, three legacy point repairs and catch-up for timer 19ed8b | [Reproduce the restore race](sequel-launch.md#restore-race-reproduced). Check original timer cadence before generalizing. |
 | World Broke | Terminal aliases, stale garden reference, timer destination, cursor, keys, red door, BLUE resizing, masks, movie endpoints, ambient sound, board controls, MN15 and transition preferences | Split presentation choices from script defects. Run both the named case and an unrelated control before promoting a workaround. |
 
 For negative tests use the same GUIDs under an unrelated game ID, a different project name and a Macintosh project. Check for no remapping. Exercise project reload after a name mismatch because the current runtime clears a mismatched suite. Check an existing Obsidian or MTI route before proposing the shared element change upstream.

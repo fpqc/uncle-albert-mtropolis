@@ -473,3 +473,13 @@ Then I went looking for a missing door. On the Volcano page you could click abov
 [Three reversed points](sequel-launch.md#three-reversed-points) turned up in a run where the game took three fewer steps through its list. There's a timer swapping coordinates while another script removes things from the list. We have a suspect and a narrow repair. I opened the damaged notebook, saw the hatch line up, saved again and read the correct coordinates back.
 
 The blank thermometer needed one click to open its brass cover. I also went back to the parrot, recorded the three lines and watched the [loose telescope](sequel-launch.md#loose-telescope-retest) appear in the margin. The telescope hangs over the edge a little. It works in the observatory.
+
+## The porthole that changed places
+
+I slowed down one room. The attic now took about a tenth of a second per frame in a private test. Then I loaded Secret Cache, saved and compared every position with the notebook I started with.
+
+Last time the left hatch, a note and a shell target had changed places. This time the hatch and note went wrong again, but the third victim was a porthole on the dock. That was the clue I wanted. The game was swapping coordinates down a list while the new page was taking things off the front. Every time the page took one, the next entry slipped behind the cursor. The log predicted exactly which three would be wrong.
+
+I changed how one timer handles a late frame. It can now work through the ticks it missed. On [the same slow test](sequel-launch.md#restore-race-reproduced), the game finished its own loop three seconds before the page started removing entries. All 77 points survived the save.
+
+[The gallery mystery](sequel-launch.md#checking-the-shipped-gallery-and-cards) took a different turn. The game can roll up the confirmation scroll without ever writing your progress. I found the message that finishes the job in A, B and C. It's missing from D's block on the disc. I'd still like to see someone save there and restart in the original English player. The same goes for a close look at the telescope sticking out of its card.
