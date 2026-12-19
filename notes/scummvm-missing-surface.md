@@ -1,5 +1,7 @@
 # Missing ScummVM surface at the pin
 
+This describes the original pin. For the current patched engine, see the [implementation and API inventory](implementation-api.md).
+
 Paths below are relative to `engines/mtropolis/` at ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e`. See the [specification](../Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the disc matrix, record offsets and original-runtime experiments.
 
 | Area | Verified source gap | Smallest work and proof |

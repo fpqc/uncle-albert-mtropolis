@@ -1,12 +1,14 @@
 # Handoff
 
-The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current work is **Mysterious Island**, English Windows. Keep the developer detectors separate from the engine patches.
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
 ## Current four-game build
 
-[Phases 1 and 2](CHECKLIST.md) passed their review and launch gates. Read the [engine audit](notes/phase-2-audit.md) and [latest tests](notes/dev-diary.md#two-different-sizes). Current .private/four90 build f71b2a3b7288 is active in all three Albert previews. Phase 1 .private/four80 remains the baseline. Use [the launcher](README.md#one-player-four-directories) with external media in place. Keep the standalone World Broke repository independent.
+[Phases 1 through 3](CHECKLIST.md) are complete. Phase 3 added the [API inventory](notes/implementation-api.md) and [coverage evidence](notes/dev-diary.md#following-a-photograph) without changing the player. Read the [engine audit](notes/phase-2-audit.md) and [latest tests](notes/dev-diary.md#two-different-sizes). Current .private/four90 build f71b2a3b7288 is active in all three Albert previews. Phase 1 .private/four80 remains the baseline. Use [the launcher](README.md#one-player-four-directories) with external media in place. Keep the standalone World Broke repository independent.
 
-Next is Phase 3. Generate the symbol inventory from the pin and patches/series, with the four developer detectors separate. Compare the built .private/album-win64-build/album-win64.syFi9Y7k using tools/check-series.py and the local .private/depart/worldkit/work/source.tar archive. Private diag90 traces in .private/depart/ra91 and it90 cover Album startup through 00-depart and Island Triceratops through the lab. No retail clipping conclusion. Preserve the Phase 4 and 5 follow-ups. The individual build numbers and route instructions below are historical.
+Next is [Phase 4 gameplay work](CHECKLIST.md#4-outstanding-gameplay-work). Start with the original-data World Broke branches and Manny at normal speed, then the open Albert cases. Keep the full suite in Phase 5 distinct. The symbol map includes proposed tests, so consult the dated traces for actual passes.
+
+After editing patches, run the [inventory check](notes/implementation-api.md#regeneration). The local parser wheels are already in .private/depart/api3deps. Set PYTHONPATH to that directory and use python -B tools/api-inventory.py .private/depart/worldkit/work/source.tar --check. Edit tools/api-cases.txt and regenerate without --check when the diff changes. Compare the built .private/album-win64-build/album-win64.syFi9Y7k using tools/check-series.py and the local .private/depart/worldkit/work/source.tar archive. Private diag90 traces in .private/depart/ra91 and it90 cover Album startup through 00-depart and Island Triceratops through the lab. No retail clipping conclusion. Preserve the Phase 4 and 5 follow-ups. The individual build numbers and route instructions below are historical.
 
 ## Island checkpoint
 

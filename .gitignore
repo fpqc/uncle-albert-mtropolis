@@ -43,3 +43,6 @@
 /patches/engine/*
 !/patches/engine/*.patch
 !/tools/check-series.py
+
+!/tools/api-inventory.py
+!/tools/api-cases.txt

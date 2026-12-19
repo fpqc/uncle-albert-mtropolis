@@ -9,7 +9,11 @@ Build one experimental Windows x64 player for four English Windows releases. The
 | Uncle Albert’s Fabulous Voyage | `voyage` | [Voyage media](#build-and-stage-fabulous-voyage) |
 | Uncle Albert’s Mysterious Island | `island` | [Island media](#build-and-stage-mysterious-island) |
 
-**[Build once](#build-the-windows-x64-player) · [Play or test](#one-player-four-directories) · [Completion checklist](CHECKLIST.md) · [Development diary](notes/dev-diary.md)**
+**[Build once](#build-the-windows-x64-player) · [Play or test](#one-player-four-directories) · [Engine API](notes/implementation-api.md) / [Completion checklist](CHECKLIST.md) · [Development diary](notes/dev-diary.md)**
+
+## Engine reference
+
+The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 43 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
 
 ## Validation status
 
@@ -33,6 +37,7 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 | What works or remains open | Investigation |
 | --- | --- |
+| Phase 3 mapped the pinned engine diff to signatures, behavior and regression cases. | [API inventory](notes/implementation-api.md) / [Coverage check](notes/dev-diary.md#following-a-photograph) |
 | Phase 2 reviewed the engine, narrowed quirk registration and corrected Rotator sizing. | [Exception register and series checks](notes/phase-2-audit.md) / [Retest](notes/dev-diary.md#two-different-sizes) |
 | All four titles auto-detected on one build. | [Launch evidence](notes/dev-diary.md#one-executable-for-four-projects) / [Checklist](CHECKLIST.md) |
 | Shared engine review. Album scale and Voyage rings and frog passed. World Broke passed the [full 3x replay](notes/quirks.md#synchronized-3x-replay-on-original-media) and separate normal-speed kit test with original data. | [Ghidra findings, per-game quirks and test cases](notes/quirks.md) |

@@ -1,6 +1,7 @@
 """Replay the engine series on a pinned git archive and optionally compare a build tree."""
 
 import argparse
+from contextlib import contextmanager
 import difflib
 import hashlib
 import os
@@ -42,14 +43,8 @@ def normalized(path):
     return path.read_bytes().replace(b"\r\n", b"\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
-    parser.add_argument("--compare", type=Path, help="patched source root, excluding detectors")
-    parser.add_argument("--export", type=Path, help="write regenerated patches for --compare to a new directory")
-    args = parser.parse_args()
-    if args.export and not args.compare:
-        parser.error("--export requires --compare")
+@contextmanager
+def applied(archive_path):
     paths = series()
     private = ROOT / ".private"
     private.mkdir(exist_ok=True)
@@ -57,12 +52,12 @@ def main():
         base = Path(scratch)
         env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(private.resolve()),
                    TEMP=scratch, TMP=scratch, TMPDIR=scratch)
-        with args.archive.open("rb") as stream:
+        with archive_path.open("rb") as stream:
             commit = subprocess.check_output(["git", "get-tar-commit-id"], stdin=stream, env=env)
         if commit.decode().strip() != PIN:
             raise SystemExit(f"Expected ScummVM {PIN}")
         original = {}
-        with tarfile.open(args.archive, "r:") as archive:
+        with tarfile.open(archive_path, "r:") as archive:
             for name in paths:
                 info = archive.getmember(name)
                 if not info.isfile():
@@ -74,6 +69,18 @@ def main():
         for patch in dict.fromkeys(paths.values()):
             subprocess.run(["git", "apply", "--whitespace=error", str(patch)],
                            cwd=base, env=env, check=True)
+        yield paths, original, base
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--compare", type=Path, help="patched source root, excluding detectors")
+    parser.add_argument("--export", type=Path, help="write regenerated patches for --compare to a new directory")
+    args = parser.parse_args()
+    if args.export and not args.compare:
+        parser.error("--export requires --compare")
+    with applied(args.archive) as (paths, original, base):
         digest = hashlib.sha256()
         changed = []
         regenerated = {}

@@ -522,3 +522,15 @@ I reopened Triceratops with a private instrumented player. In scene 7bce0, the d
 On a fresh Album profile I entered a, b, Backspace, c and selected the first notebook. The diagnostic trace read 1,990 paths and 2,068 names, restored 20 factory SAUVE variables and enabled 19ead1, 00-depart. The loader no longer needs to know the names of the two special fields. This run checked entry to the page. Tool interactions remain separate regression cases.
 
 The [eight-patch series](../patches/series) replaced 69 incremental diffs. I checked all 27 engine files against the clean build. Windows manifest `f71b2a3b7288`, executable SHA-256 `14677fe1068d798ccdd4f4ac998465b62ce52fb861042f5cad448baf2289d755`, passed the [same four cold starts](#one-executable-for-four-projects) with dummy devices. All three Albert previews also passed their activation checks. The production build contains no private input driver. Full routes and the outstanding retail comparisons stay on the [checklist](../CHECKLIST.md).
+
+## Following a photograph
+
+December 19, 2026. If you want to find out how the camera works, start with [the dragon photograph](album-camera.md#camera). The shutter fires event (900,93). A page-turn script copies the image before the renderer has drawn it. How can a copy of an empty photograph ever show the dragon?
+
+The copy holds the same surface. The capture handler reserves that surface immediately and the compositor fills it later, when it reaches the viewfinder in drawing order. Scaling the image then puts a different surface in the original slot. The page-turn copy keeps the first one. A second surprise comes at placement. The script reads v_self.object and gets a string containing the project path.
+
+That journey is one way into the new [engine reference](implementation-api.md#plug-in-dispatch). You can also start with an [event number](implementation-api.md#events-and-numeric-attributes), a [script attribute](implementation-api.md#script-attributes) or a C++ signature. Every row links to the patch and sits with a game example and a regression to try.
+
+I replayed the eight patches on the pinned source and compared the result with the Phase 2 build tree. All 27 files matched. The first parser pass missed handlers hidden inside coroutine macros. Treating each block as one handler recovered Clone, Kill, Show, Hide and the movie Stop change.
+
+The [coverage check](implementation-api.md#regeneration) now maps 250 added, 121 changed and seven removed entries across 43 cases. These counts include fields and separate declarations and definitions. I checked all 378 patch links and tested the checker by dropping a mapping, repeating one and introducing an obsolete key in memory. It rejected all three. This was a source review. No player or game data changed, and the [gameplay checklist](../CHECKLIST.md#4-outstanding-gameplay-work) remains open.

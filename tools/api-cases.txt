@@ -1,0 +1,549 @@
+## Boot and project policy
+Install the edition suite at player startup. Inherit its pointer down linking scopes. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
+All four. Launch from separate cold directories, then try a mismatched project and verify no notebook remap.
+runtime.cpp ObjectLinkingScope::setParent
+runtime.h ObjectLinkingScope::setQuirks
+runtime.h ObjectLinkingScope::getQuirks
+runtime.h ObjectLinkingScope::_quirks
+hacks.cpp HackSuites::addNotebookQuirks
+hacks.cpp HackSuites::addMagicalAlbumQuirks
+hacks.cpp HackSuites::addFabulousVoyageQuirks
+hacks.cpp HackSuites::addMysteriousIslandQuirks
+hacks.h GameQuirks
+hacks.h GameQuirks::expectedProject
+hacks.h GameQuirks::nativeStartupFiles
+hacks.h Hacks::game
+hacks.h HackSuites::addMagicalAlbumQuirks
+hacks.h HackSuites::addFabulousVoyageQuirks
+hacks.h HackSuites::addMysteriousIslandQuirks
+mtropolis.cpp MTropolisEngine::run
+
+## Binding copied locals
+Bind by GUID first. Voyage can prefer a matching live name with the same ID. The repair callback additionally checks the stale binding and intended destination in scope before substituting a local.
+Voyage frog restart and World Broke garden. Repeat on a clone with a different sibling name and check the stale-ID repair stays off.
+miniscript.cpp MiniscriptReferences::linkInternalReferences
+hacks.cpp HackSuites::repairLocal
+hacks.cpp HackSuites::repairGardenButton
+hacks.cpp HackSuites::repairVoyageLocal
+hacks.h GameQuirks::preferNamedDuplicate
+hacks.h GameQuirks::repairLocal
+
+## Aliases and clone ownership
+Walk structural and modifier children during remapping. Visit the Messenger with-value rather than relying on a cached source. Register instantiated aliases under the authored ID. For selected World Broke terminal variables share storage only with a matching named alias.
+World Broke terminal and Album copied tools. Change a shared terminal value, revisit and check that ordinary clone-local variables remain separate.
+runtime.cpp ModifierChildCloner::visitChildModifierRef
+runtime.cpp ObjectRefRemapper::visitChildStructuralRef
+runtime.cpp ObjectRefRemapper::visitChildModifierRef
+runtime.cpp MessengerSendSpec::visitInternalReferences
+runtime.cpp Structural::materializeDescendents
+runtime.h MessengerSendSpec::_resolvedVarSource
+hacks.h GameQuirks::sharedAlias
+
+## Command queue and frame order
+Queue Clone and Kill for runtime handling. Drain scheduled work, moves, kills and deferred clone visibility with special notebook timing for structural moves. Modifier moves and destructive operations must still progress. Revoke notebook policy on the wrong platform or project. Also gates transition presentation and skips missing scenes for autoplay.
+Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Log callback order before generalizing the delay.
+runtime.cpp Structural::StructuralConsumeCommandCoroutine
+runtime.cpp Runtime::runFrame
+hacks.h GameQuirks::deferCloneReparent
+
+## Tree insertion and layers
+Default addChild appends on load. A move prepends. A clone follows its source and queues visibility after initialization. Collect eligible scene layers before splicing, reserve a block for the copy and guard overflow.
+Album scale. Check Previous and Next Element, successive copies, sparse layers 2 and 5 and overflow at 65534. Factory must open.
+runtime.cpp Structural::addChild
+runtime.cpp Runtime::executeChangeObjectParent
+runtime.cpp collectSceneLayers
+runtime.cpp insertCloneLayers
+runtime.cpp Runtime::executeCloneObject
+runtime.h Structural::addChild
+
+## Element identity and loop
+Read objectid as the element runtime GUID so clones differ. Return the Boolean loop flag instead of the paused flag and register loop for Get/Set. Attribute lookup can hot-load a scene to resolve its contents.
+Album libraries. Read two copies, verify distinct IDs and query a dormant page without starting its audio.
+runtime.cpp Structural::readAttribute
+runtime.cpp Runtime::Runtime
+
+## Behavior navigation
+Resolve behavior children by case-insensitive name. A child variable yields its own write proxy. Distinguish assigning parent from a chained parent write and address the structural owner through element. Compound variables expose their child message container.
+Album tools. Set a behavior child, change its parent, then send a cascading message to the compound and count deliveries.
+runtime.cpp Modifier::readAttribute
+runtime.cpp Modifier::writeRefAttribute
+modifiers.h CompoundVariableModifier::getMessagePropagationContainer
+
+## World manager and cursor
+Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement writes. Subtract the hotspot from the cached pointer position. Log missing cursor graphics. Only World Broke ddbe0a treats encoded true as a request to clear the element.
+World Broke cursor release and Album tools. Set a nonzero hotspot and verify the tip stays under the mouse through a scene change.
+runtime.cpp WorldManagerInterface::writeRefAttribute
+runtime.cpp WorldManagerInterface::setAutoSharedScene
+runtime.cpp WorldManagerInterface::setCursor
+runtime.cpp Runtime::updateMainWindowCursor
+runtime.cpp Runtime::updateCursorElementPosition
+runtime.h Runtime::setAutoSharedScene
+runtime.h WorldManagerInterface::getCursorHotspot
+runtime.h WorldManagerInterface::setAutoSharedScene
+runtime.h WorldManagerInterface::_cursorHotspot
+hacks.h GameQuirks::clearCursorScript
+
+## Scene stack and return
+Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and coalesce adjacent plain same-page requests only in Album.
+Album laboratory and World Broke room return. Count starts, no-next and no-previous notifications. Return from a replaced overlay to the original caller.
+runtime.cpp Runtime::executeCompleteTransitionToScene
+runtime.cpp Runtime::executeHighLevelSceneTransition
+runtime.cpp Runtime::executeSharedScenePostSceneChangeActions
+runtime.cpp Runtime::getScenesInRenderOrder
+runtime.cpp Runtime::addSceneStateTransition
+runtime.cpp Runtime::getSceneStack
+hacks.h GameQuirks::mergePageRequests
+
+## Visibility and mouse routing
+Skip vacant scene slots for mouse state and motion. Suppress selected default shows. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
+World Broke PD03EE keys and Island warnings. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
+runtime.cpp Runtime::updateMouseStateTask
+runtime.cpp Runtime::updateMousePositionTask
+runtime.cpp Runtime::applyDefaultVisibility
+runtime.cpp VisualElement::VisualElementConsumeCommandCoroutine
+runtime.cpp VisualElement::scriptSetVisibility
+hacks.h GameQuirks::skipDefaultShow
+
+## Geometry and dragging
+Set globalposition from a point by subtracting the parent origin. Component writes preserve the other axis. Route drag targets through position hooks and translation. Clamp negative width and height to zero.
+Album Factory gauge and Island props. Drag under a translated parent, write globalposition.x, then deliver the last parcel without invalid bounds.
+runtime.cpp VisualElement::writeRefAttribute
+runtime.cpp VisualElement::handleDragMotion
+runtime.cpp VisualElement::scriptSetGlobalPosition
+runtime.cpp VisualElement::scriptSetGlobalPositionX
+runtime.cpp VisualElement::scriptSetGlobalPositionY
+runtime.cpp VisualElement::scriptSetWidth
+runtime.cpp VisualElement::scriptSetHeight
+runtime.cpp VisualElement::scriptWriteRefGlobalPositionAttribute
+runtime.h VisualElement::scriptSetGlobalPosition
+runtime.h VisualElement::scriptSetGlobalPositionX
+runtime.h VisualElement::scriptSetGlobalPositionY
+runtime.h VisualElement::scriptWriteRefGlobalPositionAttribute
+
+## Contacts and boundaries
+Skip null scenes, maintain the old collision list, and include an exact edge for complete departure. Clear history in clones. Suppress same-target recursive first contact at one play time, except explicit enable-equals-disable queries.
+Voyage Nile and Album moving targets. Rearm while touching, try two targets in a tick and leave then re-enter. Compare the MTI one-shot case.
+runtime.cpp Runtime::checkCollisions
+runtime.cpp Runtime::checkBoundaries
+modifiers.cpp CollisionDetectionMessengerModifier::shallowClone
+modifiers.cpp CollisionDetectionMessengerModifier::triggerCollision
+modifiers.h CollisionDetectionMessengerModifier::_contactTime
+modifiers.h CollisionDetectionMessengerModifier::_firstContacts
+
+## Vectors and point writes
+Read internal tag 0x16 as an XPFloat vector. Convert stored radians to degrees. VectorCreate consumes numeric angle then magnitude and replaces two stack slots with a vector. Reject underflow and non-numbers. Use dereferenced points and delegate unknown attributes to the variable base instead of recursing.
+Albert motion scripts. Compare a right angle constant with VectorCreate(90, 2), reject a string and write a point via another variable.
+runtime.cpp DynamicValue::loadConstant
+runtime.cpp DynamicValueWritePointHelper::write
+data.cpp Data::InternalTypeTaggedValue::load
+data.h Data::InternalTypeTaggedValue::TypeCode::kVector
+data.h Data::InternalTypeTaggedValue::ValueUnion::asVector
+miniscript.cpp MiniscriptInstructions::VectorCreate::execute
+miniscript.h MiniscriptInstructions::VectorCreate
+miniscript.h MiniscriptInstructions::VectorCreate::execute
+modifiers.cpp VectorVariableModifier::writeRefAttribute
+modifiers.cpp PointVariableModifier::writeRefAttribute
+
+## Reference comparison
+Before unordered comparison, try reading object on each variable operand. Compare the resolved value including empty references. Leave operands without this attribute alone.
+Album tool selection. Compare two references to one owner, then clear one and compare with an empty reference.
+miniscript.cpp MiniscriptInstructions::resolveComparisonOperand
+miniscript.cpp MiniscriptInstructions::UnorderedCompareInstruction::execute
+
+## Script sends and destination
+Use parent destination for one orphan waitasec timer. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. Ordinary sends retain their authored values.
+World Broke CR01NN, PodRoom and BM03WWPush. Check one timer delivery, ambient playback and control recovery after return.
+runtime.cpp MessengerSendSpec::resolveDestination
+miniscript.cpp MiniscriptInstructions::Send::execute
+hacks.h GameQuirks::useParentDestination
+hacks.h GameQuirks::fixMessage
+hacks.h GameQuirks::extraMessage
+
+## Object reference variables
+Recognize the serialized set-to-source-parent event. Store the sender parent when available. Set modifiers copy a reference value. A scalar write through object targets the referenced variable, while object or null assigns the reference itself.
+Album notebook. Copy a reference, mutate its target, clear the copy and check the source still addresses the original.
+runtime.h VariableModifier::isObjectReferenceVariable
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::respondsToEvent
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::consumeMessage
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::varSetValue
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::ObjectWriteInterface::write
+plugin/standard.h Standard::ObjectReferenceVariableModifier::respondsToEvent
+plugin/standard.h Standard::ObjectReferenceVariableModifier::consumeMessage
+plugin/standard.h Standard::ObjectReferenceVariableModifier::isObjectReferenceVariable
+
+## List insertion and types
+Expose preferred list type for native loading. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
+Album opening. Insert between two entries, append and try an invalid index and failed conversion. Verify order and length.
+plugin/standard.cpp Standard::ListVariableModifier::getPreferredContentType
+plugin/standard.cpp Standard::ListInsert
+plugin/standard.cpp Standard::ListInsert::write
+plugin/standard.cpp Standard::ListVariableModifier::writeRefAttributeIndexed
+plugin/standard.h Standard::ListVariableModifier::getPreferredContentType
+
+## Notebook position order
+On compound restore transpose point values only in the selected saved position lists. Preserve ScummVM file encoding and other list types. This compensates for the authored reset scripts.
+All three notebooks. Restore asymmetric coordinates twice, including Island shell and hatch, and compare a control point list.
+modifiers.cpp CompoundVarLoader::readSave
+plugin/standard.cpp Standard::ListVariableModifier::transposePoints
+plugin/standard.h Standard::ListVariableModifier::transposePoints
+hacks.cpp GameQuirks::isPositionList
+hacks.h GameQuirks::transposeSavedPositions
+hacks.h GameQuirks::isPositionList
+
+## Startup file selection
+Keep prompt operations separate. For recognized startup folder requests route page and lab data to native readers. Test for a target-specific named save before substituting factory sauve for compound 19fbbe.
+Album. Compare a blank profile, a user save and a corrupt existing save. Do not silently reset the last two to factory state.
+modifiers.cpp SaveAndRestoreModifier::consumeMessage
+saveload.cpp MTropolisEngine::namedSaveExists
+saveload.h ILoadUIProvider::namedSaveExists
+mtropolis.h MTropolisEngine::namedSaveExists
+hacks.cpp GameQuirks::isFactorySave
+hacks.h GameQuirks::isFactorySave
+
+## Native records and notebook data
+Parse bounded tagged plug-in records and typed lists. Load page paths and names, with Voyage short-name fallback. Album lab text is a string list. Validate factory child identities and types before assigning integers, lists and explicitly empty object references.
+Albert startup. Expect 20 Album factory variables. Truncate a private copy, reject a wrong child and check Voyage LISTE_PA.GES alongside the long name.
+runtime.cpp readAlbumNativePlugin
+runtime.cpp readAlbumNativeList
+runtime.cpp Project::loadAlbumPageLists
+runtime.cpp Project::loadAlbumLabText
+runtime.cpp Project::loadAlbumFactoryState
+runtime.h Project::loadAlbumPageLists
+runtime.h Project::loadAlbumFactoryState
+runtime.h Project::loadAlbumLabText
+hacks.h GameQuirks::laboratoryText
+hacks.h GameQuirks::shortPageIndexName
+
+## Motion and path endpoints
+Reject a path index equal to point count. Save the layout during linking. Compute an offscreen endpoint for the direction. Interpolate translation from elapsed time using the stored delay divided by 4800 for milliseconds per step. Zero delay jumps to the last step. Send start and end notifications through runtime dispatch. The existing disable path cancels scheduled work.
+Albert moving props. Run in both directions under an offset parent. Disable halfway and check no late completion. Exercise a final path point.
+modifiers.cpp PathMotionModifier::advanceFrameTask
+modifiers.cpp SimpleMotionModifier::consumeMessage
+modifiers.cpp SimpleMotionModifier::linkInternalReferences
+modifiers.cpp SimpleMotionModifier::notifyMotion
+modifiers.cpp SimpleMotionModifier::startSlide
+modifiers.cpp SimpleMotionModifier::advanceSlide
+modifiers.h SimpleMotionModifier::linkInternalReferences
+modifiers.h SimpleMotionModifier::startSlide
+modifiers.h SimpleMotionModifier::advanceSlide
+modifiers.h SimpleMotionModifier::notifyMotion
+modifiers.h SimpleMotionModifier::_to
+
+## Timer fairness
+A due looping timer survives a peer Execute on the same tick. Normally reschedule from play time. Only Island zero-period 19ed8b uses the last due time to catch up after a slow frame.
+Island attic. Repeat slow and ordinary notebook restores and verify reset_pos_plat finishes before the page deletes positions. Also test two equal-period timers.
+modifiers.cpp TimerMessengerModifier::consumeMessage
+modifiers.cpp TimerMessengerModifier::trigger
+hacks.h GameQuirks::restorePositionTimer
+
+## Manny kit state
+Filter a Boolean true write by script, variable and triggering event. MN15 script 10c09d clears 12e8b7 on At Last Cel with info zero. Leave the shared-scene assignment intact.
+World Broke original data. Verify the kit before and after MN15 on both branches at normal speed.
+modifiers.cpp BooleanVariableModifier::varSetValue
+hacks.h GameQuirks::clearBoolean
+
+## Photo path lookup
+On the notebook variable v_self 1a2677 only, reading object returns the stored project path as a string. This getter does not resolve the target. Keep ordinary string variables unchanged.
+Album and Voyage placer_photo0. Place a print and try the same path in an unrelated string.
+runtime.cpp VariableModifier::readAttribute
+hacks.cpp GameQuirks::isPhotoPath
+hacks.h GameQuirks::photoPathVariable
+hacks.h GameQuirks::isPhotoPath
+
+## Bitmap variable and storage
+Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct slot initially sharing pixels. Assign a bitmap object to share its surface or null to clear it. Return self for a populated slot and null otherwise. Width and height read zero without pixels. No inline image save handler.
+Album dragon. Copy a pending photo, clear one variable and check the other. Cold load requires the companion print.
+runtime.h BitmapSlot
+runtime.h BitmapSlot::pixels
+runtime.h Modifier::getBitmapSlot
+plugin/hoologic.cpp Hoologic::BitmapStorage
+plugin/hoologic.cpp Hoologic::BitmapStorage::slot
+plugin/hoologic.cpp Hoologic::BitmapStorage::getSaveLoad
+plugin/hoologic.cpp Hoologic::BitmapStorage::clone
+plugin/hoologic.cpp Hoologic::BitmapVariableModifier::BitmapVariableModifier
+plugin/hoologic.cpp Hoologic::BitmapVariableModifier::getBitmapSlot
+plugin/hoologic.cpp Hoologic::BitmapVariableModifier::readAttribute
+plugin/hoologic.cpp Hoologic::BitmapVariableModifier::varSetValue
+plugin/hoologic.cpp Hoologic::BitmapVariableModifier::varGetValue
+plugin/hoologic.h Hoologic::BitmapVariableModifier
+plugin/hoologic.h Hoologic::BitmapVariableModifier::readAttribute
+plugin/hoologic.h Hoologic::BitmapVariableModifier::varSetValue
+plugin/hoologic.h Hoologic::BitmapVariableModifier::varGetValue
+plugin/hoologic.h Hoologic::BitmapVariableModifier::getBitmapSlot
+
+## Bitmap capture and compositing
+Resolve the visual owner and allocate a shared result immediately. Queue a weak capture for drawing. Include pending owners even when hidden. After normal compositing copy the clipped bounds for a non-direct owner. Disable cancels pending work. The renderer also follows display replacements and draws overrides.
+Album camera. Capture near a screen edge, copy in the same message chain and verify both see the completed pixels on redraw.
+runtime.h VisualElement::pendingCapture
+plugin/hoologic.cpp Hoologic::getVisualOwner
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::load
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::consumeMessage
+plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::disable
+plugin/hoologic.h Hoologic::CaptureBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::CaptureBitmapModifier::visitInternalReferences
+plugin/hoologic.h Hoologic::CaptureBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::CaptureBitmapModifier::_applyWhen
+render.cpp Render::recursiveCollectDrawElementsAndUpdateOrigins
+render.cpp Render::renderNormalElement
+
+## Bitmap files
+Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. Missing or malformed input returns without replacing pixels.
+Albert print albums. Save, restart and import. Check an absent print, oversized dimensions and two profiles with the same logical name.
+plugin/hoologic.cpp Hoologic::bitmapFileName
+plugin/hoologic.cpp Hoologic::importBitmap
+plugin/hoologic.cpp Hoologic::ImportBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::ImportBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::ImportBitmapModifier::load
+plugin/hoologic.cpp Hoologic::ImportBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::ImportBitmapModifier::consumeMessage
+plugin/hoologic.cpp Hoologic::SaveBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::SaveBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::SaveBitmapModifier::load
+plugin/hoologic.cpp Hoologic::SaveBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::SaveBitmapModifier::consumeMessage
+plugin/hoologic.h Hoologic::ImportBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::ImportBitmapModifier::visitInternalReferences
+plugin/hoologic.h Hoologic::ImportBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::ImportBitmapModifier::_applyWhen
+plugin/hoologic.h Hoologic::ImportBitmapModifier::_path
+plugin/hoologic.h Hoologic::SaveBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::SaveBitmapModifier::visitInternalReferences
+plugin/hoologic.h Hoologic::SaveBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::SaveBitmapModifier::_applyWhen
+plugin/hoologic.h Hoologic::SaveBitmapModifier::_path
+
+## Bitmap display and removal
+Interpret the second tagged field as a removal event. On apply remember original dimensions once, bind the displayed slot and resize to its pixels. Removal or disable clears the override, restores size and dirties the scene.
+Voyage photo pages. Apply twice, replace the pixels and remove once. Verify the host returns to its initial size.
+runtime.h VisualElement::displayedBitmap
+runtime.h VisualElement::bitmapOverride
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::load
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::consumeMessage
+plugin/hoologic.cpp Hoologic::DisplayBitmapModifier::disable
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::visitInternalReferences
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::_applyWhen
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::_removeWhen
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::_originalSize
+plugin/hoologic.h Hoologic::DisplayBitmapModifier::_applied
+plugin/hoologic_data.cpp Data::Hoologic::DisplayBitmapModifier::load
+plugin/hoologic_data.h Data::Hoologic::DisplayBitmapModifier::unknown2VarRef
+plugin/hoologic_data.h Data::Hoologic::DisplayBitmapModifier::removeWhen
+
+## Bitmap scaling
+Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes calculate integer percentages constrained to 0 through 10000. Clamp output to at least one pixel and reject output above 4096 or unchanged. Replace the slot surface and request redraw.
+Album thumbnails. Try a nonsquare target, a half-scale copy and oversized output. Check an already displayed slot updates.
+plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::load
+plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::consumeMessage
+plugin/hoologic.h Hoologic::ScaleBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::ScaleBitmapModifier::visitInternalReferences
+plugin/hoologic.h Hoologic::ScaleBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::ScaleBitmapModifier::_applyWhen
+plugin/hoologic.h Hoologic::ScaleBitmapModifier::_mode
+
+## Rotator fields and geometry
+Read degrees from field 4. Decode field 7 axisoffset, 15 sprite size, 16 canvas inset, 17 reference size and 18 fit. Expose angle in degrees, signed axisoffset, size, width and height. Component x and y writes share validation. A wrong type fails. Whole sizes below two or rounded scalar dimensions outside 2 through 32767 are ignored with Continue. Axis scalars accept -32768 through 32767. Refit about the saved reference point after size or axis changes. See the [audit](phase-2-audit.md#rotator-field-identification) for integer rounding.
+Voyage rings and Island Triceratops. At 83 square with horizontal offset 20 expect fitted side 148. Reverse the resize and check the origin.
+runtime.h Modifier::setRotationAngle
+runtime.h Modifier::getRotation
+plugin/thereware.cpp Thereware::RotatorModifier::RotatorModifier
+plugin/thereware.cpp Thereware::RotatorModifier::load
+plugin/thereware.cpp Thereware::RotatorModifier::getRotation
+plugin/thereware.cpp Thereware::RotatorModifier::readAttribute
+plugin/thereware.cpp Thereware::RotatorModifier::resizeCanvas
+plugin/thereware.cpp Thereware::RotatorPointWriter
+plugin/thereware.cpp Thereware::RotatorPointWriter::Dimension
+plugin/thereware.cpp Thereware::RotatorPointWriter::write
+plugin/thereware.cpp Thereware::RotatorPointWriter::refAttrib
+plugin/thereware.cpp Thereware::RotatorModifier::writeRefAttribute
+plugin/thereware.h Thereware::RotatorModifier::setRotationAngle
+plugin/thereware.h Thereware::RotatorModifier::getRotation
+plugin/thereware.h Thereware::RotatorModifier::readAttribute
+plugin/thereware.h Thereware::RotatorModifier::writeRefAttribute
+plugin/thereware.h Thereware::RotatorModifier::_angle
+plugin/thereware.h Thereware::RotatorModifier::_size
+plugin/thereware.h Thereware::RotatorModifier::_pivot
+plugin/thereware.h Thereware::RotatorModifier::_canvasInset
+plugin/thereware.h Thereware::RotatorModifier::_referenceSize
+plugin/thereware.h Thereware::RotatorModifier::_hasSize
+plugin/thereware.h Thereware::RotatorModifier::_sizeToFit
+plugin/thereware.h Thereware::RotatorModifier::RotatorPointWriter
+plugin/thereware.h Thereware::RotatorModifier::resizeCanvas
+plugin/thereware_data.cpp Data::Thereware::RotatorModifier::load
+plugin/thereware_data.h Data::Thereware::RotatorModifier::axisOffset
+plugin/thereware_data.h Data::Thereware::RotatorModifier::spriteSize
+plugin/thereware_data.h Data::Thereware::RotatorModifier::canvasInset
+plugin/thereware_data.h Data::Thereware::RotatorModifier::referenceSize
+plugin/thereware_data.h Data::Thereware::RotatorModifier::sizeToFit
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown7Point
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown15Point
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown16Point
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown17Point
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown18Bool
+
+## Tracker input
+Support the observed mouse-down/up or distinct author-message pair with label group 6 and mode zero. Track point payloads relative to the owner center. Use atan2 with inverted y and normalize degrees to rotate the named sibling. A stop can supply the last sample. Disable and cloning clear tracking.
+Island telescope. Drag through four quadrants, release and move away. Verify only the matching Rotator in this instance changes.
+plugin/thereware.cpp Thereware::TrackerModifier::load
+plugin/thereware.cpp Thereware::TrackerModifier::respondsToEvent
+plugin/thereware.cpp Thereware::TrackerModifier::consumeMessage
+plugin/thereware.cpp Thereware::TrackerModifier::disable
+plugin/thereware.cpp Thereware::TrackerModifier::shallowClone
+plugin/thereware.h Thereware::TrackerModifier::_stop
+plugin/thereware.h Thereware::TrackerModifier::_rotatorID
+plugin/thereware.h Thereware::TrackerModifier::_tracking
+
+## Movie commands and ranges
+Expose asset by name. Resolve the new movie, reset playback and reactivate when needed. Route range.start and range.end to their respective setters and return Continue. Notify Stop on the stop path.
+World Broke movie transitions. Swap the clip, change range.end and check that a Stop listener fires.
+elements.cpp MovieElement::readAttribute
+elements.cpp MovieElement::writeRefAttribute
+elements.cpp MovieElement::MovieElementConsumeCommandCoroutine
+elements.cpp MovieElement::scriptSetAsset
+elements.cpp MovieElement::scriptRangeWriteRefAttribute
+elements.h MovieElement::scriptSetAsset
+
+## Movie colors
+Request QuickTime dithering to the indexed project palette when necessary. For World Broke d165 remap swapped palette endpoints only if the middle 254 colors match.
+World Broke. Compare black and white in d165, then play a movie with a different palette.
+elements.cpp MovieElement::activate
+elements.cpp MovieElement::render
+hacks.h GameQuirks::swapMovieEndpoints
+
+## Asset writes and preloading
+Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Scope BLUE resizing and Mask visibility to World Broke.
+World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
+elements.cpp ImageElement::readAttribute
+elements.cpp AssetPreloadWriteProxy
+elements.cpp AssetPreloadWriteProxy::write
+elements.cpp AssetPreloadWriteProxy::refAttrib
+elements.cpp ImageElement::scriptSetPreload
+elements.cpp ImageElement::scriptSetAsset
+elements.cpp ImageElement::writeRefAttribute
+elements.cpp MToonElement::readAttribute
+elements.cpp MToonElement::scriptSetPreload
+elements.cpp MToonElement::scriptSetAsset
+elements.cpp MToonElement::writeRefAttribute
+elements.h ImageElement::scriptSetAsset
+elements.h ImageElement::AssetPreloadWriteProxy
+elements.h ImageElement::scriptSetPreload
+elements.h MToonElement::AssetPreloadWriteProxy
+elements.h MToonElement::scriptSetPreload
+elements.h MToonElement::scriptSetAsset
+hacks.h GameQuirks::resizeOnAssetChange
+hacks.h GameQuirks::showOnAssetChange
+
+## Image clipping and conversion
+Keep the full origin for child and script coordinates. Apply a local image clip to rendering and mouse tests. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
+Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Retail overhang remains open.
+elements.cpp ImageElement::load
+elements.cpp ImageElement::isMouseCollisionAtPoint
+elements.cpp ImageElement::render
+elements.h ImageElement::isMouseCollisionAtPoint
+elements.h ImageElement::_imageClip
+elements.h ImageElement::_indexedImage
+elements.h ImageElement::_indexedAssetID
+elements.h ImageElement::_indexedPalette
+
+## Rotated drawing and hit tests
+Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. Select a palette key for keyed ink. Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
+Voyage rings and Island inventory. Click inside the rotated sprite and then in an empty canvas corner. Try keyed and default ink.
+elements.cpp findRotation
+elements.cpp RotatedCelTransform
+elements.cpp RotatedCelTransform::RotatedCelTransform
+elements.cpp RotatedCelTransform::map
+elements.cpp RotatedCelTransform::_pivot
+elements.cpp RotatedCelTransform::_s
+elements.cpp renderRotatedCel
+elements.cpp isRotatedKeyedInk
+elements.cpp scaleMToonFrame
+elements.cpp mToonColorKey
+elements.cpp MToonElement::render
+elements.cpp MToonElement::isMouseCollisionAtPoint
+elements.cpp MToonElement::getRelativeCollisionRect
+hacks.h GameQuirks::rotateDefaultInk
+hacks.h GameQuirks::rotateKeyedInk
+
+## Media cue ranges
+Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries.
+World Broke animation sequences. Check a one-cel marker and a named range at entry, exit and loop.
+runtime.h Element::resolveMediaMarkerRange
+plugin/standard.cpp Standard::MediaCueMessengerModifier::consumeMessage
+elements.cpp MToonElement::resolveMediaMarkerRange
+elements.cpp MToonElement::playMedia
+elements.h MToonElement::resolveMediaMarkerRange
+
+## Resume and sound activation
+Reveal the selected preloaded red door on resume. Avoid starting unpaused sounds just because a lookup loaded their scene. Active autoplay remains responsible for Play.
+World Broke steel door and Album dormant pages. Verify the last cel drives the door and hot lookup adds no audio.
+elements.cpp MToonElement::onPauseStateChanged
+elements.cpp SoundElement::load
+hacks.h GameQuirks::showOnResume
+
+## Text focus and editing
+Subscribe the label to keyboard events on Enable Edit. Select arms replacement and Deselect cancels replacement. Handle printable ASCII and Backspace on keydown. Disable and deactivation release the listener. Direct text and line writes invalidate calculated display.
+Album first notebook and World Broke terminal. Type a, b, Backspace, c and expect ac. Disable editing and confirm subsequent keystrokes do nothing.
+elements.cpp TextLabelElement::TextLabelElement
+elements.cpp TextLabelElement::~TextLabelElement
+elements.cpp TextLabelElement::activate
+elements.cpp TextLabelElement::asyncConsumeCommand
+elements.cpp TextLabelElement::onKeyboardEvent
+elements.cpp TextLabelElement::deactivate
+elements.cpp TextLabelElement::scriptSetText
+elements.cpp TextLabelElement::scriptSetLine
+elements.h TextLabelElement
+elements.h TextLabelElement::asyncConsumeCommand
+elements.h TextLabelElement::onKeyboardEvent
+elements.h TextLabelElement::_editSignaller
+elements.h TextLabelElement::_replaceOnType
+
+## Calculated labels and fonts
+Expand angle-bracket variable names from scope into cached display text for string and integer values. Refresh on activation or Update Calculated. Skip bitmap text and formatted Mac spans. Use optional mono strikes for notebook fallback when the requested font is unavailable.
+Albert counters and names. Change a variable, request recalculation and check wrapping with and without the fallback font.
+elements.cpp TextLabelElement::updateCalculatedFields
+elements.cpp TextLabelElement::render
+elements.h TextLabelElement::_hasCalculatedText
+elements.h TextLabelElement::_calculatedText
+elements.h TextLabelElement::updateCalculatedFields
+hacks.h GameQuirks::useMonoStrikes
+
+## Transitions and palettes
+Keep indexed pixels and the outgoing palette. Convert for optional RGB presentation using transfer tables for blending. Only program the host palette in indexed output. Fade the outgoing frame to black then bring up the incoming frame. The World Broke eight-step 2000 ms pattern uses 450 ms.
+World Broke intro. Compare default and worldbroke_linear with a palette change and check both endpoints and the fade midpoint.
+runtime.cpp WorldBrokeTransfer
+runtime.cpp WorldBrokeTransfer::decode
+runtime.cpp WorldBrokeTransfer::encode
+runtime.cpp WorldBrokeTransfer::WorldBrokeTransfer
+runtime.cpp WorldBrokeTransfer::mix
+runtime.cpp presentIndexed
+runtime.cpp Runtime::drawFrame
+runtime.cpp Runtime::setGlobalPalette
+runtime.h Runtime::_outgoingPalette
+render.cpp Render::fadeFrame
+render.cpp Render::renderSceneTransition
+hacks.h GameQuirks::linearPresentation
+hacks.h GameQuirks::patternDissolveMS
+
+## World Broke registration
+Register presentation, terminal, timer, key, door, palette, cursor, Boolean, asset, local binding and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
+World Broke original MPX. Run the 3x route, then Manny separately at normal speed. Verify notebook policies stay off.
+hacks.cpp HackSuites::addWorldBrokeQuirks
+hacks.h HackSuites::addWorldBrokeQuirks
+
+## Island legacy props
+Store an expected point for each fixed prop and repair just its reversed pair while notebook policy is active. The registration covers Shell B, the note and the left hatch.
+Island. Compare new and legacy saves twice. Move an unrelated object through a reversed point and verify it stays there.
+hacks.cpp HackSuites::IslandFixedPropHooks
+hacks.cpp HackSuites::IslandFixedPropHooks::IslandFixedPropHooks
+hacks.cpp HackSuites::IslandFixedPropHooks::onSetPosition
+hacks.cpp HackSuites::IslandFixedPropHooks::_position

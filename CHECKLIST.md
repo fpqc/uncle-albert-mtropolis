@@ -22,8 +22,10 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-- [ ] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
-- [ ] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 378 entries include fields, declarations and definitions. Each belongs to one of 43 cases. Executing the regression cases remains separate.
+
+- [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
+- [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
 
 ## 4. Outstanding gameplay work
 
