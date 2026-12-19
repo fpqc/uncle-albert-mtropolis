@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Audit and exception register](phase-2-audit.md#exception-register) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 378 mapped entries in 27 files across 43 cases. Engine digest `9958126d6c7ecd35f5d0289bc5e438952317025d76ea29b2b4c9ed1d673e0998`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 378 mapped entries in 27 files across 43 cases. Engine digest `1bd280039311604376eb91bea1c3ece58a40073efa74d31df3013df0bce3f633`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -144,9 +144,9 @@ Install the edition suite at player startup. Inherit its pointer down linking sc
 | Added | [runtime.h:1313](../patches/engine/01-runtime.patch#L1315) | `ObjectLinkingScope` | `const GameQuirks *getQuirks() const` |
 | Added | [runtime.h:1325](../patches/engine/01-runtime.patch#L1323) | `ObjectLinkingScope` | `const GameQuirks *_quirks = nullptr` |
 | Added | [hacks.cpp:177](../patches/engine/07-game-quirks.patch#L106) | `HackSuites` | `static void addNotebookQuirks(GameQuirks &q)` |
-| Added | [hacks.cpp:186](../patches/engine/07-game-quirks.patch#L115) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.cpp:194](../patches/engine/07-game-quirks.patch#L123) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.cpp:221](../patches/engine/07-game-quirks.patch#L150) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:190](../patches/engine/07-game-quirks.patch#L119) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:198](../patches/engine/07-game-quirks.patch#L127) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:225](../patches/engine/07-game-quirks.patch#L154) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
 | Added | [hacks.h:50](../patches/engine/07-game-quirks.patch#L193) | - | `struct GameQuirks` |
 | Added | [hacks.h:51](../patches/engine/07-game-quirks.patch#L194) | `GameQuirks` | `const char *expectedProject = nullptr` |
 | Added | [hacks.h:52](../patches/engine/07-game-quirks.patch#L195) | `GameQuirks` | `bool nativeStartupFiles = false` |
@@ -274,9 +274,9 @@ Preserve an additive caller while replacing its overlay. Allow no distinct share
 
 ## Visibility and mouse routing
 
-Skip vacant scene slots for mouse state and motion. Suppress selected default shows. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
+Skip vacant scene slots for mouse state and motion. Preserve authored key selection and the startup hides of notebook photo, page and margin warnings. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
 
-**Regression** - World Broke PD03EE keys and Island warnings. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
+**Regression** - World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
@@ -891,10 +891,10 @@ Store an expected point for each fixed prop and repair just its reversed pair wh
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [hacks.cpp:207](../patches/engine/07-game-quirks.patch#L136) | `HackSuites` | `class IslandFixedPropHooks : public StructuralHooks` |
-| Added | [hacks.cpp:209](../patches/engine/07-game-quirks.patch#L138) | `HackSuites::IslandFixedPropHooks` | `IslandFixedPropHooks(int16 x, int16 y)` |
-| Added | [hacks.cpp:211](../patches/engine/07-game-quirks.patch#L140) | `HackSuites::IslandFixedPropHooks` | `void onSetPosition(Runtime *runtime, Structural *, const Common::Point &, Common::Point &pt) override` |
-| Added | [hacks.cpp:218](../patches/engine/07-game-quirks.patch#L147) | `HackSuites::IslandFixedPropHooks` | `const Common::Point _position` |
+| Added | [hacks.cpp:211](../patches/engine/07-game-quirks.patch#L140) | `HackSuites` | `class IslandFixedPropHooks : public StructuralHooks` |
+| Added | [hacks.cpp:213](../patches/engine/07-game-quirks.patch#L142) | `HackSuites::IslandFixedPropHooks` | `IslandFixedPropHooks(int16 x, int16 y)` |
+| Added | [hacks.cpp:215](../patches/engine/07-game-quirks.patch#L144) | `HackSuites::IslandFixedPropHooks` | `void onSetPosition(Runtime *runtime, Structural *, const Common::Point &, Common::Point &pt) override` |
+| Added | [hacks.cpp:222](../patches/engine/07-game-quirks.patch#L151) | `HackSuites::IslandFixedPropHooks` | `const Common::Point _position` |
 
 ## Regression evidence
 

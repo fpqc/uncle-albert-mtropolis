@@ -534,3 +534,17 @@ That journey is one way into the new [engine reference](implementation-api.md#pl
 I replayed the eight patches on the pinned source and compared the result with the Phase 2 build tree. All 27 files matched. The first parser pass missed handlers hidden inside coroutine macros. Treating each block as one handler recovered Clone, Kill, Show, Hide and the movie Stop change.
 
 The [coverage check](implementation-api.md#regeneration) now maps 250 added, 121 changed and seven removed entries across 43 cases. These counts include fields and separate declarations and definitions. I checked all 378 patch links and tested the checker by dropping a mapping, repeating one and introducing an obsolete key in memory. It rejected all three. This was a source review. No player or game data changed, and the [gameplay checklist](../CHECKLIST.md#4-outstanding-gameplay-work) remains open.
+
+## Two minutes and twenty seconds
+
+19 December 2026 · [Phase 4 traces](phase-4-gameplay.md) · [Checklist](../CHECKLIST.md)
+
+Manny went first. On the original five files, I watched the kit open, close three seconds later and give the player the menu back. Twelve normal-speed branch tests passed, including the two ways through the board and the trip to the credits. The long replay still has its own box on the checklist.
+
+The river finally has a save on the far bank that I can trust. A crocodile ended one attempt after about a hundred seconds. The steering program was looking ahead, but the big island could catch the boat before the artwork looked threatening. Following its collision sensor and holding the left channel got the boat through. At 07:12:54 the game set a timer. At 07:15:14 it sent GagneJeux. I closed the notebook and opened a copy in another process. There was the beach.
+
+That was a computer steering at normal speed, starting in Cairo before the old bypass. The earlier six-parchment ending keeps its original qualification. The submarine also came back up under automated repair, and the green record finally brought the toucan. After clicking it I nearly gave up on the page. Its one-second timer kept starting over. Twenty-five seconds after the click, the jungle appeared.
+
+The one player change came from an ordinary notebook insisting it had too many photos. All three books hid the same warnings at startup. Default visibility then showed them again. Moving Island's narrow exception to the shared notebook setup fixed that false alarm. A photograph can still disappear after a margin save. The best evidence is the contrast between the Sphinx that survived on the page and the hidden print after saving it at the edge.
+
+All four timed Album tests passed with automated input. Island resumed three different saves and ran from the restored dinosaur through the laboratory to credits. Its card still overhangs. That stays visible on the checklist until we have a retail comparison.

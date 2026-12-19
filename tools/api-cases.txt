@@ -95,8 +95,8 @@ runtime.cpp Runtime::getSceneStack
 hacks.h GameQuirks::mergePageRequests
 
 ## Visibility and mouse routing
-Skip vacant scene slots for mouse state and motion. Suppress selected default shows. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
-World Broke PD03EE keys and Island warnings. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
+Skip vacant scene slots for mouse state and motion. Preserve authored key selection and the startup hides of notebook photo, page and margin warnings. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
+World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
 runtime.cpp Runtime::updateMouseStateTask
 runtime.cpp Runtime::updateMousePositionTask
 runtime.cpp Runtime::applyDefaultVisibility

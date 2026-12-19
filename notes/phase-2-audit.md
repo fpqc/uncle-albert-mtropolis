@@ -2,6 +2,8 @@
 
 [Checklist](../CHECKLIST.md) · [Build](../README.md) · [Earlier Ghidra traces](quirks.md) · [Playback evidence](dev-diary.md#two-different-sizes)
 
+The comparison hashes below describe Phase 2. [Phase 4](phase-4-gameplay.md#one-warning-in-three-books) extended the Island warning exception to all three recognized notebooks. See the [current inventory](implementation-api.md) for the updated diff.
+
 ## Reproduce the review
 
 Start at ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e`. The [Phase 1 snapshot](https://github.com/fpqc/uncle-albert-mtropolis/tree/b5cbcf6ba5202f145cd70303b4c7b700c470d992/patches) preserves all 69 historical engine patches for comparison. Apply those in C filename order **only** when reconstructing the old baseline. For current builds use [series](../patches/series) once. Each file now has one owner. This drops intermediate edits, reversals and the dependence on progressively longer filename prefixes. The eight groups form one build unit with cross-file declarations. Individual groups need not compile alone. The four [detectors](../patches/dev/) stay outside the series.

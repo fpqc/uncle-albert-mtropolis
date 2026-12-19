@@ -110,6 +110,10 @@
 +	q.rotateDefaultInk = true;
 +	q.useMonoStrikes = true;
 +	q.photoPathVariable = true;
++	// The shared scene hides these warnings before default visibility runs.
++	q.skipDefaultShow = [](const Structural &obj) {
++		return obj.getStaticGUID() == 0x6c471 || obj.getStaticGUID() == 0x6c012 || obj.getStaticGUID() == 0x68fb9;
++	};
 +}
 +
 +void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
@@ -157,10 +161,6 @@
 +	hacks.addStructuralHooks(0x11178d, Common::SharedPtr<StructuralHooks>(new IslandFixedPropHooks(96, 157))); // Left hatch
 +	addNotebookQuirks(q);
 +	q.rotateKeyedInk = true;
-+	// The shared scene hides these warnings before default visibility runs.
-+	q.skipDefaultShow = [](const Structural &obj) {
-+		return obj.getStaticGUID() == 0x6c471 || obj.getStaticGUID() == 0x6c012 || obj.getStaticGUID() == 0x68fb9;
-+	};
 +}
 +
  

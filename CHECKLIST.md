@@ -29,10 +29,17 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 4. Outstanding gameplay work
 
-- [ ] **World Broke**. Preserve the original-data Manny fix. Verify both branches, timing-sensitive interactions and the credits on the consolidated player.
-- [ ] **Album**. Verify ordinary timed play for asteroids, Factory, woodlice and scorpions. Check stray prints, margin alignment, fonts, notebook entry and repeated restores.
-- [ ] **Voyage**. Complete the Nile with collisions enabled from clean state. Recheck the phonograph, toucan, Amazon, submarine ascent, saved prints and photo warnings.
-- [ ] **Island**. Compare card clipping and Gallery D saving against retail if practical. Decide whether D needs a quirk. Check saves around the galleries, laboratory and ending. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+[Normal-speed evidence, inputs and limitations](notes/phase-4-gameplay.md). Automated pointer checks and human play are tracked separately.
+
+- [x] **World Broke** — twelve original-data branch fixtures including Manny, timing, both boards, calls and credits at 1x.
+- [x] **Album** — asteroids, Factory, woodlice and both scorpions at 1x with automated input.
+- [ ] **Album** — human timing, stray prints, margin alignment, fonts, notebook entry and repeated restores.
+- [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
+- [ ] **Voyage** — guide the caterpillar and recover the combination. Fix loose print persistence and alignment.
+- [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
+- [ ] **All three notebooks** — deliberately exceed capacity and verify real warnings.
+- [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
+- [ ] **Island** — compare clipping and Gallery D saving against retail if practical. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 
 ## 5. Regression suite
 
