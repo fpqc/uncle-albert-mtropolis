@@ -445,3 +445,5 @@ The pipette that blew open the forest grate still worked. This time it [blew a h
 On the lab slab the monitor showed a dinosaur X-ray. One click on the left pipette turned the dinosaur into a little blue and orange lizard. I let [Tom finish speaking](sequel-launch.md#tom-and-the-ending). The book turned back to the dock by itself, the lighthouse appeared, and the fifth reel finally played. A second run from the dinosaur save reproduced the transformation and the return to the dock.
 
 That gives us a route to the ending in each English Windows game. All three used assistance. For Island the next test I'd like to watch is someone playing the galleries with ordinary random turns. We also have an entire computer puzzle and another gallery to investigate. Neither stood between Tom and the ending on this trip.
+
+I left the credits running. The family photographs gave way to the publisher logos, and the book sent its own Close Project message. That is the last event to look for in the [ending trace](sequel-launch.md#tom-and-the-ending).
