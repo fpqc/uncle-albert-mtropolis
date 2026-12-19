@@ -121,10 +121,12 @@ runtime.h VisualElement::scriptSetGlobalPositionY
 runtime.h VisualElement::scriptWriteRefGlobalPositionAttribute
 
 ## Contacts and boundaries
-Skip null scenes, maintain the old collision list, and include an exact edge for complete departure. Clear history in clones. Suppress same-target recursive first contact at one play time, except explicit enable-equals-disable queries.
-Voyage Nile and Album moving targets. Rearm while touching, try two targets in a tick and leave then re-enter. Compare the MTI one-shot case.
+Skip null scenes, maintain the old collision list, and include an exact edge for complete departure. Boundary bit 0x0080 selects newly detected edges. When clear, allow repeated reports. Clear history in clones. Suppress same-target recursive first contact at one play time, except explicit enable-equals-disable queries.
+Voyage toucan, Nile and Album moving targets. Check one departure starts one timeout. Rearm while touching, try two targets in a tick and leave then re-enter. Compare the MTI one-shot case.
 runtime.cpp Runtime::checkCollisions
 runtime.cpp Runtime::checkBoundaries
+modifiers.cpp BoundaryDetectionMessengerModifier::load
+data.h Data::BoundaryDetectionMessengerModifier::Flags
 modifiers.cpp CollisionDetectionMessengerModifier::shallowClone
 modifiers.cpp CollisionDetectionMessengerModifier::triggerCollision
 modifiers.h CollisionDetectionMessengerModifier::_contactTime

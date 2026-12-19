@@ -22,7 +22,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 378 entries include fields, declarations and definitions. Each belongs to one of 43 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 380 entries include fields, declarations and definitions. Each belongs to one of 43 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -38,10 +38,11 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
-- [ ] **Voyage** — isolate toucan timer retries against retail, verify other dark captures and compare the card snap.
+- [x] **Voyage** — [correct first boundary detection](notes/phase-4-gameplay.md#the-toucan-and-the-boundary-flag) against the Windows library. One toucan click reached the Amazon twice at 1x.
+- [ ] **Voyage** — verify other dark captures and compare the card snap.
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
-- [x] **Voyage** — trigger and dismiss the real page-full notice.
-- [ ] **All three notebooks** — test the distinct total-photo and margin limits, plus Album and Island page limits.
+- [x] **All three notebooks** — [trigger and dismiss page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks).
+- [ ] **All three notebooks** — [resolve terminal slot reuse](notes/phase-4-gameplay.md#why-the-total-warning-is-still-open). Compare retail, fresh and restored occupancy lists, deletion and cold reload. Check rejected drags and Island afficher errors.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
 - [ ] **Island** — compare clipping and Gallery D saving against retail if practical. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 

@@ -30,6 +30,15 @@
  		int32 asInteger;
  		IntRange asIntegerRange;
  		VariableReference asVariableReference;
+@@ -1541,7 +1543,7 @@
+ 		kDetectLeftEdge = 0x0400,
+ 		kDetectRightEdge = 0x0200,
+ 		kDetectExiting = 0x0100, // Off = once exited
+-		kWhileDetected = 0x0080, // Off = on first detected
++		kOnFirstDetection = 0x0080,
+ 	};
+ 
+ 	TypicalModifierHeader modHeader;
 --- a/engines/mtropolis/miniscript.cpp
 +++ b/engines/mtropolis/miniscript.cpp
 @@ -93,8 +93,17 @@

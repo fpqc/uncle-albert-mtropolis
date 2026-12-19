@@ -562,3 +562,13 @@ The photograph that seemed to vanish after saving gave me a better test than I e
 After fixing that one Bitmap operation, I opened the old save. There was the Sphinx. It still worked as a key to the Nile. I saved another print in the margin, opened the game again, put the picture back on the page, saved and opened it once more. It came back at the right size and position. The hidden object I had seen earlier shared its ID with the live copy. Next time I’ll count both.
 
 The same change worked in Magical Album. I took the restored dragon photograph from Planet to Space Base. It shrank into its card, survived the page turn and earned the yellow reward. [Both games now have checks for that operation](phase-4-gameplay.md#album-cross-check). All four games launched on build `1abe28b23818` and all three Windows previews passed their smoke tests.
+
+## One bird, one timeout
+
+19 December 2026
+
+The toucan had flown ten thousand pixels off the page and the game was still waiting for it to leave. Each step farther away announced another departure. Each announcement gave the timer a fresh second.
+
+I followed the flag word into the original Windows library. The bird asks for a message the first time it clears an edge. We had that bit backwards. Two lines in the engine fixed it. I tried two seeds with automated mouse input at normal speed. [Both times](phase-4-gameplay.md#two-departures-at-normal-speed) one click led to one timeout and the Amazon. All four games launched on the updated Windows build.
+
+Then I filled the notebooks. All three knew how to tell me that a page was full, and all three complained when I ran out of room in the margin. I kept turning pages and taking pictures. Island accepted 82 save requests and left just 40 numbered files. The [slot search](phase-4-gameplay.md#why-the-total-warning-is-still-open) stops checking occupancy when it reaches the maximum, while the next script still accepts that number. I want to see what happens to two different photographs on an original player before changing how the engine handles that last slot.

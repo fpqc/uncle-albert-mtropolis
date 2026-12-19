@@ -177,6 +177,15 @@
  	} else
  		_scheduledEvent.reset();
  
+@@ -2033,7 +2142,7 @@
+ 		return false;
+ 
+ 	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
+-	_detectionMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kWhileDetected) != 0) ? kContinuous : kOnFirstDetection;
++	_detectionMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kOnFirstDetection) != 0) ? kOnFirstDetection : kContinuous;
+ 
+ 	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
+ 	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
 @@ -2216,6 +2325,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));

@@ -112,3 +112,65 @@ Use [Dragon delivery](album-camera.md) in a fresh copy with the same Bitmap chan
 ### Updated Windows verification
 
 The [API inventory](implementation-api.md) and clean-build comparison agreed on eight patches and 27 files, digest `744e2ecae279909dd2d6b69f2c478d375aec44fdbf390d4a0aab4be66f944cbe`. Windows build `1abe28b23818`, executable SHA-256 `5c502825831c666815c160f6e6b8fdb2a10d6f90f919e3d9c9d6d809fc24e53d`, passed the four-directory check and each of the three Albert preview smoke tests. All three previews were activated with existing media and profiles preserved.
+
+## The toucan and the boundary flag
+
+19 December 2026 · [Earlier trace](#caracas) · [Checklist](../CHECKLIST.md#4-outstanding-gameplay-work)
+
+**Correction to the earlier diagnosis.** The project asks for first detection. ScummVM interpreted that bit backwards. The repeated timer resets were a consequence. Changing how all timers handle a second start would contradict the retail Windows code.
+
+### Reproduce the static check
+
+English Windows Voyage, VOYAGE1.MPL SHA-256 `e918fd51d28e2950d7a95ca3d3ca55b039815f37dd3c2f25111050409b6da06e`. In the toucan definition find the little-endian 0x2f8 revision 1002 record at absolute 0x5c6e76 (GUID 2d00e at +14, out_scene). The flags after the name are 0x1ec0. All four edges, complete exit, 0x0080 and 0x0040. Next is 0x2e4 at 0x5c6efc (2e5c8), execute 900/1860 and send 900/1903. On the earlier run the moving bird repeatedly restarted the same one-second deadline after it had already left the screen.
+
+Use Ghidra on RESOURCE/BASIC.X95, Windows PE32 x86, SHA-256 `fcd892715608118b0e926d96209ac8c8986909c991fd8a91a187f72d1485ed6b`. Addresses below are hex RVAs, image base 10000000. This is static analysis of the original library paired with ScummVM observations. No Windows 98 runtime capture.
+
+| Entry | Observation |
+| --- | --- |
+| 1bc00, 1c046 | The boundary modifier dispatches to the loader. Its current-format branch copies the flags word to instance offset 0x0c. |
+| 1f184 | Flag indices count from the high bit. Index 8 is 0x0080, index 9 is 0x0040. |
+| 1d747, 1cc92 | Activation clears the contact bits at +0x66 and records position. The detector builds four edge bits. Index 9 gates direction checks. With index 8 clear, any matching contact can send. With it set, at least one active edge must be new relative to +0x66. Save the mask and send via 1d26c when eligible. |
+| d2e0, e1e4, e0e6, e05b | timemsgmod receives Execute, copies the message and sets the deadline at +0x7c in 60 Hz ticks. A second Execute writes a new deadline. The update path checks it before dispatch. |
+
+[Data flag](../patches/engine/02-script-and-data.patch) and [loader](../patches/engine/03-modifiers-and-saves.patch) now map 0x0080 to kOnFirstDetection. Runtime::checkBoundaries already compares against currentContacts. No timer, speed, scene, or GUID exception. The existing movement filter remains in place. Check projects without 0x0040 separately before changing that filter. A small editor control would move a child completely past one edge, continue moving, return and cross again. With 0x0080 expect two reports, with it clear expect repeats during outward travel. Test an additional edge while already outside the first.
+
+
+### Two departures at normal speed
+
+Use independent copies of Five parchments, which inherits the earlier assisted Nile crossing. Repeat the [green record setup](#four-trips-through-the-amazon) and wait for the bird to settle. The diagnostic player used automated mouse input at 1x. Setup included missed drags and repositioning. In each run one click at (431,106) hit d3803. Each log has exactly one 2d00e post. No forced transition or clock adjustment.
+
+| Seed | Click | 1860 and 1000 ms schedule | Trigger and 1903 | First sampled Amazon frame 1a3a56 |
+| --- | --- | --- | --- | --- |
+| 41 | 10:54:01 | 10:54:05 | 10:54:07 | 10:54:10 |
+| 1998 | 10:56:08 | 10:56:12 | 10:56:13 | 10:56:15 |
+
+These are wall clock log stamps rounded to seconds. The test checks message order and multiplicity. Recheck other boundary users during full replays.
+
+## Filling the notebooks
+
+English Windows, separate throwaway copies of Dragon delivery, Five parchments and the Island cabin. These pointer runs used the preceding thumbnail fix before the boundary change. Keep backups. **Extra shots can reuse a filename and put an earlier picture at risk.**
+
+Repeatedly select the camera near (232,458), or (205,458) on Island. Move onto the page, pause, shoot and wait for development. For the margin test drag developed prints from near (332,215) to alternating edges x32 and x604 at different heights. To stress the total, move to another page whenever the current one refuses a shot. Keep the pictures. Do not use a single page or count bitmap files as a proxy for occupied slots.
+
+| Game | First observed page Show → Hide | Margin Show → Hide | Save Bitmap deliveries across the run | Last filename suffix |
+| --- | --- | --- | ---: | --- |
+| Album | 10:38:43 → 10:38:43 | 10:42:27 → 10:42:28 | 67 | photo51 |
+| Voyage | 10:54:56 → 10:54:57 | 10:43:36 → 10:43:37 | 59 | photo40 |
+| Island | 10:39:41 → 10:39:42 | 10:42:17 → 10:42:18 | 82 | photo40 |
+
+Page messenger 6a3f9 shows 6c012, timer 6f10f hides it. Margin messenger 6d0b2 shows 68fb9, timer 6b7d3 hides it. The startup Hides were excluded. In Island a rejected print hung over the right margin, still 130 × 75 at (575,270) at 10:48:37. On revisiting 1a3e32 at 10:55:02 the sampled visible photo was 40 × 23 at (20,261). This does not identify the same clone. Compare a single failed drop, page turn and cold reload with retail before changing clipping or snapping.
+
+### Why the total warning is still open
+
+None of the three runs showed 6c471. The delivery counts include reuse. Voyage and Island had files 1–40. Album had 1–40 and 51. The last write times of the final files matched the last searches at 10:57:38, 10:58:34 and 10:56:01 respectively. Repeated completed searches took 40 calls in Voyage and Island. Album took 51 and logged 280 indexed occupe errors over 28 such shots. Check whether a fresh Album profile also has only 40 occupancy entries. Island also logged 16762e afficher proxy assignment failures during page changes. No claim of a lossless round trip.
+
+Trace the English Windows [Voyage MPX](voyage.md), SHA-256 442db6cf31e568c97d02efd4cde8674be8c02be1fb1f4c9f2e31652a9f80524d. Absolute offsets below. The other games share observed dispatch patterns. Verify their exact scripts independently.
+
+* At 0x2ac46, mouse event 302 invokes 2c5de. It checks both page layers, liste_photos.nom.count and the viewfinder. For the photo check, 0x2ae0c allows count <= nbre_max_photo. Only count > maximum at 0x2b05c sends 900/884 (trop_de_photo) via 0x2b0b4. Page overflow uses 900/856. These are different branches.
+* Timer 10b0e7 sends 900/656. At 0x29180, 105a87 increments v_int and tests **strictly less** at 0x292e4 before reading liste_photos.occupe at 0x29368. Finding a free slot and reaching the upper bound both send 900/657. At equality the latter path skips the occupancy check and write. If Messengers 10b190 and 109ab1 test > and <= respectively. The second sends 900/655. At 0x29830, 19f3cc builds the photo path with v_int, then 1a3af4 handles Save Bitmap. This explains the repeated terminal slot without assuming a broken warning renderer.
+* In the same BASIC.X95 identified above, RVA 2208b dispatches comparisons. RVA 24ca0 implements d4, d5, d6 and d7 as <=, <, >= and > for both integers and doubles, matching engines/mtropolis/miniscript.cpp. Do not change those operators or impose a global 40-file limit.
+* Next use distinct subjects in the last two slots of a clean notebook on retail and ScummVM. Record nom.count, occupe length, v_int, maximum, event 884, last-file hash and both visible photos before and after one extra shot and cold reload. Delete an earlier shot and retry. If retail rejects the extra shot, compare list initialization, growth and restored lengths first. If it reuses the slot too, consider a separately reviewed game safeguard.
+
+### Windows verification after the boundary fix
+
+Build `fb5ee1fb74f5`, executable SHA-256 `185310062e8c76fc5d5678815e8b2c0a71f950385094edfc0c7e41bf00ce0b5b`. The clean-tree comparison and [API inventory](implementation-api.md) agree on digest `16a01aae6440b1b24d33584ad21f74630acb5598c90e2d22e69aca8005023818`. The same executable launched all four titles. Each Albert preview passed its own clean-profile smoke test before activation. Full regression playthroughs remain separate.
