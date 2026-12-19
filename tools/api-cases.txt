@@ -338,8 +338,8 @@ plugin/hoologic_data.h Data::Hoologic::DisplayBitmapModifier::unknown2VarRef
 plugin/hoologic_data.h Data::Hoologic::DisplayBitmapModifier::removeWhen
 
 ## Bitmap scaling
-Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes calculate integer percentages constrained to 0 through 10000. Clamp output to at least one pixel and reject output above 4096 or unchanged. Replace the slot surface and request redraw.
-Album thumbnails. Try a nonsquare target, a half-scale copy and oversized output. Check an already displayed slot updates.
+Resolve one variable reference in the incoming message at execution time. Ignore expired and non-variable objects. Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes calculate integer percentages constrained to 0 through 10000. Clamp output to at least one pixel and reject output above 4096 or unchanged. Replace the slot surface and request redraw.
+Album and Voyage thumbnails. Check Voyage 1a3e07 reads echelle 1a2d70 through nine steps ending at 40 by 23. Try a nonsquare target, a half-scale copy and oversized output. Check an already displayed slot updates.
 plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::load
 plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::linkInternalReferences
 plugin/hoologic.cpp Hoologic::ScaleBitmapModifier::visitInternalReferences

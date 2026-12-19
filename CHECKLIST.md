@@ -33,11 +33,15 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 - [x] **World Broke** — twelve original-data branch fixtures including Manny, timing, both boards, calls and credits at 1x.
 - [x] **Album** — asteroids, Factory, woodlice and both scorpions at 1x with automated input.
+- [x] **Album** — [restored dragon photo, thumbnail transfer and yellow reward](notes/phase-4-gameplay.md#album-cross-check) with the Bitmap change.
 - [ ] **Album** — human timing, stray prints, margin alignment, fonts, notebook entry and repeated restores.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
-- [ ] **Voyage** — guide the caterpillar and recover the combination. Fix loose print persistence and alignment.
+- [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
+- [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
+- [ ] **Voyage** — isolate toucan timer retries against retail, verify other dark captures and compare the card snap.
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
-- [ ] **All three notebooks** — deliberately exceed capacity and verify real warnings.
+- [x] **Voyage** — trigger and dismiss the real page-full notice.
+- [ ] **All three notebooks** — test the distinct total-photo and margin limits, plus Album and Island page limits.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
 - [ ] **Island** — compare clipping and Gallery D saving against retail if practical. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 

@@ -287,7 +287,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +388,60 @@
+@@ -173,14 +388,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
@@ -323,7 +323,17 @@
 +	if (!slot || !slot->pixels || slot->pixels->empty())
 +		return kVThreadReturn;
 +	const auto &image = slot->pixels;
-+	const DynamicValue &value = msg->getValue();
++	DynamicValue value = msg->getValue();
++	// Scale can receive a reference to the author's size variable.
++	if (value.getType() == DynamicValueTypes::kObject) {
++		auto obj = value.getObject().object.lock();
++		if (!obj || !obj->isModifier())
++			return kVThreadReturn;
++		auto *modifier = static_cast<Modifier *>(obj.get());
++		if (!modifier->isVariable())
++			return kVThreadReturn;
++		static_cast<VariableModifier *>(modifier)->varGetValue(value);
++	}
 +	int32 w, h;
 +	if (value.getType() == DynamicValueTypes::kPoint) {
 +		w = value.getPoint().x;
@@ -350,7 +360,7 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +468,45 @@
+@@ -207,15 +478,45 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  

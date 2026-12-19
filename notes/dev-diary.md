@@ -548,3 +548,17 @@ That was a computer steering at normal speed, starting in Cairo before the old b
 The one player change came from an ordinary notebook insisting it had too many photos. All three books hid the same warnings at startup. Default visibility then showed them again. Moving Island's narrow exception to the shared notebook setup fixed that false alarm. A photograph can still disappear after a margin save. The best evidence is the contrast between the Sphinx that survived on the page and the hidden print after saving it at the edge.
 
 All four timed Album tests passed with automated input. Island resumed three different saves and ran from the restored dinosaur through the laboratory to credits. Its card still overhangs. That stays visible on the checklist until we have a retail comparison.
+
+## A leaf and a photograph
+
+19 December 2026 · [Amazon route](phase-4-gameplay.md#four-trips-through-the-amazon) · [Bitmap trace](phase-4-gameplay.md#a-photograph-in-the-margin)
+
+The jungle log has a trap for anyone counting wins. Both a spider eating a caterpillar and a caterpillar eating a leaf send event 2113. The sound destination tells you who got lunch.
+
+The breakthrough was a rock just above the log on the left. One spider kept trying to reach the caterpillar through it. That gave me time to turn down the narrow gap, across the middle and down again. I steered the yellow leaf with automated mouse input and watched the caterpillar’s position to decide when to turn. Twice it stopped short of the gap and I had to pick the leaf up again. Four successful trips uncovered the combination, one digit at a time. I took it back to Caracas and the chest opened. The original ending run used the walkthrough number. We now have a separate run that earned it.
+
+The photograph that seemed to vanish after saving gave me a better test than I expected. The project sends its picture size as a reference to a variable named echelle. I logged what the variable held. Nine points came back, each smaller than the last. The old code ignored the reference, so a 130-pixel picture was still trying to fit inside a 40-pixel card.
+
+After fixing that one Bitmap operation, I opened the old save. There was the Sphinx. It still worked as a key to the Nile. I saved another print in the margin, opened the game again, put the picture back on the page, saved and opened it once more. It came back at the right size and position. The hidden object I had seen earlier shared its ID with the live copy. Next time I’ll count both.
+
+The same change worked in Magical Album. I took the restored dragon photograph from Planet to Space Base. It shrank into its card, survived the page turn and earned the yellow reward. [Both games now have checks for that operation](phase-4-gameplay.md#album-cross-check). All four games launched on build `1abe28b23818` and all three Windows previews passed their smoke tests.

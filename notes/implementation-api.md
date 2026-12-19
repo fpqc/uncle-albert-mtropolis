@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Audit and exception register](phase-2-audit.md#exception-register) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 378 mapped entries in 27 files across 43 cases. Engine digest `1bd280039311604376eb91bea1c3ece58a40073efa74d31df3013df0bce3f633`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 378 mapped entries in 27 files across 43 cases. Engine digest `744e2ecae279909dd2d6b69f2c478d375aec44fdbf390d4a0aab4be66f944cbe`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -523,11 +523,11 @@ Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct sl
 | Added | [plugin/hoologic.cpp:57](../patches/engine/04-hoologic.patch#L40) | `Hoologic` | `bool BitmapVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [plugin/hoologic.cpp:70](../patches/engine/04-hoologic.patch#L53) | `Hoologic` | `bool BitmapVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [plugin/hoologic.cpp:87](../patches/engine/04-hoologic.patch#L70) | `Hoologic` | `void BitmapVariableModifier::varGetValue(DynamicValue &dest) const` |
-| Changed | [plugin/hoologic.h:34](../patches/engine/04-hoologic.patch#L407) | `Hoologic` | `class BitmapVariableModifier : public VariableModifier`<br>Previously `class BitmapVariableModifier : public Modifier` |
-| Added | [plugin/hoologic.h:39](../patches/engine/04-hoologic.patch#L412) | `Hoologic::BitmapVariableModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/hoologic.h:40](../patches/engine/04-hoologic.patch#L413) | `Hoologic::BitmapVariableModifier` | `bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) override` |
-| Added | [plugin/hoologic.h:41](../patches/engine/04-hoologic.patch#L414) | `Hoologic::BitmapVariableModifier` | `void varGetValue(DynamicValue &dest) const override` |
-| Added | [plugin/hoologic.h:55](../patches/engine/04-hoologic.patch#L424) | `Hoologic::BitmapVariableModifier` | `Common::SharedPtr<BitmapSlot> getBitmapSlot() const override` |
+| Changed | [plugin/hoologic.h:34](../patches/engine/04-hoologic.patch#L417) | `Hoologic` | `class BitmapVariableModifier : public VariableModifier`<br>Previously `class BitmapVariableModifier : public Modifier` |
+| Added | [plugin/hoologic.h:39](../patches/engine/04-hoologic.patch#L422) | `Hoologic::BitmapVariableModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/hoologic.h:40](../patches/engine/04-hoologic.patch#L423) | `Hoologic::BitmapVariableModifier` | `bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) override` |
+| Added | [plugin/hoologic.h:41](../patches/engine/04-hoologic.patch#L424) | `Hoologic::BitmapVariableModifier` | `void varGetValue(DynamicValue &dest) const override` |
+| Added | [plugin/hoologic.h:55](../patches/engine/04-hoologic.patch#L434) | `Hoologic::BitmapVariableModifier` | `Common::SharedPtr<BitmapSlot> getBitmapSlot() const override` |
 
 ## Bitmap capture and compositing
 
@@ -545,10 +545,10 @@ Resolve the visual owner and allocate a shared result immediately. Queue a weak 
 | Changed | [plugin/hoologic.cpp:157](../patches/engine/04-hoologic.patch#L109) | `Hoologic` | `bool CaptureBitmapModifier::respondsToEvent(const Event &evt) const` |
 | Changed | [plugin/hoologic.cpp:161](../patches/engine/04-hoologic.patch#L113) | `Hoologic` | `VThreadState CaptureBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [plugin/hoologic.cpp:175](../patches/engine/04-hoologic.patch#L127) | `Hoologic` | `void CaptureBitmapModifier::disable(Runtime *runtime)` |
-| Added | [plugin/hoologic.h:79](../patches/engine/04-hoologic.patch#L433) | `Hoologic::CaptureBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/hoologic.h:80](../patches/engine/04-hoologic.patch#L434) | `Hoologic::CaptureBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/hoologic.h:83](../patches/engine/04-hoologic.patch#L437) | `Hoologic::CaptureBitmapModifier` | `VarReference _bitmap` |
-| Added | [plugin/hoologic.h:84](../patches/engine/04-hoologic.patch#L438) | `Hoologic::CaptureBitmapModifier` | `Event _applyWhen` |
+| Added | [plugin/hoologic.h:79](../patches/engine/04-hoologic.patch#L443) | `Hoologic::CaptureBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/hoologic.h:80](../patches/engine/04-hoologic.patch#L444) | `Hoologic::CaptureBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/hoologic.h:83](../patches/engine/04-hoologic.patch#L447) | `Hoologic::CaptureBitmapModifier` | `VarReference _bitmap` |
+| Added | [plugin/hoologic.h:84](../patches/engine/04-hoologic.patch#L448) | `Hoologic::CaptureBitmapModifier` | `Event _applyWhen` |
 | Changed | [render.cpp:223](../patches/engine/06-elements-and-rendering.patch#L1072) | `Render` | `static void recursiveCollectDrawElementsAndUpdateOrigins(const Common::Point &parentOrigin, Structural *structural, size_t sceneStackDepth, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket)` |
 | Changed | [render.cpp:264](../patches/engine/06-elements-and-rendering.patch#L1082) | `Render` | `static void renderNormalElement(const RenderItem &item, Window *mainWindow)` |
 
@@ -567,21 +567,21 @@ Resolve the path and bitmap references. Lowercase a logical `<player>/` path of 
 | Changed | [plugin/hoologic.cpp:256](../patches/engine/04-hoologic.patch#L193) | `Hoologic` | `bool ImportBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ImportBitmapModifier &data)` |
 | Changed | [plugin/hoologic.cpp:268](../patches/engine/04-hoologic.patch#L206) | `Hoologic` | `bool ImportBitmapModifier::respondsToEvent(const Event &evt) const` |
 | Changed | [plugin/hoologic.cpp:272](../patches/engine/04-hoologic.patch#L210) | `Hoologic` | `VThreadState ImportBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [plugin/hoologic.cpp:471](../patches/engine/04-hoologic.patch#L357) | `Hoologic` | `void SaveBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
-| Added | [plugin/hoologic.cpp:476](../patches/engine/04-hoologic.patch#L362) | `Hoologic` | `void SaveBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
-| Changed | [plugin/hoologic.cpp:481](../patches/engine/04-hoologic.patch#L368) | `Hoologic` | `bool SaveBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::SaveBitmapModifier &data)` |
-| Changed | [plugin/hoologic.cpp:493](../patches/engine/04-hoologic.patch#L381) | `Hoologic` | `bool SaveBitmapModifier::respondsToEvent(const Event &evt) const` |
-| Changed | [plugin/hoologic.cpp:497](../patches/engine/04-hoologic.patch#L385) | `Hoologic` | `VThreadState SaveBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [plugin/hoologic.h:107](../patches/engine/04-hoologic.patch#L448) | `Hoologic::ImportBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/hoologic.h:108](../patches/engine/04-hoologic.patch#L449) | `Hoologic::ImportBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/hoologic.h:111](../patches/engine/04-hoologic.patch#L452) | `Hoologic::ImportBitmapModifier` | `VarReference _bitmap` |
-| Added | [plugin/hoologic.h:112](../patches/engine/04-hoologic.patch#L453) | `Hoologic::ImportBitmapModifier` | `Event _applyWhen` |
-| Added | [plugin/hoologic.h:114](../patches/engine/04-hoologic.patch#L455) | `Hoologic::ImportBitmapModifier` | `VarReference _path` |
-| Added | [plugin/hoologic.h:196](../patches/engine/04-hoologic.patch#L498) | `Hoologic::SaveBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/hoologic.h:197](../patches/engine/04-hoologic.patch#L499) | `Hoologic::SaveBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/hoologic.h:200](../patches/engine/04-hoologic.patch#L502) | `Hoologic::SaveBitmapModifier` | `VarReference _bitmap` |
-| Added | [plugin/hoologic.h:201](../patches/engine/04-hoologic.patch#L503) | `Hoologic::SaveBitmapModifier` | `Event _applyWhen` |
-| Added | [plugin/hoologic.h:203](../patches/engine/04-hoologic.patch#L505) | `Hoologic::SaveBitmapModifier` | `VarReference _path` |
+| Added | [plugin/hoologic.cpp:481](../patches/engine/04-hoologic.patch#L367) | `Hoologic` | `void SaveBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
+| Added | [plugin/hoologic.cpp:486](../patches/engine/04-hoologic.patch#L372) | `Hoologic` | `void SaveBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
+| Changed | [plugin/hoologic.cpp:491](../patches/engine/04-hoologic.patch#L378) | `Hoologic` | `bool SaveBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::SaveBitmapModifier &data)` |
+| Changed | [plugin/hoologic.cpp:503](../patches/engine/04-hoologic.patch#L391) | `Hoologic` | `bool SaveBitmapModifier::respondsToEvent(const Event &evt) const` |
+| Changed | [plugin/hoologic.cpp:507](../patches/engine/04-hoologic.patch#L395) | `Hoologic` | `VThreadState SaveBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [plugin/hoologic.h:107](../patches/engine/04-hoologic.patch#L458) | `Hoologic::ImportBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/hoologic.h:108](../patches/engine/04-hoologic.patch#L459) | `Hoologic::ImportBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/hoologic.h:111](../patches/engine/04-hoologic.patch#L462) | `Hoologic::ImportBitmapModifier` | `VarReference _bitmap` |
+| Added | [plugin/hoologic.h:112](../patches/engine/04-hoologic.patch#L463) | `Hoologic::ImportBitmapModifier` | `Event _applyWhen` |
+| Added | [plugin/hoologic.h:114](../patches/engine/04-hoologic.patch#L465) | `Hoologic::ImportBitmapModifier` | `VarReference _path` |
+| Added | [plugin/hoologic.h:196](../patches/engine/04-hoologic.patch#L508) | `Hoologic::SaveBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/hoologic.h:197](../patches/engine/04-hoologic.patch#L509) | `Hoologic::SaveBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/hoologic.h:200](../patches/engine/04-hoologic.patch#L512) | `Hoologic::SaveBitmapModifier` | `VarReference _bitmap` |
+| Added | [plugin/hoologic.h:201](../patches/engine/04-hoologic.patch#L513) | `Hoologic::SaveBitmapModifier` | `Event _applyWhen` |
+| Added | [plugin/hoologic.h:203](../patches/engine/04-hoologic.patch#L515) | `Hoologic::SaveBitmapModifier` | `VarReference _path` |
 
 ## Bitmap display and removal
 
@@ -599,22 +599,22 @@ Interpret the second tagged field as a removal event. On apply remember original
 | Changed | [plugin/hoologic.cpp:325](../patches/engine/04-hoologic.patch#L245) | `Hoologic` | `bool DisplayBitmapModifier::respondsToEvent(const Event &evt) const` |
 | Changed | [plugin/hoologic.cpp:329](../patches/engine/04-hoologic.patch#L249) | `Hoologic` | `VThreadState DisplayBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [plugin/hoologic.cpp:355](../patches/engine/04-hoologic.patch#L275) | `Hoologic` | `void DisplayBitmapModifier::disable(Runtime *runtime)` |
-| Added | [plugin/hoologic.h:136](../patches/engine/04-hoologic.patch#L464) | `Hoologic::DisplayBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/hoologic.h:137](../patches/engine/04-hoologic.patch#L465) | `Hoologic::DisplayBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/hoologic.h:140](../patches/engine/04-hoologic.patch#L468) | `Hoologic::DisplayBitmapModifier` | `VarReference _bitmap` |
-| Added | [plugin/hoologic.h:141](../patches/engine/04-hoologic.patch#L469) | `Hoologic::DisplayBitmapModifier` | `Event _applyWhen` |
-| Added | [plugin/hoologic.h:142](../patches/engine/04-hoologic.patch#L470) | `Hoologic::DisplayBitmapModifier` | `Event _removeWhen` |
-| Added | [plugin/hoologic.h:143](../patches/engine/04-hoologic.patch#L471) | `Hoologic::DisplayBitmapModifier` | `Common::Point _originalSize` |
-| Added | [plugin/hoologic.h:144](../patches/engine/04-hoologic.patch#L472) | `Hoologic::DisplayBitmapModifier` | `bool _applied = false` |
-| Changed | [plugin/hoologic_data.cpp:59](../patches/engine/04-hoologic.patch#L516) | `Data::Hoologic` | `DataReadErrorCode DisplayBitmapModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Removed | [plugin/hoologic_data.h:77](../patches/engine/04-hoologic.patch#L526) | `Data::Hoologic::DisplayBitmapModifier` | `PlugInTypeTaggedValue unknown2VarRef` |
-| Added | [plugin/hoologic_data.h:77](../patches/engine/04-hoologic.patch#L527) | `Data::Hoologic::DisplayBitmapModifier` | `PlugInTypeTaggedValue removeWhen` |
+| Added | [plugin/hoologic.h:136](../patches/engine/04-hoologic.patch#L474) | `Hoologic::DisplayBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/hoologic.h:137](../patches/engine/04-hoologic.patch#L475) | `Hoologic::DisplayBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/hoologic.h:140](../patches/engine/04-hoologic.patch#L478) | `Hoologic::DisplayBitmapModifier` | `VarReference _bitmap` |
+| Added | [plugin/hoologic.h:141](../patches/engine/04-hoologic.patch#L479) | `Hoologic::DisplayBitmapModifier` | `Event _applyWhen` |
+| Added | [plugin/hoologic.h:142](../patches/engine/04-hoologic.patch#L480) | `Hoologic::DisplayBitmapModifier` | `Event _removeWhen` |
+| Added | [plugin/hoologic.h:143](../patches/engine/04-hoologic.patch#L481) | `Hoologic::DisplayBitmapModifier` | `Common::Point _originalSize` |
+| Added | [plugin/hoologic.h:144](../patches/engine/04-hoologic.patch#L482) | `Hoologic::DisplayBitmapModifier` | `bool _applied = false` |
+| Changed | [plugin/hoologic_data.cpp:59](../patches/engine/04-hoologic.patch#L526) | `Data::Hoologic` | `DataReadErrorCode DisplayBitmapModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Removed | [plugin/hoologic_data.h:77](../patches/engine/04-hoologic.patch#L536) | `Data::Hoologic::DisplayBitmapModifier` | `PlugInTypeTaggedValue unknown2VarRef` |
+| Added | [plugin/hoologic_data.h:77](../patches/engine/04-hoologic.patch#L537) | `Data::Hoologic::DisplayBitmapModifier` | `PlugInTypeTaggedValue removeWhen` |
 
 ## Bitmap scaling
 
-Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes calculate integer percentages constrained to 0 through 10000. Clamp output to at least one pixel and reject output above 4096 or unchanged. Replace the slot surface and request redraw.
+Resolve one variable reference in the incoming message at execution time. Ignore expired and non-variable objects. Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes calculate integer percentages constrained to 0 through 10000. Clamp output to at least one pixel and reject output above 4096 or unchanged. Replace the slot surface and request redraw.
 
-**Regression** - Album thumbnails. Try a nonsquare target, a half-scale copy and oversized output. Check an already displayed slot updates.
+**Regression** - Album and Voyage thumbnails. Check Voyage 1a3e07 reads echelle 1a2d70 through nine steps ending at 40 by 23. Try a nonsquare target, a half-scale copy and oversized output. Check an already displayed slot updates.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
@@ -623,11 +623,11 @@ Accept a point or rounded scalar for both axes. Mode 1 is absolute, other modes 
 | Added | [plugin/hoologic.cpp:407](../patches/engine/04-hoologic.patch#L311) | `Hoologic` | `void ScaleBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
 | Changed | [plugin/hoologic.cpp:411](../patches/engine/04-hoologic.patch#L317) | `Hoologic` | `bool ScaleBitmapModifier::respondsToEvent(const Event &evt) const` |
 | Changed | [plugin/hoologic.cpp:415](../patches/engine/04-hoologic.patch#L321) | `Hoologic` | `VThreadState ScaleBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [plugin/hoologic.h:167](../patches/engine/04-hoologic.patch#L482) | `Hoologic::ScaleBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/hoologic.h:168](../patches/engine/04-hoologic.patch#L483) | `Hoologic::ScaleBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/hoologic.h:171](../patches/engine/04-hoologic.patch#L486) | `Hoologic::ScaleBitmapModifier` | `VarReference _bitmap` |
-| Added | [plugin/hoologic.h:172](../patches/engine/04-hoologic.patch#L487) | `Hoologic::ScaleBitmapModifier` | `Event _applyWhen` |
-| Added | [plugin/hoologic.h:174](../patches/engine/04-hoologic.patch#L489) | `Hoologic::ScaleBitmapModifier` | `int32 _mode = 0` |
+| Added | [plugin/hoologic.h:167](../patches/engine/04-hoologic.patch#L492) | `Hoologic::ScaleBitmapModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/hoologic.h:168](../patches/engine/04-hoologic.patch#L493) | `Hoologic::ScaleBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/hoologic.h:171](../patches/engine/04-hoologic.patch#L496) | `Hoologic::ScaleBitmapModifier` | `VarReference _bitmap` |
+| Added | [plugin/hoologic.h:172](../patches/engine/04-hoologic.patch#L497) | `Hoologic::ScaleBitmapModifier` | `Event _applyWhen` |
+| Added | [plugin/hoologic.h:174](../patches/engine/04-hoologic.patch#L499) | `Hoologic::ScaleBitmapModifier` | `int32 _mode = 0` |
 
 ## Rotator fields and geometry
 

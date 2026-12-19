@@ -78,3 +78,37 @@ From the restored Triceratops select the lab (531,441), drag (610,170) to (323,3
 ## Release check
 
 Patch series comparison and generated API check passed. Rebuilt Windows x64 player `4fb8c2c81d9d` (SHA-256 `e4e068b5359ada4bfd65c5f51e86215a8d5581f9541e4061e9414bc1b1158588`). Clean launch checks passed on all four directories. All three private Albert previews passed their smoke checks and now use that build. The full regression suite is still outstanding.
+
+## Follow-up, 19 December 2026
+
+### A photograph in the margin
+
+In Voyage, leave a Sphinx print on the archives page, then drag it from (330,215) to (42,322). The original Phase 4 build left the visible clone at (78,342), size 130 by 75. Saving there and cold-loading the same profile on the corrected diagnostic player produced a visible 40 by 23 print centered at (20,316). The hidden 1a2424 at (326,215) is also present. **A static GUID alone cannot distinguish the prototype from the loose copy.** The earlier observation of a hidden object did not establish a lost save. From this old save, open p09 and drag (20,316) to (460,327). Scene 19fd87 led to the Nile at 07:50:14.
+
+At 07:48:34 on a separate Five parchments reload, 1a3b9d tr_cardass_unit sent 900/136 scale_image to 1a2424 with Object 1a2d70 (echelle). Modifier 1a3e07 needs its current value. A probe in ScaleBitmapModifier::consumeMessage reported absolute mode 1 and points stepping from (120,69) to (40,23) in nine steps. 1a501b sends 116 to refresh, and 1a5125 displays the result. The old code ignored the object and refreshed a full-size print over the book.
+
+[Patch 04](../patches/engine/04-hoologic.patch) now reads one variable reference before the existing point/scalar conversion. An expired object, structural or non-variable modifier does nothing. This leaves general message payloads, other plug-ins and the save format alone. No asset conversion. The oversized dark area on Five parchments shrank to its frame. One stored photo was itself very dark, so this is a geometry check rather than a guarantee about every capture.
+
+With the change active, dragging to the margin ended at (33,316) with 40 by 23 pixels. Save (900/8 at 07:49:18), cold-load, drag the thumbnail at (20,316) to (340,168) and check its size again. At 07:52:34 the visible copy was (340,169), 130 by 75, and save ran again at 07:52:36. A second cold process showed the same copy at (340,169), 130 by 75 at 07:56:39. The horizontal snap to the card on reload is observable. Retail placement has not been compared.
+
+### Page capacity
+
+On an isolated copy of Five parchments in a297b, repeatedly click the camera (232,459), move over the map, wait and shoot. The probe logged eleven 1a3af4 Save Bitmap calls. At 07:52:07 6a3f9 sent explicit Show (222) to 6c012 trop_obj_page, 7e164 sent 219, and 6f10f sent Hide (223) at 07:52:08. This recurred on further attempts. This checks the page-full message, not the distinct total-photo or margin limits.
+
+### Four trips through the Amazon
+
+The gameplay run used the previous normal-speed diagnostic player with the Five parchments save, seed 41 at startup. The later thumbnail fix was tested separately. The route inherited the older river assistance. This time the chest stayed untouched until the game showed the digits.
+
+* Let the record player finish lowering. It took about 25 seconds here. The cream and green discs can occupy the same spindle. Move both away if necessary, then put green back alone. If the bird goes offscreen and the timer keeps restarting, turn to p32, return to p25 and replace the beetle. Click the toucan once near (431,106) when it settles. This took retries. On the successful attempt the click arrived at 07:57:03, 2e5c8 triggered at 07:57:13 and 07:57:14 and the probe saw 1a3a56 at 07:57:18. This was during a build, so do not assume a fixed timeout or a reliable transition at every frame rate.
+* Once narration finishes, put the rock (40f02a) at **(161,266)** just above the long lower-left log. The other placements I tried left the lower spider a clear route or trapped the caterpillar at the upper obstacle. Wait for both spiders to retreat between attempts.
+* Start at (103,114). Hold the yellow leaf (40a078) by its center. Follow the caterpillar, not a stopwatch. Guide it right to (218,169), down to (217,272), right through the gap to (354,258), down to (351,374), then right to (505,375). The last successful run advanced the pointer when the caterpillar center was within 13 pixels of each waypoint. If it sticks at (201,220), pull right to (232,222) before going down. From (221,250), pull down to (215,273) before moving right. Re-grab the leaf where it actually rests. Clicking the cocoon too early between runs can miss it entirely.
+* Count **3dd72 eating** sending 900/2113 to **1de48 sound_chenille_mange**. The spider uses the same event number via 3f180 to 28bbc for a loss. Four successes at 08:03:13, 08:03:49, 08:05:21 and 08:05:49 advanced ceb7a. The last run reached its last cel at 08:05:53. The bottom-right leaf showed **0762**, top to bottom.
+* Return via p25 (342,444). Starting at 0000, click y299 at x394 seven times, x406 six times and x418 twice. At 08:06:26 12a41 hid the digits and sent Play to 1a2e5 with label (3,997) open. The bottle and parchment were visible. This confirms the clue and chest together. Inputs were automated from live coordinates. No puzzle skip, forced victory or game-data edits.
+
+### Album cross-check
+
+Use [Dragon delivery](album-camera.md) in a fresh copy with the same Bitmap change. In 1a2af6 the visible photo was 130 by 75 at (186,174). Drag (182,148) to (43,118). At 08:09:40 1a2424 was 40 by 23 at (44,126). Click p19 (433,42). The thumbnail retained its size and center in 1a2cb5. Dragging from x22 missed. At 08:10:34 Mouse Down at (44,126) hit 1a2424. Drop at (448,136). At 08:10:37 8485d sent 900/650 to 84f3b jaune_mt and scene 527c1 appeared. This verifies the restored photo, margin transfer and yellow reward. It does not establish all Album inventory placement or human timing.
+
+### Updated Windows verification
+
+The [API inventory](implementation-api.md) and clean-build comparison agreed on eight patches and 27 files, digest `744e2ecae279909dd2d6b69f2c478d375aec44fdbf390d4a0aab4be66f944cbe`. Windows build `1abe28b23818`, executable SHA-256 `5c502825831c666815c160f6e6b8fdb2a10d6f90f919e3d9c9d6d809fc24e53d`, passed the four-directory check and each of the three Albert preview smoke tests. All three previews were activated with existing media and profiles preserved.

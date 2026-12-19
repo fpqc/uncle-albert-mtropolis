@@ -200,3 +200,5 @@ In the English Windows test, after the five earlier oil clicks and the laborator
 ## Phase 4 follow-up
 
 [Active-collision Nile win, submarine repairs, print restore and Caracas](phase-4-gameplay.md#voyage). The historical ending route above remains assisted.
+
+[The jungle clue was recovered in play](phase-4-gameplay.md#four-trips-through-the-amazon) and the chest opened. [Margin restore correction](phase-4-gameplay.md#a-photograph-in-the-margin) supersedes the earlier lost-picture diagnosis for the Sphinx.

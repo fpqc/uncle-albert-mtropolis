@@ -17,13 +17,13 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 ## Validation status
 
-**[Four launches passed](notes/phase-4-gameplay.md#release-check)** on Windows build `4fb8c2c81d9d` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/phase-4-gameplay.md#updated-windows-verification)** on Windows build `1abe28b23818` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
 
 **The Day the World Broke** reached the credits on an earlier [recorded route](notes/quirks.md#synchronized-3x-replay-on-original-media). The [latest targeted checks](notes/phase-4-gameplay.md#world-broke-first) cover Manny, inventory, text and rendering. Full-route validation on the combined player is pending.
 
 > **Validation in progress.** All three Uncle Albert games have reached their endings on assisted routes. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
 
-**Voyage has reached the ending with all six parchments.** Validation is ongoing. The English Windows route used an earlier private Nile collision bypass, automated mouse input at normal speed for several puzzles, and the walkthrough combination in Caracas. The public build keeps the river challenge intact. A [separate normal-speed run](notes/phase-4-gameplay.md#nile-with-active-collisions) cleared the river with automated steering and active collisions. The Amazon route remains under review. Save with loose prints on the page because a margin save lost one picture. Wait for narration before trying controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
+**Voyage has reached the ending with all six parchments.** Validation is ongoing. The English Windows route used an earlier private Nile collision bypass, automated mouse input at normal speed for several puzzles, and the walkthrough combination in Caracas. The public build keeps the river challenge intact. A [separate normal-speed run](notes/phase-4-gameplay.md#nile-with-active-collisions) cleared the river with automated steering and active collisions. A later [Amazon run](notes/phase-4-gameplay.md#four-trips-through-the-amazon) guided four caterpillars and opened the chest using the displayed clue. The toucan transition can take retries. The [thumbnail fix](notes/phase-4-gameplay.md#a-photograph-in-the-margin) restored the Sphinx from a margin save. Wait for narration before trying controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
 
 **Mysterious Island reached both ending movies.** The first route used automated input and a private test player with biased random turns in the ant galleries. The Windows preview uses ordinary random turns. The last stretch from the third stele fragment ran without that adjustment. [Island setup](#build-and-stage-mysterious-island) / [Diary](notes/dev-diary.md#three-books-three-endings) / [Ending replay](notes/sequel-launch.md#tom-and-the-ending)
 
@@ -37,7 +37,7 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 | What works or remains open | Investigation |
 | --- | --- |
-| Phase 4 verified twelve World Broke branches, timed Album puzzles, the Nile and Island restores. | [Gameplay evidence and open cases](notes/phase-4-gameplay.md) |
+| Phase 4 verified twelve World Broke branches, timed Album puzzles, the Nile, the Amazon clue and Island restores. | [Gameplay evidence and open cases](notes/phase-4-gameplay.md) |
 | Phase 3 mapped the pinned engine diff to signatures, behavior and regression cases. | [API inventory](notes/implementation-api.md) / [Coverage check](notes/dev-diary.md#following-a-photograph) |
 | Phase 2 reviewed the engine, narrowed quirk registration and corrected Rotator sizing. | [Exception register and series checks](notes/phase-2-audit.md) / [Retest](notes/dev-diary.md#two-different-sizes) |
 | All four titles auto-detected on one build. | [Launch evidence](notes/dev-diary.md#one-executable-for-four-projects) / [Checklist](CHECKLIST.md) |
