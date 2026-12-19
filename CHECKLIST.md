@@ -22,7 +22,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 380 entries include fields, declarations and definitions. Each belongs to one of 43 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 382 entries include fields, declarations and definitions. Each belongs to one of 44 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -42,8 +42,12 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] **Voyage** — verify other dark captures and compare the card snap.
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
 - [x] **All three notebooks** — [trigger and dismiss page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks).
-- [ ] **All three notebooks** — [resolve terminal slot reuse](notes/phase-4-gameplay.md#why-the-total-warning-is-still-open). Compare retail, fresh and restored occupancy lists, deletion and cold reload. Check rejected drags and Island afficher errors.
+- [x] **Notebooks** — [compare fresh retail Voyage and fresh ScummVM Album](notes/phase-4-gameplay.md#the-original-windows-notebook), check the restored Album list and prove Island photo40 replacement by hash.
+- [ ] **All three notebooks** — [resolve terminal slot reuse](notes/phase-4-gameplay.md#why-the-total-warning-is-still-open). Native Voyage stalled after the intro. Still need the last shots, deletion, cold reload and rejected drag comparisons.
+- [x] **Island** — [restore both cabin prints](notes/phase-4-gameplay.md#the-weight-of-a-cabin-photograph) after a page turn and cold reload with a scoped weight correction.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
+- [x] **Island** — [save one accepted and one refused drop](notes/phase-4-gameplay.md#one-accepted-drop-and-one-refusal), then retrieve both prints after a second cold start.
+- [ ] **Island** — investigate missing incoming poids on shared margin restore (1a005a) and early plan2 warning (2c5de). Compare two distinct weights.
 - [ ] **Island** — compare clipping and Gallery D saving against retail if practical. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 
 ## 5. Regression suite

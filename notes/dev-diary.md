@@ -572,3 +572,17 @@ The toucan had flown ten thousand pixels off the page and the game was still wai
 I followed the flag word into the original Windows library. The bird asks for a message the first time it clears an edge. We had that bit backwards. Two lines in the engine fixed it. I tried two seeds with automated mouse input at normal speed. [Both times](phase-4-gameplay.md#two-departures-at-normal-speed) one click led to one timeout and the Amazon. All four games launched on the updated Windows build.
 
 Then I filled the notebooks. All three knew how to tell me that a page was full, and all three complained when I ran out of room in the margin. I kept turning pages and taking pictures. Island accepted 82 save requests and left just 40 numbered files. The [slot search](phase-4-gameplay.md#why-the-total-warning-is-still-open) stops checking occupancy when it reaches the maximum, while the next script still accepts that number. I want to see what happens to two different photographs on an original player before changing how the engine handles that last slot.
+
+## How much does a photograph weigh?
+
+19 December 2026
+
+I got the English Voyage player to accept a name on a private Windows desktop. The original QuickTime DLL crashed on this machine. A different copy from the French package got us through the intro, where the loading bar kept circling. We did get a real [native photo file](phase-4-gameplay.md#the-original-windows-notebook) with 40 occupancy flags. I still haven’t seen retail take shot 41. In ScummVM, two more Island pictures changed the contents of photo40 twice while photo39 stayed intact.
+
+The missing cabin prints had looked like another full-notebook symptom. I tried taking just two. Both vanished when I turned the page and came back. The game was rebuilding the first print, field by field, when it tried to put an integer weight into a pair of coordinates. I counted 36 integer declarations for that name and one point. The point was in the cabin.
+
+I gave that one field the type the script expects. Back in the cabin I could see one print. I dragged it to the left and found the other underneath. [Both survived a restart](phase-4-gameplay.md#the-weight-of-a-cabin-photograph), right where I left them.
+
+With one space free in the margin, the first print shrank into a thumbnail. The other got a warning and stayed draped across the edge. The game wrote that position into the notebook. That gives us [a short test](phase-4-gameplay.md#one-accepted-drop-and-one-refusal) for the original player once it’s past the loading screen.
+
+I reopened that second notebook and dragged both pictures back onto the page. The thumbnail had moved 16 pixels left. The rejected print hadn’t moved at all. Both were usable, though the shared margin script still asks for a weight its sender never supplied. I’ve kept that question open. Build `a5c9cb55c02f` launched all four games and passed all three Windows preview checks.

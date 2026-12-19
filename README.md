@@ -13,13 +13,13 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 ## Engine reference
 
-The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 43 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
+The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 44 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
 
 ## Validation status
 
-**[Four launches passed](notes/phase-4-gameplay.md#updated-windows-verification)** on Windows build `fb5ee1fb74f5` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-cabin-fix)** on Windows build `a5c9cb55c02f` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
 
-**Back up your notebook before taking lots of photos.** All three games showed [page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks), but extra shots can reuse the last filename without a total-photo warning. Retail comparison is pending.
+**Back up your notebook before taking lots of photos.** All three games showed [page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks), but extra shots can reuse the last filename without a total-photo warning. [Retail testing](notes/phase-4-gameplay.md#the-original-windows-notebook) confirmed the initial list size. The original player stalled before the camera became available.
 
 **The Day the World Broke** reached the credits on an earlier [recorded route](notes/quirks.md#synchronized-3x-replay-on-original-media). The [latest targeted checks](notes/phase-4-gameplay.md#world-broke-first) cover Manny, inventory, text and rendering. Full-route validation on the combined player is pending.
 
@@ -29,7 +29,7 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 **Mysterious Island reached both ending movies.** The first route used automated input and a private test player with biased random turns in the ant galleries. The Windows preview uses ordinary random turns. The last stretch from the third stele fragment ran without that adjustment. [Island setup](#build-and-stage-mysterious-island) / [Diary](notes/dev-diary.md#three-books-three-endings) / [Ending replay](notes/sequel-launch.md#tom-and-the-ending)
 
-**All four galleries passed seeds 41 through 45** with adaptive mouse input and ordinary turns. See [A, C and D](notes/sequel-launch.md#five-seeds-across-a-c-and-d), [B](notes/sequel-launch.md#five-seeded-runs) and the [restore diary](notes/dev-diary.md#the-hatch-was-in-the-notebook). The [computer](notes/sequel-launch.md#the-computer) accepted both keys and the code. The [Rotator fix](notes/sequel-launch.md#rotator-inventory-frames) made the saved dinosaur visible. Card alignment needs comparison with the original.
+**All four galleries passed seeds 41 through 45** with adaptive mouse input and ordinary turns. See [A, C and D](notes/sequel-launch.md#five-seeds-across-a-c-and-d), [B](notes/sequel-launch.md#five-seeded-runs) and the [restore diary](notes/dev-diary.md#the-hatch-was-in-the-notebook). The [computer](notes/sequel-launch.md#the-computer) accepted both keys and the code. The [Rotator fix](notes/sequel-launch.md#rotator-inventory-frames) made the saved dinosaur visible. The [cabin fix](notes/phase-4-gameplay.md#the-weight-of-a-cabin-photograph) restores photographs after turning pages. Card alignment needs comparison with the original.
 
 [French package comparison](notes/sequel-launch.md#french-automatic-package) and [earlier game regression checks](notes/phase-4-gameplay.md#world-broke-first) on the 69-patch engine. [Read the diary](notes/dev-diary.md#the-dutch-launcher-and-the-french-spider).
 

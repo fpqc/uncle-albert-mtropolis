@@ -1091,7 +1091,27 @@
  }
  
  void Project::loadFromDescription(const ProjectDescription &desc, const Hacks &hacks) {
-@@ -9043,7 +9620,10 @@
+@@ -8389,7 +8966,18 @@
+ 		if (!factory)
+ 			error("Unknown or unsupported modifier type, or non-modifier encountered where a modifier was expected");
+ 
+-		modifier = factory->createModifier(loaderContext, dataObject);
++		const uint32 integerPoint = getRuntime()->getHacks().game.integerPointVariable;
++		if (integerPoint && dataObject.getType() == Data::DataObjectTypes::kPointVariableModifier) {
++			const Data::PointVariableModifier &point = static_cast<const Data::PointVariableModifier &>(dataObject);
++			if (point.modHeader.guid == integerPoint && point.value.x == 0 && point.value.y == 0) {
++				Data::IntegerVariableModifier integer;
++				integer.modHeader = point.modHeader;
++				integer.value = 0;
++				modifier = getModifierFactoryForDataObjectType(Data::DataObjectTypes::kIntegerVariableModifier)->createModifier(loaderContext, integer);
++			}
++		}
++		if (!modifier)
++			modifier = factory->createModifier(loaderContext, dataObject);
+ 	}
+ 	if (!modifier)
+ 		error("Modifier object failed to load");
+@@ -9043,7 +9631,10 @@
  
  	CORO_BEGIN_FUNCTION
  		CORO_IF(Event(EventIDs::kElementShow, 0).respondsTo(params->msg->getEvent()))
@@ -1103,7 +1123,7 @@
  				params->self->_visible = true;
  				params->runtime->setSceneGraphDirty();
  			}
-@@ -9055,7 +9635,10 @@
+@@ -9055,7 +9646,10 @@
  
  			CORO_RETURN;
  		CORO_ELSE_IF(Event(EventIDs::kElementHide, 0).respondsTo(params->msg->getEvent()))
@@ -1115,7 +1135,7 @@
  				params->self->_visible = false;
  
  				if (params->self->_hooks)
-@@ -9272,6 +9855,9 @@
+@@ -9272,6 +9866,9 @@
  	} else if (attrib == "direct") {
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetDirect, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
@@ -1125,7 +1145,7 @@
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -9383,12 +9969,12 @@
+@@ -9383,12 +9980,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -1144,7 +1164,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9473,7 +10059,6 @@
+@@ -9473,7 +10070,6 @@
  #endif
  
  MiniscriptInstructionOutcome VisualElement::scriptSetVisibility(MiniscriptThread *thread, const DynamicValue &result) {
@@ -1152,7 +1172,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10068,11 @@
+@@ -9483,8 +10079,11 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -1166,7 +1186,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9515,6 +10103,35 @@
+@@ -9515,6 +10114,35 @@
  	return kMiniscriptInstructionOutcomeFailed;
  }
  
@@ -1202,7 +1222,7 @@
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
  	if (value.getType() == DynamicValueTypes::kPoint) {
  		Common::Point destPoint = value.getPoint();
-@@ -9638,6 +10255,7 @@
+@@ -9638,6 +10266,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1210,7 +1230,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10270,9 @@
+@@ -9652,6 +10281,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1220,7 +1240,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9681,6 +10302,18 @@
+@@ -9681,6 +10313,18 @@
  	}
  
  	return kMiniscriptInstructionOutcomeContinue;
@@ -1239,7 +1259,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
-@@ -10100,16 +10733,44 @@
+@@ -10100,16 +10744,44 @@
  		return true;
  	}
  
@@ -1285,7 +1305,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10341,6 +11002,11 @@
+@@ -10341,6 +11013,11 @@
  }
  
  bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {

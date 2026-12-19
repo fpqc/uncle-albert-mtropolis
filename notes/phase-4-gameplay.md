@@ -174,3 +174,48 @@ Trace the English Windows [Voyage MPX](voyage.md), SHA-256 442db6cf31e568c97d02e
 ### Windows verification after the boundary fix
 
 Build `fb5ee1fb74f5`, executable SHA-256 `185310062e8c76fc5d5678815e8b2c0a71f950385094edfc0c7e41bf00ce0b5b`. The clean-tree comparison and [API inventory](implementation-api.md) agree on digest `16a01aae6440b1b24d33584ad21f74630acb5598c90e2d22e69aca8005023818`. The same executable launched all four titles. Each Albert preview passed its own clean-profile smoke test before activation. Full regression playthroughs remain separate.
+
+## The original Windows notebook
+
+19 December 2026. **Partial retail comparison.** Two clean English Voyage runs entered a name and wrote native saves. The loading bar over the first spread kept cycling before the bell and camera were usable. Neither run reached the last photograph. No retail overwrite, warning, placement or deletion result can be inferred from that screen.
+
+* English Windows VOYAGE.EXE SHA-256 `2fd16dd167c64138fa6b59d9707391b2e99729bd4b3a4d725f36234a7fffe254`, original ISO `db6bd22438dc3d884b5d277a4c0cb2cb5f3e5b8363d92e35c1b042e138b4792e`, mounted read-only. No project or player edits. Used a private Windows desktop and local copies. Without QuickTime, the player reports the missing dependency. Extracting the disc's components into the working directory got past that dialog but stopped in combase.dll with 0xc0000602 even without optional OLE and MCI files.
+* Both successful starts used the [French package](sequel-launch.md#french-automatic-package) QTIM32.DLL `cbfe4a5f1bb43c668024ad283fe3441ad11bcf0baa95587ae4fea4de2b08198f` in place of the disc DLL `94da07c0326f586f25368754f77dba797f37366da2b0d60f5e17d609a1f485eb`. Both report 2.1.2.59. Treat this as a compatibility environment. No installer or VM. The retry used a shorter directory and ten empty photo directories. Send characters to the visible Edit child, then click (530,268). Capture the 640 Ã— 480 child client area. PrintWindow sometimes gave a black frame where BitBlt showed the game.
+* Both runs produced a 1,166-byte photos1.dat. The last ListMod name begins at 0x3b4, GUID 105469 at +16, Boolean type 9 at +40 and count 40 at +54. The list at 0x234 is the page index, GUID 19ffe6. Both begin with 40 entries. The name list at 0x3c starts empty. File hashes differ, compare the decoded fields.
+* In a clean ScummVM Album run, select the first notebook, enter a, b, Backspace, c and select again. The game advanced to the film and created sauve1 and photos1.dat. The mTSV list headers show 40 Booleans in occupe, 40 integers in page and zero names and indices. Dragon delivery also has 40 occupancy flags. The 41â€“50 lookup failures cannot be attributed solely to an old checkpoint.
+* Compare the [Voyage slot search](#why-the-total-warning-is-still-open) with both English siblings. The following offsets are absolute. Filter on 105a87 (900/656) and 2c5de (302/0).
+
+| Project and SHA-256 | Search / strict less / occupancy read | Shutter / less or equal / greater / send 884 |
+| --- | --- | --- |
+| album412.MPX `f0c3f1033f432cefd7029e3d2e1845b14862e644557086bab640d9b131961a94` | 2886a / 289ce / 28a52 | 2a8ae / 2aac4 / 2ad14 / 2ad6c |
+| ile_myst2.MPX `33c5e9d530ce67c8f37d23785b048fbf3893353304be1ab9d9eebbb33fe9b137` | 297f7 / 2995b / 299df | 2b40b / 2b5d1 / 2b821 / 2b879 |
+
+The same comparisons occur in all three projects. Keep the total limit open until a working native player can run the last-slot experiment. A saved retail notebook already past the opening would avoid the loading loop. Keep that notebook private.
+
+### Confirmed overwrite in ScummVM
+
+On a disposable Island Cabin checkpoint with the preceding engine, take pictures while turning through the cabin, volcano and later pages. After 40 files exist, stay on a page with space. Select the camera (205,458), aim at (212,143), click and wait five seconds. Repeat at (435,179). The SHA-256 prefix of photo39 stayed 7bfe0a6ce20e. For photo40 it went from 8cfcbba89369 to 8bd68e41d21c to 7424a3fb6d86. This establishes replacement of actual bytes. Neither the total-limit logic nor Bitmap file handling changed in the cabin fix.
+
+## The weight of a cabin photograph
+
+English Windows Island, ile_myst1.MPL SHA-256 `3cea634aedec67d23082bc28dbe7742039c6c9a19154531c71494b216a21b74c`. Offsets are absolute. The runtime comparison used automated pointer input at normal speed in private Windows builds, seed 41.
+
+1. Start with the Cabin checkpoint, scene 1a3e32. Take only **two** photos at (220,136) and (397,144), reselecting the camera for each. Let each print develop. Turn to the volcano (494,444) then return (376,444). This reproduces the failure without approaching capacity.
+2. On return, timer 165f58 sends 900/63. Script 16762e afficher at 0x5c099 removes matching page and index entries, tests occupancy and fills photo_a_afficher. At 0x5c714 it reads liste_photos.poids by index. Assignment 0x5c71e fails with integer type 2 to point type 4, diagnostic instruction counter 78. The old player logged two failures and displayed neither print. A previous stress run had ten failures. The separate plan2 warning at notebook selection occurs on both builds.
+3. The temporary compound at 0x5cf96 contains Poids 1658b3 at 0x5d160, a 0x326 point initialized to (0,0). Scanning the English MPL and MPX for standard named variable records finds 28 and eight integer (0x322) declarations respectively for this name and only that one point. The saved list 85c451 contains integers.
+4. [Island registration](../patches/engine/07-game-quirks.patch) selects this GUID. [Project::loadModifierObject](../patches/engine/01-runtime.patch) routes that zero point through the existing integer factory with the same header. The correction is confined to the in-memory variable, leaves ordinary point assignments strict and preserves modifier hooks. Retire it if a matching player shows a different type rule or the project corrects the declaration.
+5. On the candidate both 130 × 75 prints reappeared at (332,215). Move the top one to (195,257) to see both. Exit (618,449), confirm (293,274), then cancel leaving (383,271). The trace shows End_loop_sauve (254) and 1a15d4 consuming 900/8 at 11:43:59. The two saved page identifiers were both 34. The indices were 6 and 7, with top-left positions (267,178) and (130,220). At 11:46:37 a fresh process loaded both 130 × 75 prints at the expected centers with no 16762e failures.
+
+### One accepted drop and one refusal
+
+From that cold restore drag the print at (195,257) to (36,400). It shrinks to 40 × 23. Drag (332,215) to (604,270). The margin warning 68fb9 appeared at 11:47:03 and 6b7d3 hid it at 11:47:04. The second print stayed full-size at (575,270), overlapping the right margin.
+
+Save the same way. At 11:47:25 the save completed. Pair the page and index lists before looking up positions by index. Index 7 was now on page 41 at (16,389), the accepted thumbnail. Index 6 stayed on page 34 at (510,233), a full-size print extending exactly to the screen edge. The project recorded the overhang before any reload. This explains why a restore-only clamp would be premature.
+
+A second cold start restored the refused print at (575,270) and snapped the thumbnail from x36 to x20 at y400. Both were usable. Grab (552,270) and drag to (378,201), then (20,400) to (201,276). At 11:50:54 the two full prints were centered on (401,201) and (201,277). The first drag preserves the 23-pixel grab offset. Keep the retail snap and clipping comparison open.
+
+There is a separate script mismatch on this margin path. English Island MPX 0x9058, 1a2ef4 afficher, prepares 1a4875 without copying poids. It sends 900/64 and 19e2b0 forwards 900/117. Script 1a005a fails reading incoming poids at 0x16682 before its final v_self assignment. The clone still appears. Compare two different saved weights and test a weight-sensitive destination before deciding what the missing field should mean. No default weight was invented.
+
+### Windows verification after the cabin fix
+
+The same executable launched all four original directories. Windows build `a5c9cb55c02f`, SHA-256 `2c1ef49ecc3591883926cbcdb4fe2c3bf91fedc749eb263309192c8c4af762f9`. The eight-patch comparison with the build tree and API check both gave digest `911bc231ac587e92c650fdd0d4daf24668be4ee6ef98325824c836b0206b746d`. Each Albert preview also passed its own clean-profile launch before activation. Gameplay probes were separate diagnostic builds. These are startup checks for the distributed patch series, not full replays.

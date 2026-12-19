@@ -238,6 +238,12 @@ modifiers.cpp TimerMessengerModifier::consumeMessage
 modifiers.cpp TimerMessengerModifier::trigger
 hacks.h GameQuirks::restorePositionTimer
 
+## Cabin photograph weight
+Project::loadModifierObject uses the integer factory for the configured zero point only. Keep the original header and normal hook dispatch. Island registers 1658b3, the Poids field of the temporary photo record. Other points retain their authored type.
+Island cabin. Take two photos, turn away and return. Script 16762e should assign the weight, finish the record and redisplay both prints. Check cold reload separately.
+runtime.cpp Project::loadModifierObject
+hacks.h GameQuirks::integerPointVariable
+
 ## Manny kit state
 Filter a Boolean true write by script, variable and triggering event. MN15 script 10c09d clears 12e8b7 on At Last Cel with info zero. Leave the shared-scene assignment intact.
 World Broke original data. Verify the kit before and after MN15 on both branches at normal speed.

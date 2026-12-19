@@ -1,6 +1,6 @@
 # Fabulous Voyage, English Windows
 
-Spoilers. All runtime observations here are from private ScummVM probes. The [first comparison](sequel-launch.md#merged-engine-and-factory-data) covers the original factory data. The Windows executable and disc were never modified. The [GameBoomers route](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) suggests starting with the seagull at Marseilles. It is a guide to puzzle intent, not evidence of engine behavior.
+Spoilers. The route below uses private ScummVM probes. See the separate [native Windows notebook test](phase-4-gameplay.md#the-original-windows-notebook). The [first comparison](sequel-launch.md#merged-engine-and-factory-data) covers the original factory data. The Windows executable and disc were never modified. The [GameBoomers route](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) suggests starting with the seagull at Marseilles. It is a guide to puzzle intent, not evidence of engine behavior.
 
 ## Reproduce the opening
 
