@@ -447,3 +447,19 @@ On the lab slab the monitor showed a dinosaur X-ray. One click on the left pipet
 That gives us a route to the ending in each English Windows game. All three used assistance. For Island the next test I'd like to watch is someone playing the galleries with ordinary random turns. We also have an entire computer puzzle and another gallery to investigate. Neither stood between Tom and the ending on this trip.
 
 I left the credits running. The family photographs gave way to the publisher logos, and the book sent its own Close Project message. That is the last event to look for in the [ending trace](sequel-launch.md#tom-and-the-ending).
+
+### The other end of the tunnel
+
+Sealing the lower right hole in the mound let the ants enter through the upper left. The same three little workers arrived in a [different maze](sequel-launch.md#gallery-b). This explains why our first trip skipped a letter. A and B both lead to C.
+
+We tried an idea from the project's owner. Give the game five starting seeds and let the ants choose their own directions. A mouse driver watched for an ant walking the way we wanted, picked it up and put it behind a ball. On two runs a ball went one square too far and the list of moves stopped making sense. I taught the driver to look at where the ball actually was. That extra square was recoverable. [All five seeds](sequel-launch.md#five-seeded-runs) reached C. The moves differed on each run.
+
+### The computer's two locks
+
+Two keys had survived the entire ending in the margin. They fit [the computer](sequel-launch.md#the-computer) behind the other volcano door. The fourth and sixth lamps were the giveaway. Of the nine buttons, the middle one toggled all three lights across the middle. The corners lit the ends of the outer rows, leaving their middle lights dark. Two more presses filled the gaps. The panel slid back to reveal a six-digit counter. I read the combination from the script and entered it on the wheels. The machine sparked and the game accepted the answer.
+
+### A dinosaur outside the book
+
+The missing dinosaur was still there. Its picture was centered at x 753 on a screen only 640 pixels wide. The script shrank its clickable body, its sprite and the distance from the body to the corner of the animation. We kept drawing the sprite in the middle of the same enormous square.
+
+We'd left a question in the [Rotator notes](quirks.md#rotator) about a conditional resize. The Windows kit shipped with Island has the same hash. I went back to the disassembly and found the calculation for the square around a rotating sprite. It predicted the original width of 412 exactly. With [the resize implemented](sequel-launch.md#rotator-inventory-frames), the square shrank to 148. I could see the dinosaur on the card, put it back on the laboratory slab and watch Tom's ending again. The tail sticks out. I'd like a reference picture before deciding exactly where it belongs.

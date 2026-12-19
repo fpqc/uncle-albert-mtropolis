@@ -1,0 +1,80 @@
+--- a/engines/mtropolis/plugin/thereware.h
++++ b/engines/mtropolis/plugin/thereware.h
+@@ -102,6 +102,10 @@
+ 	Common::Point _size;
+ 	Common::Point _pivot;
+ 	bool _hasSize;
++	bool _sizeToFit = false;
++
++	friend struct RotatorSizeWriter;
++	void resizeCanvas();
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+--- a/engines/mtropolis/plugin/thereware.cpp
++++ b/engines/mtropolis/plugin/thereware.cpp
+@@ -42,6 +42,8 @@
+ 		const Data::Point &pt = data.unknown7Point.value.asPoint;
+ 		_pivot = Common::Point(pt.x, pt.y);
+ 	}
++	_sizeToFit = data.unknown18Bool.type == Data::PlugInTypeTaggedValue::kBoolean && data.unknown18Bool.value.asBoolean;
++
+ 	// The authored sprite dimensions differ from the square rotation canvas.
+ 	if (data.unknown19Point.type == Data::PlugInTypeTaggedValue::kPoint) {
+ 		const Data::Point &pt = data.unknown19Point.value.asPoint;
+@@ -89,6 +91,28 @@
+ 	return Modifier::readAttribute(thread, result, attrib);
+ }
+ 
++// The Windows Rotator fits a square around the displaced rotation axis.
++void RotatorModifier::resizeCanvas() {
++	if (!_sizeToFit)
++		return;
++
++	Structural *owner = findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual())
++		return;
++
++	VisualElement *element = static_cast<VisualElement *>(owner);
++	const Common::Rect &old = element->getRelativeRect();
++	const double x = _size.x / 2 + ABS(static_cast<int>(_pivot.x));
++	const double y = _size.y / 2 + ABS(static_cast<int>(_pivot.y));
++	const int side = 2 * (static_cast<int>(sqrt(x * x + y * y)) + 1);
++	const int left = old.left + (old.width() - side) / 2;
++	const int top = old.top + (old.height() - side) / 2;
++	if (side > 32767 || left < -32768 || top < -32768 || left + side > 32767 || top + side > 32767)
++		return;
++
++	element->setRelativeRect(Common::Rect(left, top, left + side, top + side));
++}
++
+ // ROTATORK.R95 exposes the same signed pair as size and width/height.
+ // A write below two pixels is ignored, including either half of a pair.
+ struct RotatorSizeWriter : DynamicValueWritePointHelper {
+@@ -96,7 +120,8 @@
+ 
+ 	static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *object, uintptr dim) {
+ 		const DynamicValue &v = value.dereference();
+-		Common::Point &size = *static_cast<Common::Point *>(object);
++		RotatorModifier *rotator = static_cast<RotatorModifier *>(object);
++		Common::Point &size = rotator->_size;
+ 		Common::Point updated = size;
+ 		if (dim == kSize) {
+ 			if (v.getType() != DynamicValueTypes::kPoint)
+@@ -117,6 +142,7 @@
+ 		}
+ 		if (updated != size) {
+ 			size = updated;
++			rotator->resizeCanvas();
+ 			thread->getRuntime()->setSceneGraphDirty();
+ 		}
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -147,7 +173,7 @@
+ 		DynamicValue initialSize;
+ 		if (!readAttribute(thread, initialSize, attrib))
+ 			return kMiniscriptInstructionOutcomeFailed;
+-		result.pod.objectRef = &_size;
++		result.pod.objectRef = this;
+ 		result.pod.ptrOrOffset = attrib == "width" ? RotatorSizeWriter::kWidth :
+ 				attrib == "height" ? RotatorSizeWriter::kHeight : RotatorSizeWriter::kSize;
+ 		result.pod.ifc = DynamicValueWriteInterfaceGlue<RotatorSizeWriter>::getInstance();

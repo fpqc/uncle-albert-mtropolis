@@ -347,6 +347,48 @@ Wait for Tom's whole speech. MPX 184db at 0xe9c79fb handles 1478 and writes 5 to
 
 At 02:01:11 the first movie handed off to 06-fin-2 (18ece6). 188937 played film5.mov (1891e4). At 02:02:19 it reached 805 At Last Cell and quitte began. The scrolling credits and changing photographs were visible in quitte2 (10a153). In it35 from the Triceratops save Tom finished at 02:01:43, Fin_Ernest.mov played at 02:01:51 and film5.mov at 02:02:22. No skip input during either ending.
 
-This verifies an assisted English Windows story route across checkpoints. The alternate termite entrance, Gallery B and the computer remain open. The key description in textes_labo.dat associates keys with the computer startup covers. Compare inventory frame rendering with the original. Rerun the galleries with standard random turns and validate the earlier games separately before claiming general compatibility.
+This verifies an assisted English Windows story route across checkpoints. Follow-up tests below cover the alternate termite entrance, Gallery B and the computer. The key description in textes_labo.dat associates keys with the computer startup covers. Compare inventory frame rendering with the original. Rerun the galleries with standard random turns and validate the earlier games separately before claiming general compatibility.
 
 Exit check, it34. At 02:04:24 129a10 sent 1941 last_diapo. At 02:04:48 5237d sent 1960 end_generique and 40049 sent 805 va_fin. After quitte3 and the logos in quitte4 (1e92e), timer 1a5c4 sent 96 at 02:05:00. Messenger 1d757 posted (1601,0) Close Project to 1a3ad6 ile_myst. The probe finished without intervention.
+
+## The computer
+
+English Windows Island it37 on i10island, from the Triceratops save with both keys. Choose Volcano (494,440). The restored thermometer looked blank. The gauges sent 2237 but the instrument did not run 2245 until I dragged it from (345,220) to (251,205). Left gauge ends reduce the reading, right ends increase it. I alternated clicks on the upper left gauge's right end (245,79) and lower right (501,396) in groups, about 560 ms apart, checking for 3114 after each click. Stop on value 1, here 99 on the display. Wait for 3113 and 2234. The initial values vary. The earlier [temperature notes](#volcano-and-laboratory) cover both targets.
+
+At 02:50:26 80413 sent 2262 to 11178d. The door reached its last cel four seconds later. In this restore the clickable left door was displaced to (255,179) even though the background showed a port at (196,239). Move the thermometer to (328,210) and click the former point. Check this position and the missing thermometer scale against retail.
+
+In 11-B-ordinateur 1a4759 drag the keys slowly. Fast drops at the exact lock centers failed. From (29,222) to (202,259), then (23,295) to (422,259), 47595 sent 3045 to 163b4a at 02:52:45 and 165e94 at 02:52:58. The doors revealed nine lamps and nine switches.
+
+Number the buttons left to right, top to bottom. MPX 0xde9b9d1 through 0xde9da47 defines the LED lists. Each corner toggles its pair, the top and bottom center buttons toggle their own light and the center, and the center button toggles the whole middle row. From the dark board press **1 3 7 9 2 8 5** once each, columns 470/497/524 and rows 234/282/330. All nine lamps lit. 1645c0 sent 2694 at 02:53:56, revealing the number wheels.
+
+MPL 3df64 at 0xf3cca sends 2691 with wheel number and cel, both one based. Leftmost is wheel six. MPX 167170 at 0xde9f126 accumulates the decimal value. I read the six target digits from MPX 1644e7 at 0xdea2f6d. This is a script-assisted solution. Click at y 362, x 288/304/319/335/351/367 to display **326356**, then press (325,406). At 02:55:40 2701 led to 2984 good_comb, 4b10d sent 3060 and 4c12c at 0xdea3f2b handled win_game2. No game or engine edits for this puzzle.
+
+## Gallery B
+
+From Three jewels, repeat [the mound](#sealing-the-mound) in reverse. In it36 I moved the stone to (248,377), moved a leaf away and aimed **29** pixels behind each termite relative to (541,407). At 18 pixels several stopped or headed back. Move off the insect before re-entering if only one is left. Use the visible 86 by 86 sprites and update every 170 ms or so. 7a4fe sent 3077 at 02:59:13. Move the stone onto (541,407) immediately. 48a84 sent 3078 to hole2, then 2147 and 2132 fired. Drag the three ants from (419,23), (549,133), (458,23) to (111,79). MPL 7854d at 0xa8659 sent 1478 with hole1 at 02:59:54. This opens ec296, 04-B-galeries_b. The first save attempt while busy hit the hint area. Wait for the actual question. Gallery B saved at 03:00:52.
+
+MPX f3137 at 0x56f1042 initializes 14 columns by 11 rows. Use zero-based indices here, origin (121,89), pitch 32. The initial centers can be a few pixels off. Drag an ant traveling the intended way just behind the ball, then pull it into the right passages as the ball starts moving. Aim just inside the stone on the approaching side if there's a wall behind it. The ants keep moving while you work.
+
+* Lower hole 88. ed48a from 29 down five, right three, up one. An extra step down at 99 is recoverable via row eight.
+* Right hole 75. From 45 take efe08 right one, up one, right two to 34, down three to 76 and left once. If it moves up first, take the upper corridor to 34 instead.
+* Upper left hole 74. From 58 take f1d9d left one, down three, right three and up twice. You can cross 88 after filling it. These are suggested paths from the observed moves. A ball can move again before the ant is clear.
+
+Watch for 3cda0 sending 2169 three times, 9b00 sending 2170, then move remaining ants to the right exit near (537,307). Confirm three 2178 deliveries and 1478, then 04-B-galeries_c. The other entrance also goes to C after A.
+
+### Five seeded runs
+
+Private seed41 diagnostic player built on i11island, cold launches it41 through it45 from copies of the Gallery B tester save. Set Runtime::getRandom()->setSeed once on first observing ec296 in the player loop, after scene selection. No per-turn override. Record visible centers every 55 ms. Estimate direction from the last three samples. Park extra ants on the right and return the selected ant there as soon as the ball moves. Find a path by breadth-first search over open cells, replan when a ball overshoots and allow a crossing through an already filled hole. Ball coordinates alone can coincide with a hidden ball. Confirm events too.
+
+**5/5 reached C** with seeds 41, 42, 43, 44 and 45. Each trace recorded three 2169s, one 2170, three 2178s and one 1478. The mouse controller changed during the runs. The initial fixed route stopped after two overshoots to cell 113. In seed 42 the last ball went back down through filled holes. I routed it around the left and over the top to approach 75 from 76. 2170 at 03:12:58, c6b7 sent 1478 at 03:13:49 and C loaded at 03:13:52. These are adaptive completions from a checkpoint. A seed alone cannot reproduce mouse timing or guarantee a win. No automatic steering, test seeds or save files in the release patch. A, C and D still have only assisted clears with biased turns.
+
+## Rotator inventory frames
+
+English Windows Island. [Earlier kit analysis](quirks.md#rotator). The local RESOURCE/ROTATORK.R95 SHA-256 is 7bf5c27d0c5c393d165352aaf21a3154e003df5cd3ddc857d1277831e751d0ef, matching the Ghidra 12.2 project, PE32 x86 entry RVA a110. Rechecked the machine instructions against the decompile. Static analysis only.
+
+The right-hand dinosaur frame was empty even though clicking it worked. In it39 from the Triceratops checkpoint, 571f8 sent 115 to 97c65, timer 96d68 sent 135, then 94f98 sent 134 and 539. MPL 0x6db77 tr_cardass_unit shrinks the parent, **Rotator** size and animation offset by the same fraction. It does not write the animation element's size. Its center in the old player was (753,313), from top left (547,107) plus half the original 412-pixel square. The frame center was (611,178). The parent was already clickable at (610,170). No missing save data or bitmap import was needed for this case.
+
+The MPL Rotator names at 0xc99afe and 0xc99c64 precede GUIDs 92adb and 913f1. They have pivot (20,0), a 270 by 270 source, (71,71) inset and true boolean immediately before the size. In the kit, 21d1 reads size-to-fit at +90. The loader at 16c0 through 16f0 handles the boolean at +8e. 2f60 conditionally computes a radius from the two integer half-dimensions plus absolute pivot offsets. 307b adds one before truncating a positive radius. It doubles the result and writes owner width, height and adjusted position. The original side checks out as 2 times (floor(sqrt(155 squared + 135 squared)) + 1) = 412.
+
+[Patch](../patches/zzzzzzzzzzzzzz-rotator-fit.patch) in plugin/thereware.cpp and .h. RotatorSizeWriter now retains the modifier when a script addresses either component of size. On a valid change with field 18 true, resizeCanvas adjusts the visual owner's square around its center. The inferred mapping to field 18, the center approximation for odd dimensions and the original +fa guard need editor comparisons. Axis or angle changes alone do not trigger a resize in this patch.
+
+In it40, i11island from the same cold checkpoint, 9624f shrank to 148 by 148 at (621,181). The dinosaur was visible and could be transferred to the lab, where Tom's transformation and both films ran through Close Project. The sprite extends beyond the card edge. Verify against retail before changing scale or clipping. In it46 the Observatory inventory showed the fruit and jewels, and the telescope drag and click sent 1478 at 03:10:10 and opened Cliffs. This checks the mounted telescope, not the loose telescope frame. Recheck the original blank thermometer and shifted left hatch separately. Clean replay matched 67 engine patches and one separate detector. Windows startup passed on 3307f3e93986.

@@ -37,7 +37,7 @@ The players share the same .text SHA-256 `c6d2b0f97b199d221a24ee0a314abe81155189
 
 On a normal-speed Istanbul restore, click x 477, 450, 420, 477, 450, 420, 450 at y 240, allowing motion to finish. Three 628fe scores followed. Drag (36,169) to (320,245). 7e254 scored, the frog moved and the parchment appeared. This exercises rotation and axis handling. It does not establish use of the new scalar setters. Startup ba33b, second release 9adbe and the photo warning remain.
 
-The original 2f60 also has a conditional resize path involving +fa and +90 (sizetofit read at 21d1). Test a 5 by 8 sprite at offsets (0,0) and (-2,1), alternately enabling size-to-fit, changing angle and writing size. Record owner bounds, pivot position and clipping at 0 and 45 degrees. Repeat with keyed and opaque corners. Automatic canvas resizing and general ink rules remain unresolved.
+The original 2f60 also has a conditional resize path involving +fa and +90 (sizetofit read at 21d1). Test a 5 by 8 sprite at offsets (0,0) and (-2,1), alternately enabling size-to-fit, changing angle and writing size. Record owner bounds, pivot position and clipping at 0 and 45 degrees. Repeat with keyed and opaque corners. [Island follow-up](sequel-launch.md#rotator-inventory-frames) implements the resize on scripted size changes. Verify the other triggers, original alignment and general ink rules.
 
 ## Review the workarounds separately
 
