@@ -11,6 +11,12 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 **[Build once](#build-the-windows-x64-player) · [Play or test](#one-player-four-directories) · [Engine API](notes/implementation-api.md) / [Completion checklist](CHECKLIST.md) · [Development diary](notes/dev-diary.md)**
 
+## Help test the games
+
+[Human playtest instructions](notes/human-playtest.md) · [Download the 15 checkpoints](https://github.com/fpqc/uncle-albert-mtropolis/raw/refs/heads/main/playtesting/albert-checkpoints.zip)
+
+Start with Magical Album's Asteroids, Woodlice, Factory and scorpion puzzles at normal speed. The optional ZIP includes game-generated notebooks, previews and captured pictures. It requires your installed games and patched player. Keep the pack separate from engine patches, automated fixtures and binary distributions.
+
 ## Engine reference
 
 The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 46 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.

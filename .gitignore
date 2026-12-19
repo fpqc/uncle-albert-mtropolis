@@ -47,3 +47,8 @@
 
 !/tools/api-inventory.py
 !/tools/api-cases.txt
+
+# Only the reviewed human-playtest download, including in-game photo saves.
+!/playtesting/
+/playtesting/*
+!/playtesting/albert-checkpoints.zip

@@ -654,3 +654,9 @@ On the [Cabin page](phase-4-gameplay.md#the-last-pixel-of-the-page), we picked u
 We also added an [asset-free font check](../fonts/README.md#checking-a-build). It caught no missing strikes across the three previews. The remaining distinction is style. One Island label asks for bold italic and gets bold.
 
 We tested [a fresh save on the stele page](phase-4-gameplay.md#saving-across-the-last-gallery) from a separate checkpoint. The fragment was present at the right, the save writer ran and the file changed. The Windows playtests passed their startup checks on the same engine build. Island's local README now warns about D.
+
+## Asking a player about timing
+
+Automated input can tell us that ten hits open the rocket. It cannot tell us whether the cannon feels a beat late. We put together [15 starting points and a player checklist](human-playtest.md), with the four timed Album puzzles first. Each Start makes a disposable copy. Resume reopens that same trial, so the tester can distinguish a real restore from a reset to the starting checkpoint.
+
+The notebooks store picture references separately from their pixels. The optional download therefore keeps all 100 in-game photo files with the 45 notebook files, including their embedded previews. No player, project segments or authoring tools are in the pack.

@@ -40,7 +40,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [hide the square twice and show it on return](notes/phase-4-gameplay.md#which-card-did-the-ball-hide).
 - [x] **Album** — [two successive restores with both items](notes/phase-4-gameplay.md#two-successive-frog-restores), including a fresh resave.
 - [x] **Fonts** — [check all 16 strikes and packaged copies](notes/phase-4-gameplay.md#font-coverage-in-the-previews). Island has a bold italic request served by bold.
-- [ ] **Album** — human timing, stray prints, other margin alignment and visual font review.
+- [ ] **Album** — collect [human timing and visual feedback](notes/human-playtest.md) on the four timed puzzles, stray prints, margin alignment and fonts. The checkpoint pack is ready.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.

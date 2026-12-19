@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Human review
+
+Use the [tester guide](notes/human-playtest.md) and its linked ZIP. The optional human test pack contains gameplay saves, including captured photos and embedded previews, by explicit request. This is the only public save exception. Keep unrelated local saves, trial folders and logs private. Do not include this pack in upstream submissions or asset-free test jobs. Human reports are pending.
+
 ## Current four-game build
 
 [Phase 4 is underway](CHECKLIST.md#4-outstanding-gameplay-work). Read the [latest trace](notes/phase-4-gameplay.md#saving-across-the-last-gallery) and [diary](notes/dev-diary.md#two-kinds-of-yes). Build `8c8b8a4d93b2` from .private/four124 is active in all Albert previews. Compared engine .private/depart/src124, diagnostic build diag124. Keep the independent World Broke repository separate. The 12 normal-speed branch checks passed before the Bitmap change. Long replay remains Phase 5.
