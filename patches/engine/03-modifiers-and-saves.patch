@@ -216,7 +216,17 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -3045,6 +3170,13 @@
+@@ -2857,6 +2982,9 @@
+ 		result.setObject(var->getSelfReference());
+ 		return true;
+ 	}
++	const GameQuirks &game = thread->getRuntime()->getHacks().game;
++	if (game.readMissingField && game.readMissingField(thread, *this, attrib, result))
++		return true;
+ 	return Modifier::readAttribute(thread, result, attrib);
+ }
+ 
+@@ -3045,6 +3173,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -230,7 +240,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3474,7 @@
+@@ -3342,7 +3477,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -239,7 +249,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3589,7 @@
+@@ -3457,7 +3592,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  

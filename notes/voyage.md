@@ -206,3 +206,5 @@ In the English Windows test, after the five earlier oil clicks and the laborator
 ## Boundary and capacity follow-up
 
 The [toucan fix](phase-4-gameplay.md#the-toucan-and-the-boundary-flag) supersedes earlier timing advice. Wait for the bird to settle and click once. The [notebook stress test](phase-4-gameplay.md#filling-the-notebooks) found repeated use of photo40. Use disposable saves for capacity testing.
+
+[The English Windows player also overwrites photo40](phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Three shots shared that index. Only the last image remained on disk. For a native test install, check [both startup filenames](phase-4-gameplay.md#past-the-native-loading-screen) before diagnosing a stuck progress bar.

@@ -586,3 +586,17 @@ I gave that one field the type the script expects. Back in the cabin I could see
 With one space free in the margin, the first print shrank into a thumbnail. The other got a warning and stayed draped across the edge. The game wrote that position into the notebook. That gives us [a short test](phase-4-gameplay.md#one-accepted-drop-and-one-refusal) for the original player once it’s past the loading screen.
 
 I reopened that second notebook and dragged both pictures back onto the page. The thumbnail had moved 16 pixels left. The rejected print hadn’t moved at all. Both were usable, though the shared margin script still asks for a weight its sender never supplied. I’ve kept that question open. Build `a5c9cb55c02f` launched all four games and passed all three Windows preview checks.
+
+### The fortieth photograph
+
+Our first serious suspect in Voyage was the camera. The first thing we needed to fix was the installation. The English disc had short filenames. We gave the original Windows player copies called liste_pages and textes_labo.dat, the two names its project asks for. This time we got past the loading bar. We changed both together, so we still don't know whether just one would have done it.
+
+Marseilles turned out to be a terrible place to count photographs. A woodlouse ate a print and the next exposure reused its number. We went elsewhere. Our first automated run stopped at 25 when the input helper failed. On the next attempt we saved at 26 and 39, then pointed at three different places on the same page.
+
+[Three hashes, one filename](phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). The original game kept three references to photo40. It also kept insisting that slot 40 was free. We can explain that from the strict less-than in the game's script. Anyone who wants to keep that fortieth picture should back up the notebook before taking another. The old player showed white prints on this machine, so the evidence here comes from file writes and the notebook itself.
+
+[After a cold start](phase-4-gameplay.md#cold-start-with-42-exposures) we saved without touching the camera. All three references to 40 were gone. The file was still there. The next shot overwrote it again.
+
+In Island the margin record knows which picture it holds but leaves out its weight. A [controlled test](phase-4-gameplay.md#recovering-the-shared-photo-weight) gave one print a weight of 1 and left its neighbor at 0. Before the fix the first came back as 2. Now the player looks up the missing weight by photo index, and both values survive. We still need a real delivery to Bernie's frame.
+
+[Album remembered the edited name](phase-4-gameplay.md#editing-an-album-name) on both cold starts. It showed us another problem too. Save before picking up the whistle and it can come back visible with the pickup script disabled. We can move the ball to the margin. We haven't proved the tutorial can finish from that save.

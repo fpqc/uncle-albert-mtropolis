@@ -244,6 +244,13 @@ Island cabin. Take two photos, turn away and return. Script 16762e should assign
 runtime.cpp Project::loadModifierObject
 hacks.h GameQuirks::integerPointVariable
 
+## Margin photograph weight
+After ordinary child lookup misses, the optional readMissingField hook can supply a value. Island resolves poids only on the margin record 1a4875. It dereferences indice and reads that entry from the shared photo list. Absent records and invalid indices retain normal lookup failure.
+Island cabin. Restore a margin print and a page print with different saved weights. Return the thumbnail to the page, save and compare by photo index. Check that missing unrelated fields still fail.
+modifiers.cpp CompoundVariableModifier::readAttribute
+hacks.h GameQuirks::readMissingField
+hacks.cpp HackSuites::readIslandPhotoWeight
+
 ## Manny kit state
 Filter a Boolean true write by script, variable and triggering event. MN15 script 10c09d clears 12e8b7 on At Last Cel with info zero. Leave the shared-scene assignment intact.
 World Broke original data. Verify the kit before and after MN15 on both branches at normal speed.

@@ -190,7 +190,7 @@ Build `fb5ee1fb74f5`, executable SHA-256 `185310062e8c76fc5d5678815e8b2c0a71f950
 | album412.MPX `f0c3f1033f432cefd7029e3d2e1845b14862e644557086bab640d9b131961a94` | 2886a / 289ce / 28a52 | 2a8ae / 2aac4 / 2ad14 / 2ad6c |
 | ile_myst2.MPX `33c5e9d530ce67c8f37d23785b048fbf3893353304be1ab9d9eebbb33fe9b137` | 297f7 / 2995b / 299df | 2b40b / 2b5d1 / 2b821 / 2b879 |
 
-The same comparisons occur in all three projects. Keep the total limit open until a working native player can run the last-slot experiment. A saved retail notebook already past the opening would avoid the loading loop. Keep that notebook private.
+The same comparisons occur in all three projects. The [later native experiment](#the-fortieth-photograph-in-retail-voyage) resolves the Voyage comparison. Album and Island still need their own native checks.
 
 ### Confirmed overwrite in ScummVM
 
@@ -219,3 +219,87 @@ There is a separate script mismatch on this margin path. English Island MPX 0x90
 ### Windows verification after the cabin fix
 
 The same executable launched all four original directories. Windows build `a5c9cb55c02f`, SHA-256 `2c1ef49ecc3591883926cbcdb4fe2c3bf91fedc749eb263309192c8c4af762f9`. The eight-patch comparison with the build tree and API check both gave digest `911bc231ac587e92c650fdd0d4daf24668be4ee6ef98325824c836b0206b746d`. Each Albert preview also passed its own clean-profile launch before activation. Gameplay probes were separate diagnostic builds. These are startup checks for the distributed patch series, not full replays.
+
+## Past the native loading screen
+
+19 December 2026. The [previous native setup](#the-original-windows-notebook) now reaches the playable English Windows Voyage notebook. Use the same original EXE, MPL, MPX, local QuickTime compatibility DLL and read-only ISO. Keep the ten photo directories. In the **disposable native install only**, add byte-identical copies of the disc files under their long names. ScummVM already accepts the short names.
+
+| ISO file | Native working name | SHA-256 |
+| --- | --- | --- |
+| LISTE_PA.GES | liste_pages | `fe21480521b989be338d233d3f2995bd0d1c6045a55e6d2d088c1bca0bf39159` |
+| TEXTESLA.DAT | textes_labo.dat | `59f99ce4f585d0d44b6413e306d69d3d1143add0d104012a5596393e7769f90c` |
+
+VOYAGE2.MPX has the startup-folder reference to liste_pages at absolute 0x285 and textes_labo.dat at 0xce04474. The page list is the likely startup dependency. Both filenames changed together. No edits to the project, player or supplied files.
+
+Enter a new name in the Edit control. At 12:01:36 the player wrote its initial photo file. By 12:03:57 the bell, lizard and tabs were visible. Wait for narration. Use (226,226), (393,183), then (444,130). Let the projector finish and drag the exposed scroll from (325,261) to (608,140). Marseilles opened. Take the camera (248,186). The native player creates extensionless photo1/photoN files with BM signatures. The observed 130 × 75 files used 8-bit pixels and data offset 54. The private Windows desktop showed white paper with captions, so do not use these frames as a color reference.
+
+The woodlice in Marseilles eat prints. One bit through the border and the next photograph reused photo1. The [walkthrough](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) also describes this deletion mechanic. Keep the full-book test on other pages. The camera is at (232,458). Let each print develop and check actual file writes.
+
+## Recovering the shared photo weight
+
+English Windows Island. The [cabin type correction](#the-weight-of-a-cabin-photograph) handles prints stored **on the page**. A different script restores the margin. In the same MPX, shared compound 1a4875 at 0xa13a has nine children. Its final field at 0xa304 is indice_page. There is no poids. The script at 0x9058 does supply indice (0x9a57) before sending 900/64 at 0x9b4b. The receiver needs poids at 0x16682 and assigns v_self afterward. A missing-field failure cuts off both operations.
+
+Controlled test on a throwaway copy of the [two-print notebook](#one-accepted-drop-and-one-refusal). Set only the seventh integer in the saved poids list to 1. Keep the page print at index 6 with weight 0. This is a synthetic save experiment. No project or player edits. Reopen the notebook, drag (20,400) to (201,276) and save. Compare weights using indice rather than list order.
+
+| Build | Page 34, index 6 | Margin 41 → page 34, index 7 | Script 1a005a |
+| --- | ---: | ---: | --- |
+| Before | 0 → 0 | 1 → 2 | Failed at instruction 52 |
+| After | 0 → 0 | 1 → 1 | No error |
+
+[The field lookup](../patches/engine/03-modifiers-and-saves.patch) tries actual children first. [Island alone](../patches/engine/07-game-quirks.patch) handles the missing poids of 1a4875 by looking up the saved value in 1a18f4 using the record's own index. No fabricated default. A weight matters when [Bernie's frame](sequel-launch.md#gus-and-bernie) requires exactly 1. This test checks the round trip, not a new solution at that frame.
+
+The early 2c5de plan2 warning came from (316,325) hitting 1a10a5 zone sensible in the notebook scene. Waiting ten seconds after 73ba7 and using just (318,192) then (530,268) selected the notebook without that warning in both runs. Avoid the stray click in the replay. No engine suppression.
+
+### Windows verification after the margin fix
+
+Build `dec7ef44b184`, executable SHA-256 `3ea6a43d6a8a5a5847581a99ae9aadc4da598cbcb23e8b2fc9de1b26bec9abfc`. The patch series matched the working engine and the API inventory check passed. The same executable passed isolated startup checks for Album, Voyage, Island and World Broke. Each Albert preview passed another clean-profile probe before activation. All three active executables match by hash. The gameplay comparison above used a separate instrumented build.
+
+## Editing an Album name
+
+English Windows, isolated profile, instrumented margin build. At 1a3d71 unwrap the first book (102,200), click (108,273), send a, c, Backspace, b and Return. The label read ab. Early in the opening film the save directory had photos1.dat and sauve1 but no users.dat (ScummVM target prefix omitted). A separate process given just those two files offered a blank name. Allow the opening to finish. In 19ead1 click (615,452), then the left choice (279,261) on both the quit and save prompts. The right choice on the first prompt cancelled.
+
+This time all three files were written. The two letters appear at byte 42 of users.dat. A fresh process with the three files displayed ab above the first slot's lower edge. The diagnostic driver sent pointer and key events, so host keyboard layout and text composition remain untested.
+
+Selecting (102,200) on two independent cold starts from the same saved profile reached 19ead1 both times. Both showed the bell on its cord and the sketch on the right. This covers repeated opening restores. Later inventory changes need separate checks.
+
+The fourth run also tested input after restore. The whistle stayed on its cord even after (155,206), while a drag (395,210) to (12,252) did produce a smaller ball in the left margin. The trace showed 79fc4 setting attribute 58 false on 8e5d0 and a later Show, with no observed pickup. In the fresh run 1222bd consumed 900/852, sent check_sonnette (900/844), then 126170 enabled 11b5be. On the fourth run, 126170 never appeared in the trace and 1a10a5 got Mouse Up at (155,206). The 900/849 tutorial handoff was also absent before timeout. Reproduce saving before pickup in the original Album and compare that message chain with a post-pickup save before changing the engine. See [first spread](album-depart.md).
+
+## The fortieth photograph in retail Voyage
+
+English Windows, original player and data as [above](#past-the-native-loading-screen), automated pointer input at normal speed. An earlier helper stopped at 25 shots before a save. Restarted from an empty notebook. Wait for each film to close. Use the camera at (232,458). Cancel a lingering viewfinder there before turning pages. Count files and saved indices, since the white prints can overlap exactly.
+
+| Tab | Aim | Successful shots | Saved page |
+| --- | --- | ---: | ---: |
+| 480,41 | 110,248 | 10 | 21 |
+| 332,41 | 500,188 | 8 | 15 |
+| 251,41 | 281,364 | 8 | 12 |
+| 174,41 | 437,394 | 8 | 9 |
+| 548,444 | 197,306 | 5 | 35 |
+
+Save at 26 and again at 39. Click (618,449), yes at (284,296), wait, then no to exit at (378,291). At 39, only slot 40 was free. Stay on page 35. Hash every file in photo1 after each exposure.
+
+| Shot | Aim | Only file written | SHA-256 prefix |
+| ---: | --- | --- | --- |
+| 39 | 197,306 | photo39 | 0f7c281c41f316 |
+| 40 | 154,169 | photo40 | 33826d479ee796 |
+| 41 | 453,143 | photo40 | 6ea4740521746b |
+| 42 | 466,342 | photo40 | bf00261dcdd2e1 |
+
+No total warning was observed. The directory stopped at 40 files. The hash of photo39 stayed unchanged. Save again. In photos1.dat, locate ListMod, read the little-endian GUID at +16 and count at +54. The first scalar follows its two-byte tag at +60. Integer entries occupy six bytes with tag, Booleans four.
+
+| List | After 26 | After 39 | After 42 |
+| --- | --- | --- | --- |
+| 105469 occupe | 26 true | 39 true | 39 true, slot 40 still false |
+| 1a0cac indice, sorted | 1–26 | 1–39 | 1–39 and three 40s |
+| 19f55b nom, count | 26 | 39 | 40 |
+| 19ffe6 page, count including 40 zero entries | 66 | 79 | 82 |
+
+This confirms the [strict comparison in the shipped project](#why-the-total-warning-is-still-open). Preserve the current Voyage behavior. Do not change the comparison operators, invent a total warning or silently redirect writes. [Island](#confirmed-overwrite-in-scummvm) has the same pattern in ScummVM. Album's attempted index 51 still needs its own comparison.
+
+### Cold start with 42 exposures
+
+Close the original player. Relaunch with the same files. Choose the saved name with (318,192) then (530,268). Wait through the film. Page 35 returned with overlapping white prints. Save immediately, before dragging or using the camera. **All three references to index 40 disappeared on resave.** There were 39 indices (1–39), five entries for page 35 and 39 occupied slots. The file photo40 still had hash prefix bf00261dcdd2e1. These are observations across a load and a save. They do not distinguish which operation discarded the references.
+
+Drag (329,221) to (22,250) and (276,186) to (18,315). No visible margin print. Another exposure (441,143) replaced only photo40, SHA-256 prefix 33f42e5fdf7c58. Drag (329,221) to (610,206), save. Page 35 now had six references, indices 1–40 overall, still 39 occupied. No margin record was added. The white paper and private desktop make this inconclusive for drag behavior. Repeat with a known working draggable print before drawing any conclusion about alignment.
+
+For the ScummVM comparison, log the indices as page 35 loads, then save without input. Compare the sequence 42 → 39 → 40 and the untouched file before the next exposure. Distinguish page reconstruction from save filtering. Keep all notebooks private.

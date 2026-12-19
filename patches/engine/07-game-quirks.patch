@@ -1,6 +1,14 @@
 --- a/engines/mtropolis/hacks.cpp
 +++ b/engines/mtropolis/hacks.cpp
-@@ -75,7 +75,167 @@
+@@ -30,6 +30,7 @@
+ #include "mtropolis/elements.h"
+ #include "mtropolis/hacks.h"
+ #include "mtropolis/runtime.h"
++#include "mtropolis/miniscript.h"
+ #include "mtropolis/modifiers.h"
+ #include "mtropolis/saveload.h"
+ 
+@@ -75,7 +76,186 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -151,11 +159,30 @@
 +	const Common::Point _position;
 +};
 +
++// The margin restore record carries the photo index but omits the weight
++// requested by duplique_photo. Read the same saved list as the page loader.
++static bool readIslandPhotoWeight(MiniscriptThread *thread, Modifier &record, const Common::String &name, DynamicValue &result) {
++	if (record.getStaticGUID() != 0x1a4875 || name != "poids")
++		return false;
++
++	const Common::SharedPtr<Structural> &shared = thread->getRuntime()->getActiveSharedScene();
++	DynamicValue index;
++	if (!shared || !record.readAttribute(thread, index, "indice"))
++		return false;
++
++	for (const auto &modifier : shared->getModifiers()) {
++		if (modifier && modifier->getStaticGUID() == 0x1a18f4)
++			return modifier->readAttributeIndexed(thread, result, name, index.dereference());
++	}
++	return false;
++}
++
 +void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
 +	GameQuirks &q = hacks.game;
 +	q.expectedProject = "ile_myst";
 +	// Cabin photo_a_afficher.Poids is a point, but afficher copies an integer weight into it.
 +	q.integerPointVariable = 0x1658b3;
++	q.readMissingField = readIslandPhotoWeight;
 +	// reset_pos_plat must finish before the page deletes restored entries.
 +	q.restorePositionTimer = 0x19ed8b;
 +	hacks.addStructuralHooks(0x118997, Common::SharedPtr<StructuralHooks>(new IslandFixedPropHooks(114, 308))); // Shell B
@@ -178,11 +205,12 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,52 @@
+@@ -36,6 +37,54 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
 +
++class MiniscriptThread;
 +class ObjectLinkingScope;
 +class RuntimeObject;
 +class Structural;
@@ -212,6 +240,7 @@
 +	uint32 clearCursorScript = 0;
 +	uint32 restorePositionTimer = 0;
 +	uint32 integerPointVariable = 0;
++	bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr;
 +	bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr;
 +
 +	void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr;
@@ -231,7 +260,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +108,7 @@
+@@ -61,6 +110,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -239,7 +268,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +124,11 @@
+@@ -76,6 +126,11 @@
  
  namespace HackSuites {
  
