@@ -337,3 +337,17 @@ For [Caracas](voyage.md#caracas-and-the-sixth-piece) I used the walkthrough code
 At 27 degrees south, 109 degrees west the scarab opened the [boiler room](voyage.md#easter-island-and-the-boiler). We tried the oil on five wheels. Each click reached the scene, but we still need a run without the oil to see what mattered. In the laboratory, lotus, frangipani, cinnamon and a live snail made a blue potion. The vial survived a cold load.
 
 The ants came back. They ran down the pipe, the gauges moved and the boiler, clockwork and cave each reported a win. In Hollywood a fifth reel was waiting. I dragged it onto the projector, watched the movie and checked that it reached its last frame. [That is our first assisted Voyage ending](voyage.md#ending-and-reel-5). The Nile, the route to the combination, audio and a fresh run on one build still need testing.
+
+## Mysterious Island
+
+### The book that ate the first click
+
+The opening looked convincing. An island on the left, a round window on the right. I clicked where the key should have been. The object that answered was a picture of the whole book.
+
+[The dock scripts](sequel-launch.md#the-dock) were waiting for two jobs to finish. The last object reported back just before the loop that made it called time. With nobody left to check the flag, the game never took the cover away. Reusing the delayed parent changes from the first two games put the last reply on the other side of that flag. Four seconds later the picture dissolved.
+
+The robot lowered a red switch. Clicking it freed the key. Dropping the key on the bottom border left the tutorial waiting. Moving it to the left margin put a little frame around it and unlocked the tabs. A trip through Save gave us another familiar sight. The porthole slid halfway off the bottom of the page. The same coordinate correction that helped Voyage put the cover back over its opening on identical save bytes.
+
+### A race with a pelican
+
+I thought I had plenty of time to study the pieces at [Promontory](sequel-launch.md#promontory). Then a pelican flew across the board and scattered them. For the second attempt I used the positions the game checks on release to guide ten quick mouse drags. This was an assisted win. The leaves and twigs turned into a plane, the plane flew over a smoking volcano, and the game marked the puzzle complete. The next spread has three shells and a live scorpion.

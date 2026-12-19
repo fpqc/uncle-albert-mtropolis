@@ -1,8 +1,8 @@
 # Uncle Albert on ScummVM
 
-Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album** and **Uncle Albert’s Fabulous Voyage**, English Windows editions. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
+Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album**, **Uncle Albert’s Fabulous Voyage** and **Uncle Albert’s Mysterious Island**, English Windows editions. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
 
-**[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to the fifth film reel in Hollywood. Contains puzzle spoilers.
+**[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to a plane built from leaves. Contains puzzle spoilers.
 
 > **Validation in progress.** The English Windows Album story is complete on an assisted route. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
 
@@ -25,7 +25,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 | Garden, combination lock, Flowers and Spiderweb | [Woodlouse behavior](notes/album-laboratory.md#garden-door-and-the-woodlouse) · [Door hit testing](notes/album-laboratory.md#door-trial) · [Brimstone butterfly](notes/album-laboratory.md#flowers-to-spiderweb) · [Fly timer](notes/album-laboratory.md#the-fly-and-two-timers) · [Winning path](notes/album-laboratory.md#sixth-statuette) |
 | Scorpion pit, mummy and scorpion prints, Treasure Island, Grotto and ending saves | [Two photos](notes/album-cellar.md#two-falls-and-two-photos) / [Telescope](notes/album-cellar.md#looking-through-the-telescope) / [Seven placements and ending](notes/album-cellar.md#seven-deliveries-and-the-treasure) |
 | Voyage finished [reel 5](notes/voyage.md#ending-and-reel-5) via [Crocodile Island](notes/voyage.md#crocodile-island), the [gulper](notes/voyage.md#fourth-parchment) and [Mexico](notes/voyage.md#mexico-city). All six pieces assembled on an assisted route. | [Voyage tests](notes/voyage.md) |
-| Island opened its first spread with a private detector. | [Sequel launch tests](notes/sequel-launch.md) |
+| Island reached the scorpion and shells after an assisted airplane puzzle. | [The dock](notes/sequel-launch.md#the-dock) / [Promontory](notes/sequel-launch.md#promontory) |
 
 See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specification.md) for the media inventory, World Broke baseline and validation strategy. The [engine inventory](notes/scummvm-missing-surface.md) describes the unpatched pin. Earlier traces are historical. Local checkpoints, replay scripts and drive paths mentioned in notes belong to the research environment.
 
@@ -83,6 +83,36 @@ python -B tools/refresh-windows-preview.py .private/voyage-stage-01 --voyage --m
 ```
 
 After the startup check passes, open `Voyage Playtest/Play.cmd`. Future refreshes can omit `--media`. The launcher uses its own saves, profile and log. For manual launches use `mtropolis:albert2` with the game directory as the path and the staged build as the extra path. Keep backups before testing save and exit. See [opening controls](notes/voyage.md#reproduce-the-opening).
+
+## Build and stage Mysterious Island
+
+Use the same source archive and MSYS2 setup. Choose the [Island developer detector](patches/dev/island-win-en-detector.patch) on its own.
+
+```sh
+bash tools/build-windows-preview.sh .private/source.tar .private/island-stage-01 island
+```
+
+Stage the installed English Windows files from your own copy together with the **full** second segment from the disc. See [disc and installer details](notes/sequel-launch.md). Keep only these files in the private staging folder.
+
+```text
+.private/island-media/
+  Ile_myst.exe
+  ile_myst1.MPL
+  ile_myst2.MPX       (277412342 bytes)
+  liste_pages
+  sauve
+  textes_labo.dat
+  RESOURCE/           (BASIC.X95, BITMAP.R95, CURSORS.C95, EXTRAS.R95, ROTATORK.R95)
+  Video/              (1.MOV through 13.MOV)
+```
+
+Run from Windows PowerShell at the repository root.
+
+```powershell
+python -B tools/refresh-windows-preview.py .private/island-stage-01 --island --media .private/island-media
+```
+
+Open `Island Playtest/Play.cmd` after the startup test passes. This uses `mtropolis:albert3` with a separate profile and save folder. On subsequent builds use a fresh stage name and omit `--media`. See [opening tests](notes/sequel-launch.md#the-dock).
 
 ## Stage Magical Album
 

@@ -1,0 +1,20 @@
+--- a/engines/mtropolis/detection_tables.h
++++ b/engines/mtropolis/detection_tables.h
+@@ -819,7 +819,7 @@
+ 	  // Published by Emme, 2000
+ 		{
+ 			"albert3",
+-			MetaEngineDetection::GAME_NOT_IMPLEMENTED,
++			nullptr,
+ 			{
+ 				{"Ile_myst.exe",  0, "0e513dac9d2a0d7cfcdc670cab2a9bda", 757760},
+ 				{"ile_myst1.MPL", 0, "90a71952e2336bddd30d0bacd59aa510", 22167812},
+@@ -833,7 +833,7 @@
+ 			},
+ 			Common::EN_ANY,
+ 			Common::kPlatformWindows,
+-			ADGF_UNSUPPORTED,
++			ADGF_NO_FLAGS,
+ 			GUIO0()
+ 		},
+ 		GID_ALBERT3,

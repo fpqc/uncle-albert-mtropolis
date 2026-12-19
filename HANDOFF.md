@@ -1,6 +1,14 @@
 # Handoff
 
-The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. The current work is **Fabulous Voyage**, English Windows. Keep the developer detectors separate from the engine patches.
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current work is **Mysterious Island**, English Windows. Keep the developer detectors separate from the engine patches.
+
+## Island checkpoint
+
+Start at [Promontory and the flight](notes/sequel-launch.md#promontory). Continue 1a0874 (02-C-ilot_maudit). Inspect the moving scorpion, three shells and numbered ring. Check which clicks are enabled after narration. Preserve pre-flight saves for human timing and compare the two unresolved pelican references with original behavior before adding workarounds. The earlier Voyage tasks below are regression work.
+
+Windows preview a4e180e89460 passed isolated startup. Launch Island Playtest/Play.cmd or use Start.cmd under Tester checkpoints (Jackson Island, Promontory, After flight). Select ac with down, up, OK. Escape in the attic speeds the return. Each checkpoint works on a copy. Use [these build steps](README.md#build-and-stage-mysterious-island). Keep the Island detector separate and leave Album and Voyage installations intact.
+
+Private .private/depart traces it1 and it2 reproduce the cover, it4 clears it but has white rectangles, it5 fixes the display and reaches Promontory, it6 restores the misplaced cover, it7 loads the same it4 save correctly and saves on Promontory. it8 reloads that save and wins with assisted mouse input. it9 reopens the it8 after-flight save at 1a0874. i6island is the corresponding diagnostic build, irun.py the runner, input via probefact2.py helpers. i6build.sh uses the private Q6EVliAA tree and restores the Voyage detector afterwards. Stage only the normal executable. Clean source replay checked 62 engine patches plus Island detector. No original assets in version control.
 
 ## Shared engine checkpoint
 

@@ -28,8 +28,8 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 2
 fi
 case ${3:-album} in
-    album|voyage) game=${3:-album} ;;
-    *) echo "Choose album or voyage" >&2; exit 2 ;;
+    album|voyage|island) game=${3:-album} ;;
+    *) echo "Choose album, voyage or island" >&2; exit 2 ;;
 esac
 patches=("$repo/patches/dev/$game-win-en-detector.patch" "$repo"/patches/*.patch)
 for patch in "${patches[@]}"; do

@@ -91,3 +91,8 @@
 !/patches/zzzzzz-element-objectid.patch
 !/patches/zzzzzzz-path-loop.patch
 !/patches/zzzzzzzz-alias-destination.patch
+
+!/patches/dev/island-win-en-detector.patch
+/Island Playtest/
+
+!/patches/zzzzzzzzz-island-notebook.patch
