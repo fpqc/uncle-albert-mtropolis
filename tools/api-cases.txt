@@ -19,8 +19,8 @@ hacks.h HackSuites::addMysteriousIslandQuirks
 mtropolis.cpp MTropolisEngine::run
 
 ## Binding copied locals
-Bind by GUID first. Voyage can prefer a matching live name with the same ID. The repair callback additionally checks the stale binding and intended destination in scope before substituting a local.
-Voyage frog restart and World Broke garden. Repeat on a clone with a different sibling name and check the stale-ID repair stays off.
+Bind by GUID first. Voyage can prefer a matching live name with the same ID. The repair callback additionally checks the stale binding and intended destination in scope before substituting a local. In Album, only stale cardass 128b4c bound to modifier adc13 can redirect to the named direct child of its enclosing structure.
+Album ball expansion after restoring Frog, Voyage frog restart and World Broke garden. Repeat on a clone with a different sibling name and check the stale-ID repair stays off.
 miniscript.cpp MiniscriptReferences::linkInternalReferences
 hacks.cpp HackSuites::repairLocal
 hacks.cpp HackSuites::repairGardenButton

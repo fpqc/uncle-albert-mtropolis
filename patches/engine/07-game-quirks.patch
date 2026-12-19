@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,191 @@
+@@ -75,7 +76,211 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -128,6 +128,26 @@
 +	GameQuirks &q = hacks.game;
 +	q.expectedProject = "album41";
 +	addNotebookQuirks(q);
++	// init_tr_objet writes cardass.visible through a stale local. Name
++	// lookup finds the drag behavior instead of the object's card.
++	q.repairLocal = [](const ObjectLinkingScope &, uint32 guid, const Common::String &name,
++			Common::WeakPtr<RuntimeObject> &resolution) {
++		if (guid != 0x128b4c || name != "cardass")
++			return;
++		Common::SharedPtr<RuntimeObject> owner = resolution.lock();
++		if (!owner || owner->getStaticGUID() != 0xadc13 || !owner->isModifier())
++			return;
++		while (owner && owner->isModifier())
++			owner = static_cast<Modifier *>(owner.get())->getParent().lock();
++		if (!owner || !owner->isStructural())
++			return;
++		for (const auto &child : static_cast<Structural *>(owner.get())->getChildren()) {
++			if (child->getName() == name) {
++				resolution = child;
++				return;
++			}
++		}
++	};
 +	// Init_cloner copies an empty incoming source over the saved-object
 +	// manager selected by cloner. Parent Changed must reply to that manager.
 +	q.keepCloneSource = [](uint32 script, uint32 variable, uint32 receiver) {

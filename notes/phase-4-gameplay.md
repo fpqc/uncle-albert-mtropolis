@@ -349,3 +349,31 @@ The first Voyage process also logged 1a4b2a and 39dc9 errors on exit at 13:21:54
 ## Windows verification after the clone fix
 
 Build `d0a9bcd95fa2`, executable SHA-256 `347e74ce36226bf3ae6707719f7451f35b382ecc5ae6c841a7ac8e8580ace6d1`. Eight patches matched the release source across 27 files. The API inventory verified 386 entries in 46 cases. The same release executable passed four clean-profile startup checks. The saved-game tests above used separate diagnostic binaries.
+
+## Two replies on Frog
+
+English Windows Magical Album, diagnostic player with the clone fix. On Frog with the ball on the right, wait for ladybug 1a31b3 to stop (here at 270,335), then drag it to 18,176. Save via 615,452 and confirm the prompts at 279,261. Restart the player and select the same notebook. On spread 1a3508 at 13:49:31, ball 12b030 and ladybug 4fdb7 each sent 900/55 to 1a4a04. Handler 1a2f35 ran twice before 900/51 reached 19f692. Drag the ball from 600,294 to 230,280 and the ladybug from 18,175 to 406,311. Both expanded and the insect walked again. The ball kept a square behind it. The ladybug did not.
+
+## Bernie after a cold start
+
+English Windows Island, diagnostic player. From Cinema with the shell on the right go to Beach (405,43). Wait for the film to finish. Drag the shell from 593,285 to 180,150, select the camera at 205,458 and photograph the moving crab without its shell (4a822, here 354,265). The insect and crab tests used object coordinates to time mouse input. Drag the Hermit crab print from 331,215 to 606,148. The thumbnail was already trailing a large border and caption before the save (618,449 then 293,274).
+
+The game's own albert3.photos1.dat, compound 1a18f4, had indices [2,1] (1a0cac), pages starting [41,6] (19ffe6), names [colibri,bernard] (19f55b) and weights [0,1] (85c451). No save edits. Cold-start and go to Skull Point (96,40). Photo1 1a2424 was visible at 600,122 (40 × 23). Its cadre 1a1c7b at 646,154 (150 × 100) was now hidden. Move the hummingbird from 461,171 to 283,131 and drag the restored thumbnail from 600,123 to 502,228. At 13:53:31 [56d7e at MPX 0xd9c26a](sequel-launch.md#gus-and-bernie) consumed 900/147. The bernard and weight-1 check passed, with 900/148 to the print and 68ce8 and 900/188 to zone_photo1. This exercises the recovered weight in gameplay. Gus was not placed in this run.
+
+### What the thumbnail script changes
+
+English Windows Island, ile_myst2.MPX (SHA-256 `33c5e9d530ce67c8f37d23785b048fbf3893353304be1ab9d9eebbb33fe9b137`). During the drag, 1a3b9d sends 900/136 at 0x19eae. Scale Bitmap 1a3e07 receives it and Messenger 1a501b requests 900/116 on photo1. At 0x19f7c–0x19fd0 the script sets the element's cardass.visible to true, then finishes via 900/134 at 0x1a09a. The cardass and cadre are distinct children. The reverse transition 1a5003 clears cardass.visible at 0x17a59 and 19df27 sets cadre.visible to true at 0x19110. This does not establish which mechanism should hide the large border during shrink. Inspect the cadre's own modifiers and visibility messages before changing scaling or clipping.
+
+## Which card did the ball hide?
+
+English Windows Album, album411.MPL SHA-256 `fd4b9a00230fe5a3521ffbdb5bc75d9cbf4512d7af7c5d8a619c7e743c80c671`. On 900/119, b0707 init_tr_objet (0x1769c) writes false to local cardass.visible at 0x176f4–0x1776a. The only little-endian occurrence of 128b4c in the two segments is the reference at 0x17770. The ball's actual child is 1309f4 (record 0x62d015), within 12e457. The complementary show uses element.cardass at 0x19f85.
+
+A first diagnostic with an extra visibility trace stopped at the page transition following Attrib Set. Discard that run. With just a probe at the local push in miniscript.cpp, slot zero in b0707 resolved to modifier adc13 (GUID at 0x18cf2), including instance f80 on the ball drag. ObjectLinkingScope::resolve falls back to the name. At modifier materialization the child elements are outside that lookup scope. The expanded ball left a visible 41 × 41 square centered at 191,243.
+
+In hacks.cpp, addMagicalAlbumQuirks uses the existing repairLocal callback. Only the 128b4c/cardass pair already bound to modifier adc13 qualifies. Walk up the modifier parents to the enclosing structure and bind its direct child named cardass, if present. Leave the existing reference intact on a miss. This follows the inverse show script and keeps the reference local to each copy. The original runtime's general lookup rules remain unverified. On load the diagnostic recorded 12e457 → 1309f4, 12f693 → 12d0ba and 12ffbc → 12ee73. Only the ball was selected for this specific before/after comparison.
+
+With the correction, 1a2f35 again received both replies at 14:04:44. Card 1309f4 showed on restore, hid on expansion (223 at 14:05:54), showed on the return drag from 231,280 to 609,293 (222 at 14:06:10) and hid again on the pull from 600,256 to 230,280 (223 at 14:06:19). Screenshots confirmed the square disappeared on both expansions. The ladybug could still be released.
+
+### Windows verification after the card fix
+
+Build `247ba8835ba2`, executable SHA-256 `94e1071274aaab32c3b1f450cea152a005c3935a8ca0da8ef104223b59daaf45`. All four clean-profile auto-detection launches passed on one executable. The release source matched eight patches across 27 files, with 386 API entries verified across 46 cases. Gameplay used a separate diagnostic player. Long replays remain pending.

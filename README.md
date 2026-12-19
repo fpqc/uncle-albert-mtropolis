@@ -17,7 +17,9 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 ## Validation status
 
-**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-clone-fix)** on Windows build `d0a9bcd95fa2` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-card-fix)** on Windows build `247ba8835ba2` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+
+[Two items on Frog](notes/phase-4-gameplay.md#two-replies-on-frog) survived a cold start. [The ball's wooden card](notes/phase-4-gameplay.md#which-card-did-the-ball-hide) now disappears on expansion. On Island, [Bernie’s restored print](notes/phase-4-gameplay.md#bernie-after-a-cold-start) passed the frame’s weight check. The full-size border on a fresh thumbnail remains under investigation.
 
 **Album tip** — collect the whistle before saving the first spread. If you already saved without it, [move the ball to the margin and use the second tab](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). The [inventory fix](notes/phase-4-gameplay.md#the-blue-ball-on-the-next-restart) addresses a later stall at “Please wait.”
 

@@ -36,7 +36,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [restored dragon photo, thumbnail transfer and yellow reward](notes/phase-4-gameplay.md#album-cross-check) with the Bitmap change.
 - [x] **Album** — [edit a name, save it and select it on two cold starts](notes/phase-4-gameplay.md#editing-an-album-name).
 - [x] **Album** — [recover the blue ball and the old flute notebook](notes/phase-4-gameplay.md#keeping-the-inventory-reply). The ball's left card matches retail on the opening spread.
-- [ ] **Album** — human timing, stray prints, other margin alignment, fonts and repeated restores with more than one item.
+- [x] **Album** — [restore two inventory items and use both on Frog](notes/phase-4-gameplay.md#two-replies-on-frog).
+- [x] **Album** — [hide the square twice and show it on return](notes/phase-4-gameplay.md#which-card-did-the-ball-hide).
+- [ ] **Album** — human timing, stray prints, other margin alignment, fonts and repeated multi-item save cycles.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
@@ -54,7 +56,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
 - [x] **Island** — [save one accepted and one refused drop](notes/phase-4-gameplay.md#one-accepted-drop-and-one-refusal), then retrieve both prints after a second cold start.
 - [x] **Island** — [restore the missing margin weight by photo index](notes/phase-4-gameplay.md#recovering-the-shared-photo-weight), compare different weights in a controlled save, and isolate the early plan2 click.
-- [ ] **Island** — test a recovered margin photo at a weight-sensitive frame and compare the original card alignment.
+- [x] **Island** — [place a restored weight-1 photograph at Bernie's frame](notes/phase-4-gameplay.md#bernie-after-a-cold-start).
+- [ ] **Island** — resolve the full-size border on fresh margin prints. Original alignment remains unverified.
 - [ ] **Island** — check whether clipping or Gallery D saving blocks play. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 
 ## 5. Regression suite

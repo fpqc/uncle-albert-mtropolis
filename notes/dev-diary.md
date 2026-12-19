@@ -614,3 +614,13 @@ We made this an Album exception for one script writing one variable with one par
 [Voyage gave us a useful stopping point](phase-4-gameplay.md#voyage-photo-counts-in-scummvm) for the retail comparisons. Both players saved 42 references, kept 39 after a restart and returned to 40 on the next shot. In ScummVM we could see the three missing prints were already absent before we clicked Save. We can now use the game-created notebooks for regressions without replaying the entire camera experiment in two players.
 
 One last check on the frog page. We pulled the recovered ball onto the paper, put it back on the opposite edge, saved and restarted. The ball was waiting on the right. [The release build](phase-4-gameplay.md#windows-verification-after-the-clone-fix) passed all four startup checks.
+
+## Two things called cardass
+
+[The ball and the ladybug](phase-4-gameplay.md#two-replies-on-frog) both came back when we opened the notebook. Then we pulled the ball onto the frog page. A little wooden square came with it, sticking out behind the top left of the ball. The ladybug walked away from a clean margin.
+
+The game already had a line telling the square to disappear. The reference number on that line led nowhere, so ScummVM looked up the name instead. There were two things called cardass. One was a behavior. The other was the square. [Tracing the actual recipient](phase-4-gameplay.md#which-card-did-the-ball-hide) showed the behavior got the assignment.
+
+We corrected that one reference in Album. Pull the ball out and the wood disappears. Put it back and the wood returns. Pull it out again and it disappears again.
+
+[On Island](phase-4-gameplay.md#bernie-after-a-cold-start), the game accepted a photo of Bernie after a restart. That answered our question about the weight of a restored photo. The big border hanging off the edge of a freshly stored print is still there. It has its own name, cadre, and a different script path.
