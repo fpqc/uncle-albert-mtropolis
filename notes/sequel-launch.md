@@ -220,3 +220,59 @@ At 23:36:18 3fc6b played take_stele and three seconds later 40f5b sent 2666. A s
 From the second fragment choose (396,441), 09-A-foret 19e81e. Click the two paper balls at (464,229) and (301,349). One mentions a recipe and the other hints at opening a door. MPX 595d5 at 0xbb2b5b7 tests the cursor object's explosif attribute on mouse down before sending 2880. Check 465d6 at 0xbb2bbfa and 3060. No successful opening yet.
 
 The zone GUID fields at MPX 0xbb2953e, 0xbb298ee and 0xbb29c96 identify 6b6ac (175,149), 6ac28 (467,145) and 65d4a (449,361). Their nom_photo targets are dynaste, gerboise and tarentule respectively. The Bay's check_position_dynaste is not evidence of a live beetle there. The saved object's l_page entry at index 42 in this save was 39, position (202,365). Confirm where that is before chasing it. The cabin spider is named araignee. Verify photo labels before assuming a match.
+
+## Volcano and laboratory
+
+English Windows Island i9island, it24 and it25 from the Second stele fragment save. No engine or data edits. To make room on the second run I left the spare container, reel and pineapple on Tower (513,41). Empty looking cards can still be dragged from their centers. If the margin is full, a rejected drop can leave an object at the edge of the page. In it24 the passion fruit at (575,300) became unreachable behind f0090 after a page change. Avoid moving it without free space.
+
+Get thermometer 7f443 from Bay (260,41) at (343,282). Take it in the margin to Volcano (494,440). Drop it centrally. MPX 74109 at 0xd8fb38b collects four contributions. MPL 7e0b5 at 0x10c9619 compares raw readings to 39 and 25, while the English note at MPX 0xd8fac10 gives 99 and 85 degrees Fahrenheit. Adjust one end button at a time on the four gauges, waiting for each movement to finish. The display and ambient temperature can change. Stop when 3114 carries the required number. Wait at least 1.2 s for 5966f to send 3113 and check 2234 good_temp_found. An immediate extra click can cost a match. Both 2 (right) and 1 (left) were confirmed in it24. Only 2 needed for the laboratory. Click (450,236) once open. Wait for the narration in 19ea29.
+
+The game's own guide textes_labo.dat mentions dipping ingredients. MPX d37ae at 0xe9d1c8c checks carambole, passion, hibiscus on 1591. cdfa4 at 0xe9d1346 tests the list on 1590. The left porthole leads to a separate computer puzzle.
+
+## Grate and clearing
+
+The portable items in the second-fragment profile include a passion fruit in the Observatory (240,123), star fruit in Cabin (511,303) and hibiscus on Forest (505,318). Carry these three in the margin. Laboratory is at (531,441) after the right porthole. In it25 click (485,387) to reveal the cauldron. Drag each from its card to (491,125), waiting for the bubbling to finish before the next. I used star fruit, passion fruit then hibiscus. 22544 sent 1591 three times. Click (487,388) and (459,338). cfb72 sent 1586 at 00:11:24 and six seconds later d074a sent 1590. cdfa4 sent 1579 and d1eb2 played the ocre range. Take the middle pipette (150,147). Wait for it to settle in the toolbar. Click the Forest tab (394,436), then the pipette (161,459) and grate (151,359). At 00:12:53 595d5 sent 2880. Open grate checkpoint saved before clicking the hole at (152,350) to enter Clearing 1a3a56.
+
+In the separate it24 run I got a beetle picture another way. On Tall grass 1a0720 at (455,442), hover then click (175,103), (300,373) and (482,276) to bring out the three crickets. This opens 19e2d4 with three sockets. Shoot the wandering 902e6 when on the page. I got it at (401,155). Carry the print via the margin to Forest. 148 at 00:06:59 confirmed the placement. That run was not the source of the Open grate save.
+
+## Three forest photographs
+
+English Windows Island, i9island, it25. In 19e81e click the hole for 3060 and Clearing 1a3a56. Use camera (205,458), move onto the page and wait. There are long gaps between appearances. For this assisted test I sampled live coordinates every 105-155 ms and clicked a moving center within x93-535 and y81-405. Wait about 4.5 seconds for the print, then drag it from near (332,217) to a free margin.
+
+| Subject | Clearing object and shot | Margin drop | Drag on Forest (396,441) | Receiver |
+| --- | --- | --- | --- | --- |
+| Hercules beetle | f8f4c (347,327) | (600,282) | (598,281) to (132,155) | 6b6ac |
+| Jerboa | f90c3 (345,392) | (20,300) | (52,302) to (457,145) | 6ac28 |
+| Tarantula | f9f65 (260,400) | (601,76) | (602,72) to (409,343) | 65d4a |
+
+These are examples from one run. Correct for the grabbed part of the print. The tarantula print included parts of earlier prints. Check the original player for capture layering. MPL 244a8 at 0x66e9f sent 148 to the three targets at 00:17:54, 56 and 57. MPX a0ae at 0xbb28bdb sent 1564. The book turned to Treetop house 19fc47 (436,439).
+
+## Three jewels
+
+English Windows Island it25 continued. After the page turn wait for speech. Drag the banana from (595,85) to (264,165) then move the pointer away. At 00:19:43 food_taken 2752 and play_take_banana2 2754, then 2757. MPL 60aaf at 0xf9991 adds two for a banana. Stage 3 enabled at 00:19:55.
+
+On Tall grass (457,441) take the banana near (234,383) to the right margin. The cricket positions vary. In this run hover for about 0.63 s before clicking each of 71924 (179,362), 711b2 (262,300) and 6d5f4 (462,182). On 19e2d4 fit the first piece from (14,123) into 428fd (348,162) and the other from (592,119) into 488f2 (362,331). Only 43720 (226,247) remained empty on returning via (475,445).
+
+Back in 19fc47 the center of the banana at (599,177) missed. Drag from solid fruit (608,183) to (261,186). Wait for 10433e manage_stade4 at 00:26:22. Save through exit, yes, then no. Verify the timestamp on sauve1. An earlier attempt during the transition left the previous save intact. The Treetop house checkpoint is after feeding. Cold it27 reopened the tree but enabled stage 1 again. Forest had blank frames and the tree tab still worked. Check the original for intended persistence. Do the feeding and rewards together until verified.
+
+MPL d53ad at 0x103de5 checks v_enough_grat after stand_up at 0x1057d3. Hover on the moving monkey for about a second then move away. Watch for laugh_on_back, stand_up, take_drum and a run offscreen. Allow about 20 seconds per reward. Clicking instead produced unhappy_drum. In this trial I dragged the blue jewel across the monkey and returned it to the margin. Test plain hover for the first reward too.
+
+* 00:27:20 shell (2793), 1e368 near (381,437). Left it there.
+* 00:28:18 key (3067), 433e4. Drag (321,420) to (23,303).
+* 00:29:16 yellow jewel (2550), d8cfc sent 47 to 11ecd. Drag (175,339) to (601,165).
+
+Three jewels saved at 00:29:46. New process it28 showed all three 11ecd at (597,369), (13,157), (599,141), with two 433e4 at (30,222) and (23,295).
+
+## Sealing the mound
+
+English Windows Island it25 from Three jewels. Visit 1a204a (359,42) with all three ants already loose. Keep the stone off hole1 until the five are inside. In the first trial I pushed the stone from (393,261) to (141,107) much too early. 3075 back_galet is evidence of an insect bouncing off it.
+
+For assisted steering I sampled the moving, visible 86 by 86 animations 98175, 929e8, 96596, 9654c and 965bd. Each has a 25 by 25 parent that can intercept the mouse. Aiming 6 or 9 pixels from center rarely triggered 527ec. Instead move to the point 18 pixels from center on the line **away** from (111,79), cycling through the visible insects. Sample and move about every 90 ms. 2136 then reaches fefef. No writes to game state. At 00:33:02 7a4fe sent 3077 for the fifth entrant. Covering the hole nine seconds later missed one. I moved the stone to (230,175) and on the next 3077 at 00:33:28 immediately dragged it onto (117,87).
+
+48a84 sent 3078 to 986ba, 7d651 sent 2145 and timer 7a6bb sent 2147 one second later. At 00:33:30 78623 sent 2132. The three 758d7s stayed still, two above the book. Drag each into the **other** hole at (540,405). Here their starts were (419,23), (459,23), (549,133). Three 2207s, then 7854d sent 1478 with hole2 at 00:34:17. Gallery A 1a363d loaded two seconds later. Recheck timing and ant movement in the original.
+
+## Gallery A
+
+Saved at 00:34:55. Three ants and three balls. The apparent targets are (121,153), (152,187) and (120,220). Dragging a ball directly did nothing. Dragging 99a8e to a hole invoked MPL 9a050 at 0xb2091 but did not fill it. Watch 6de6f sending 2154 to a ball, 8f0b at 0xba39d returning 2157, 2158 and 2159, and 9adf6 at 0xb1222 stopping movement. Balls moved in 32 pixel steps. Track 96f4a, 993db and 97584. Compare dropping an ant one square behind a ball with dropping it onto the ball. The Gallery A tester save is separate from Three jewels. New process it29 opened 04-B-galeries_a with balls back at the start.
+
+One success in it25. After repositioning the ants, the first ball went left along y180 from x367 through x207 to x143. At 00:39:14 MPL 3cda0 at 0xaf3cf sent 2168 to 96f4a and 2169 stone_in_hole to 9836c. 99571 became visible. Ants also move and push autonomously, so the exact input responsible is uncertain. 993db and 97584 reached (527,372) and (367,372). Dropping an ant just beyond the bottom and right borders did not dislodge them. Restart before they reach the edges and inspect the grid returned by 8f0b.

@@ -401,3 +401,21 @@ I clicked where the eye should be. A copy of the page caught the click. Looking 
 ### A long walk up the cliffs
 
 The first trip ended in the water. I used the [robot's position relative to its map](sequel-launch.md#cliffs-and-the-second-fragment) to steer on the next attempt. That matters because the page scrolls under the robot for most of the trip. An assisted route up the middle and across the top got him to the ledge. He picked up the stone and I could drag it into the margin. On reopening the game the robot was gone from the starting point and I still had both fragments and both jewels. The [forest](sequel-launch.md#forest-leads) is next.
+
+## December 19, 2026
+
+### The last print turned the page
+
+The [volcano](sequel-launch.md#volcano-and-laboratory) rewarded patience. I could dial in a match and lose it with the next click before the game checked the thermometer. Holding still for a little over a second opened the way to the lab. I dipped star fruit, passion fruit and hibiscus, waited for the mixture to change colour and took the middle pipette to the forest grate.
+
+All three [photographs](sequel-launch.md#three-forest-photographs) came from the clearing. The tarantula picture had pieces of my other pictures in it. I tried it anyway. The book turned as soon as I placed it. A fresh process could get back to the tree even though the frames looked empty.
+
+### How to make a monkey laugh
+
+Clicking the monkey made it unhappy. Brushing the pointer over it made it roll onto its back laughing. After two bananas and several trips off the page it had thrown me a shell, a key and [the last jewel](sequel-launch.md#three-jewels). I checked the margins after a restart. Three jewels and two keys. The two stone pieces also fit the top and bottom of the stele. The middle is still missing.
+
+### Eighteen pixels behind a termite
+
+I was aiming too well. The square in the middle of a termite caught the pointer, while the animation extending past it carried the script that made it turn. Moving the pointer a little farther behind each insect got all five [into one hole](sequel-launch.md#sealing-the-mound). I covered it, then found two of the ants way above the page. Dragging all three into the other hole opened [Gallery A](sequel-launch.md#gallery-a).
+
+The camera and herding runs used live positions from a diagnostic player to steer the mouse at normal speed. These are assisted results. No new engine patch or game edits this time. In the gallery the ants pushed a ball into the middle hole and left me with two stranded on the bottom row. Reopening the save put the puzzle back at the start.
