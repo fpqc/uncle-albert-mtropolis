@@ -431,3 +431,44 @@ The explicit clear is in the game script. Do not add engine reference counting o
 ## Two successive Frog restores
 
 On the diagnostic build corresponding to 8c8b8a4d93b2 open the [two-item save](#two-replies-on-frog) in a new process. Both replies reached 1a2f35. The ball and insect cards were centered at 602,293 and 19,174. Save immediately via 615,452 and confirm at 279,261. Launch another process using only that resave. Repeat the two drags. At 16:27:48 the expanded ball was at 234,279 and the ladybug at 420,328. The two small cards 1309f4 and 1a0243 were both hidden. Automated mouse input, no save edits.
+
+## The last pixel of the page
+
+English Windows Island. Restore the [refused Cabin print](#one-accepted-drop-and-one-refusal) in a fresh process. These are diagnostic mouse events in 640 × 480 game coordinates. The small print returned centered at 20,400, its 50 × 30 card at 18,400. The refused print returned at 575,270. The following are object centers, not bounding box origins.
+
+| Grab | During motion | Release |
+| --- | --- | --- |
+| Rightmost pixel 639,270 | 301 reached 1a2424. At 610,270 the center was 546,270. | At 421,196 the center was 357,196. The 64-pixel offset survived. |
+| Leftmost pixel 0,400 | 301 also reached 1a2424. At 75,390 the expanded 130 × 75 print was at 140,416. | At 220,300 the center settled at 285,301. The horizontal grab stayed at the left edge as the size changed. |
+
+From Triceratops, page 7bce0, a press at 553,125 inside the [148-square animation bounds](sequel-launch.md#gallery-d) went to 1a10a5 zone sensible. At 587,144 near the projecting tip there was no 301 to the dinosaur. The center 610,172 hit 97c65, a 25 × 25 object at 610,170. Card 93964 was 44 × 42 at 611,178. Animation 9624f centered at 621,181. On movement to 570,184 then 500,200 the object was 80 × 80 and its 412-square animation shared its center at 598,210 then 528,226. Release at 400,265 gave 431,291.
+
+Both edges allow recovery. The dinosaur is usable from the small object, though its projecting artwork is not a reliable handle. Changing clipping or centering on the animation's bounds would not explain the grab behavior. Exact native alignment is unverified.
+
+## Font coverage in the previews
+
+Run `python tools/check-albert-fonts.py` with the staged Windows build and three active preview directories. Sixteen UA Mono strikes passed, 218 codes apiece. Their bytes and OFL.txt matched all four directories. The test also checks bitmap row counts, fixed advances and visible ink for non-space characters except soft hyphen. See [the font notes](../fonts/README.md#checking-a-build).
+
+Project SHA-256 prefixes (MPL, MPX) were Album fd4b9a00230fe5a3 and f0c3f1033f432cef, Voyage e918fd51d28e2950 and 442db6cf31e568c9, and Island 3cea634aedec67d2 and 33c5e9d530ce67c8.
+
+Scan the six English Windows project segments for Courier New, reading the little-endian point size 32 bytes before the family name and the style byte 34 bytes before it. Album had 11 MPL and 10 MPX occurrences, Voyage 18 MPL and Island 16 MPL. The two sequel MPX files had none. The size and weight combinations all have matching strikes. In Island ile_myst1.MPL the family at 0x119ebc in style_texte_boule2 (3ea75) has size 9 and flags 3. TextStyleFlags::load interprets bits 1 and 2 as bold and italic. With no registered native font, the fallback selects ua-mono-9b.bdf using the bold bit only. No italic face is supplied. These checks cover presence and encoding. Line breaks, weight and exact glyph shapes still need visual review.
+
+## Saving across the last gallery
+
+English Windows Island, ile_myst2.MPX SHA-256 prefix 33c5e9d530ce67c8, ile_myst1.MPL 3cea634aedec67d2. Diagnostic players from the 8c8b8a4d93b2 engine. The first mouse driver polled positions too slowly to solve C reliably. Use it as a save control. Press 618,449 and confirm at 293,274. At 16:35:24 in a5baf, 15fc7c sent 900/58. Both 108722 and 101594 sent 900/254. Handler 161144 posted 900/2102 and 1a15d4 consumed 900/8. The saved notebook SHA-256 prefix changed from db968f016808 to 22ad7f2aa8f3.
+
+For the C to D run, reopen the untouched C checkpoint and use the earlier 55 ms coordinate probe with RNG seed 42 at each gallery. The first steering attempt lost an ant between samples. Resume from its live positions with a missing-sample guard. Use the [gallery route](sequel-launch.md#gallery-d) and ordinary drags. Neither stone nor puzzle state was written by the driver.
+
+Before solving D, repeat the save clicks at a4653. At 16:43:09 Yes sent 900/276, 443ac sent 900/2005 and 15fc7c sent 900/58 to D. No scene completion followed. The save timestamp and db968f016808 digest stayed unchanged. The visibility of the confirmation dialog does not establish that the save completed. In the D segment [0x5c2a64b,0x5fb47b9) both the little-endian 900/254 pair and the ASCII name fin scene are absent. C has the 108722 messenger at 0x59bca35. The missing sender is consistent with the data, but native D behavior has not been observed.
+
+At 16:43:52 the first plate engaged (149bc → 2200). At 16:45:27 a333a sent 2189 and the third fragment appeared. Repeat the same save clicks. At 16:45:41 the request reached D, again without a 254 or 1a15d4 write. The file timestamp and hash were unchanged a second time.
+
+**Two different Yes buttons share the same coordinates.** After the save confirmation, 42667 requests the next prompt via 273. At 16:45:55 drag the fragment 41379 from 345,244 to 597,239. At 16:45:59 turn to the stele with 475,445. The piece is visible in the right margin. At 16:46:17 the pending prompt's Yes at 293,274 sent 277 (quitte_projet) from 3f4c5. The credits ran. The file was still the original C checkpoint. During exit, 15d952 and 3faef reported missing list attributes. This was an exit, not a new save request on the stele page.
+
+**Safe route.** Save in C, decline exit, then play D without relying on a save there. Bring the fragment to the stele page. Dismiss a pending exit question with No (383,271). Start a fresh save there using 618,449. In the earlier continuous run, Yes at 01:23:44 sent 276, then 2005 to 19e2d4, and 6320f sent 8 to the save writer. No at 01:23:48 sent 272. That notebook [cold-loaded with the third fragment](sequel-launch.md#completing-the-stele).
+
+This is a save limitation, not a progression lock. Adding a synthetic 254 would assert that D's game state is ready for serialization. There is no evidence yet that the gallery restores its moving stones or bridge state. Before considering that change, test the native game before and after 2189, including which scene and inventory survive restart.
+
+**Current stele control.** Use the separate Third stele fragment checkpoint with the current diagnostic engine. Discard an early driver attempt that reused the startup input number and failed to open the dialog. With unique input numbers, 41379 was visible at 591,214 at 16:51:24. Click 618,449, then 293,274. At 16:51:27 443ac sent 2005 to 19e2d4, 1a15d4 consumed 8 and the albert3.sauve1 SHA-256 prefix changed from c84fe194014b to 90e9d1ec7acd. No at 383,271 sent 272. This verifies a separate save on the stele page. It does not establish recovery from the failed D save in the same process.
+
+All three preview refreshes passed isolated Windows startup with unchanged build `8c8b8a4d93b2`. Island passed again after adding the D warning to the launcher notes. No engine or detector change.

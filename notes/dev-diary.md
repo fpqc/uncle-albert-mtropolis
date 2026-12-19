@@ -640,3 +640,17 @@ In a [controlled Island notebook](phase-4-gameplay.md#deleting-one-of-two-refere
 The [two darkest Voyage photos](phase-4-gameplay.md#the-dark-voyage-prints) were taken through the same submarine porthole. The first showed dark water. The gulper swam through the second. Both were already that dark on the page as the prints developed.
 
 We also opened the [ball and ladybug notebook](phase-4-gameplay.md#two-successive-frog-restores), saved it again, and opened that copy in a fresh process. Both items came out of their cards cleanly. [All four Windows launches](phase-4-gameplay.md#windows-verification-after-the-print-fix) passed on the same executable.
+
+## Two kinds of Yes
+
+[Gallery C wrote a notebook](phase-4-gameplay.md#saving-across-the-last-gallery). In D we clicked the same button, confirmed and watched the dialog move away. The file had exactly the same timestamp and contents as before. We steered the ants onto both plates and tried again with the third fragment on screen. The file still had not changed.
+
+The strongest clue came after we carried the fragment to the stele page. There was a Yes button in the familiar place. We clicked it and got the credits. The log gave the explanation. The first Yes had sent the save request, message 276. The second sent 277, quit. A fresh save on the stele page and an answer to an old exit question are two different actions. We added a warning to the guide and the Island playtest.
+
+You can still finish the puzzle. The private driver used seed 42 and mouse input. We could see where the stones were, but the slower polling kept missing the ants. Switching back to the faster coordinate trace and tolerating a missed ant sample got us through C and D. The missing end-of-save sender in D is a reason to investigate what the original player preserves before adding a workaround.
+
+On the [Cabin page](phase-4-gameplay.md#the-last-pixel-of-the-page), we picked up one photo at pixel zero and another at pixel 639. The full-size print stayed exactly 64 pixels left of the pointer. The thumbnail expanded under the pointer. The dinosaur had a much larger drawing than its grab area, so the best handle was still the center of the card.
+
+We also added an [asset-free font check](../fonts/README.md#checking-a-build). It caught no missing strikes across the three previews. The remaining distinction is style. One Island label asks for bold italic and gets bold.
+
+We tested [a fresh save on the stele page](phase-4-gameplay.md#saving-across-the-last-gallery) from a separate checkpoint. The fragment was present at the right, the save writer ran and the file changed. The Windows playtests passed their startup checks on the same engine build. Island's local README now warns about D.

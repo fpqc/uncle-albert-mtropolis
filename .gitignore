@@ -24,6 +24,7 @@
 # original binary, save, dump and authoring artifact under /.private/.
 
 !/tools/make-albert-fonts.py
+!/tools/check-albert-fonts.py
 !/fonts/
 /fonts/*
 !/fonts/ua-mono-*.bdf

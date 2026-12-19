@@ -21,6 +21,8 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 [Two items on Frog](notes/phase-4-gameplay.md#two-replies-on-frog) survived a cold start. [The ball's wooden card](notes/phase-4-gameplay.md#which-card-did-the-ball-hide) now disappears on expansion. On Island, [Bernie’s restored print](notes/phase-4-gameplay.md#bernie-after-a-cold-start) passed the frame’s weight check. [Storing a photograph](notes/phase-4-gameplay.md#retiring-the-full-print) now hides its full-size border and caption.
 
+**Island save warning** — [Gallery D does not write your progress](notes/phase-4-gameplay.md#saving-across-the-last-gallery), even after the fragment appears. Save in C first. Take the fragment to the stele page and start a fresh save there. Choose No on any pending exit prompt.
+
 **Photo limit warning** — Back up the notebook before filling the camera roll. In [Album](notes/phase-4-gameplay.md#album-slot-51) the next shots after 40 occupied slots can overwrite the same file and disappear on reload. [Voyage](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm) can overwrite slot 40 itself.
 
 **Album tip** — collect the whistle before saving the first spread. If you already saved without it, [move the ball to the margin and use the second tab](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). The [inventory fix](notes/phase-4-gameplay.md#the-blue-ball-on-the-next-restart) addresses a later stall at “Please wait.”

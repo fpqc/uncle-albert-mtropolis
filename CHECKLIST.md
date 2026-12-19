@@ -39,7 +39,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [restore two inventory items and use both on Frog](notes/phase-4-gameplay.md#two-replies-on-frog).
 - [x] **Album** — [hide the square twice and show it on return](notes/phase-4-gameplay.md#which-card-did-the-ball-hide).
 - [x] **Album** — [two successive restores with both items](notes/phase-4-gameplay.md#two-successive-frog-restores), including a fresh resave.
-- [ ] **Album** — human timing, stray prints, other margin alignment and fonts.
+- [x] **Fonts** — [check all 16 strikes and packaged copies](notes/phase-4-gameplay.md#font-coverage-in-the-previews). Island has a bold italic request served by bold.
+- [ ] **Album** — human timing, stray prints, other margin alignment and visual font review.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
@@ -63,7 +64,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Island** — [place a restored weight-1 photograph at Bernie's frame](notes/phase-4-gameplay.md#bernie-after-a-cold-start).
 - [x] **Notebooks** — [hide the large frame and caption on storage](notes/phase-4-gameplay.md#retiring-the-full-print), restore them on retrieval and repeat both photo deliveries.
 - [x] **Island** — [keep a rejected print intact](notes/phase-4-gameplay.md#rejected-drop-control) and retrieve both prints. Original alignment remains unverified.
-- [ ] **Island** — check whether clipping or Gallery D saving blocks play. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+- [x] **Island** — [recover both prints at the extreme pixels](notes/phase-4-gameplay.md#the-last-pixel-of-the-page) and verify the Triceratops grab. Exact native alignment remains unverified.
+- [x] **Island** — [test Gallery D before and after 2189](notes/phase-4-gameplay.md#saving-across-the-last-gallery). Both saves failed, but the fragment remained collectible. Warn players to save on C and the stele. Keep the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+- [ ] **Island** — retain the D save limitation for release review. A repair needs evidence of what should persist across a native restart.
 
 ## 5. Regression suite
 
