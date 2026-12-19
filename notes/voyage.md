@@ -124,3 +124,75 @@ Before the [restore patch](../patches/zzz-voyage-restore.patch) the globe was at
 ## Other observations
 
 The startup warning from ba33b is independent of scroll resizing. The local at MPL 0x3d3b5 receives init_post (3), reads num_post at 0x3d475 and indexes chemin at 0x3d4ab. The failing index was 40 with only 39 paths in the shipped file. Do not synthesize a 40th path. Check the last page tab and compare the original executable. The photo-limit text visible before taking any pictures is also suspicious. At startup 6b066 posts Hide to 6c471 before the engine issues its default Show. Verify the original scene-start ordering before changing the engine globally.
+
+## Crocodile Island
+
+English Windows, same media as Manila. Followed the [GameBoomers route](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) with scripted mouse input at normal speed. This notebook inherits the earlier Nile bypass and automated dragonfly steering. No game files edited.
+
+On p17 click (544,369) and wait for control. Mouse Up at 80d37 sends GoToPoint (900,1170), 7fd43 calcul_dir computes heading and moveMap (1169) scrolls 80663 under the boat. For a reproducible course use (954 - map left, 898 - map top) as position, initially about (329,200). Click at (325,245) plus the displacement to each waypoint and correct as the map moves. Successful targets, approximate and sampled during play
+
+    318,235 287,252 287,334 292,397 406,408 514,406 578,424
+    555,515 665,518 700,571 700,641 700,707 736,704 692,733
+    800,728 841,819 958,833 1088,832 1097,744 1094,646 1007,660
+
+Check for both fuel stops (7e52b, 799ba), PleinFuel 1165 from 7a696 and finPleinFuel 1261 from 7b139. Missing the second cost the run after seven decFuel 1179 ticks about 15 seconds apart. Going east too early sank the boat. On contact with 7fd12 courant_opp, 79082 asked WhoAreYou, 7e76c replied IAm 980 value 5 and 8087f coule_bateau (VOYAGE2.MPX 0x6a725ed, tests 3 or 5) triggered 1019. Approach 7d98a ile_croco from the east after the southern detour. Expect 1a2cb5.
+
+Use p33 (514,444) for the map, collect four ants in the margin and save there. On p18 drop one at each combination of x 170/230 and y 222/282. VOYAGE1.MPL 0x9a1b3 f2fd9 gerer_exceptions handles Mouse Up (900,125). It checks ant top left against x 140..170 or 200..230 and y 195..225 or 255..285. Watch incFourmi 1103 (first send at 0x9a7cc) reach four. VOYAGE2.MPX 71d46 test_capestan at 0x759a2cb and 6d0f1 lance_tourne_fourmi at 0x759a92f start four paths via 1105..1108. The wheel starts without an extra click.
+
+### Forward path wrap
+
+About nine seconds after incFourmi reached four, the unmodified path code asserted in common/array.h line 275. An isolated Win64 test player recorded the return address at RVA 0xde3c2 within PathMotionModifier::changePointsTask (nm start 0xdded0, following function 0xde4b0, private diagnostic executable SHA-256 36c116abb255d27ad1718cb3d654e59060019227be6cd5c33bf297a32f26af3f). The clock and play logic were unchanged. In engines/mtropolis/modifiers.cpp advanceFrameTask advanced past the last point before testing strictly greater than size. changePointsTask immediately dereferences the resulting index. [Wrap at equality](../patches/zzzzzzz-path-loop.patch) so a forward loop visits 0,1,...,N-1,0. Reverse, alternating and nonlooping termination branches are unchanged. No title or ant check. Both players cold-loaded the same p33 save with four ants in the margin. Before, the assertion reproduced. After, the ants dispersed, the sub lowered and the speaker opened.
+
+Use the white switch (201,162). MPX 6ecd2 at 0x75945ab records click_begin. On release 75ab4 at 0x7594721 compares elapsed ticks with 18 at 0x7594c07. A quick click gives MorseCourt 1247, holding about 0.8 seconds gives MorseLong 1248. Send `...-- ....-` for 34. A missed press in the driver and a mistimed retry left a partial code. Finish both digits until mauvais_code 1125 resets the doors. Confirm code_trouve 1123 to 6deee, movie 5290f and Sydney 1a2135.
+
+## Sydney dive
+
+Drag 19640 neck from (514,342) to (477,349) to descend. MPX 1be02 scroll_down at 0x7edea96 moves the three backgrounds by one pixel on each 1073 tick, increments red.prof and sends 1215 to 1bcaf every 70 steps. MPX 19c78 at 0x7edb0ee changes levels, fish and crack timers. For each visible water_crack, drag a board from 1f3e4 bac (142,404) to roughly 14 pixels above the water sprite center. Look for 1d909 tablet snicked hiding the water and a visible tablet. Repeat after level changes. Automated normal-speed mouse input uses sprite coordinates from the trace. Human timing remains to test.
+
+The center target 1d3cc gous_attack can receive mouse events even when the porthole looks empty. MPX 1fa50 at 0x7eeac18 handles 1220 and conditionally sends Show and Play, then starts timer_gous2. On the first dive I caught blank water between attacks. Watch the fish itself.
+
+### Fourth parchment
+
+On the second dive the mouse driver waited for 1fa50 to Play 1d3cc, clicked the camera (232,459), hovered at (318,250) and clicked. The print read **gulper**. Drag the lever to the right for ascent. The test repaired more leaks, then the scene reset to the surface before a continuous ascent finished. The labeled print survived. Save with the print on the page. It also survived a cold load. An unlabeled blank shot was left on the left margin.
+
+Move the labeled photo to the right margin, then p17 (385,43). From the exposed part at (623,280) drag toward (400,205). The photo centered at (420,197), 6812a sent open_anim 2028 and 57d24 anim_parch played. After the last cel drag 14024 from (423,216) to (597,182). On p14 drag the card (589,168) to (395,185). Check 9580c test_pos sends inc_placed 1566 to 1b458 with object 120ce. The fourth reward is **piece05** 69004. Cold load confirmed slots 01, 03, 05, 06 visible with 02 and 04 empty.
+
+### The stationary fish
+
+Before the [alias destination patch](../patches/zzzzzzzz-alias-destination.patch), the fish cycled cels near the edges and the timers fired without sending loop. Example from English Windows VOYAGE2.MPX, timer GUID 1c01e at 0x7ee3f34 targets 1e983 at 0x7ee3f6c. The local action alias carries that ID at 0x7ee3fde. Another instance, timer 1a1c6 at 0x7ee8f29, targets 1cbd0 at 0x7ee8f61 matching the alias field at 0x7ee8fd3.
+
+Data::AliasModifier::load reads an instance GUID for revisions 2 and 4. Runtime::instantiateIfAlias replaces the alias with a clone carrying the template ID. Register its original nonzero ID as another local key in the structural modifier scope so MessengerSendSpec::linkInternalReferences can resolve it. The extra key has an empty name to leave name precedence alone. Existing template lookup and shared variable storage are retained. In a separate player with that change, a Sydney cold load showed fish and turtles swimming through the portholes. Timer 1c01e now sent loop 1073 to action 1fbab. The successful dive above preceded this change. Check other aliased behaviors and re-run World Broke before upstreaming.
+
+## Tahiti and Los Angeles
+
+Continued in the path-fixed player before the alias change. Pick up e081 crabe on Bangkok p15 at (134,281), drag into the right margin and open p20 (457,43) 1a2af6. Grab the frame, even if the crab is drawn beyond it. The weak points are aa0bf (276,394) and aaf94 (237,89). Reposition near each and click the crab while its pincers face the fray. It scuttles after release. The assisted run sampled its current center and tried several offsets. On contact 6971 asks IsBugRope 1381, 1382 sets the reference and 1383 clears it. MPL 67be crabe_pince at 0x77fcab handles 1379 and compares the direction to the target with the animation angle. Expect CutBugRope 1384 twice and 94c39 cuttedRope 1366 with b803a then b83fa. The box opens. Select (421,232), then drag 1ac45 sextan from (390,205) to (601,229). The frame ended at (553,211) with the picture displaced down and right.
+
+On p21 (480,43) 1a011f, drag (290,319) to (183,377), (300,233) to (97,386), (361,393) to (130,378), (164,224) to (129,376). Expect piecePlace 1300 and 11352b robot. Wait through 1849 go_end_speak. Click 17a046 oil (235,277) then the robot (126,379). Watch 119fa3 turn_joystick 1495 and LA 05:30. Wait out the speech. Click x 509 for hours and 522 for five-minute steps on rows y 203,232,262. Enter Bombay 06:00, Paris 01:30, Sydney 10:30. Check 8bc8 test_hours sends wingame 991. Save at the airfield 1a196d after narration. Click (192,172), (208,172), (208,181), (176,190), (208,190) and the red button (191,378). 11dbd end_anim sends 991 to aab09. Watch the flight to Mexico.
+
+## Mexico City
+
+After the flight, go back to p18. Fetch one of the capstan ants from the island, put it in the upper right margin and return via p24 (560,43), scene 1a3e32. **Human timing test** begins here. In the assisted route the save was made before the drop. A clean load on the alias build retained 758d7 at (597,111) and 1ac45 at (553,211). The sextant graphic still sits apart from its frame after a cold load at the airfield.
+
+Drag the ant onto (325,284). Wait for the armadillo (7bdb8 tatou) and the flash. 1801 enables 96c8 on c6c21 face. Click the face at (324,316) to start. Before that the shared zone sensible captures the jewel clicks. Once all five 13b198 behaviors receive 1795, click yellow (443,166), white (449,333), black (200,340), green (197,166), blue (320,100). Both players passed with clicks spaced about 0.2 seconds apart. Look for 1797 then 1782.
+
+Click the face again. The driver reads b496 step_show messages (1791) for the order, waits for end_show 1789 and repeats the colors by mouse. On the first attempt two presses on a yellow jewel that was still lit had no check_light 1796. The following green caused 13f0bd to end the round. Wait for each jewel to go dark before pressing it again.
+
+After end_show, play back seven colors. A repeated click 2.55 seconds later could still precede end_time_light 1799. The successful retry on the alias build waited for the last light to clear and checked each input produced 1796, retrying ignored clicks. This was assisted normal-speed input. 779c5 played open_face and 117fd9 sent parch_piece_cloned 2018. Drag (322,373) to (599,331), return to p14, then (587,306) to (398,234). This gave piece04 6896c. Both builds passed. A fresh process on the new stack showed five pieces with only 02 missing.
+
+## Caracas and the sixth piece
+
+On p25 (342,444), 19e81e, wait for narration. Enter 0762 from the [walkthrough](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) by clicking at y 299, x 394 seven times, 406 six times and 418 twice. 1537 check_numbers goes to 1a2e5, then 12a41 open_box hides the digits. Direct code entry leaves the phonograph, toucan and caterpillar route unverified. Click the bottle (433,277) before dragging it (454,273) to the margin. Click (435,205) to get take_parch 1533 and drag (446,205) to (597,330). On p14 drag (597,332) to (323,232). Check 9580c sends inc_placed and the entire assembled map turns over to the Easter Island clue. At completion the loose slot elements can be hidden. A fresh profile restored the completed clue.
+
+## Easter Island and the boiler
+
+Open p33. The blue control (211,379) raises b3d2 sextan_in. Drag the sextant by its frame (554,209) to (207,270), then recenter the instrument (237,298) to (211,274). Expect 1445 disappear_sextan and working latitude and longitude displays. On p32 (495,444) slide 146f8f down by its handle around x 239, starting at y 168. Re-grab lower as needed. At drawer center y 190, click (235,225) to release 45d0c0 golden_scarabee and carry it into the right margin. On p33 drop it at (144,305). The display read 27S 109W and Easter Island. The game entered 19e177, now accessible on p34 (532,444).
+
+After narration, select oil (103,459). Five clicks at (241,340), (332,396), (252,412), (221,409), (173,411) sent oiled_here 1466. No matching consumption seen on this visit. Check the phase before concluding these suffice. Deselect oil and wait before turning the page.
+
+Bring frangipani from p20 (444,136), cinnamon from p15 (540,266), lotus from p13 (113,131) and the snail from p14 (244,121) into the margins. On p30 (452,444), hover then click the left cabinet door (272,242). In 19ea29 wait for narration and press (462,388). Drop the ingredients into the upper right cauldron near (490,125), allowing unploof_receptacle 1593 between drops. The test order was lotus, frangipani, snail, cinnamon. Grab the visible cinnamon stick itself. The blank part of its margin card missed. Turn d04c6 rowel (456,336). cdfa4 test_receipe sends find_receipe 1579. Once the liquid is blue, click (429,299) and drag 12f693 from (446,307) to (600,313). Save here. On p34 drop it onto (490,196). Expect e2794 flask_elixir and e16df flask_posed 1761, then ants.
+
+### Ending and reel 5
+
+In the English Windows test, after the five earlier oil clicks and the laboratory detour, 164e12 sent wingame 991 to 19e177 about 42 seconds after flask_posed. 19953 (02-rouages) followed. 1c6f0 sent 991 to the clockwork, then 515d82 sent 991 to 15ff02 (02-C-grotte). The game entered 19e66c (08-B1-hollywood). 6b9c0 sent clone_film5 2023 and 471ed sent play_film5 2022. Wait for narration to finish. Reel 5 sat at the lower spindle. Drag it from (362,386) to (367,323). 3f294 sent Play to b849d film5.mov. The image moved on screen and about 71 seconds later the movie sent At Last Cell 805, hid and stopped, leaving the projector ready. A clean lab reload retained the vial and repeated the boiler sequence. For a control, try a new route without oil before deciding which wheel actions the game actually requires.
+
+**Validation boundary.** This is an assisted story completion across builds. The initial notebook inherits the private river bypass. The timed driver read the scene trace and sent mouse input. The chest used a known combination. No minigame outcome or game file was edited in this leg. The alias fix was added after the first dive. Repeat from before the boat on the final player, test sound with a real audio device, and compare the dangling margin frames, the persistent photo-limit notice and the scripted ascent against the original runtime. The wingame messages establish progression, not visual fidelity.

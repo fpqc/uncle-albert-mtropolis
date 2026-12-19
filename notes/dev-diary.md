@@ -305,3 +305,35 @@ On a cold start, [the assembly page](voyage.md#normal-speed-dragonfly-win) showe
 ### Remembering a sandbank
 
 The Bangkok key opened Manila's lock. The motorboat met the shore, and a script stopped while asking which patch of sand it had hit. The authoring manual describes a read-only integer called objectID. ScummVM already gives each live element its own identity, even when several were cloned from one template. We exposed it to the script. Two trips into the sand and back out produced [the expected block and release messages](voyage.md#manila-motorboat). The full World Broke replay above predates this addition.
+
+### Four ants and one extra step
+
+I sank the Manila motorboat trying to take a shortcut. On a wider run I missed the second fuel stop and ran out of petrol. The [route that worked](voyage.md#crocodile-island) approached the island from the far side. Four ants from the map obligingly turned the wheel. Nine seconds later ScummVM crashed.
+
+That gave us a very good test save. With all four ants waiting in the margin, the old player crashed in the code that moves an object from one point on its path to the next. The loop waited until the index was *greater than* the number of points. By then it had already tried to visit a point that did not exist. [One extra equals sign](../patches/zzzzzzz-path-loop.patch) got the sub into the water.
+
+### Four seconds at the porthole
+
+The Morse panel gave us two useful sounds to count. Three short, two long, four short, one long opened the way to [Sydney](voyage.md#sydney-dive). During the dive I had the mouse driver take boards from the tray and put them over leaks as they appeared. It was reading positions from the game trace and playing at normal speed. We still need a human attempt.
+
+My first photograph was an excellent picture of empty water. The gulper attacks for about four seconds, then vanishes. On the next dive the driver waited for the attack animation to start, picked up the camera and clicked through the center of the window. The print came out labeled *gulper*.
+
+### What was swimming behind the glass?
+
+We got the photograph while most of the little fish stayed near the edges. They cycled through their animation frames. Their timers fired. Nothing swam past the window.
+
+A timer in the [Sydney project](voyage.md#the-stationary-fish) addresses a local copy of a behavior by the ID written beside it. During loading ScummVM replaces the alias with a clone of the shared behavior. The clone kept the template's ID and the local address disappeared. Registering both IDs in the same scope let the messages through. On a cold load the turtles crossed the porthole behind the saved gulper print.
+
+### Three more pieces
+
+Manila accepted the photo. The fourth piece fit the top right. In [Tahiti](voyage.md#tahiti-and-los-angeles) we took the crab from Bangkok and coaxed it into cutting two ropes. The sextant in the box was easy to lose track of. Its picture sat outside its clickable frame.
+
+In [Mexico](voyage.md#mexico-city) we brought back one of the ants from the wheel. The armadillo arrived and the lamps flashed. Clicking the stone face enabled the speed round. Memory gave us a more interesting failure. The sequence asked for the same color twice. We clicked twice. Only one press counted because the lamp was still on. Waiting for it to go dark got us the fifth piece. The driver read the sequence from the trace and clicked the jewels. That leaves a human timing test.
+
+For [Caracas](voyage.md#caracas-and-the-sixth-piece) I used the walkthrough code directly. We still need to test the phonograph and the caterpillar. The last scrap fitted the center. The whole map flipped over and told us where to take the golden scarab. The clue survived a restart.
+
+### A bottle and a film reel
+
+At 27 degrees south, 109 degrees west the scarab opened the [boiler room](voyage.md#easter-island-and-the-boiler). We tried the oil on five wheels. Each click reached the scene, but we still need a run without the oil to see what mattered. In the laboratory, lotus, frangipani, cinnamon and a live snail made a blue potion. The vial survived a cold load.
+
+The ants came back. They ran down the pipe, the gauges moved and the boiler, clockwork and cave each reported a win. In Hollywood a fifth reel was waiting. I dragged it onto the projector, watched the movie and checked that it reached its last frame. [That is our first assisted Voyage ending](voyage.md#ending-and-reel-5). The Nile, the route to the combination, audio and a fresh run on one build still need testing.

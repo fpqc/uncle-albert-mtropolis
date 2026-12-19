@@ -89,3 +89,5 @@
 !/patches/zzzzz-clone-layers.patch
 !/patches/zzzzz-rotator-dimensions.patch
 !/patches/zzzzzz-element-objectid.patch
+!/patches/zzzzzzz-path-loop.patch
+!/patches/zzzzzzzz-alias-destination.patch

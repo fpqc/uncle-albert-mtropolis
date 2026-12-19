@@ -4,17 +4,25 @@ The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the 
 
 ## Shared engine checkpoint
 
-Read [the behavioral review](notes/quirks.md) before splitting the patch series. The final element patch supersedes the scale-only rule. Keep clone timing provisional. World Broke regression tests must use the original MPX (7ecf6295 prefix). The previously edited copy was an experiment. The current source handles MN15 in memory. Current Windows previews 04d2adc66c1e (Album) and c6c8a5df8938 (Voyage) passed clean startup. See the review for the exact gameplay test boundary.
+Read [the behavioral review](notes/quirks.md) before splitting the patch series. The final element patch supersedes the scale-only rule. Keep clone timing provisional. World Broke regression tests must use the original MPX (7ecf6295 prefix). The previously edited copy was an experiment. The current source handles MN15 in memory. Current Windows previews 02252b0523c2 (Album) and 0c232cf31f0d (Voyage) passed clean startup. See the review for the exact gameplay test boundary.
 
 The [latest full World Broke replay](notes/quirks.md#synchronized-3x-replay-on-original-media) supersedes the accelerated runs below. Private r4full, r4driver.log, r4run.py, r3launch.py and r3verify.py under .private/depart. The synchronized SDL test used r4build.sh. Keep the speed changes private. All 1,024 inputs matched without retries. The separate original-data r4-natural-busy and r4-shop tests passed at normal speed.
 
 ## Where to resume
 
-Start with [Manila](notes/voyage.md#manila-motorboat). Three pieces (01 Istanbul, 03 Cairo and 06 Borneo) placed in a297b and verified after a cold load. The assisted route includes a private Nile collision bypass, then mouse input, a cold load with ordinary collision logic, Dakar, the Bombay temple and Shiva photo, assembly and the Borneo map photo. Keep the bypass and steering probes out of every distribution. The human test for the Nile is still needed.
+Start with the [Voyage ending](notes/voyage.md#ending-and-reel-5). English Windows reached all six pieces, the boiler, clockwork, cave and reel 5 through its final frame. Assisted across builds. Keep the earlier private Nile bypass out of every distribution. The timed challenges used log-assisted mouse input and Caracas used the guide combination.
+
+Next validate the river with collisions on, then the phonograph, toucan and Amazon route starting at Five parchments. Recheck the whole route with both new shared fixes, including the ascent. Compare margin frame offsets and the persistent photo warning against the original. Run the synchronized World Broke regression on the latest series. Its last full pass predates objectID, forward loop wrap and local alias destination support. Both sibling stacks applied. Current stack is 61 engine patches plus one developer detector.
+
+New private traces under .private/depart are vt28 (boat and first assertion), vt29 (stack), vt30 (path fix through Mexico), vt31 (alias comparison at Sydney), vt32 and vt33 (four-piece restores), vt34 (airfield), vt35 (new player from Mexico through film5), vt36 and vt37 (five-piece and completed map restores), vt38 (lab restore). The r9all.sh build used the ignored Q6EVliAA tree. Keep diagnostic code out. Under Voyage Playtest/Tester checkpoints use Crocodile Island, Gulper, Four parchments, Airfield, Mexico, Five parchments, Six parchments, Easter Island or Final boiler. Each Start.cmd copies its save before launch. Mexico starts with the ant in the upper right. Final boiler starts with the potion in the laboratory.
 
 Use Voyage Playtest/Play.cmd for normal play. Under Tester checkpoints choose Start.cmd then AC with the arrows and confirm. Istanbul starts before the rings. Cairo starts before the river with a loose Sphinx print. Sphinx reproduces the missing margin print. Two parchments reopens Cairo after the bypass. Assembly is before the world map. Borneo starts on the map with the labeled print. Three parchments reopens the assembly after the dragonfly win. Preserve user saves.
 
 Private .private/depart logs include vv7 (Harbor), vv12 and vt1 (rings), vt2 (discarded hit test), vt4 (rotation), vt5 (plate), vt6 (frog restart), vt7 (margin issue), vt8 (Cairo cold load), vt9 (pointer pilot), vt10 (explosion alone suppressed, still lost), vt11 (both collision senders suppressed, second parchment), vt12 (fresh vr6 with both pieces, temple, assembly and dragonfly) and vt13 (Borneo cold load, re-grab the print if it misses).
+
+vt25 used normal speed and r4pollen.py (five, six, then reset) and r5pollen.py (ten deliveries without a reset). vt26 verified the isolated r4three save. The island of Borneo is complete. Keep these private saves out of commits.
+
+The Manila tester checkpoint and .private/depart/r4manila are before the red button. vt25 is the failing boat case. vt27 on the element ID patch passed two block/release cycles.
 
 vt25 used normal speed and r4pollen.py (five, six, then reset) and r5pollen.py (ten deliveries without a reset). vt26 verified the isolated r4three save. The island of Borneo is complete. The next route from [GameBoomers](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) is to refuel and reach Crocodile Island, then use the submarine for the gulper photo. Check against actual gameplay. Keep these private saves out of commits.
 
