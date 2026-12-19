@@ -131,3 +131,50 @@ The short stock can be reused. A medium board overshot the final stone. Clicking
 * Returning snakes send 2323. MPX 8ceb9 at 0x18346da puts them back on the list and 8ca92 disables jewel collection (2316). Count outbound 2336 minus inbound 2323. Watch for 2315 and 407be at (304,258).
 
 **Assisted attempt, unresolved.** With fire active, sample centers every 0.15 s, move the cursor onto each incoming animation for about 0.16 s and park at (315,265) when idle. At 21:52:56 the message balance reached nine outside. Two returned at 21:52:58 and 21:53:06. Shorter cursor visits frequently missed 2136. Compare the opaque animation pixels with the logical center and try targeting just as 15a8b9 begins. Check the fire tool periodically as it disappears. Preserve a fresh pre-skull save for a human timing comparison.
+
+## Eleven snakes and the blue jewel
+
+English Windows Island. Cold launch of the Secret cache save in it14. Same diagnostic build and media as above. Assisted at normal speed using only mouse input during the puzzle. No forced random seed, state writes or injected messages.
+
+Count **distinct snakes** from the start of the scene. Insert the destination GUID on 2336, remove it on 2342 (the snake going in, just before 2323). At 22:04:39 the set reached eleven. The next return was at 22:04:43. No 2315. Reading MPX clarified why. The open_door conditional messenger 8d68e (event at 0x1834d5f) checks parent.list_in_fosse.count. The opening itself tests the list.
+
+1. Click the skull once to start. Take fire at (305,105) and refresh it when 1a0d51 disappears. Target snakes emerging from the corners on 2341 or 2134. Stop targeting on 2343, 2336 or 2342. Sample visible centers after about 108 ms, move to each for about 116 ms, leave the animation every third pass. Check 4226c then 154c92. A pointer move alone does not prove a reversal.
+2. At 22:08:11 fire reversed 400e2 and 41526. At 22:08:16 3ea42 made eleven outside. Immediately click 8e970 at (310,273). This time 8d68e sent 2315 and 3da44 enabled 47bee.
+3. Click 407be at (304,258) as soon as it appears. MPX 47bee at 0x1832f17 sent 225 and 2550 at 22:08:17. 11ecd received Clone. Drag the blue jewel from (309,269) to (25,176). It stayed available after the door shut.
+4. Save through the exit prompt. A fresh process (it15) restored 41379 at (14,123), both 11ecd instances at (597,369) and (20,167), and hidden 407be. The Blue jewel checkpoint starts here.
+
+## Termite collision loop
+
+English Windows Island, same segments as [the dock](#the-dock). From Blue jewel go back to 1a0874 (230,41). Take 758d7 off the scorpion near (548,187) and put it in the margin at (32,283). Open 1a204a (359,42). The clues in MPX at 0x4f93ea9 and 0x4f94486 suggest confining the termites to one hole. Move the round object from (438,221) to (535,402), then drop the ant at (184,140).
+
+In it14, MPX 4bdda at 0x4f98949 received 2204 and started the game via 2205/2206. Rendering stopped at frame 538. The last 2.5 MB of log had 174 posts of 2148 and no frames. MPL collision messenger 95e0f at 0xae2db has flags 0xdf500000 at 0xae2fd. The mode mask 0x01c00000 gives first contact (0x01400000). Its three events are 900/190, 900/183 and 900/2142. 57b4c answered 2143. 46c6b sent 2148, then 42422 stopped and restarted motion (183, 535, 190, 375).
+
+Runtime::removeCollider discards activeElements. CollisionDetectionMessengerModifier::enableTask immediately calls checkCollisions(this) on the new registration. That recreates the first contact before the reaction can move either insect. The [candidate fix](../patches/zzzzzzzzzz-collision-rearm.patch) remembers first-contact recipients by weak reference for the current play time on each detector. A clone starts with an empty list. It leaves while-in-contact, exit and same-event enable/disable queries alone. This is an engine hypothesis. Compare an original player project where a contact handler rearms itself. Separately test leaving and re-entering within the same clock tick, where the guard could suppress a real second contact.
+
+Replay in it16 with the guard, including pickup of the ant at the same coordinates. During narration the objects did not move. Wait for it to finish. With the same two drops the log showed 24 posts of 2148 by 22:20:21 and continued frame updates past 22:24. Two ants overlapped at (523,392) until individually dragged apart. One wandered to (419,23). Five termites were mobile. The freeze no longer blocked navigation.
+
+**Unsolved.** MPL fefef at 0xa1ef0 steers a termite away from the mouse on 2136. 7a4fe at 0xa7ba4 counts entrants and compares with the parent value (5 at MPX 0x4f98821 + 18). Watch for 3077 then 3078 when the correct hole is covered. In the trial, 95a70 entered at 22:20:39 and left at 22:20:54. Test herding with all three ants, keeping the stone near the entrance. 7854d at 0xa8659 counts three ants for 1478. Use Termite mound to start before placing the ant.
+
+## Tower and observatory
+
+The following is an alternate route from the still unsolved termite page. The banana was packed by dragging from (201,409) into the right margin. At 1a2cb5 (513,41), the notes mention a southwest wind and hummingbirds. Return to Skull Point (96,40), catch de52 (624,330 here), and take it in the margin to the tower. Camera not needed.
+
+MPX turn_fleche 1a8a6d at 0x8182b09 handles 2461. The vector uses the bird's position relative to (193,242), with y inverted. Its magnitude must be between 50 and 150. The heading also matters. v_angle_win and v_step (names at 0x8181fd6 and 0x81820b3) are 135 and 4. Aiming at the southwest corner alone failed. With the arrow near north, releasing the bird near (132,333) drove the arrow northwest. Moving the bird to (278,310) then drove it through southwest. At 22:27:57 the script sent 2458 to 1a8ca8. After 1758 click (459,257).
+
+1a2135, 07-B-observatoire. The clue names the Cyclops. ef034 longue_vue was hidden. The manage_longue_vue records near MPX 0x86a20c1 check a dropped object. Look for the telescope in the cabin (inference from show_lvue 61dd9 at 0xacdddeb next to the parchment and spider). Once mounted check ed15b against the porthole (efe96 at 0x86a1ac7).
+
+## Canoe and river
+
+English Windows Island, same media. Assisted mouse route in it16. Open 08-A-pirogue 1a011f (335,441). Read the nine no_carnet fields starting at MPX 0x961ace9 with stride 0x409. In row order the values are 3 2 7 / 4 8 5 / 9 1 6. Use columns 175,322,471 and rows 146,245,344.
+
+Click the camera (205,458), photograph the notebook (468,337), wait 4.2 seconds and drag the print from (332,215). The first attempt at top left sent 147 alone. Bottom middle gave 148. MPL 5563e photo_placee at 0xebca5 checks the notebook identity, weight and placement. Click the notebook between shots. MPL 8285f3 at 0xda2613 sends 2645 if the position didn't change. 447ca at 0xda27d3 changes the cel and poids.
+
+Drop the nine successive prints in **8 2 1 4 6 9 3 5 7** (numbering from one). After five move the pineapple from (200,352) to (36,292), then the notebook from (461,350) to (147,348). Shoot pages six through eight at (154,335), then move it back to (462,344) for nine. Last acceptance at 22:33:40 (87d440). The game opened 08-B-riviere_a 1a196d six seconds later. River checkpoint saved before collecting the passenger.
+
+Get de604 from Volcano 1a1b3a (495,440). Catch the moving ladybug by dragging it into the margin (596,293). Return at (350,440). Drop it from the margin frame (587,279) at (145,285). MPL fb920 at 0xe7275 accepts several insects. f906c at 0xe7b50 sent 2941 to a0d47 at 22:38:05. Try a heavier insect for 2942. The ladybug travelled right automatically and reached 08-B-riviere_b f8209 at 22:38:25, where aada6 received 2941. A save during travel overlapped the crossing. The step_cross timers continued between screen changes. it16 loaded C at 22:39:01, D at 22:39:40 and 08-C-cabane at 22:40:10. No steering needed. The Ladybug checkpoint holds the mid-trip save. Cold launch it17 started on A with de604 flying loose. Catch and drop it again on the seat. This reproduced B, C, D and arrival at the cabin at 22:43:03. Neither attempt required editing the save or controlling the RNG.
+
+## Cabin
+
+1a3e32. Collect the star fruit at (487,255). Avoid overlapping the pineapple in the margin. Click the crumpled paper (163,134) and let it unfold to read a secret phrase. A click on the notebook (348,342) revealed a beach illustration. Clicking the microphone alone did not open the chest. Cabin checkpoint saved after reading the paper, before turning the notebook page. Cold launch it18 restored the cabin, parrot, first fragment and both jewels. The star fruit was back on the page.
+
+MPX 55363 at 0xacda6c3 handles recorder close 3135 and can send 3055. Look for 2930 (16953c, spider), 2933 (668ec, parchment) and 2934 (61dd9, telescope). The trigger sequence still needs testing.

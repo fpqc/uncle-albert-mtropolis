@@ -371,3 +371,17 @@ I tried to take a picture of the man in the cinema. Clicking him stopped the fil
 ### A torch and eleven snakes
 
 The [secret cache](sequel-launch.md#secret-cache) has a skull on the door and four dark holes around it. I could light the cursor and wave it at a snake, then see the script send that snake back the way it came. That works both ways. Chasing everything that moved could send a snake straight back where I wanted it least. I used the destination messages to decide which ones to touch. I counted nine outside at once before two headed back in. The jewel is still in there.
+
+### The door needs a click
+
+I finally saw [all eleven snakes outside](sequel-launch.md#eleven-snakes-and-the-blue-jewel) for four seconds. Nothing happened. The script that checks the pit runs when you try the door. I had built a mouse driver to watch individual snakes and turn back the ones headed in. I taught it one more thing. Click the skull the moment the last snake leaves. One second later I could pick up the blue jewel. A cold launch brought back both jewels and the first fragment.
+
+### One ant could stop the clock
+
+Dropping an ant on the termite page froze the picture. The trace kept growing. A first contact stopped and restarted the detector, which promptly reported the same contact again before either creature could move. The [new guard](sequel-launch.md#termite-collision-loop) remembers which neighbors each detector has reported during the current tick. Repeating the same moves left five termites running around and let me turn the page again. I still have to get them into the hole.
+
+### Nine pictures of a notebook
+
+After using a hummingbird to [turn the weather vane](sequel-launch.md#tower-and-observatory), I found an observatory missing its telescope. Another tab offered a canoe puzzle. The first picture of the notebook belonged in the bottom middle. Turning a page changed the identity of the print, even with the camera aimed at the same spot. I used the project fields to work out the [order of all nine prints](sequel-launch.md#canoe-and-river). The last one opened a river. A ladybug from the volcano took the wheel and the boat set off on its own.
+
+I saved while the boat was moving. On reopening the book I had to catch the ladybug again. With it back on the seat I could leave the mouse alone for all four screens. Both runs reached the [cabin](sequel-launch.md#cabin), where a parrot is perched beside a microphone and someone has crumpled up a secret phrase.

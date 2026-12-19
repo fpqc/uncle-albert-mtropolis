@@ -1,0 +1,43 @@
+--- a/engines/mtropolis/modifiers.h
++++ b/engines/mtropolis/modifiers.h
+@@ -870,6 +870,8 @@
+ 
+ 	Runtime *_runtime;
+ 	bool _isActive;
++	uint64 _contactTime = 0;
++	Common::Array<Common::WeakPtr<Structural> > _firstContacts;
+ 
+ 	DynamicValue _incomingData;
+ 	Common::WeakPtr<RuntimeObject> _triggerSource;
+--- a/engines/mtropolis/modifiers.cpp
++++ b/engines/mtropolis/modifiers.cpp
+@@ -2317,6 +2317,7 @@
+ Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
+ 	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
+ 	clone->_isActive = false;
++	clone->_firstContacts.clear();
+ 	clone->_incomingData = DynamicValue();
+ 	return clone;
+ }
+@@ -2341,6 +2342,21 @@
+ 	case kDetectionModeFirstContact:
+ 		if (!isInContact || wasInContact)
+ 			return;
++
++		// A first-contact handler can stop and restart its own detector before
++		// motion advances. Do not report the same pair recursively on rearm.
++		// A simultaneous enable/disable is an explicit one-shot query (MTI).
++		if (_enableWhen != _disableWhen) {
++			if (_contactTime != runtime->getPlayTime()) {
++				_contactTime = runtime->getPlayTime();
++				_firstContacts.clear();
++			}
++			for (const auto &contact : _firstContacts) {
++				if (contact.lock().get() == collidingElement)
++					return;
++			}
++			_firstContacts.push_back(collidingElement->getSelfReference().staticCast<Structural>());
++		}
+ 		break;
+ 	case kDetectionModeWhileInContact:
+ 		if (!isInContact)
