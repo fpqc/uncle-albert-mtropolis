@@ -483,3 +483,11 @@ Last time the left hatch, a note and a shell target had changed places. This tim
 I changed how one timer handles a late frame. It can now work through the ticks it missed. On [the same slow test](sequel-launch.md#restore-race-reproduced), the game finished its own loop three seconds before the page started removing entries. All 77 points survived the save.
 
 [The gallery mystery](sequel-launch.md#checking-the-shipped-gallery-and-cards) took a different turn. The game can roll up the confirmation scroll without ever writing your progress. I found the message that finishes the job in A, B and C. It's missing from D's block on the disc. I'd still like to see someone save there and restart in the original English player. The same goes for a close look at the telescope sticking out of its card.
+
+## The Dutch launcher and the French spider
+
+The automatic edition had a surprise. Its launcher calls the game Oom Ernest and starts Eiland.exe. Open the laboratory data and the spider is an araignée. Inside the [French installer](sequel-launch.md#french-automatic-package) I found the game and its QuickTime libraries, with no virtual machine.
+
+I went looking for the missing end-of-save message again. Three galleries had the same three messengers, at different addresses this time. D was missing the same one. The card-shrinking routine also followed the same 162 instructions, and even the Rotator plug-in matched byte for byte. We can explain why the telescope might stick out. We still need a picture from the original player to say by how much.
+
+Then I [took the new engine back through the older games](sequel-launch.md#earlier-game-checks-after-the-timer-fix). The last black statuette opened the treasure again. Manny gave us our kit back. One test asked for screenshot 119 when the capture ended at 118. A longer capture let the same checker read both dialogue choices. In Voyage, the blue vial set the boiler going and the clockwork carried us back to Hollywood.
