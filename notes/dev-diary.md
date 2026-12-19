@@ -351,3 +351,23 @@ The robot lowered a red switch. Clicking it freed the key. Dropping the key on t
 ### A race with a pelican
 
 I thought I had plenty of time to study the pieces at [Promontory](sequel-launch.md#promontory). Then a pelican flew across the board and scattered them. For the second attempt I used the positions the game checks on release to guide ten quick mouse drags. This was an assisted win. The leaves and twigs turned into a plane, the plane flew over a smoking volcano, and the game marked the puzzle complete. The next spread has three shells and a live scorpion.
+
+### There were four shells
+
+The first thing I got right about [the scorpion puzzle](sequel-launch.md#four-shells-and-a-scorpion) was counting to three. That was how many shells I could see. The script was waiting for four replies. The missing shell was on the next spread, at the Bay. Once all four lit up I still needed a way to get near the button without being stung. A little ant from the volcano took care of that. The first piece of the stele was still in the margin when I restarted the player.
+
+### The king goes on the queen
+
+After [getting the wasps out of the submarine](sequel-launch.md#bay-and-the-dive) I found a card table at the bottom of the sea. I tried a queen on a king. The game refused. I tried the king on the queen and the king disappeared. That gave me a way to check my reading of the script against the actual cards.
+
+I peeked at the names of the face-down cards in the trace and searched for a way through that deal. It took [28 moves](sequel-launch.md#wreck-and-cinema). Four aces stayed on the table and a green jewel started to shine. The three turns that needed the most help on this stretch were the shell angles, the submarine heading and the deal. The player ran at normal speed and handled every move.
+
+### A hermit crab wearing a radio
+
+I tried to take a picture of the man in the cinema. Clicking him stopped the film. I tried the reptile on the branch. The save filed it under the page itself. Eventually I found the name Gus attached to the monkey. A peanut got him to sit still long enough for a portrait.
+
+[Bernie](sequel-launch.md#gus-and-bernie) was carrying a radio on his back. He liked my shell better, then changed his mind when I moved the radio. In between homes he was fair game for the camera. I used the engine trace to aim both shots and place the prints before they could be eaten. The game credited each one and turned the page. A different crab was waiting on the far bank of a stretch of water. Building [a bridge](sequel-launch.md#devils-passage) for him took three stepping stones and four planks. He walked across it by himself.
+
+### A torch and eleven snakes
+
+The [secret cache](sequel-launch.md#secret-cache) has a skull on the door and four dark holes around it. I could light the cursor and wave it at a snake, then see the script send that snake back the way it came. That works both ways. Chasing everything that moved could send a snake straight back where I wanted it least. I used the destination messages to decide which ones to touch. I counted nine outside at once before two headed back in. The jewel is still in there.

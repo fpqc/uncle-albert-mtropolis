@@ -62,3 +62,72 @@ MPL script 33183 at 0xd61f9 compares both local position components against piec
 At 20:43:46 af66b emitted appear_avion (2855). Takeoff (2856), end_decoll (2857) and movie_avion (2858) followed. The flight movie rendered. Two unresolved references, 904b1 v_vecteur and 8d22c distance (MPX 0x253ca81 and 0x253ca91), and a conversion warning after ea0de init_v_pos_end (0x2533e17) remain. Compare the pelican trajectory and board entry against an original run before changing bindings. Neither prevented this win.
 
 The event that confirmed success came after the flight. Movie 7be1e reached At Last Cell at 20:44:51, then 23864 sent win_game2 (3060), de99 sent enigme_acheve (307) and 1a0874 (02-C-ilot_maudit) started at 20:44:54. Three shells, the numbered center and a moving scorpion appeared. The first Exit click during narration closed the tape. A second click once it had stopped brought up Save. The named save was written at 20:45:36. A fresh process reopened the same scene with the key still in its left frame, the shells in place and the scorpion moving.
+
+## Four shells and a scorpion
+
+English Windows Island, same two segments and normal clock as [the dock](#the-dock), build a4e180e89460 with private mouse and frame logging. This is an **assisted** route. The scripts and live coordinates guided mouse input. No state injection. Start from After flight, 1a0874. The left paper at (108,174) shows four sockets. The token at (468,354) obscures one. Move it to the right margin.
+
+* Bay (260,43), scene 1a5257, has the fourth shell at (517,107). Pack it into the right margin. The Volcano tab (495,440), scene 1a1b3a, has an ant 758d7. Catch it in the left margin. The factory sauve has 47 object entries, path list at ListMod 0xd3 and page list 0x190d. Zero-based entries 35 through 37 are shells on page 11, 40 is a shell on 12, and 4 is the ant on 40.
+* Return by (230,41). Drop the ant near (397,268). The scorpion refuses dragging (772). MPL 55832 at 0xbf1391 instead checks the incoming object's type and drag state, sends 375 toward the animal and 2218 at 0xbf197c. At 21:03:47 this triggered 99149, show_button (2673), making 16bf9 clickable. An early press alone did nothing.
+* Put shells on A (175,138), B (174,353), C (468,353), D (467,135). MPL 6c021 at 0xc38aa checks the centers. We installed three before leaving, then the fourth. The sockets persisted but shell rotations reset on returning from Volcano. Finish rotations in one visit.
+* MPX angle_win names at 0x3094ada, 0x3095183, 0x3095895, 0x3095fa7 precede little-endian 285, 305, 330, 350 respectively at +14. MPL 680c7 at 0xc4ae8 adds marge (10) on a short click. Listen for a change in sound (message 2229 instead of 2230, audio itself unverified). From reset orientations, 28, 30, 33 and 35 clicks at centers (179,139), (178,354), (472,354), (471,136) worked. Repeated clicks past a full turn gave matching artwork without a lock on C. A small rotational drag and another click recovered. Compare raw versus normalized angles in the original before changing Rotator.
+* 2216 prompts each blocked shell to send 2217. MPX 125fe at 0x3096ff8 counts four, then sends 2379 at 0x30972a2. At 21:04:31 the lights started. Click (328,246) with the scorpion away. Button_Up 1e25a sent 2380 at 21:04:40. 82be8 cloned 41379 at 21:04:43. Drag the fragment (331,244) to the left margin and save. It survived a cold restart despite an invalid destination warning after 3eabc on Parent Changed. Check this on final assembly.
+
+## Bay and the dive
+
+Starting at First stele fragment, visit 1a0de2 (tab at 97,39). Collect a415 camera. A shot at the moving de52 colibri (463,235 on this run) developed a labeled hummingbird print. Dragging photo1 to the top right was tested, puzzle credit was not established. Take the brown pebble near (205,392) into the margin.
+
+Return to Bay, 1a5257. The hint calls for a hard blunt object. The brass pot failed. Dropping the pebble on (250,305) caused 34810 answer_collision (MPX 0x33fc60d) to send move_accroche (2616) to 920f4. The script checks object names including galet. Pack the pebble and take the pot near (260,150) too. Click the grille near (176,309), then the revealed cockpit. In 1a4f2b the notes at (414,215) and (505,300) mention honey and a position in the cabin notebook. The notebook clue remains to be followed.
+
+After narration, place the pot close to the left porthole. Click the three shutters near (150,138), (320,130), (475,140). They can close again. One wasp left at 21:12:38. Moving the pot back to the margin and reopening all three cleared the other two at 21:13:21 and 21:13:22. Look for 1754eb one_guepe_out (2569) and the chart. All three a9743 were hidden. The pot alone did not clear them.
+
+**Assisted navigation** used chart coordinates from the probe. North from 94c19 (167,363) hit the coast and reset. On a fresh chart drag the wooden handle near (272,309) to (226,343) for 30 degrees. MPX 940cc at 0x37a6ffa uses 270 minus heading and magnitude 2. We stopped on 1d66d (134,295) at 340 m. Click the rim at (318,334) to continue on the same heading. At 490 m the indicator hit 91bdd (118,265). Press the red button (536,404). At 21:16:07 8f60c sent 2539. The success movie 1a5cc7 led to a297b at 21:17:13.
+
+## Wreck and cinema
+
+English Windows Island, same media and player as above. The Wreck save is before the deal. Click 1ba5a6 at (504,255) on a297b. The deal generated a mixer slot warning. There are twelve piles in three rows, 32 cards. Putting the queen on the king failed (2454). Putting the king of hearts on the queen of hearts hid the king. MPL 33cff test_under_card at 0xda2f8 checks overlap, exposed target (cel 2), color and rank. Play the next higher card onto the lower of the same suit. Click each newly uncovered back to turn it over.
+
+**Assisted deal**. I used the object names of hidden cards and the stagger within each stack to plan a sequence by depth-first search. The game handled all drags and flips. For this deal only, number the piles 0 to 11 in reading order from (126,124) with steps (90,120). The accepted moves were
+
+```
+3>0 2>11 4>3 6>2 7>8 0>7 9>0 1>3 8>9 8>6 0>11 1>0 1>7 9>6
+3>4 10>3 2>10 0>2 11>2 11>3 4>3 5>4 7>5 7>4 5>10 2>5 6>4 3>6
+```
+
+MPX f1f30 at 0x45c8e26 checks nb_card_hidden against 28 (0x45c8f60). At 21:23:37 33cff sent hide_card (2393) to ed20e and f1f30 sent end_reussite (2396). Four aces remained. At 21:23:40 13bd5 enabled 7fb36 (2315). Click the green jewel (505,377) and drag 11ecd into the margin (597,369). Another invalid destination warning did not prevent collection. Try the cinema door 2827a at (484,143) twice.
+
+In 19e66c, after narration, drop reel 3 from the scorpion page at (354,352). It starts automatically. At 21:26:35 54a2d sent 335 to bbb3a film3.mov. It projected on the curtain until 21:27:46. Cinema save reloaded cold in it12 with 41379 at (14,123), 11ecd at (597,369) and reel 3 on the machine. Remove that reel and drop reel 1 from (440,344) in its place. Clicking b70ea film1.mov with the camera selected stopped playback via 55806. The man on screen is a false lead for Skull Point.
+
+## Gus and Bernie
+
+Skull Point 1a0de2, MPX clue 0xd9db25. Get the camera here first. These are timed tests with probe-assisted targeting. The camera button is (205,458). Wait for a print at (331,215), then drag to (606,148), click (96,40), wait about five seconds, drag the protruding edge (612,148) to the indicated drop point. Start the return trip promptly. The image changes size during the drag and the print center can end up about 36 pixels left and 83 above the pointer. Aim for the center of the frame after scaling.
+
+* Forest (395,440), 19e81e. The animal painted on the branch produced an unlabeled shot. The save identified the page itself. MPL trad_nom b18b at 0x1215a6 has Gus at 0x1215cb and is referenced next to singe in MPX at 0xbb2d8b0 and 0xc908fdc. On first visit wait for the key animation. The monkey ran to (6483,-6221) during repeated play_run_key. Leaving and returning recovered. Compare with original before treating this as normal.
+* Click 81970 (299,266), wait for a peanut, drag to (413,307), arm camera and keep pointer away. After 2766 collision_food and 2769 play_take_peanut, click 94e3c (373,284 on our run). Return the labeled Gus print and release near (223,422). At 21:39:46 244a8 sent 148 to both 1a2424 and 7707a. A previous attempt missed the slot and 500f6 sent detruit_photo (149) after fade_photo4. Look for mange_photo messages if a print disappears.
+* Beach (405,43), 1a546d. MPX hint 0x5fb4f3a. Offer the brown shell from the margin by dropping it away from the moving radio. Bernie abandons the radio. Move the radio to make him switch again. For another try, move the vacated shell. Watch 2445 change_coquille then 2438 and 59b5b playing walk_naked (2433). Click 4a822 **between** shells before 2439. At 21:40:14 a shot at (473,99) worked after moving the radio to (123,142). Return and drop near (502,228).
+* MPX 56d7e photo_placee at 0xd9c26a handles 147. It checks nom against nom_photo (bernard), excludes mangee and checks poids equals 1. At 21:40:29 it sent 148 to both the print and 68ce8, then 188. The page turned at 21:40:30, even though the earlier Gus print was no longer visible. Check the resulting scene as well as the artwork.
+
+## Devil's Passage
+
+19e177, 01-B-passage_du_diable. Wait for narration before saving. The Devils Passage save cold-loaded here in it13, establishing that the photo gate stayed open. Individual print visibility on revisiting Skull Point remains untested.
+
+Drag rubble from 50826 (105,174) to (318,159), (332,230), (323,335). These underwater targets came from the probe. MPX 163f76 at 0x11f7dce answers 2282 with 2281. To place a board drag from stock to its first support, release, then move toward the destination and click on the tip. Check that 413f2 sends 2276 in both directions. MPX 164d17 at 0x11f1dce inserts into next_stones.
+
+| Link | Stock | Release | Click |
+| --- | --- | --- | --- |
+| Start to 02 | 390,90 | 257,110 | 318,159 |
+| 02 to 06 | 415,105 | 318,159 | 332,230 |
+| 06 to 10 | 482,109 | 335,244 | 325,319 |
+| 10 to end | 390,90 | 325,337 | 382,379 |
+
+The short stock can be reused. A medium board overshot the final stone. Clicking the crab during construction did not start the crossing. The last short link at 21:45:38 did. At 21:45:45 25be4 sent win_game2 (3060). The game loaded 15ff02 at 21:45:47.
+
+## Secret cache
+
+15ff02, 01-C-cache_secrete. Save after narration and before touching the skull. Read 56f39 (140,288). Fire is the key. Click the skull (310,273) to open the shutters briefly. Take the flame from 3fac1 (305,105). Look for 1a0d51 following the cursor. A stationary flame over the door did not stop the snakes.
+
+* MPX 8b425 many_snakes_out at 0x1834199 reads list_in_fosse. 8b449 at 0x18344bd sends 2320. MPL 15a9cc at 0xce341 chooses a hole and sends 2336. In this run one snake left roughly every six seconds. The eleven 50 by 50 snake objects include three cobras, five red and three yellow snakes.
+* To tell direction, follow 375 va_vers for each snake. MPL 152e27 and 1544cb are outbound. 15a8b9 time_out_hole (0xd043b) and 1553f1 (0xd0b80) are inbound. Move the flame over the incoming animation, then move off it. 4226c sends mouse_over_anim (2136). 154c92 (MPL GUID at 0xd17d9) checks push and the fire cursor, sends 2343, and 155cf6 (0xd1ad4) reverses direction. Check that its 375 targets 156930 (hole), not 159c44 (pit).
+* Returning snakes send 2323. MPX 8ceb9 at 0x18346da puts them back on the list and 8ca92 disables jewel collection (2316). Count outbound 2336 minus inbound 2323. Watch for 2315 and 407be at (304,258).
+
+**Assisted attempt, unresolved.** With fire active, sample centers every 0.15 s, move the cursor onto each incoming animation for about 0.16 s and park at (315,265) when idle. At 21:52:56 the message balance reached nine outside. Two returned at 21:52:58 and 21:53:06. Shorter cursor visits frequently missed 2136. Compare the opaque animation pixels with the logical center and try targeting just as 15a8b9 begins. Check the fire tool periodically as it disappears. Preserve a fresh pre-skull save for a human timing comparison.
