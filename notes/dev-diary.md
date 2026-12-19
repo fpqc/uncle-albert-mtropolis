@@ -419,3 +419,29 @@ Clicking the monkey made it unhappy. Brushing the pointer over it made it roll o
 I was aiming too well. The square in the middle of a termite caught the pointer, while the animation extending past it carried the script that made it turn. Moving the pointer a little farther behind each insect got all five [into one hole](sequel-launch.md#sealing-the-mound). I covered it, then found two of the ants way above the page. Dragging all three into the other hole opened [Gallery A](sequel-launch.md#gallery-a).
 
 The camera and herding runs used live positions from a diagnostic player to steer the mouse at normal speed. These are assisted results. No new engine patch or game edits this time. In the gallery the ants pushed a ball into the middle hole and left me with two stranded on the bottom row. Reopening the save put the puzzle back at the start.
+
+### The square behind the ball
+
+I lost the bottom ball to a corner again. This time I could see why. The game keeps a [14 by 11 grid](sequel-launch.md#through-gallery-a) and copies the ant's heading when it bumps a ball. Another ant could undo my work before I had picked up the first one. I plotted a route for each ball, pulled the spare ants up to the top row and waited for one to be walking the right way. A private test player biased the random turns and a mouse driver moved the ants. The retail scripts handled the pushes, the holes and the exit. There is no steering aid in the Windows preview.
+
+After all three ants went out the door, the book skipped straight to [Gallery C](sequel-launch.md#gallery-c). One stone held a button there. In [D](sequel-launch.md#gallery-d), weighting the lower plate left a wall across the lower bridge. I checked the two branches of the script. The lower plate made the *upper* bridge passable. The second stone crossed it and pressed the far button. A piece rose from the pit, and I could carry it back to the stele. All three pieces finally fit.
+
+### A crack in the glass
+
+The map has a tiny skull. [Four clicks](sequel-launch.md#skull-point-on-the-dock-map) cracked the porthole. Clicking the broken glass stopped the engine before the next page could draw.
+
+The loader printed an unfamiliar number in hexadecimal. The object was called arrive_boat. Its two numbers made a 120 degree angle and a magnitude of 1.8, and its destination was a direction variable. ScummVM already knew how to read vectors from variable records. The same reader now handles a vector inside a tagged constant. On the next trip through the porthole the boat was waiting at the jetty.
+
+### A second use for the pipette
+
+I ran the boat off the left edge of the map on the first trip. On the second I [sailed around the rocks](sequel-launch.md#sailing-the-coast), aiming the mouse from the boat even when the map scrolled underneath it. Near the cave the script took the helm. That's where it used the vector that had stopped the loader.
+
+Three jewels, eight clicks on the eyes and a long wait for the recorder opened [the mask](sequel-launch.md#the-mask-and-egg). There was an egg inside. I cracked it, went back to the dock and found the same broken window. The script that starts the ending wanted a five in the dock's entry in a list. A script in the laboratory writes that five when someone named Tom finishes talking. Working backwards from Tom led to a Triceratops and a passage under a very familiar snake pit.
+
+The pipette that blew open the forest grate still worked. This time it [blew a hole in the page](sequel-launch.md#beneath-the-snake-pit). A dinosaur walked out. I caught it, put it in the margin and got an empty picture frame for my trouble. I saved anyway. On a fresh launch I could pick the dinosaur straight out of that frame.
+
+### Three books, three endings
+
+On the lab slab the monitor showed a dinosaur X-ray. One click on the left pipette turned the dinosaur into a little blue and orange lizard. I let [Tom finish speaking](sequel-launch.md#tom-and-the-ending). The book turned back to the dock by itself, the lighthouse appeared, and the fifth reel finally played. A second run from the dinosaur save reproduced the transformation and the return to the dock.
+
+That gives us a route to the ending in each English Windows game. All three used assistance. For Island the next test I'd like to watch is someone playing the galleries with ordinary random turns. We also have an entire computer puzzle and another gallery to investigate. Neither stood between Tom and the ending on this trip.

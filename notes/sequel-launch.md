@@ -276,3 +276,75 @@ For assisted steering I sampled the moving, visible 86 by 86 animations 98175, 9
 Saved at 00:34:55. Three ants and three balls. The apparent targets are (121,153), (152,187) and (120,220). Dragging a ball directly did nothing. Dragging 99a8e to a hole invoked MPL 9a050 at 0xb2091 but did not fill it. Watch 6de6f sending 2154 to a ball, 8f0b at 0xba39d returning 2157, 2158 and 2159, and 9adf6 at 0xb1222 stopping movement. Balls moved in 32 pixel steps. Track 96f4a, 993db and 97584. Compare dropping an ant one square behind a ball with dropping it onto the ball. The Gallery A tester save is separate from Three jewels. New process it29 opened 04-B-galeries_a with balls back at the start.
 
 One success in it25. After repositioning the ants, the first ball went left along y180 from x367 through x207 to x143. At 00:39:14 MPL 3cda0 at 0xaf3cf sent 2168 to 96f4a and 2169 stone_in_hole to 9836c. 99571 became visible. Ants also move and push autonomously, so the exact input responsible is uncertain. 993db and 97584 reached (527,372) and (367,372). Dropping an ant just beyond the bottom and right borders did not dislodge them. Restart before they reach the edges and inspect the grid returned by 8f0b.
+
+## Through Gallery A
+
+English Windows Island, diagnostic it30 then it31, from Gallery A. Read MPX init_lists_game 9bcb7 at 0x5423c14. There are 154 numeric literals for 14 columns by 11 rows. Count from zero at the upper left for the directions below. The project uses one-based indices. Reconstruct the walkable cells locally from the numbers, with 1 a wall, 2 a hole and 3 a ball. MPL 8f0b calculates current and proposed cell indices. 35196 at 0xae51d takes the ant's myDir on 2154. 3b30f at 0xae843 tests the space ahead. It is possible to push a ball into an unrecoverable corner.
+
+The ordinary player trial lost control of the bottom ball. For **assisted** validation I used a separate diagnostic executable. A private input selected a repeating series of axis-biased results for the four-way random choice at 6b609, step_random_move at MPL 0xb388a. The driver sampled live centers, chose an ant already moving the right way and dragged it to the adjacent square behind a ball. Pull it away after the ball begins to move. Keep spare ants on the top row. No direct writes to positions, inventory or progress. No gallery assistance in the published patches or playtest. Human difficulty remains unverified.
+
+Grid centers near (111 + 32x, 84 + 32y). Directions are ball steps, including the last step into the hole.
+
+| Ball | Start | Route | Confirmed 2169 |
+| --- | --- | --- | --- |
+| 96f4a | (11,4) | L2 U1 L7 U1 L2 | 01:05:02 |
+| 993db | (11,6) | L2 U3 L7 D1 L2 | 01:06:11 |
+| 97584 | (9,8) | U5 L8 | 01:07:46 |
+
+2170 opened 9d016. Drop each ant near (527,116). 2178 reached MPL c6b7 at 0xbc631 three times. At 01:08:36 it sent 1478. This path led straight to **C** at 01:08:38. B has its own grid (MPX 0x56f1042). Test the opposite termite entrance before counting it as required.
+
+## Gallery C
+
+English Windows Island, it31. New scene a5baf. MPX a581b at 0x59c25e4 defines another 14 by 11 grid. Centers near (103 + 32x, 86 + 32y). Gallery C saved at 01:09:08 and verified on restart in it32. This save is useful for retrying D too. Twice accepting save during D left the older sauve1 timestamp. Check the save prompt while a gallery is active rather than assuming persistence from its animation.
+
+An ant on a26ba sent 2163, then left. Instead move ball d00db from (3,8) right three, up three, right one to (7,5). After arrival let another ant bump it. At 01:10:44 8f0b sent 2165 for the current cell, b988 sent 2167 block_on_dalle, a8e1e played a6351 and 6f50 sent 2170. Move the three ants to the right exit near (519,246). 1478 at 01:11:09, D loaded two seconds later.
+
+## Gallery D
+
+English Windows Island it31. a4653 has two stones named boule. Grid at MPX 0x5c2ef88 (a247f). Centers near (105 + 32x, 85 + 32y). The cards are hard to read behind the diagnostic screenshot notification. Use the coordinates. Ants can be placed directly over a stone when the space behind it is blocked. Look for 2158 and check for actual motion, since a blocked step also produces the index pair.
+
+I guided a2aeb onto the lower plate near (265,341). A subsequent collision at 01:17:22 triggered 2164, 2633 and MPL 149bc at 0xc0eac. It sent 2200 to a46f6 and 2167 to the ball. The stone rendered at (233,341) while the plate stayed engaged. Check against the original for a possible extra movement on locking.
+
+The **opposite** bridge is now traversable. MPX a8bfd at 0x5c37838 sent 2185 with b, 2201 to a5929 and 2202 to a8ada. MPL ab9f compares b at 0xbccdb and clears three cells starting at pos_pont_a (7,3 one-based). At 01:19:59 the attempted lower crossing 118 to 119 still returned (3,1), occupied to wall.
+
+Guide 17bcee up column 5 to row 2 and across to column 10. 8f0b returned 34 to 35 at 01:22:21, then 35 to 36, 36 to 37 and 37 to 38. Push down twice. A further collision on the button at 01:22:53 sent 2189. MPX a333a at 0x5c35d8e tests the object type. At 01:22:58 MPX 26656 at 0x5c2c429 sent 47 to 41379. Restore ordinary RNG. Drag from (345,244) to (597,239). The third fragment appeared near (591,214). Use the stele tab (475,445).
+
+## Completing the stele
+
+The Third stele fragment save at 01:23:44 cold-loaded in it33 with i9island. All jewels, both keys and the third piece were visible. Place the piece at (225,245). At 01:24:11 13a9e3 sent 3086 then 13b1b5 sent 1478. Wait about a minute for Ernesto to leave.
+
+## Skull Point on the dock map
+
+On the map (433,42) in 1a3508, MPX be132 at 0x631c696 checks relative coordinates inside 11618, not the full skull page. I used (118,334), (145,333) twice, then (145,360). That sent 2671 at 01:30:19. 4dcd1 at 0x6312a5b opened the porthole and the glass cracked. Wait, then click the glass at (439,239). 55c2c at 0x631235f checks the last cel before sending 3060.
+
+At 01:30:31 the old reader stopped on 06-B-cotes with unknown tagged value type 16 (hex), object 0x2df. In the English Windows MPX identified [above](#the-dock), Set 1a7325 arrive_boat at 0x6d24348 carries a 0x16 source with two little-endian doubles 2.0943951000000003 and 1.8, and a 0x1c target 1a10a5 v_mouse_dir. Interpreting those as radians and magnitude agrees with VectorVariableModifier::load. The [patch](../patches/zzzzzzzzzzzzz-tagged-vector.patch) uses XPFloatVector::load on the existing bounded 44-byte payload, then constructs an AngleMagVector in degrees in DynamicValue::loadConstant. No change to plug-in tagged values or detectors.
+
+The target at MPX 0x6d21d33 is a VectorVariableModifier (0x327) with GUID 1a10a5. The 0x16 tag itself is at 0x6d2437e. The script 1a1bd9 at 0x6d2448f reads v_mouse_dir during the arrival maneuver. Using the new i10island from the Third stele fragment save, 1478 at 01:38:04, 06-B-cotes loaded at 01:40:11, then frame 19e869. **Coast** saved before starting the boat. All 66 engine patches plus the separate Island detector replayed on the pinned source and matched the build inputs. Clean startup activated 51f15b2ad938. The test player for the boat has no gallery RNG code.
+
+## Sailing the coast
+
+Click (345,226) after narration. 1a36a4 at MPX 0x6d223b0 quantizes mouse direction into six headings. 1a2f77 at 0x6d22b8d moves map 12d824 first, then boat 1a8206 at map limits. Compute the boat location relative to the initial view as boat center minus current map center plus (286,-345). Destination 130901 initially at (94,-515). Avoid the 150 degree heading. A negative magnitude in the script explains the westward drift when I tried to head northeast. The first attempt went off the left edge and the game reset at the dock.
+
+Successful it34 route, normal speed, mouse driver assisted with live coordinates. Aim relative to the moving boat. South (0,72) to y 344, then west (-86,40) below the rocks, reversing the vertical component at y 537 and back as needed. At x -390 turn north (0,-80) to y -415. Alternate (78,41) above the y -400 line with (0,-80) below it until x 85. Finish north. The game took over. At 01:47:05 step_arrive_boat 1a1bd9 sent 2501, then 1b317a sent 1478 at 01:47:09. 19db4c loaded at 01:47:11. Cave checkpoint saved at 01:47:56.
+
+## The mask and egg
+
+English Windows Island it34, 06-C-grotte. Drag blue from (12,155) to (377,185), yellow from (598,140) to (377,240) and green from (598,369) to (376,210). At 01:48:15 through 01:48:17, 1d00a sent 1566 three times. MPX 1f0fa at 0x76870f0 sent 3010. Click (354,264) three times then (394,264) five times. 75336 sent 3012. At 01:48:37 MPX 59f5b at 0x76877a5 sent 3019 and the mask split open.
+
+Wait through the voice and recorder. MPX 2d405 at 0x768b67a sent 229 at 01:48:54 and timer 910ed sent 2555 after 31 seconds. Click the egg at (376,258). At 01:50:24 6cd3c sent 2556 and MPX 8de31 at 0x768bb4e updated the page state. Wait for Ernesto. I also clicked (229,205), visiting 06-D-grotte_as 33fe04, then went to the dock and laboratory. A key dropped on the dark spot at (474,269) behaved like a loose item. I retrieved it. None of these detours triggered the ending. Test going straight to the pit after the egg.
+
+## Beneath the snake pit
+
+Choose (147,40), 15ff02. Check that b228b has shown aa141 boum_page. Wait for Ernesto to leave. A bare click on the open door did nothing. Select the same explosive pipette used on the grate (162,458) then click the hole (306,273). MPX ba2a9 at 0x184078c checks the cursor. 2880 and 3020 at 01:56:56, 3021 at 01:57:00, 1478 a second later. The blast opened 01-D-souterrain 7bce0. No computer visit needed on this path.
+
+MPX 792d5 at 0x2233869 clones the Triceratops and sets page 24 to 7. Wait for it to walk onto the page. At 01:57:48 its center was (414,324). Catch the body and drag to the right margin. My first drop at (594,224) left it walking. The next drag from (554,180) to (610,170) stuck. The frame looked empty. Triceratops checkpoint at 01:58:35. Cold restart it35 found 97c65 at (610,170) and the drag worked.
+
+## Tom and the ending
+
+Choose Laboratory (531,441). Wait ten seconds. Drop the Triceratops from (610,170) onto the slab (323,337) and wait for the X-ray. The red switch wasn't necessary. Click the left pipette (124,147). In it34 I also clicked the animal a second later. In it35 the pipette alone worked. MPX 251f2 at 0xe9d9801 received 863 at 01:59:36, hid the animal and sent 3149 to Tom. MPX 26dd1 at 0xe9daef8 sent 3022 at 01:59:44, then 10ee2 sent 3069. A blue and orange lizard appeared.
+
+Wait for Tom's whole speech. MPX 184db at 0xe9c79fb handles 1478 and writes 5 to both the current page and page 22. The book returned to the dock by itself. If Messenger 17d3c3 at 0x63102fc tests page state 5 on event 72. MPX 184fd7 at 0x6310458 forwarded 3124 as 3125 at 02:00:36. In 06-fin-1 (1836c2), 18cafc sent 3122 and 189a34 played Fin_Ernest.mov (18b883) at 02:00:40. The lighthouse appeared.
+
+At 02:01:11 the first movie handed off to 06-fin-2 (18ece6). 188937 played film5.mov (1891e4). At 02:02:19 it reached 805 At Last Cell and quitte began. The scrolling credits and changing photographs were visible in quitte2 (10a153). In it35 from the Triceratops save Tom finished at 02:01:43, Fin_Ernest.mov played at 02:01:51 and film5.mov at 02:02:22. No skip input during either ending.
+
+This verifies an assisted English Windows story route across checkpoints. The alternate termite entrance, Gallery B and the computer remain open. The key description in textes_labo.dat associates keys with the computer startup covers. Compare inventory frame rendering with the original. Rerun the galleries with standard random turns and validate the earlier games separately before claiming general compatibility.

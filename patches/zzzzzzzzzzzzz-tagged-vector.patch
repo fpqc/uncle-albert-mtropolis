@@ -1,0 +1,48 @@
+--- a/engines/mtropolis/data.h
++++ b/engines/mtropolis/data.h
+@@ -429,6 +429,7 @@
+ 		kPoint = 0x10,
+ 		kIntegerRange = 0x11,
+ 		kFloat = 0x15,
++		kVector = 0x16,
+ 		kBool = 0x1a,
+ 		kIncomingData = 0x1b,
+ 		kVariableReference = 0x1c,
+@@ -445,6 +446,7 @@
+ 
+ 		uint8 asBool;
+ 		XPFloatPOD asFloat;
++		XPFloatVector asVector;
+ 		int32 asInteger;
+ 		IntRange asIntegerRange;
+ 		VariableReference asVariableReference;
+--- a/engines/mtropolis/data.cpp
++++ b/engines/mtropolis/data.cpp
+@@ -465,6 +465,11 @@
+ 		if (!value.asFloat.load(valueReader))
+ 			return false;
+ 		break;
++	case kVector:
++		value.constructField(&ValueUnion::asVector);
++		if (!value.asVector.load(valueReader))
++			return false;
++		break;
+ 	case kBool:
+ 		value.constructField(&ValueUnion::asBool);
+ 		if (!valueReader.readU8(value.asBool))
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -1319,6 +1319,13 @@
+ 		_type = DynamicValueTypes::kFloat;
+ 		_value.construct<double, &ValueUnion::asFloat>(data.value.asFloat.toXPFloat().toDouble());
+ 		break;
++	case Data::InternalTypeTaggedValue::kVector: {
++		AngleMagVector vector;
++		vector.angleDegrees = data.value.asVector.angleRadians.toDouble() * (180 / M_PI);
++		vector.magnitude = data.value.asVector.magnitude.toDouble();
++		setVector(vector);
++		break;
++	}
+ 	case Data::InternalTypeTaggedValue::kBool:
+ 		_type = DynamicValueTypes::kBoolean;
+ 		_value.construct<bool, &ValueUnion::asBool>(data.value.asBool != 0);
