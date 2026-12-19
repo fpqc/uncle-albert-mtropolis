@@ -208,3 +208,5 @@ In the English Windows test, after the five earlier oil clicks and the laborator
 The [toucan fix](phase-4-gameplay.md#the-toucan-and-the-boundary-flag) supersedes earlier timing advice. Wait for the bird to settle and click once. The [notebook stress test](phase-4-gameplay.md#filling-the-notebooks) found repeated use of photo40. Use disposable saves for capacity testing.
 
 [The English Windows player also overwrites photo40](phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Three shots shared that index. Only the last image remained on disk. For a native test install, check [both startup filenames](phase-4-gameplay.md#past-the-native-loading-screen) before diagnosing a stuck progress bar.
+
+The [matched ScummVM run](phase-4-gameplay.md#voyage-photo-counts-in-scummvm) reproduced the original 42 → 39 → 40 reference counts. The page had already reconstructed only five of its eight prints before the save prompt.

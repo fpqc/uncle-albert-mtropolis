@@ -22,7 +22,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 385 entries include fields, declarations and definitions. Each belongs to one of 45 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 386 entries include fields, declarations and definitions. Each belongs to one of 46 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -35,7 +35,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — asteroids, Factory, woodlice and both scorpions at 1x with automated input.
 - [x] **Album** — [restored dragon photo, thumbnail transfer and yellow reward](notes/phase-4-gameplay.md#album-cross-check) with the Bitmap change.
 - [x] **Album** — [edit a name, save it and select it on two cold starts](notes/phase-4-gameplay.md#editing-an-album-name).
-- [ ] **Album** — human timing, stray prints, margin alignment, fonts and repeated restores with a populated inventory.
+- [x] **Album** — [recover the blue ball and the old flute notebook](notes/phase-4-gameplay.md#keeping-the-inventory-reply). The ball's left card matches retail on the opening spread.
+- [ ] **Album** — human timing, stray prints, other margin alignment, fonts and repeated restores with more than one item.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
@@ -46,15 +47,15 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Notebooks** — [compare fresh retail Voyage and fresh ScummVM Album](notes/phase-4-gameplay.md#the-original-windows-notebook), check the restored Album list and prove Island photo40 replacement by hash.
 - [x] **Voyage** — [verify retail shots 40–42](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Original player rewrites photo40 twice. Leave capacity logic intact.
 - [x] **Voyage** — [cold-load the original notebook and save again](notes/phase-4-gameplay.md#cold-start-with-42-exposures). All three references to 40 disappeared. The next exposure reused photo40.
-- [ ] **Voyage** — repeat the native 42 → 39 → 40 index counts in ScummVM and trace where the references disappear.
-- [ ] **Notebooks** — compare Album index 51 and Island index 40 with their own players. Check deletion of a shared index and rejected drags.
-- [ ] **Album** — compare [pre-pickup whistle restore](notes/phase-4-gameplay.md#editing-an-album-name) with retail. The ball moves, but the whistle stays disabled.
+- [x] **Voyage** — [match 42 → 39 → 40 indices](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm). Only five of eight page prints were reconstructed before resaving.
+- [ ] **Notebooks** — test Album index 51 errors, deletion of a shared index and rejected drags in ScummVM. Reserve additional retail runs for specific differences that would change the fix.
+- [x] **Album** — [compare the pre-pickup whistle with retail](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). Both leave it disabled. Use the second tab to advance in ScummVM.
 - [x] **Island** — [restore both cabin prints](notes/phase-4-gameplay.md#the-weight-of-a-cabin-photograph) after a page turn and cold reload with a scoped weight correction.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
 - [x] **Island** — [save one accepted and one refused drop](notes/phase-4-gameplay.md#one-accepted-drop-and-one-refusal), then retrieve both prints after a second cold start.
 - [x] **Island** — [restore the missing margin weight by photo index](notes/phase-4-gameplay.md#recovering-the-shared-photo-weight), compare different weights in a controlled save, and isolate the early plan2 click.
 - [ ] **Island** — test a recovered margin photo at a weight-sensitive frame and compare the original card alignment.
-- [ ] **Island** — compare clipping and Gallery D saving against retail if practical. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+- [ ] **Island** — check whether clipping or Gallery D saving blocks play. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 
 ## 5. Regression suite
 

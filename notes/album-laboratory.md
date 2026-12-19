@@ -216,3 +216,7 @@ Two routes toward the upper right lost flies. The winning attempt in the general
 The web still registered touches, including (440,399). Keep moving. At 10:07:54, If Messengers 70657 and 19d8ed sent mouche_gagne (777) to 19eaea and 5370d. Two seconds later totem 527c1 began and the green eyes appeared.
 
 When the game returned to Spiderweb, dragged 1a62eb from (320,232) to (179,346). Quit and confirmed both prompts. The save at 10:09:01 brought back green at the lower left of Spiderweb in a fresh process at 10:11:04. The private Six statuettes checkpoint starts here. The earlier Spiderweb checkpoint is the live challenge. Both use the first notebook ac.
+
+## Occupied margin follow-up
+
+The [one-ball reproduction and fix](phase-4-gameplay.md#keeping-the-inventory-reply) explain the earlier missing clone reply. Retest other stalled notebooks independently. The same warning can arise outside this specific script and receiver.

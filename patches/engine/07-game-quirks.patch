@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,186 @@
+@@ -75,7 +76,191 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -128,6 +128,11 @@
 +	GameQuirks &q = hacks.game;
 +	q.expectedProject = "album41";
 +	addNotebookQuirks(q);
++	// Init_cloner copies an empty incoming source over the saved-object
++	// manager selected by cloner. Parent Changed must reply to that manager.
++	q.keepCloneSource = [](uint32 script, uint32 variable, uint32 receiver) {
++		return script == 0x12bc7c && variable == 0x1a125b && receiver == 0x1a4a04;
++	};
 +	q.laboratoryText = true;
 +	q.mergePageRequests = true;
 +}
@@ -205,7 +210,7 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,54 @@
+@@ -36,6 +37,55 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
@@ -240,6 +245,7 @@
 +	uint32 clearCursorScript = 0;
 +	uint32 restorePositionTimer = 0;
 +	uint32 integerPointVariable = 0;
++	bool (*keepCloneSource)(uint32 script, uint32 variable, uint32 receiver) = nullptr;
 +	bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr;
 +	bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr;
 +
@@ -260,7 +266,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +110,7 @@
+@@ -61,6 +111,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -268,7 +274,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +126,11 @@
+@@ -76,6 +127,11 @@
  
  namespace HackSuites {
  

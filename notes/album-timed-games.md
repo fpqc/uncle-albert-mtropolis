@@ -119,3 +119,7 @@ For a reproducible check on this particular mTSV v2 file, read L_objet_path, L_e
 | 40 | jaune | 267,112 |
 
 Fresh restart at 10:33:14 without the stone driver restored the red statuette at upper right. At 10:33:24 Mouse Down (464,159) hit 1a62eb. The seven records are verified in the same file. Delivery to the final slots remains untested.
+
+## Flute restore follow-up
+
+The [Album clone correction](phase-4-gameplay.md#keeping-the-inventory-reply) reopens the previously stalled save with the ball still in its margin. The flute puzzle's own partial progress is a separate question.

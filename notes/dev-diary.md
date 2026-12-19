@@ -600,3 +600,17 @@ Marseilles turned out to be a terrible place to count photographs. A woodlouse a
 In Island the margin record knows which picture it holds but leaves out its weight. A [controlled test](phase-4-gameplay.md#recovering-the-shared-photo-weight) gave one print a weight of 1 and left its neighbor at 0. Before the fix the first came back as 2. Now the player looks up the missing weight by photo index, and both values survive. We still need a real delivery to Bernie's frame.
 
 [Album remembered the edited name](phase-4-gameplay.md#editing-an-album-name) on both cold starts. It showed us another problem too. Save before picking up the whistle and it can come back visible with the pickup script disabled. We can move the ball to the margin. We haven't proved the tutorial can finish from that save.
+
+### The ball that stopped the book
+
+We went looking for a broken whistle and found an old save failure. [The original Album](phase-4-gameplay.md#the-whistle-after-a-retail-restore) left the whistle dangling after a restore too. Both players let us drag the ball into the margin. In ScummVM we could click the second tab, reach the frog page and take the camera. Then we saved again.
+
+That was enough to strand us at “Please wait.” We'd seen the same thing in the flute puzzle. This time we had just one ball, a save we could reproduce, and a very short list of suspects.
+
+The book recreates each object in the margin and waits for a reply. When the ball got its new parent, it tried to send that reply. The address had just been overwritten with an empty value. [Keeping the original receiver](phase-4-gameplay.md#keeping-the-inventory-reply) let the ball answer. The page opened. So did the old flute notebook.
+
+We made this an Album exception for one script writing one variable with one particular receiver. We still don't know whether the original authoring system had broader rules for empty references.
+
+[Voyage gave us a useful stopping point](phase-4-gameplay.md#voyage-photo-counts-in-scummvm) for the retail comparisons. Both players saved 42 references, kept 39 after a restart and returned to 40 on the next shot. In ScummVM we could see the three missing prints were already absent before we clicked Save. We can now use the game-created notebooks for regressions without replaying the entire camera experiment in two players.
+
+One last check on the frog page. We pulled the recovered ball onto the paper, put it back on the opposite edge, saved and restarted. The ball was waiting on the right. [The release build](phase-4-gameplay.md#windows-verification-after-the-clone-fix) passed all four startup checks.

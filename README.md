@@ -13,11 +13,13 @@ Build one experimental Windows x64 player for four English Windows releases. The
 
 ## Engine reference
 
-The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 45 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
+The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 46 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
 
 ## Validation status
 
-**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-margin-fix)** on Windows build `dec7ef44b184` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-clone-fix)** on Windows build `d0a9bcd95fa2` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+
+**Album tip** — collect the whistle before saving the first spread. If you already saved without it, [move the ball to the margin and use the second tab](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). The [inventory fix](notes/phase-4-gameplay.md#the-blue-ball-on-the-next-restart) addresses a later stall at “Please wait.”
 
 **Back up your Voyage notebook before shot 40.** All three games showed [page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks), but extra shots can reuse the last filename without a total-photo warning. [Retail Voyage](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage) saved shots 40, 41 and 42 under the same filename. Only the last image survived on disk. [Reloading and saving again](notes/phase-4-gameplay.md#cold-start-with-42-exposures) dropped all three notebook references.
 

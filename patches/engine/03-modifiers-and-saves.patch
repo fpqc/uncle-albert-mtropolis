@@ -292,6 +292,15 @@
  #ifdef MTROPOLIS_DEBUG_ENABLE
 --- a/engines/mtropolis/plugin/standard.cpp
 +++ b/engines/mtropolis/plugin/standard.cpp
+@@ -33,7 +33,7 @@
+ #include "image/bmp.h"
+ #include "image/pict.h"
+ 
+-#include "mtropolis/miniscript.h"
++#include "mtropolis/hacks.h"
+ #include "mtropolis/plugin/standard.h"
+ #include "mtropolis/plugins.h"
+ 
 @@ -389,10 +389,7 @@
  				_mediaCue.maxTime = _cueSource.asIntRange.max;
  				break;
@@ -325,10 +334,20 @@
  // Object reference variables are somewhat unusual in that they don't store a simple value,
  // they instead have "object" and "path" attributes AND as a value, they resolve to the
  // modifier itself.
-@@ -548,6 +559,23 @@
+@@ -548,6 +559,33 @@
  }
  
  bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
++	if (thread && value.getType() == DynamicValueTypes::kNull) {
++		const GameQuirks &game = thread->getRuntime()->getHacks().game;
++		if (game.keepCloneSource && thread->getModifier()) {
++			const auto *storage = static_cast<const ObjectReferenceVariableStorage *>(_storage.get());
++			Common::SharedPtr<RuntimeObject> receiver = storage->_object.object.lock();
++			if (receiver && game.keepCloneSource(thread->getModifier()->getStaticGUID(), getStaticGUID(), receiver->getStaticGUID()))
++				return true;
++		}
++	}
++
 +	// Set modifiers copy the reference value. MiniScript also permits
 +	// addressing the variable itself, so preserve explicit script writes.
 +	if (!thread && value.getType() == DynamicValueTypes::kObject) {
@@ -349,7 +368,7 @@
  	switch (value.getType()) {
  	case DynamicValueTypes::kNull:
  	case DynamicValueTypes::kObject:
-@@ -836,7 +864,19 @@
+@@ -836,7 +874,19 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset) {
@@ -370,7 +389,7 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {
-@@ -969,6 +1009,10 @@
+@@ -969,6 +1019,10 @@
  
  bool ListVariableModifier::isListVariable() const {
  	return true;
@@ -381,7 +400,7 @@
  }
  
  bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -1035,6 +1079,14 @@
+@@ -1035,6 +1089,14 @@
  	}
  
  	return true;
@@ -396,7 +415,7 @@
  }
  
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
-@@ -1111,8 +1163,40 @@
+@@ -1111,8 +1173,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  

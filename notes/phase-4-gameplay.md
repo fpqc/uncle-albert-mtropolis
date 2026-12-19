@@ -303,3 +303,49 @@ Close the original player. Relaunch with the same files. Choose the saved name w
 Drag (329,221) to (22,250) and (276,186) to (18,315). No visible margin print. Another exposure (441,143) replaced only photo40, SHA-256 prefix 33f42e5fdf7c58. Drag (329,221) to (610,206), save. Page 35 now had six references, indices 1–40 overall, still 39 occupied. No margin record was added. The white paper and private desktop make this inconclusive for drag behavior. Repeat with a known working draggable print before drawing any conclusion about alignment.
 
 For the ScummVM comparison, log the indices as page 35 loads, then save without input. Compare the sequence 42 → 39 → 40 and the untouched file before the next exposure. Distinguish page reconstruction from save filtering. Keep all notebooks private.
+
+## The whistle after a retail restore
+
+English Windows Magical Album. Use the [original EXE](quirks.md) SHA-256 `713826a1b03ea42df2181ac2ab137d5f2f8512b72123e6c5eeeb4b349d4b1ce8`, album411.MPL `fd4b9a00230fe5a3521ffbdb5bc75d9cbf4512d7af7c5d8a619c7e743c80c671` and [album412.MPX](#the-original-windows-notebook). On a private Windows desktop, run a disposable copy of ALBUM/DATA with the disc mounted read-only and the same local QuickTime compatibility files as Voyage. No project edits. The first loose-file run stayed black. The second kept the disc layout and used clicks at (314,274), (320,282), (414,219), (530,275) to get past the opening movies. The test does not isolate which change mattered.
+
+Unwrap (102,200), use the native name control and click the book. Wait for the recorder to close and Tom to leave. As in the [ScummVM run](#editing-an-album-name), open the quit door at (615,452), cancel at (380,252), reopen, then choose yes twice at (279,261) after the prompts settle. The whistle and ball were both untouched. The player wrote users.dat, photos1.dat and sauve1. Start a new process and select the named notebook at (102,200).
+
+On retail reload, clicks at (155,206), (157,214) and (155,206) left the whistle on its cord. Dragging the blue ball (395,210) → (12,252) put a small ball in the left margin centered near (20,251). The spread stayed put. Another whistle click and the second tab (105,43) started a page turn. The native process exited mid-turn. This was a compatibility setup, so the cause of the exit is unknown.
+
+Repeat from the [pre-pickup ScummVM notebook](#editing-an-album-name) using the instrumented margin build. Same stationary whistle. Same small ball centered near (20,251) once the animation settled. The second tab reached 1a3508 with the ball intact. This is a manual route around the tutorial. For Help, collect the whistle on the initial visit before saving. No change to the whistle or ordinary click dispatch.
+
+### The blue ball on the next restart
+
+Pick up the camera at (174,143) then click (480,150). No photo file appeared. Quit and save with the ball still at the left. Start from all three saved files, select the first book, and wait. Scene 1a557a stayed at Please wait even after reset_pos_plat finished. This reproduces the [older inventory failure](album-laboratory.md) without the ladybug.
+
+The missing message is on the clone path. In album412.MPX, 19f0f9 at 0x5dba searches l_page. On a match, 1a15f9 at 0x6556 passes the object record with 900/47 at 0x6e36. The trace shows a send to 12e457 with value 1a2916. In album411.MPL the receiver 1a125b (name at 0xdbc8) takes the source parent. Then 12bc7c at 0x62ac35 assigns the incoming source_clonage.object to the receiver at 0x62acea–0x62ad12, immediately before copying the remaining fields. Parent Changed reaches 12b030 at 0x62baa1. Its 900/55 at 0x62bc13 has an invalid destination. The search never emits the normal 900/51 completion.
+
+### Keeping the inventory reply
+
+The diagnostic run logged a null write to 1a125b from 12bc7c. Skipping null assignments from that script restored the reply. The final [Album predicate](../patches/engine/07-game-quirks.patch) is narrower. Only a null variable assignment from that script to that variable with an existing live reference to 1a4a04 keeps the receiver. The [standard plug-in](../patches/engine/03-modifiers-and-saves.patch) continues to handle all other assignments normally. No messages are injected. This is an Album compatibility quirk. A general ObjRefP rule would need independent evidence.
+
+At 13:39:15 the corrected diagnostic player sent 900/55 to 1a4a04 gerer_sauvegarde_objet. Its 1a2f35 sent 900/51 to the shared scene. The frog page opened with the left-margin ball. At 13:39:32 the same sequence unblocked the [old flute notebook](album-timed-games.md), which opened on the instruments with its ball too. These tests use game-created saves, with automated pointer input. No save edits.
+
+Drag the recovered ball from (20,251) to (241,275) and from (235,278) to (615,333). The full-size ball reappeared between drags. The card settled on the right near (602,294). Save again and cold-load. The second run delivered 900/55 at 13:42:07 and reached 1a3508 with the card in the same place. The flute run reached 1a3a56. All three logs still have a separate invalid destination after 1a4441 receives 900/232 during page entry. No MiniScript errors were logged in those three runs. Do not suppress unrelated warnings.
+
+## Voyage photo counts in ScummVM
+
+Repeat the [native test](#the-fortieth-photograph-in-retail-voyage) on the instrumented margin build. Use a copy of the Istanbul checkpoint. Its existing image file is unoccupied. Verify zero entries in indice and 40 false flags before starting. The five tabs above reached 1a011f, 1a204a, 1a5257, 19f9fa and 1a4d84 respectively. Take 10, 8, 8, 8 and 8 pictures. The last page used four at (197,306), the three retail targets and (441,143). Count 1a3af4 deliveries, then save at (618,449) → (285,299).
+
+In the ScummVM mTSV photos1.dat, locate the big-endian four-byte GUID, skip the two-byte length and name, then read big-endian 32-bit type and count. For these fields type 2 uses 32-bit integers and type 6 uses byte flags. Compare the same four lists as retail.
+
+| Observation | indice | Page 35 references | Occupied | nom length |
+| --- | ---: | ---: | ---: | ---: |
+| 42 exposures | 42, including three 40s | 8 | 39 | 40 |
+| Cold start, save without a shutter click | 39, only 1–39 | 5 | 39 | 40 |
+| Next shot and save | 40, one 40 | 6 | 39 | 40 |
+
+The loss is visible **before saving**. On reload at 13:24:05, only five 1a005a duplique_photo receivers consumed 900/117 before the save prompt at 13:24:22. The sixth followed a fresh 1a3af4 at 13:25:04. The last aim was repeated, so the unchanged image hash here cannot establish a different picture. The [retail hash sequence](#the-fortieth-photograph-in-retail-voyage) does. No capacity patch.
+
+Afterwards drag (329,221) to (610,206). The timer ended via 900/134, but the diagnostic object list showed a visible 40 × 23 photo centered at (600,174) and its visible 150 × 100 cadre at (646,206). This separates the frame overhang from the resized bitmap. The equivalent retail drag did not yield a margin record. Do not infer a correct frame position from the white retail print.
+
+The first Voyage process also logged 1a4b2a and 39dc9 errors on exit at 13:21:54, after the notebook had been copied to the new process. The latter logged ba33b reading chemin at startup. These counts verify the photo lists only.
+
+## Windows verification after the clone fix
+
+Build `d0a9bcd95fa2`, executable SHA-256 `347e74ce36226bf3ae6707719f7451f35b382ecc5ae6c841a7ac8e8580ace6d1`. Eight patches matched the release source across 27 files. The API inventory verified 386 entries in 46 cases. The same release executable passed four clean-profile startup checks. The saved-game tests above used separate diagnostic binaries.
