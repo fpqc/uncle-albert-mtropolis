@@ -27,11 +27,18 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Extracted build must be outside Git worktree discovery" >&2
     exit 2
 fi
-case ${3:-album} in
-    album|voyage|island) game=${3:-album} ;;
-    *) echo "Choose album, voyage or island" >&2; exit 2 ;;
+# Keep the experimental detector switches independent of the engine changes.
+export LC_ALL=C
+case ${3:-all} in
+    all) games=(album voyage island worldbroke) ;;
+    album|voyage|island|worldbroke) games=("$3") ;;
+    *) echo "Choose all, album, voyage, island or worldbroke" >&2; exit 2 ;;
 esac
-patches=("$repo/patches/dev/$game-win-en-detector.patch" "$repo"/patches/*.patch)
+patches=()
+for game in "${games[@]}"; do
+    patches+=("$repo/patches/dev/$game-win-en-detector.patch")
+done
+patches+=("$repo"/patches/*.patch)
 for patch in "${patches[@]}"; do
     git apply --verbose --whitespace=error "$patch"
 done
@@ -49,7 +56,7 @@ cp -r AUTHORS COPYRIGHT COPYING LICENSES "$staging/"
 cp -r /ucrt64/share/licenses/{sdl2-compat,SDL3,libiconv,libpng,zlib,libgcc,libstdc++,libwinpthread} "$staging/licenses-runtime/"
 {
     printf 'ScummVM %s\n' "$expected"
-    printf 'Compatibility checkout %s\n' "$(git -C "$repo" rev-parse HEAD)"
+    printf 'Experimental detectors %s\n' "${games[*]}"
     for patch in "${patches[@]}"; do
         (cd "$(dirname "$patch")" && sha256sum "$(basename "$patch")")
     done

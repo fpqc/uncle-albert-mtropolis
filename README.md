@@ -1,10 +1,23 @@
-# Uncle Albert on ScummVM
+# Four games on ScummVM’s mTropolis engine
 
-Experimental mTropolis engine patches and reverse-engineering notes for **Uncle Albert’s Magical Album**, **Uncle Albert’s Fabulous Voyage** and **Uncle Albert’s Mysterious Island**, English Windows editions. This is an independent development build against [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). You need your own game disc. The repository contains no game data, executables, original plug-ins, authoring software or saves.
+Build one experimental Windows x64 player for four English Windows releases. The source is [ScummVM 2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e) plus the patches in this repository. Supply your own games. The build requires no game files or second restoration checkout.
 
-**[Read the development diary](notes/dev-diary.md)** for the story behind the fixes, from a missing page index to a plane built from leaves. Contains puzzle spoilers.
+| Game | Launcher argument | Setup |
+| --- | --- | --- |
+| The Day the World Broke | `worldbroke` | [Five original files](#the-day-the-world-broke) |
+| Uncle Albert’s Magical Album | `album` | [Album media](#stage-magical-album) |
+| Uncle Albert’s Fabulous Voyage | `voyage` | [Voyage media](#build-and-stage-fabulous-voyage) |
+| Uncle Albert’s Mysterious Island | `island` | [Island media](#build-and-stage-mysterious-island) |
 
-> **Validation in progress.** All three English Windows games have reached their endings on assisted routes. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
+**[Build once](#build-the-windows-x64-player) · [Play or test](#one-player-four-directories) · [Completion checklist](CHECKLIST.md) · [Development diary](notes/dev-diary.md)**
+
+## Validation status
+
+**[Four launches passed](notes/dev-diary.md#one-executable-for-four-projects)** on Windows build `1790c563c518`. The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+
+**The Day the World Broke** reached the credits on an earlier [recorded route](notes/quirks.md#synchronized-3x-replay-on-original-media). The [latest targeted checks](notes/sequel-launch.md#earlier-game-checks-after-the-timer-fix) cover Manny, inventory, text and rendering. Full-route validation on the combined player is pending.
+
+> **Validation in progress.** All three Uncle Albert games have reached their endings on assisted routes. We are checking manual play, timing, save restoration and cross-game regressions. Retail detection remains unsupported. See the [ending tests](notes/album-cellar.md#seven-deliveries-and-the-treasure) and [World Broke replay](notes/dev-diary.md#the-3x-replay).
 
 **Voyage has reached the ending with all six parchments.** Validation is ongoing. The English Windows route used an earlier private Nile collision bypass, automated mouse input at normal speed for several puzzles, and the walkthrough combination in Caracas. The public build keeps the river challenge intact. Test the river and Amazon route separately. Save with loose prints on the page because a margin save lost one picture. Wait for narration before trying controls. [Voyage setup](#build-and-stage-fabulous-voyage) · [Gameplay trace and known problems](notes/voyage.md)
 
@@ -20,6 +33,7 @@ Experimental mTropolis engine patches and reverse-engineering notes for **Uncle 
 
 | What works or remains open | Investigation |
 | --- | --- |
+| All four titles auto-detected on one build. | [Launch evidence](notes/dev-diary.md#one-executable-for-four-projects) / [Checklist](CHECKLIST.md) |
 | Shared engine review. Album scale and Voyage rings and frog passed. World Broke passed the [full 3x replay](notes/quirks.md#synchronized-3x-replay-on-original-media) and separate normal-speed kit test with original data. | [Ghidra findings, per-game quirks and test cases](notes/quirks.md) |
 | Intro, notebook naming, factory page index and save restoration | [Boot](notes/album-windows-boot.md) · [Text input](notes/album-windows-entry.md) · [Factory state](notes/album-windows-factory-state.md) |
 | Opening spread, whistle, inventory, Help and Tape | [First interaction](notes/album-depart.md) · [Page routes](notes/album-progress.md) |
@@ -39,7 +53,7 @@ See the [technical specification](Uncle%20Albert%20ScummVM%20Technical%20Specifi
 
 ## Shared engine and fonts
 
-The [World Broke restoration](https://github.com/fpqc/The-Day-the-World-Broke-Restoration) and this project share the merged engine work. See the [integration diary](notes/dev-diary.md#one-engine-two-restoration-projects) for the differences between builds. The Windows player includes [UA Mono](fonts/README.md), derived from Cousine under the [SIL Open Font License](fonts/OFL.txt). No installed Windows font is required for the tested notebook labels. A manual launch can use `--extrapath` pointing at the fonts directory. The preview configures this automatically.
+This repository maintains the shared engine stack. The [World Broke restoration](https://github.com/fpqc/The-Day-the-World-Broke-Restoration) remains a separate project. See the [integration diary](notes/dev-diary.md#one-engine-two-restoration-projects) for the differences between builds. The Windows player includes [UA Mono](fonts/README.md), derived from Cousine under the [SIL Open Font License](fonts/OFL.txt). No installed Windows font is required for the tested notebook labels. A manual launch can use `--extrapath` pointing at the fonts directory. The preview configures this automatically.
 
 ## Build the Windows x64 player
 
@@ -58,17 +72,49 @@ git -C .private/upstream archive --format=tar FETCH_HEAD > .private/source.tar
 bash tools/build-windows-preview.sh .private/source.tar .private/stage-01
 ```
 
-The script checks the Git archive commit ID, extracts the source, applies the [English Windows developer detector](patches/dev/album-win-en-detector.patch) separately and then applies the top-level [engine patches](patches/) in filename order. The detector enables this one unsupported row for testing. A separate World Broke patch stack is unnecessary. For engine-only review, omit the detector. Use a fresh staging name for each build. Set `JOBS=2` before the build command to cut parallelism.
+The script checks the archive’s commit ID and builds in a fresh directory. The default `all` mode applies four [developer detector overrides](patches/dev/) and the [engine patches](patches/) in C-locale filename order. Only the matching English Windows rows are enabled for testing. This does not change upstream support status. For a single-title diagnostic build, append one launcher argument from the table. Use a fresh stage name for each invocation. Set `JOBS=2` to reduce parallelism. BUILD.txt records the pin, detector selection and ordered patch hashes. SHA256SUMS covers the executable, runtime DLLs and fonts.
 
 The packaging step expects the SDL2 compatibility DLL backed by SDL3, PNG, iconv, both zlib DLL names and their license directories in /ucrt64. If packaging fails, check the filenames in [the build script](tools/build-windows-preview.sh) against your MSYS2 packages. Use a checkout with LF patch files.
 
+## One player, four directories
+
+Keep each title in a separate directory. Use the directory that directly contains its EXE, MPL and MPX. The paths below are examples in Windows PowerShell from the repository root. Replace each media path with your own. Only one game is needed for `play`.
+
+```powershell
+$stage = '.private/stage-01'
+python -B tools/windows_player.py $stage play worldbroke 'Y:\Games\TDTWB'
+python -B tools/windows_player.py $stage play album 'Y:\Games\Album'
+python -B tools/windows_player.py $stage play voyage 'Y:\Games\Voyage'
+python -B tools/windows_player.py $stage play island 'Y:\Games\Island'
+```
+
+[The launcher](tools/windows_player.py) checks the stage and the selected media, runs the same staged scummvm.exe in place and keeps settings, logs, screenshots and saves in `.private/play/<title>/`. It never imports the media. Existing Albert Playtest folders have their own saves. Use the optional preview commands below to continue those notebooks.
+
+To verify all four titles in one run, provide all four media directories. The check launches four isolated instances with dummy video and audio. Each uses `--auto-detect` with no game ID. It waits for title-specific startup events, closes its own test processes and checks the build again. Logs stay in separate folders under `.private/`. This tests startup only.
+
+```powershell
+python -B tools/windows_player.py .private/stage-01 check --worldbroke 'Y:\Games\TDTWB' --album 'Y:\Games\Album' --voyage 'Y:\Games\Voyage' --island 'Y:\Games\Island'
+```
+
+## The Day the World Broke
+
+Use the installed English Windows files and the full second segment from your disc. Point the launcher directly at that external folder. For a PCem installation, use an already extracted game directory, not the virtual disk itself. No installer, launcher or files from the separate restoration repository are required.
+
+```text
+TDTWB/
+  TDTWB.EXE         757760 bytes
+  TDTWB1.MPL       5883239
+  TDTWB2.MPX     663745644
+  RESOURCE/
+    CURSORS.C95
+    TDTWB.C95
+```
+
+The launcher verifies the five SHA-256 hashes in `WORLD_FILES`. Use the original MPX (SHA-256 starts with `7ecf6295`). The [Manny correction](notes/quirks.md) runs in memory. Keep any previously modified MPX separate. The direct target is `mtropolis:worldbroke`.
+
 ## Build and stage Fabulous Voyage
 
-Follow the setup above through creation of the source archive. Substitute the following build command for the Album command. It selects only the [Voyage developer override](patches/dev/voyage-win-en-detector.patch). The retail entry remains unsupported upstream.
-
-```sh
-bash tools/build-windows-preview.sh .private/source.tar .private/voyage-stage-01 voyage
-```
+Reuse the combined stage above. The following optional preview commands create a separate working copy of the Albert media under the ignored playtest directory.
 
 Make a private folder named `.private/voyage-media`. Copy the matching English Windows files from your own disc, preserving the resource and video subdirectories. All files in that folder will be copied into the local playtest. Keep unrelated material outside it.
 
@@ -87,20 +133,14 @@ Make a private folder named `.private/voyage-media`. Copy the matching English W
 In Windows PowerShell from the repository root, run
 
 ```powershell
-python -B tools/refresh-windows-preview.py .private/voyage-stage-01 --voyage --media .private/voyage-media
+python -B tools/refresh-windows-preview.py .private/stage-01 --voyage --media .private/voyage-media
 ```
 
 After the startup check passes, open `Voyage Playtest/Play.cmd`. Future refreshes can omit `--media`. The launcher uses its own saves, profile and log. For manual launches use `mtropolis:albert2` with the game directory as the path and the staged build as the extra path. Keep backups before testing save and exit. See [opening controls](notes/voyage.md#reproduce-the-opening).
 
 ## Build and stage Mysterious Island
 
-Use the same source archive and MSYS2 setup. Choose the [Island developer detector](patches/dev/island-win-en-detector.patch) on its own.
-
-```sh
-bash tools/build-windows-preview.sh .private/source.tar .private/island-stage-01 island
-```
-
-Stage the installed English Windows files from your own copy together with the **full** second segment from the disc. See [disc and installer details](notes/sequel-launch.md). Keep only these files in the private staging folder.
+Reuse the combined stage above. Stage the installed English Windows files from your own copy together with the **full** second segment from the disc. See [disc and installer details](notes/sequel-launch.md). Keep only these files in the private staging folder.
 
 ```text
 .private/island-media/
@@ -117,7 +157,7 @@ Stage the installed English Windows files from your own copy together with the *
 Run from Windows PowerShell at the repository root.
 
 ```powershell
-python -B tools/refresh-windows-preview.py .private/island-stage-01 --island --media .private/island-media
+python -B tools/refresh-windows-preview.py .private/stage-01 --island --media .private/island-media
 ```
 
 Open `Island Playtest/Play.cmd` after the startup test passes. This uses `mtropolis:albert3` with a separate profile and save folder. On subsequent builds use a fresh stage name and omit `--media`. See [opening tests](notes/sequel-launch.md#the-dock).
@@ -146,7 +186,7 @@ Use the Windows filesystem of the English VTech hybrid disc. Copy the **contents
 
 Keep ALBUM.EXE for detection. Launch ScummVM. The [installer and startup test](tools/refresh-windows-preview.py) checks sizes and first-5,000-byte MD5s of the EXE, MPL and MPX plus the full SHA-256 of liste_pages. These checks do not validate every auxiliary resource.
 
-## Launch
+## Launch the optional Album preview
 
 From Windows PowerShell in the checkout run
 

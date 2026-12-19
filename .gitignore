@@ -110,3 +110,7 @@
 !/patches/zzzzzzzzzzzzzzz-island-static-points.patch
 
 !/patches/zzzzzzzzzzzzzzzz-island-restore-timer.patch
+
+!/patches/dev/worldbroke-win-en-detector.patch
+!/tools/windows_player.py
+!/CHECKLIST.md

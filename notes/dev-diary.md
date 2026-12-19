@@ -491,3 +491,22 @@ The automatic edition had a surprise. Its launcher calls the game Oom Ernest and
 I went looking for the missing end-of-save message again. Three galleries had the same three messengers, at different addresses this time. D was missing the same one. The card-shrinking routine also followed the same 162 instructions, and even the Rotator plug-in matched byte for byte. We can explain why the telescope might stick out. We still need a picture from the original player to say by how much.
 
 Then I [took the new engine back through the older games](sequel-launch.md#earlier-game-checks-after-the-timer-fix). The last black statuette opened the treasure again. Manny gave us our kit back. One test asked for screenshot 119 when the capture ended at 118. A longer capture let the same checker read both dialogue choices. In Voyage, the blue vial set the boiler going and the clockwork carried us back to Hollywood.
+
+## One executable for four projects
+
+The separate builds had let us test a game at a time. They left a simple question open. If we pointed one copy of ScummVM at the four directories without naming a game, what would it choose?
+
+I started from a fresh archive of [2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). The build applied four narrow detector switches and the same 69 engine patches. I compared the 25 engine source files touched by the stack with the previous build. They matched after normalizing line endings. In detection_tables.h, the four English Windows entries each lost their unsupported flag and message. The signatures stayed intact.
+
+Then I ran [the four-directory check](../README.md#one-player-four-directories). Four clean profiles, four separate processes, one absolute path to scummvm.exe. Each process received a game directory and `--auto-detect`. Here is what the player reported.
+
+| Detected target | Last startup check |
+| --- | --- |
+| mtropolis:albert1 | 1,990 paths, 2,068 names, UA Mono and liste_nom |
+| mtropolis:albert2 | 39 paths, 39 names, UA Mono and liste_nom |
+| mtropolis:albert3 | 49 paths, 50 names, UA Mono and liste_nom |
+| mtropolis:worldbroke | HMI, WNET, then Scene Started on 25a75b intro |
+
+Build manifest ID `1790c563c518`. The executable SHA-256 was `653e5f57b461f340d43d391f87640d8d65d11a016317e501e425973433f7f7df`. The package verified again when the last test finished. World Broke read the original five files directly from its own directory. Its independent repository stays where it is.
+
+This closes the [first checklist phase](../CHECKLIST.md). The test used dummy audio and video and ended at startup. The full recorded route and the three Albert playthroughs remain separate validation work.

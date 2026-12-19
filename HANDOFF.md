@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current work is **Mysterious Island**, English Windows. Keep the developer detectors separate from the engine patches.
 
+## Current four-game build
+
+[Phase 1](CHECKLIST.md) passed. Build the default all target from a fresh pinned archive. [One executable](notes/dev-diary.md#one-executable-for-four-projects) passed four clean auto-detected launches. The local stage is .private/four80, manifest 1790c563c518. See [commands](README.md#one-player-four-directories). Use the three existing Playtest/game paths and the existing external World Broke installation in place. Do not copy World Broke assets into this repository. The separate restoration remains independent.
+
+Next is the Phase 2 architecture and patch-series review. Preserve this build as a comparison baseline. Check the implementation inventory against the pinned tree. Keep all four developer overrides separate from the engine patches. The individual build numbers and route instructions below are historical.
+
 ## Island checkpoint
 
 All three English Windows stories reached assisted endings. [A, C and D](notes/sequel-launch.md#five-seeds-across-a-c-and-d) and [B](notes/sequel-launch.md#five-seeded-runs) passed seeds 41 through 45 with ordinary turns and adaptive mouse steering. it51 through it55 used seed50 from Gallery A. Gallery D still did not save after narration in it52. Keep Third stele fragment. [Static prop repair](notes/sequel-launch.md#three-reversed-points) verified on it56 from Triceratops. Click the covered thermometer once. [Recorder and telescope](notes/sequel-launch.md#loose-telescope-retest) visible and usable in it57 from Cabin.
@@ -88,7 +94,9 @@ bash tools/build-windows-preview.sh .private/source.tar .private/album-win64-sta
 From the workspace root in PowerShell, run the refresh with Windows Python:
 
 ```powershell
-python tools/refresh-windows-preview.py .private/album-win64-staging-NEXT
+python -B tools/refresh-windows-preview.py .private/album-win64-staging-NEXT
+python -B tools/refresh-windows-preview.py .private/album-win64-staging-NEXT --voyage
+python -B tools/refresh-windows-preview.py .private/album-win64-staging-NEXT --island
 ```
 
 Add `--media .private/album-boot/game` only when the playtest lacks a game directory. The refresh verifies the package and media, tests native startup through name selection with a disposable profile, and switches the marker only after the test passes. It keeps the existing saves, settings, screenshots and previous player versions. Local build/probe output and the playtest are ignored.

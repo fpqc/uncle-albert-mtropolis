@@ -1,0 +1,55 @@
+# Four-game completion checklist
+
+This tracks the English Windows editions of The Day the World Broke, Magical Album, Fabulous Voyage and Mysterious Island. Update it with evidence at each checkpoint. A checked launch does not establish complete playability. The [diary](notes/dev-diary.md) records the investigation.
+
+## 1. One repository and one executable
+
+- [x] Pin ScummVM and keep the common implementation and title quirks together in this repository. The standalone World Broke project remains independent.
+- [x] Build from the upstream archive with the [Windows script](tools/build-windows-preview.sh), four separate detector overrides and one shared engine stack. Require no other restoration checkout or proprietary inputs at build time.
+- [x] Provide a [launcher and smoke check](tools/windows_player.py) for external game directories. Keep profiles and saves separate.
+- [x] [Verify the same unmodified executable](notes/dev-diary.md#one-executable-for-four-projects) auto-detects all four from cold profiles. Record its hash, launch markers and test limits.
+- [x] Publish the reviewed source and documentation on the single public main branch. Exclude game data, profiles, SDKs, installers, VM images and private research history.
+
+## 2. Engine and quirk review
+
+- [ ] Replace the historical filename ordering with a documented reproducible series. Remove obsolete changes and verify the final tree against the baseline.
+- [ ] Audit generic changes, plug-ins, project defects and edition-specific workarounds. Trace suspicious shortcuts in the original kits where possible.
+- [ ] Recheck clone ownership, reparenting, layering, script binding, message ordering, timer scheduling and position restore.
+- [ ] Recheck visibility, rendering, collision rearming, text entry, Bitmap persistence and Rotator transforms.
+- [ ] Document every exception with title, trigger, GUID, evidence, failure, scope, test and removal criteria. Start with [the quirk review](notes/quirks.md).
+
+## 3. Implementation inventory
+
+- [ ] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
+- [ ] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
+
+## 4. Outstanding gameplay work
+
+- [ ] **World Broke**. Preserve the original-data Manny fix. Verify both branches, timing-sensitive interactions and the credits on the consolidated player.
+- [ ] **Album**. Verify ordinary timed play for asteroids, Factory, woodlice and scorpions. Check stray prints, margin alignment, fonts, notebook entry and repeated restores.
+- [ ] **Voyage**. Complete the Nile with collisions enabled from clean state. Recheck the phonograph, toucan, Amazon, submarine ascent, saved prints and photo warnings.
+- [ ] **Island**. Compare card clipping and Gallery D saving against retail if practical. Decide whether D needs a quirk. Check saves around the galleries, laboratory and ending. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+
+## 5. Regression suite
+
+- [ ] Separate reusable test instrumentation from distribution builds. Publish asset-free drivers, synthetic cases and repeatable reports for user-supplied media.
+- [ ] Repeat the [1,024-input World Broke run](notes/quirks.md#synchronized-3x-replay-on-original-media) and its 15 checks, including a separate normal-speed Manny test.
+- [ ] Complete each Albert route on the final stack, distinguishing automation and inherited assistance. Preserve the [five-seed gallery cases](notes/sequel-launch.md#five-seeds-across-a-c-and-d).
+- [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
+
+## 6. Developer and installation guides
+
+- [ ] Write the engine reference for loading, resources, object model, MiniScript, messages, scheduling, scenes, clones, geometry, rendering, input, text, Bitmap, Rotator, Tracker and persistence.
+- [ ] Give semantics, type and return contracts, side effects, event order, failures, binary evidence, game examples, tests and confidence for the inventory.
+- [ ] Complete four standalone guides from disc or installer to first play, including supported editions, layout, validation, save locations, troubleshooting and safe extraction.
+- [ ] Index the diary and research, distinguish superseded instructions, and check links, licensing and attribution.
+
+## 7. Reproducibility and packaging
+
+- [ ] Retest from a fresh public clone with no private helpers. Install each game using only published instructions. Check the portable Windows package and dependency licenses.
+- [ ] Add asset-free build checks, validate Linux and document macOS requirements where feasible. Record toolchain versions and release hashes.
+
+## 8. Release
+
+- [ ] Freeze the release candidate, rerun the matrix, resolve blockers and publish limitations. Keep retail status experimental until acceptance.
+- [ ] Audit source and history for proprietary material. Publish source, binaries, checksums, changelog and tag. Prepare an upstream review guide.
