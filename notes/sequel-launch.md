@@ -379,7 +379,7 @@ Watch for 3cda0 sending 2169 three times, 9b00 sending 2170, then move remaining
 
 Private seed41 diagnostic player built on i11island, cold launches it41 through it45 from copies of the Gallery B tester save. Set Runtime::getRandom()->setSeed once on first observing ec296 in the player loop, after scene selection. No per-turn override. Record visible centers every 55 ms. Estimate direction from the last three samples. Park extra ants on the right and return the selected ant there as soon as the ball moves. Find a path by breadth-first search over open cells, replan when a ball overshoots and allow a crossing through an already filled hole. Ball coordinates alone can coincide with a hidden ball. Confirm events too.
 
-**5/5 reached C** with seeds 41, 42, 43, 44 and 45. Each trace recorded three 2169s, one 2170, three 2178s and one 1478. The mouse controller changed during the runs. The initial fixed route stopped after two overshoots to cell 113. In seed 42 the last ball went back down through filled holes. I routed it around the left and over the top to approach 75 from 76. 2170 at 03:12:58, c6b7 sent 1478 at 03:13:49 and C loaded at 03:13:52. These are adaptive completions from a checkpoint. A seed alone cannot reproduce mouse timing or guarantee a win. No automatic steering, test seeds or save files in the release patch. A, C and D still have only assisted clears with biased turns.
+**5/5 reached C** with seeds 41, 42, 43, 44 and 45. Each trace recorded three 2169s, one 2170, three 2178s and one 1478. The mouse controller changed during the runs. The initial fixed route stopped after two overshoots to cell 113. In seed 42 the last ball went back down through filled holes. I routed it around the left and over the top to approach 75 from 76. 2170 at 03:12:58, c6b7 sent 1478 at 03:13:49 and C loaded at 03:13:52. These are adaptive completions from a checkpoint. A seed alone cannot reproduce mouse timing or guarantee a win. No automatic steering, test seeds or save files in the release patch. For the later runs see [A, C and D](#five-seeds-across-a-c-and-d).
 
 ## Rotator inventory frames
 
@@ -392,3 +392,39 @@ The MPL Rotator names at 0xc99afe and 0xc99c64 precede GUIDs 92adb and 913f1. Th
 [Patch](../patches/zzzzzzzzzzzzzz-rotator-fit.patch) in plugin/thereware.cpp and .h. RotatorSizeWriter now retains the modifier when a script addresses either component of size. On a valid change with field 18 true, resizeCanvas adjusts the visual owner's square around its center. The inferred mapping to field 18, the center approximation for odd dimensions and the original +fa guard need editor comparisons. Axis or angle changes alone do not trigger a resize in this patch.
 
 In it40, i11island from the same cold checkpoint, 9624f shrank to 148 by 148 at (621,181). The dinosaur was visible and could be transferred to the lab, where Tom's transformation and both films ran through Close Project. The sprite extends beyond the card edge. Verify against retail before changing scale or clipping. In it46 the Observatory inventory showed the fruit and jewels, and the telescope drag and click sent 1478 at 03:10:10 and opened Cliffs. This checks the mounted telescope, not the loose telescope frame. Recheck the original blank thermometer and shifted left hatch separately. Clean replay matched 67 engine patches and one separate detector. Windows startup passed on 3307f3e93986.
+
+## Five seeds across A, C and D
+
+English Windows Island, private seed50 diagnostic build from the same engine as i11island. Start five separate copies of the Gallery A checkpoint. Set Runtime::getRandom()->setSeed once on first observing **each** of 1a363d, a5baf and a4653. Continue between pages in one process per row. Use the [B controller](#five-seeded-runs) with adaptive mouse drags and ordinary turn selection. The tracker was restarted after a missing sample without restarting the games. No direct ball movement or synthetic victory events.
+
+| Trial | Seed | A door 2170 | C door 2170 | D reveal 2189 | Stele clone 47 |
+|---|---:|---|---|---|---|
+| it51 | 41 | 03:24:49 | 03:25:30 | 03:27:41 | 03:27:46 |
+| it52 | 42 | 03:23:48 | 03:24:37 | 03:26:21 | 03:26:26 |
+| it53 | 43 | 03:24:02 | 03:24:47 | 03:26:17 | 03:26:21 |
+| it54 | 44 | 03:24:21 | 03:25:11 | 03:27:28 | 03:27:33 |
+| it55 | 45 | 03:23:48 | 03:24:48 | 03:27:27 | 03:27:32 |
+
+Use zero-based row-major cells, width 14. In A steer 96f4a, 993db and 97584 toward 28, 43 and 56, updating the last destination as holes fill. In C steer d00db to 77. In D aim a2aeb at 117, wait for 2200 to a46f6 and route 17bcee across the upper bridge toward 80. Confirm a333a sends 2189 then 26656 sends 47 to 41379. In it52 the stones remained at (265,373) and (425,245). The first can trigger off center. The fragment was visible at (345,244). Even after narration, (618,449) and the usual confirmation sequence did not update sauve1. Dragging the fragment right and clicking (475,445) opened 19e2d4. Keep the separate Third stele fragment checkpoint. Including B this gives 20 assisted clears across four boards, not twenty full game runs.
+
+## Three reversed points
+
+English Windows Island, ile_myst2.MPX and ile_myst1.MPL as above. Compare mTSV v2 lists l_plat_chemin and l_plat_pos by path, not by index. In the private it13 to it14 comparison three entries changed axes. The same bad pairs survived into it37. Factory sauve ListMod at 0x2369 has little-endian y,x words after tag 0a. ScummVM saves use big-endian x,y. Offsets in the table point at the first word in sauve and the static GUID in MPX respectively.
+
+| Prop | GUID | MPX | Factory | Local x,y | Damaged x,y |
+|---|---|---|---|---|---|
+| zone_coquillage_b | 118997 | 0x3094d99 | 0x2525 | 114,308 | 308,114 |
+| papier | 5f8cf | 0xd8fa8ee | 0x23d5 | 343,48 | 48,343 |
+| porte_int_g | 11178d | 0xd8f901e | 0x23e1 | 96,157 | 157,96 |
+
+MPX 1a0aee at 0x4cf0 exchanges the axes one entry per 45 from timer 19ed8b. In it14 the secret cache loaded at 22:00:22 after invocation 23. There were 76 invocations against 79 in it13 and it15. MPL 3f9c8 at 0x6267c deletes entries from these lists while restoring a page via 300. The three skipped points at old zero-based indices 22, 24 and 26 are consistent with deletions behind the advancing cursor. This is a timing hypothesis. Log index and path on every deletion and swap during slow and fast attic skips to establish causality. Compare the original before changing timer scheduling.
+
+[IslandFixedPropHooks](../patches/zzzzzzzzzzzzzzz-island-static-points.patch) uses StructuralHooks::onSetPosition in VisualElement::scriptSetPosition for these GUIDs and exact reversed pairs only. No global transpose or save migration. MPX 67592 at 0xd8f9514 assigns the left hatch position. In it56, i12island from Triceratops, click (494,440). The hatch center was (194,240), the note (513,172). A normal save wrote (96,157) and (343,48), leaving the right door (351,156) and the unvisited shell pair untouched. Visit (230,41). The shell B target moved from (368,159) in it14 to (174,353) beneath the lower left shell.
+
+The brass cover on the restored thermometer is deliberate in the script. 652ded hides grad_temp and text_temp. A single click at (345,220) sent 2242 from 7b865 at 03:33:22. 7d09d sent 2243 a second later and the scale and reading appeared. No drag or forced visibility needed.
+
+## Loose telescope retest
+
+it57 on i12island from Cabin. Repeat the [recorder route](#recording-the-parrot) starting at Beach. The green recorder appeared at (569,254) in the margin. Drag back onto the page and use red (282,238) and green (304,238). Playback confirmed 13,14,15 and 2930 followed at 03:36:21. Take the telescope at (212,351) and drag to the right. The loose 2933c was visible at (602,260), 13 by 52. Some overhang remains. Go to (534,40). Drop from the card onto (202,243), then from (210,273) to (202,243). 13eb6f sent 3091 at 03:37:06. The shutter opened. Compare the card edges and change of drag offset when expanding with retail before altering Rotator again.
+
+Clean patch replay matched 68 engine patches and the separate Island detector. Normal Windows preview 90ef9c053d17 passed clean startup.

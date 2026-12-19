@@ -463,3 +463,13 @@ Two keys had survived the entire ending in the margin. They fit [the computer](s
 The missing dinosaur was still there. Its picture was centered at x 753 on a screen only 640 pixels wide. The script shrank its clickable body, its sprite and the distance from the body to the corner of the animation. We kept drawing the sprite in the middle of the same enormous square.
 
 We'd left a question in the [Rotator notes](quirks.md#rotator) about a conditional resize. The Windows kit shipped with Island has the same hash. I went back to the disassembly and found the calculation for the square around a rotating sprite. It predicted the original width of 412 exactly. With [the resize implemented](sequel-launch.md#rotator-inventory-frames), the square shrank to 148. I could see the dinosaur on the card, put it back on the laboratory slab and watch Tom's ending again. The tail sticks out. I'd like a reference picture before deciding exactly where it belongs.
+
+## The hatch was in the notebook
+
+All four galleries now have [five clears apiece](sequel-launch.md#five-seeds-across-a-c-and-d). I gave the ants the same five starting seeds on each board and let the game pick their turns. A mouse controller watched where they went, moved them and planned again when a stone overshot. In D one stone sat a whole grid step below the center of the plate. The bridge opened anyway. I trust the game's signal more than my drawing of that square.
+
+Then I went looking for a missing door. On the Volcano page you could click above and to the right of the painted hatch. The notebook said to put it there. It had saved (157,96) where an older copy had (96,157). The note on the same page and a shell target several chapters away had the same tell.
+
+[Three reversed points](sequel-launch.md#three-reversed-points) turned up in a run where the game took three fewer steps through its list. There's a timer swapping coordinates while another script removes things from the list. We have a suspect and a narrow repair. I opened the damaged notebook, saw the hatch line up, saved again and read the correct coordinates back.
+
+The blank thermometer needed one click to open its brass cover. I also went back to the parrot, recorded the three lines and watched the [loose telescope](sequel-launch.md#loose-telescope-retest) appear in the margin. The telescope hangs over the edge a little. It works in the observatory.
