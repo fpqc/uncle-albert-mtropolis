@@ -377,3 +377,57 @@ With the correction, 1a2f35 again received both replies at 14:04:44. Card 1309f4
 ### Windows verification after the card fix
 
 Build `247ba8835ba2`, executable SHA-256 `94e1071274aaab32c3b1f450cea152a005c3935a8ca0da8ef104223b59daaf45`. All four clean-profile auto-detection launches passed on one executable. The release source matched eight patches across 27 files, with 386 API entries verified across 46 cases. Gameplay used a separate diagnostic player. Long replays remain pending.
+
+## Retiring the full print
+
+English Windows. Continue from [the thumbnail script](#what-the-thumbnail-script-changes). In Island's ile_myst2.MPX the 150 × 20 texte child 19f57e starts at 0x1ecae and the 150 × 100 cadre 1a1c7b at 0x1f1db. Messenger 19e189 at 0x1eeaf and montre 1a3f0f at 0x1f658 show them on 900/94. The paired hide handlers 1a3839 and 1a4f78 listen for 900/97. The hide during initial development targets 1a0138 image_vide. Draguer 1a353c sends 900/115 to the actual print at 0x18543. Neither that transition nor 900/136 delivered 900/97 to the print. In the opposite direction 19df27 explicitly sets both visible at 0x19106–0x191aa.
+
+All three players reached 1a3b9d, photo1 1a2424 and cardass 19ed3a. The shared notebook policy in hacks.cpp selects just the two siblings of that card when that script shows it. VisualElement::scriptSetVisibility in runtime.cpp applies their normal false writes and Hide notifications. No change to bitmap dimensions, default clipping, position, other clones or the detector. This is an inferred presentation quirk. Retail placement remains unverified.
+
+| Diagnostic run | Input and result |
+| --- | --- |
+| Island | Repeat [Bernie](#bernie-after-a-cold-start). Wait for the film to end. Automated pointer tracked the crab at 205,98. The camera prop overlaps this shot, but the game labeled it Hermit crab. Drag to 606,148. At 16:15:08 both children hid. Photo at 600,122, visible 40 × 23, card at 598,122, visible 50 × 30. Border at 646,154 and caption at 646,196 hidden. Drag back to 246,240. Both showed at 16:15:28. Repeat the drop, save and restart. The thumbnail returned, and after the same Skull Point drags 56d7e sent 148 and 188 again. |
+| Voyage | From the 42-exposure cold start, select 232,458 and shoot 441,143. Drag 329,221 to 610,206. Same two Hides at 16:15:08. The thumbnail at 600,174 was clear and the underlying page print kept its frame. Drag back to 459,316. Both Shows at 16:15:28. |
+| Album | [Dragon delivery](#album-cross-check). The restored full print hid both children on storage. Drag the card from 40,125 after the page turn to 448,136. The yellow reward scene 527c1 loaded. |
+
+## Album slot 51
+
+Controlled boundary test. Copy a Dragon delivery notebook and set just the remaining 39 bytes in its 40-entry boolean occupe list to one in the disposable albert1.photos1.dat. This simulates occupied slots without manufacturing photographs. It isolates the same failure as the [ordinary long run](#filling-the-notebooks).
+
+On 1a2af6 use the camera at 232,458, aim at 396,142 then repeat at 174,277. Each exposure took 51 calls to [105a87](#the-original-windows-notebook) and logged ten failed indexed reads at album412.MPX 0x28a52. The second shot replaced photo51 (SHA-256 prefixes ce1b5a63c1f7 → 455593a9c65a). Both continued past slot 40. Save via 615,452 and 279,261. The game wrote indice [1,51,51], with occupe still length 40. Reopen in a new process. In [album411.MPL](#which-card-did-the-ball-hide), 10c795 afficher at 0x1e8d0 failed twice on the occupancy read at 0x1ec01. Only the original dragon appeared. Saving without another shot gave [1].
+
+The notebook has independent lengths for these lists. Extending an out-of-range read would still leave the strict upper bound unchecked. Avoid altering generic list semantics or claiming slot 51 is safe. A native Album save after shots 41–42 could distinguish a runtime list-growth rule from an original project defect. Back up notebooks before the limit.
+
+### Rejected drop control
+
+Repeat [the Cabin test](#one-accepted-drop-and-one-refusal) with the new hook. The accepted print at 36,400 was 40 × 23 with the small card visible, and both large children hidden. The refused print at 575,270 remained 130 × 75 with both large children visible and the small card hidden. Drag 552,270 to 378,201 and 36,400 to 201,276 without a restart. Both full prints were visible at 401,201 and 201,277, each with its own frame and caption. This is why a screen-edge clamp would be inappropriate. A refused full print can still extend beyond the page.
+
+## Windows verification after the print fix
+
+Build `8c8b8a4d93b2`, executable SHA-256 `47b50feabb723433c4e042271a9d33f923039f7ef3821cb8ef6c9ba2c52a1c77`. Eight patches matched all 27 files of the clean build. The API generator verified 387 entries in 46 cases. Four clean-profile auto-detection launches passed. Each Albert preview passed a separate startup test and its active executable matched the clean build hash. Gameplay used private diagnostic builds. Full replays are separate.
+
+## The dark Voyage prints
+
+Follow the [fourth parchment](voyage.md#fourth-parchment) in English Windows Voyage. This is a retrospective check against the screenshots taken during the original ScummVM run, without retail claims. Across 77 checkpoint BMPs there were eight distinct files. They are 130 × 75, uncompressed 8-bit indexed color. Decode each row at stride 132 without the two padding bytes, look up the palette and compute floor((299 R + 587 G + 114 B) / 1000) per pixel. The two lowest mean values, rounded down, belong to two successive shots through the submarine porthole in 1a2135. Both used 232,459 then 318,250.
+
+| Save Bitmap 1a3af4 | Slot / SHA-256 prefix | Mean / peak / black pixels | Visible subject |
+| --- | --- | --- | --- |
+| 19:31:03 | 5 / f17ea0693b27 | 7 / 121 / 5588 | Empty water, with a sliver of the porthole at left. Saved name la page. |
+| 19:33:37 | 6 / 390d047e23d3 | 34 / 173 / 6 | The gulper. Saved name grandgousier. |
+
+The prints were visible as they developed. Compare the decoded RGB files to the same-size print interiors on the 640 × 480 frames just before each save, top left 266,299 and 266,285 respectively. Mean absolute differences per channel were 1.28 and 2.82 on a 0–255 scale. The water was already dark before saving. This checks persistence of the observed picture, not pixel fidelity against a native player. The current 40-file Voyage test directory had 18 distinct images and none had mean below 156. No brightness adjustment.
+
+## Deleting one of two references
+
+Synthetic alias test, English Windows Island. Copy the two-photo save produced after the [fresh drag](#retiring-the-full-print). Change only the first indice integer in albert3.photos1.dat from 2 to 1. The two page records now point to the same valid image. The unused second slot remains marked occupied. This is intentionally inconsistent test input. It exercises shared references without claiming the game naturally makes a duplicate at index 1.
+
+1. Open the copy and turn from Beach to Skull Point (96,40). The same picture appeared twice, once as a card at 600,132 and once full size at 471,158.
+2. Leave the full print for the woodlice. At 16:23:03 Messenger 500f6 sent 900/149. In [ile_myst2.MPX](#what-the-thumbnail-script-changes) 43764 at 0x1ca19 writes false to liste_photos.occupe[photo_a_afficher.indice] at 0x1cb5e. The on-screen thumbnail survived.
+3. Save via 618,449 and 293,274. The new lists began indice [1], page [41,…], occupe [0,1,…]. The other reference survived in the page list but lost its occupancy flag.
+4. A new process returned to Skull Point without the thumbnail. No 900/117 was logged before shooting. Select 205,458 and shoot 152,137. The file for slot 1 changed from SHA-256 prefix cf34fc445789 to 72020088a3c5.
+
+The explicit clear is in the game script. Do not add engine reference counting on this evidence. For actual repeated maximum indices, check a naturally duplicated last slot separately. Its occupancy flag may already be false before any deletion.
+
+## Two successive Frog restores
+
+On the diagnostic build corresponding to 8c8b8a4d93b2 open the [two-item save](#two-replies-on-frog) in a new process. Both replies reached 1a2f35. The ball and insect cards were centered at 602,293 and 19,174. Save immediately via 615,452 and confirm at 279,261. Launch another process using only that resave. Repeat the two drags. At 16:27:48 the expanded ball was at 234,279 and the ladybug at 420,328. The two small cards 1309f4 and 1a0243 were both hidden. Automated mouse input, no save edits.

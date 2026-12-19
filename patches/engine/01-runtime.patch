@@ -1172,12 +1172,26 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10079,11 @@
+@@ -9483,8 +10079,25 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
 -			_visible = targetValue;
 -			thread->getRuntime()->setSceneGraphDirty();
++			if (targetValue && thread && thread->getModifier() && getParent()) {
++				const GameQuirks &game = thread->getRuntime()->getHacks().game;
++				if (game.hideSiblingOnShow) {
++					for (const auto &child : getParent()->getChildren()) {
++						if (child.get() == this || !child->isElement() || !static_cast<Element *>(child.get())->isVisual())
++							continue;
++						if (game.hideSiblingOnShow(thread->getModifier()->getStaticGUID(), *this, *child)) {
++							DynamicValue hide;
++							hide.setBool(false);
++							static_cast<VisualElement *>(child.get())->scriptSetVisibility(thread, hide);
++						}
++					}
++				}
++			}
 +			ChangeFlagTaskData change;
 +			change.desiredFlag = targetValue;
 +			change.runtime = thread->getRuntime();
@@ -1186,7 +1200,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9515,6 +10114,35 @@
+@@ -9515,6 +10128,35 @@
  	return kMiniscriptInstructionOutcomeFailed;
  }
  
@@ -1222,7 +1236,7 @@
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
  	if (value.getType() == DynamicValueTypes::kPoint) {
  		Common::Point destPoint = value.getPoint();
-@@ -9638,6 +10266,7 @@
+@@ -9638,6 +10280,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1230,7 +1244,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10281,9 @@
+@@ -9652,6 +10295,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1240,7 +1254,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9681,6 +10313,18 @@
+@@ -9681,6 +10327,18 @@
  	}
  
  	return kMiniscriptInstructionOutcomeContinue;
@@ -1259,7 +1273,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
-@@ -10100,16 +10744,44 @@
+@@ -10100,16 +10758,44 @@
  		return true;
  	}
  
@@ -1305,7 +1319,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10341,6 +11013,11 @@
+@@ -10341,6 +11027,11 @@
  }
  
  bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {

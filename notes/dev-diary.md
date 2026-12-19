@@ -624,3 +624,19 @@ The game already had a line telling the square to disappear. The reference numbe
 We corrected that one reference in Album. Pull the ball out and the wood disappears. Put it back and the wood returns. Pull it out again and it disappears again.
 
 [On Island](phase-4-gameplay.md#bernie-after-a-cold-start), the game accepted a photo of Bernie after a restart. That answered our question about the weight of a restored photo. The big border hanging off the edge of a freshly stored print is still there. It has its own name, cadre, and a different script path.
+
+## The border that followed a photograph
+
+When we put a fresh picture of Bernie away, the picture shrank properly. The black border still hung off the edge of the book. The object list gave us better measurements. The photo was 40 pixels wide and the frame was still 150. The caption was a third object.
+
+[The reverse trip](phase-4-gameplay.md#retiring-the-full-print) gave us the clue. The game turns the frame and caption back on separately when you pull a print onto the page. We never saw it turn them off on the way in. We used the three notebooks' shared thumbnail script to retire both decorations on that particular copy. In Voyage, moving the top picture to the edge revealed a second picture with its own border intact.
+
+The [Cabin refusal](phase-4-gameplay.md#rejected-drop-control) was the useful counterexample. Two prints went toward the margins. Only one was accepted. That one got a small wooden card. The other stayed full size and we could pull both back onto the page. The dragon still triggered the yellow reward, and Bernie passed his frame after a restart.
+
+[Album's camera roll](phase-4-gameplay.md#album-slot-51) has a separate problem. In a disposable copy we marked all forty slots occupied. The next two photos both landed in slot 51. A restart left just the original dragon on the page. We've added a backup warning while the retail behavior remains open.
+
+In a [controlled Island notebook](phase-4-gameplay.md#deleting-one-of-two-references) we made a page print and a margin card point to the same picture. The woodlice ate the print. The card was still on screen when we saved, but the script had already marked its slot free. The next shot after a restart reused that file.
+
+The [two darkest Voyage photos](phase-4-gameplay.md#the-dark-voyage-prints) were taken through the same submarine porthole. The first showed dark water. The gulper swam through the second. Both were already that dark on the page as the prints developed.
+
+We also opened the [ball and ladybug notebook](phase-4-gameplay.md#two-successive-frog-restores), saved it again, and opened that copy in a fresh process. Both items came out of their cards cleanly. [All four Windows launches](phase-4-gameplay.md#windows-verification-after-the-print-fix) passed on the same executable.

@@ -95,14 +95,15 @@ runtime.cpp Runtime::getSceneStack
 hacks.h GameQuirks::mergePageRequests
 
 ## Visibility and mouse routing
-Skip vacant scene slots for mouse state and motion. Preserve authored key selection and the startup hides of notebook photo, page and margin warnings. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
-World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden.
+Skip vacant scene slots for mouse state and motion. Preserve authored key selection and the startup hides of notebook photo, page and margin warnings. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. In the three Albert projects the hideSiblingOnShow predicate selects only the frame and caption in the same photo when 1a3b9d shows its card. Script hides use the normal visibility task and cannot trigger a second Show. Expansion remains authored.
+World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
 runtime.cpp Runtime::updateMouseStateTask
 runtime.cpp Runtime::updateMousePositionTask
 runtime.cpp Runtime::applyDefaultVisibility
 runtime.cpp VisualElement::VisualElementConsumeCommandCoroutine
 runtime.cpp VisualElement::scriptSetVisibility
 hacks.h GameQuirks::skipDefaultShow
+hacks.h GameQuirks::hideSiblingOnShow
 
 ## Geometry and dragging
 Set globalposition from a point by subtracting the parent origin. Component writes preserve the other axis. Route drag targets through position hooks and translation. Clamp negative width and height to zero.

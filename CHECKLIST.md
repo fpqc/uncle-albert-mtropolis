@@ -22,7 +22,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 386 entries include fields, declarations and definitions. Each belongs to one of 46 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 387 entries include fields, declarations and definitions. Each belongs to one of 46 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -38,26 +38,31 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [recover the blue ball and the old flute notebook](notes/phase-4-gameplay.md#keeping-the-inventory-reply). The ball's left card matches retail on the opening spread.
 - [x] **Album** — [restore two inventory items and use both on Frog](notes/phase-4-gameplay.md#two-replies-on-frog).
 - [x] **Album** — [hide the square twice and show it on return](notes/phase-4-gameplay.md#which-card-did-the-ball-hide).
-- [ ] **Album** — human timing, stray prints, other margin alignment, fonts and repeated multi-item save cycles.
+- [x] **Album** — [two successive restores with both items](notes/phase-4-gameplay.md#two-successive-frog-restores), including a fresh resave.
+- [ ] **Album** — human timing, stray prints, other margin alignment and fonts.
 - [x] **Voyage** — Nile from pre-bypass Cairo, active collisions, beach save and cold reload. Submarine descent, repairs and ascent. Green record, toucan and Amazon entry.
 - [x] **Voyage** — [four caterpillars, visible combination and open chest](notes/phase-4-gameplay.md#four-trips-through-the-amazon).
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
 - [x] **Voyage** — [correct first boundary detection](notes/phase-4-gameplay.md#the-toucan-and-the-boundary-flag) against the Windows library. One toucan click reached the Amazon twice at 1x.
-- [ ] **Voyage** — verify other dark captures and compare the card snap.
+- [x] **Voyage** — [match the two darkest saved shots to the developing prints](notes/phase-4-gameplay.md#the-dark-voyage-prints).
+- [ ] **Voyage** — compare the card snap with retail if placement affects play.
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
 - [x] **All three notebooks** — [trigger and dismiss page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks).
 - [x] **Notebooks** — [compare fresh retail Voyage and fresh ScummVM Album](notes/phase-4-gameplay.md#the-original-windows-notebook), check the restored Album list and prove Island photo40 replacement by hash.
 - [x] **Voyage** — [verify retail shots 40–42](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Original player rewrites photo40 twice. Leave capacity logic intact.
 - [x] **Voyage** — [cold-load the original notebook and save again](notes/phase-4-gameplay.md#cold-start-with-42-exposures). All three references to 40 disappeared. The next exposure reused photo40.
 - [x] **Voyage** — [match 42 → 39 → 40 indices](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm). Only five of eight page prints were reconstructed before resaving.
-- [ ] **Notebooks** — test Album index 51 errors, deletion of a shared index and rejected drags in ScummVM. Reserve additional retail runs for specific differences that would change the fix.
+- [x] **Album** — [reproduce index 51 overwrite and loss on cold reload](notes/phase-4-gameplay.md#album-slot-51) in a controlled notebook.
+- [x] **Notebooks** — [delete one of two references in a disposable Island notebook](notes/phase-4-gameplay.md#deleting-one-of-two-references) and verify slot reuse after restart.
+- [ ] **Notebooks** — distinguish native Album capacity behavior from an engine defect and confirm deletion at a naturally shared maximum index. Reserve additional retail runs for specific differences that would change the fix.
 - [x] **Album** — [compare the pre-pickup whistle with retail](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). Both leave it disabled. Use the second tab to advance in ScummVM.
 - [x] **Island** — [restore both cabin prints](notes/phase-4-gameplay.md#the-weight-of-a-cabin-photograph) after a page turn and cold reload with a scoped weight correction.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
 - [x] **Island** — [save one accepted and one refused drop](notes/phase-4-gameplay.md#one-accepted-drop-and-one-refusal), then retrieve both prints after a second cold start.
 - [x] **Island** — [restore the missing margin weight by photo index](notes/phase-4-gameplay.md#recovering-the-shared-photo-weight), compare different weights in a controlled save, and isolate the early plan2 click.
 - [x] **Island** — [place a restored weight-1 photograph at Bernie's frame](notes/phase-4-gameplay.md#bernie-after-a-cold-start).
-- [ ] **Island** — resolve the full-size border on fresh margin prints. Original alignment remains unverified.
+- [x] **Notebooks** — [hide the large frame and caption on storage](notes/phase-4-gameplay.md#retiring-the-full-print), restore them on retrieval and repeat both photo deliveries.
+- [x] **Island** — [keep a rejected print intact](notes/phase-4-gameplay.md#rejected-drop-control) and retrieve both prints. Original alignment remains unverified.
 - [ ] **Island** — check whether clipping or Gallery D saving blocks play. Defer a D quirk pending evidence. Preserve the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
 
 ## 5. Regression suite

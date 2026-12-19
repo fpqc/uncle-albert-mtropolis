@@ -17,9 +17,11 @@ The [implementation inventory](notes/implementation-api.md) maps the changes in 
 
 ## Validation status
 
-**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-card-fix)** on Windows build `247ba8835ba2` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
+**[Four launches passed](notes/phase-4-gameplay.md#windows-verification-after-the-print-fix)** on Windows build `8c8b8a4d93b2` after the [engine and quirk audit](notes/phase-2-audit.md). The same executable auto-detected all four directories, reached notebook selection in all three Albert games and started World Broke’s intro.
 
-[Two items on Frog](notes/phase-4-gameplay.md#two-replies-on-frog) survived a cold start. [The ball's wooden card](notes/phase-4-gameplay.md#which-card-did-the-ball-hide) now disappears on expansion. On Island, [Bernie’s restored print](notes/phase-4-gameplay.md#bernie-after-a-cold-start) passed the frame’s weight check. The full-size border on a fresh thumbnail remains under investigation.
+[Two items on Frog](notes/phase-4-gameplay.md#two-replies-on-frog) survived a cold start. [The ball's wooden card](notes/phase-4-gameplay.md#which-card-did-the-ball-hide) now disappears on expansion. On Island, [Bernie’s restored print](notes/phase-4-gameplay.md#bernie-after-a-cold-start) passed the frame’s weight check. [Storing a photograph](notes/phase-4-gameplay.md#retiring-the-full-print) now hides its full-size border and caption.
+
+**Photo limit warning** — Back up the notebook before filling the camera roll. In [Album](notes/phase-4-gameplay.md#album-slot-51) the next shots after 40 occupied slots can overwrite the same file and disappear on reload. [Voyage](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm) can overwrite slot 40 itself.
 
 **Album tip** — collect the whistle before saving the first spread. If you already saved without it, [move the ball to the margin and use the second tab](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). The [inventory fix](notes/phase-4-gameplay.md#the-blue-ball-on-the-next-restart) addresses a later stall at “Please wait.”
 
