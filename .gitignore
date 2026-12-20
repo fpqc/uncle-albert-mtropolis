@@ -59,5 +59,6 @@
 !/tools/check-replay.py
 !/tools/albert-regression.py
 !/patches/dev/albert-regression.patch
+!/patches/dev/local-binding-test.patch
 !/tools/gallery_regression.py
 !/tools/test-gallery.py

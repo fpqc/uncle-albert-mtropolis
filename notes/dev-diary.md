@@ -706,3 +706,15 @@ I thought two uses of the same callback would tell us how to fix a missing reply
 I went back to the [instruction in the boot stream](implementation-api.md#control-bar-message-order). Its flags are zero, which means immediate delivery. The existing replay shows the back button receiving 113, the scene starting, then the control bar receiving 340. Moving the two calls around based on their order in the source would miss the distinction between the virtual thread and the queue.
 
 The [four-game review](implementation-api.md#game-quirks) turned up a better candidate for sharing. World Broke picks a key during startup and the Albert notebooks hide their warnings. In both cases the player can undo that decision with a default Show. The next useful test is a parent that hides one of two visible children as it starts. The event order should tell us whether to change activation or keep the exceptions. This was a source and replay review. The player stayed unchanged.
+
+## Hide an invisible key, 20 December
+
+The player receives Hide for a key it hasn't shown yet. Why do anything? ScummVM used to return immediately. The original Windows player sets a flag. Later, when the scene starts showing its children, it reads that flag.
+
+That one write let us remove the special handling for both videophone keys and the three notebook warnings. I wanted to make sure we hadn't simply silenced the warnings. With every photo slot occupied, all three games showed the warning when I tried the shutter and hid it again afterwards.
+
+The other surprise was in [the original local lookup](player-binding.md#why-a-live-guid-can-be-wrong). A perfectly good object ID can lead to the wrong object. The player checks the name too. When they disagree, it looks for a matching name, keeping the old object as a fallback. That explains how a conveyor in Voyage and the garden board in World Broke broke in the same way. Both board solutions passed. In the harbor I clicked too early and got nothing. Waiting for the narrator to finish let the second conveyor send its first route choice.
+
+The [timer code](player-binding.md#timers-and-parent-changes) gave us a useful limit. The original rechecks the clock when it rearms a looping timer. Our Island workaround catches up missed ticks. It protects an existing restore, but copying it into every timer would move us further from the original player.
+
+All three ending checks passed from saved checkpoints. Island took a second attempt because my first copy already had the player in the laboratory. The test was waiting for a scene behind us.

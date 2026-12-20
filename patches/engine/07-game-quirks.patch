@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,264 @@
+@@ -75,7 +76,220 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -26,38 +26,6 @@
 +
  namespace HackSuites {
 +
-+// Rebind copied references only if both objects still match this exact scope.
-+static void repairLocal(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
-+		Common::WeakPtr<RuntimeObject> &resolution, uint32 staleID, const char *staleName,
-+		uint32 intendedID, const char *intendedName) {
-+	if (guid != staleID || name != intendedName || resolution.expired() ||
-+			resolution.lock() != scope.resolve(staleName, true).lock())
-+		return;
-+	Common::SharedPtr<RuntimeObject> target = scope.resolve(intendedID).lock();
-+	if (target && target == scope.resolve(intendedName, true).lock())
-+		resolution = target;
-+}
-+
-+static void repairGardenButton(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
-+		Common::WeakPtr<RuntimeObject> &resolution) {
-+	repairLocal(scope, guid, name, resolution, 0x3ead4, "x goal", 0xb70e8, "goal");
-+}
-+
-+static void repairVoyageLocal(const ObjectLinkingScope &scope, uint32 guid, const Common::String &name,
-+		Common::WeakPtr<RuntimeObject> &resolution) {
-+	repairLocal(scope, guid, name, resolution, 0xed38, "ordre_layer", 0x1118c, "size_originale_anim");
-+	repairLocal(scope, guid, name, resolution, 0xaf2ef, "boucle_scene", 0xaebfb, "indice_page");
-+
-+	// The frog restart reads coordinates from an unnamed Messenger.
-+	if (guid == 0x1fd86 && name == "pos_min_depart") {
-+		Common::SharedPtr<RuntimeObject> bound = resolution.lock();
-+		Common::SharedPtr<RuntimeObject> point = scope.resolve(0x1ad6e).lock();
-+		if (bound && bound->isModifier() && static_cast<Modifier *>(bound.get())->getName() == "Messenger" &&
-+				point && point == scope.resolve(name, true).lock())
-+			resolution = point;
-+	}
-+}
-+
 +void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
 +	GameQuirks &q = hacks.game;
 +	q.linearPresentation = true;
@@ -69,7 +37,6 @@
 +	q.clearBoolean = [](uint32 sender, uint32 variable, const Event &evt) {
 +		return sender == 0x10c09d && variable == 0x12e8b7 && evt.eventType == EventIDs::kAtLastCel && evt.eventInfo == 0;
 +	};
-+	q.repairLocal = repairGardenButton;
 +	// The terminal keys share three variables with Enter, but not their loop counters.
 +	q.sharedAlias = [](uint32 parent, uint32 variable) -> uint32 {
 +		if (parent != 0xf155)
@@ -79,11 +46,6 @@
 +	// CR01NN's waitasec timer has no element ancestor.
 +	q.useParentDestination = [](uint32 sender, uint32 parent) {
 +		return sender == 0x53e8c5 && parent == 0xdc3eaf;
-+	};
-+	// PD03EE already selected the visible key during Parent Enabled.
-+	q.skipDefaultShow = [](const Structural &obj) {
-+		return (obj.getStaticGUID() == 0x16a42 && obj.getName() == "1 Key") ||
-+				(obj.getStaticGUID() == 0x84f03 && obj.getName() == "1 Alternate Key");
 +	};
 +	q.showOnResume = [](const Structural &obj) {
 +		return obj.getStaticGUID() == 0x11f59 && obj.getName() == "reddoor(t)_mToon";
@@ -160,10 +122,6 @@
 +			return false;
 +		return sibling.getStaticGUID() == 0x1a1c7b || sibling.getStaticGUID() == 0x19f57e;
 +	};
-+	// The shared scene hides these warnings before default visibility runs.
-+	q.skipDefaultShow = [](const Structural &obj) {
-+		return obj.getStaticGUID() == 0x6c471 || obj.getStaticGUID() == 0x6c012 || obj.getStaticGUID() == 0x68fb9;
-+	};
 +}
 +
 +void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
@@ -205,8 +163,6 @@
 +	addNotebookQuirks(q);
 +	q.shortPageIndexName = true;
 +	q.rotateKeyedInk = true;
-+	q.preferNamedDuplicate = true; // noTemp2 shares its ID with Delai Demarre2.
-+	q.repairLocal = repairVoyageLocal;
 +}
 +
 +// The page can remove entries from l_plat_pos while reset_pos_plat is
@@ -283,7 +239,7 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,57 @@
+@@ -36,6 +37,55 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
@@ -310,7 +266,6 @@
 +	bool rotateKeyedInk = false;
 +	bool useMonoStrikes = false;
 +	bool photoPathVariable = false;
-+	bool preferNamedDuplicate = false;
 +
 +	bool linearPresentation = false;
 +	uint32 patternDissolveMS = 0;
@@ -325,7 +280,6 @@
 +	void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr;
 +	uint32 (*sharedAlias)(uint32 parent, uint32 variable) = nullptr;
 +	bool (*useParentDestination)(uint32 sender, uint32 parent) = nullptr;
-+	bool (*skipDefaultShow)(const Structural &) = nullptr;
 +	bool (*hideSiblingOnShow)(uint32 script, const Structural &shown, const Structural &sibling) = nullptr;
 +	bool (*showOnResume)(const Structural &) = nullptr;
 +	bool (*resizeOnAssetChange)(const Structural &, const Structural *) = nullptr;
@@ -341,7 +295,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +113,7 @@
+@@ -61,6 +111,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -349,7 +303,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +129,11 @@
+@@ -76,6 +127,11 @@
  
  namespace HackSuites {
  

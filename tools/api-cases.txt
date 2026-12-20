@@ -19,13 +19,11 @@ hacks.h HackSuites::addMysteriousIslandQuirks
 mtropolis.cpp MTropolisEngine::run
 
 ## Binding copied locals
-Bind by GUID first. Voyage can prefer a matching live name with the same ID. The repair callback additionally checks the stale binding and intended destination in scope before substituting a local. In Album, only stale cardass 128b4c bound to modifier adc13 can redirect to the named direct child of its enclosing structure.
+For MiniScript locals, keep an ID match with the expected name. For a mismatched modifier, look up a named modifier from the nearest scope outwards, keeping the ID if no candidate exists. Preserve the existing fallback on missing IDs. Global references and structural matches keep their old path. The remaining Album cardass callback handles a structural child outside modifier lookup. See the [original player trace](player-binding.md).
 Album ball expansion after restoring Frog, Voyage frog restart and World Broke garden. Repeat on a clone with a different sibling name and check the stale-ID repair stays off.
+runtime.cpp ObjectLinkingScope::resolveLocal
+runtime.h ObjectLinkingScope::resolveLocal
 miniscript.cpp MiniscriptReferences::linkInternalReferences
-hacks.cpp HackSuites::repairLocal
-hacks.cpp HackSuites::repairGardenButton
-hacks.cpp HackSuites::repairVoyageLocal
-hacks.h GameQuirks::preferNamedDuplicate
 hacks.h GameQuirks::repairLocal
 
 ## Aliases and clone ownership
@@ -95,14 +93,12 @@ runtime.cpp Runtime::getSceneStack
 hacks.h GameQuirks::mergePageRequests
 
 ## Visibility and mouse routing
-Skip vacant scene slots for mouse state and motion. Preserve authored key selection and the startup hides of notebook photo, page and margin warnings. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. In the three Albert projects the hideSiblingOnShow predicate selects only the frame and caption in the same photo when 1a3b9d shows its card. Script hides use the normal visibility task and cannot trigger a second Show. Expansion remains authored.
+Skip vacant scene slots for mouse state and motion. A Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. In the three Albert projects the hideSiblingOnShow predicate selects only the frame and caption in the same photo when 1a3b9d shows its card. Script hides use the normal visibility task and cannot trigger a second Show. Expansion remains authored.
 World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
 runtime.cpp Runtime::updateMouseStateTask
 runtime.cpp Runtime::updateMousePositionTask
-runtime.cpp Runtime::applyDefaultVisibility
 runtime.cpp VisualElement::VisualElementConsumeCommandCoroutine
 runtime.cpp VisualElement::scriptSetVisibility
-hacks.h GameQuirks::skipDefaultShow
 hacks.h GameQuirks::hideSiblingOnShow
 
 ## Geometry and dragging
@@ -563,7 +559,7 @@ hacks.h GameQuirks::linearPresentation
 hacks.h GameQuirks::patternDissolveMS
 
 ## World Broke registration
-Register presentation, terminal, timer, key, door, palette, cursor, Boolean, asset, local binding and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
+Register presentation, terminal, timer, door, palette, cursor, Boolean, asset and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
 World Broke original MPX. Run the 3x route, then Manny separately at normal speed. Verify notebook policies stay off.
 hacks.cpp HackSuites::addWorldBrokeQuirks
 hacks.h HackSuites::addWorldBrokeQuirks

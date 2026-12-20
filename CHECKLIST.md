@@ -19,10 +19,12 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Recheck clone ownership, reparenting, layering, script binding, message ordering, timer scheduling and position restore.
 - [x] Recheck visibility, rendering, collision rearming, text entry, Bitmap persistence and Rotator transforms.
 - [x] Document every exception with title, trigger, GUID, evidence, failure, scope, test and removal criteria. Start with [the quirk review](notes/quirks.md).
+- [x] Replace five startup visibility IDs, four copied-reference substitutions and the duplicate-ID option with [shared player behavior](notes/player-binding.md). Check ten independent lookup controls.
+- [ ] Compare [two zero-period timers](notes/player-binding.md#timers-and-parent-changes) against the original pass order before replacing the remaining scheduling exceptions.
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 390 entries include fields, declarations and definitions. Each belongs to one of 47 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 386 entries include fields, declarations and definitions. Each belongs to one of 47 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -74,6 +76,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [check the Woodlice crash](notes/phase-4-gameplay.md#windows-verification-after-the-save-fixes) in ScummVM. No crash during automated clicks. Human review remains open above.
 
 ## 5. Regression suite
+
+[After the visibility and binding changes](notes/player-binding.md#validation-on-the-combined-patch), all 12 normal-speed branches, 15 notebook restores, three full-warning checks and three assisted endings passed. The 3x replay and gallery grid below are historical results on the previous digest.
 
 [Phase 5 inputs, results and limits](notes/phase-5-regressions.md). These checks use diagnostic builds on the same 27-file engine. The Windows playtests retain the uninstrumented player.
 

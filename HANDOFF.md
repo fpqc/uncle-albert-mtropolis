@@ -2,7 +2,13 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
-## Quirk review before further regressions
+## Shared visibility and local binding, 20 December
+
+Start at [the player investigation](notes/player-binding.md) and the [current register](notes/implementation-api.md#game-quirks). Engine digest `8403ddaa7a07`, clean four-game executable `f7055d414397`. All three Windows playtests refreshed. The old visibility and copied modifier exceptions are gone. Leave structural Album references, clone deferral and Island timer catch-up scoped. Next isolate two same-pass timers and observe parent changes before altering the scheduler. Rerun the continuous 3x replay and seeded galleries against the new digest.
+
+Private evidence under .private/depart includes src177, diag177, smoke177.log, run177.log, warning177.log and end177{album,voyage,fresh}.log. Use fresh copies of the checkpoints. The harbor dispatch is in .private/voyage-test-kf_1bihs/startup.log and the rings in .private/voyage-test-k9rufztc/startup.log. Keep diagnostic builds separate from out177.
+
+## Earlier quirk review before further regressions
 
 Read the [current register](notes/implementation-api.md#game-quirks) and edit tools/api-quirks.txt before regeneration. The first shared test is explicit Hide during activation in PD03EE and the notebook warnings. Next compare duplicate and stale locals separately, then timer deadlines versus reparent order. The existing replay173/startup.log lines 285863 through 285928 verify the immediate 113 and queued 340 in the [control bar trace](notes/implementation-api.md#control-bar-message-order). No player or save changes. The regression checkpoint below still applies.
 

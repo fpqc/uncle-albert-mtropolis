@@ -1,0 +1,61 @@
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -44,6 +44,7 @@
+ #include "mtropolis/vthread.h"
+ #include "mtropolis/asset_factory.h"
+ #include "mtropolis/element_factory.h"
++#include "mtropolis/elements.h"
+ #include "mtropolis/miniscript.h"
+ #include "mtropolis/modifier_factory.h"
+ #include "mtropolis/modifiers.h"
+@@ -4710,7 +4711,50 @@
+ 	_subtitleRenderer.reset();
+ }
+ 
++// Diagnostic only. Use the real linking scopes and unmaterialized modifiers.
++static void checkLocalBindings() {
++	Common::SharedPtr<RuntimeObject> first(new IntegerVariableModifier());
++	Common::SharedPtr<RuntimeObject> second(new IntegerVariableModifier());
++	Common::SharedPtr<RuntimeObject> shadow(new IntegerVariableModifier());
++	Common::SharedPtr<RuntimeObject> graphic(new GraphicElement());
++	static_cast<Modifier *>(first.get())->setName("First");
++	static_cast<Modifier *>(second.get())->setName("Second");
++	static_cast<Modifier *>(shadow.get())->setName("First");
++
++	ObjectLinkingScope outer, children, inner;
++	outer.addObject(1, "First", first);
++	outer.addObject(2, "Second", second);
++	children.setParent(&outer);
++	children.addObject(3, "Second", graphic);
++	inner.setParent(&children);
++	inner.addObject(4, "First", shadow);
++
++	auto expect = [&](uint32 id, const char *name, RuntimeObject *wanted) {
++		if (inner.resolveLocal(id, name).lock().get() != wanted)
++			error("Local binding failed for %u / %s", id, name);
++	};
++	expect(1, "FIRST", first.get());        // Exact ID wins over the shadow.
++	expect(2, "First", shadow.get());       // Nearest modifier wins on mismatch.
++	expect(1, "second", second.get());      // Skip the structural decoy.
++	expect(3, "First", graphic.get());      // Keep a structural ID match.
++	expect(2, "OldName", second.get());     // No replacement.
++	expect(1, "", first.get());
++	expect(99, "First", shadow.get());      // Missing ID, normal fallback.
++
++	inner.addObject(4, "Second", second);   // Duplicate ID, distinct names.
++	expect(4, "First", shadow.get());
++	expect(4, "Second", second.get());
++	if (inner.resolve(4).lock().get() != second.get())
++		error("Ordinary ID lookup changed");
++	debug(1, "Local binding controls passed");
++}
++
+ bool Runtime::runFrame() {
++	static bool checked = false;
++	if (!checked) {
++		checkLocalBindings();
++		checked = true;
++	}
+ 	uint32 timeMillis = _system->getMillis();
+ 
+ 	uint32 realMSec = timeMillis - _realTimeBase - _realTime;

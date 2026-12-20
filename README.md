@@ -13,7 +13,7 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | Reached the ending. |
 | Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | Reached both ending movies. |
 
-All four games [launched on the same build](notes/phase-4-gameplay.md#windows-verification-after-the-print-fix). The Albert playthroughs used automation and some puzzle assistance. The [3× World Broke replay and all 15 Albert restore checks](notes/phase-5-regressions.md) passed. Full Albert route validation is ongoing.
+[One build launches all four games](notes/player-binding.md#validation-on-the-combined-patch). The new shared visibility and script lookup rules passed 12 World Broke branches and 15 Albert restores. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. Full Albert route validation continues.
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
