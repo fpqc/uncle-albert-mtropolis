@@ -814,3 +814,11 @@ I had left a pineapple on the X-ray machine. It was still there when I brought t
 That gives us an assisted ending for each Albert game from its own fresh notebook. Island used the same process from the winning snake round to the credits. The driver could see moving targets in the log. We still need human feedback on timing and sound.
 
 The game closed itself after the last logos. All 22 distinct warnings from the pit through exit had appeared in earlier Island logs. That leaves questions about individual scripts, but this run gave us no reason to change the engine.
+
+## 20 December · A blank monitor after the ending
+
+I nearly dismissed the laboratory warning because it had been there in earlier runs too. The dinosaur still turned into a lizard and the credits rolled. But the notebook had asked for a file on the CD, and the player had looked in the save folder.
+
+The [same reader](native-lists.md) now loads 400 entries in Album and 600 in each sequel. I tried a snail in Voyage and the Triceratops in Island. Both monitors had a heading and a page of facts. In a disposable Voyage copy I left the short CD filename alone and added a long-name copy one byte short. The snail still sat on the slab. Both pages were blank.
+
+That’s a useful test for the rest of this work. A route to the credits can miss an entire page of the game.

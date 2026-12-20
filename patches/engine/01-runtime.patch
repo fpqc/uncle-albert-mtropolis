@@ -914,7 +914,7 @@
  }
  
  bool Runtime::mustDraw() const {
-@@ -7732,6 +8090,284 @@
+@@ -7732,6 +8090,289 @@
  	}
  
  	return Structural::writeRefAttribute(thread, result, attrib);
@@ -1042,6 +1042,17 @@
 +	return reader.tell() == end;
 +}
 +
++Common::SeekableReadStream *Project::openStartupFile(const Common::String &name) const {
++	Common::SeekableReadStream *file = _rootArchive->createReadStreamForMember(_projectRootDir.appendComponent(name));
++	const GameQuirks &quirks = getRuntime()->getHacks().game;
++	if (!file && quirks.startupFileAlias) {
++		const char *alias = quirks.startupFileAlias(name);
++		if (alias)
++			file = _rootArchive->createReadStreamForMember(_projectRootDir.appendComponent(alias));
++	}
++	return file;
++}
++
 +bool Project::loadAlbumPageLists(Modifier &target) {
 +	if (!target.isCompoundVariable())
 +		return false;
@@ -1059,10 +1070,7 @@
 +			return false;
 +	}
 +
-+	Common::ScopedPtr<Common::SeekableReadStream> file(_rootArchive->createReadStreamForMember(_projectRootDir.appendComponent("liste_pages")));
-+	// The ISO 9660 directory splits Voyage's long name at the 8.3 boundary.
-+	if (!file && getRuntime()->getHacks().game.shortPageIndexName)
-+		file.reset(_rootArchive->createReadStreamForMember(_projectRootDir.appendComponent("LISTE_PA.GES")));
++	Common::ScopedPtr<Common::SeekableReadStream> file(openStartupFile("liste_pages"));
 +	if (!file)
 +		return false;
 +
@@ -1092,24 +1100,21 @@
 +	return true;
 +}
 +
-+bool Project::loadAlbumLabText(Modifier &target) {
-+	if (!target.isVariable() || !static_cast<VariableModifier &>(target).isListVariable() || target.getName() != "l_texte")
++bool Project::loadNativeList(const Common::String &name, Modifier &target) {
++	if (!target.isVariable() || !static_cast<VariableModifier &>(target).isListVariable())
 +		return false;
 +	Standard::ListVariableModifier &variable = static_cast<Standard::ListVariableModifier &>(target);
-+	if (variable.getPreferredContentType() != DynamicValueTypes::kString)
-+		return false;
-+
-+	Common::ScopedPtr<Common::SeekableReadStream> file(_rootArchive->createReadStreamForMember(_projectRootDir.appendComponent("TEXTES_LABO.DAT")));
++	Common::ScopedPtr<Common::SeekableReadStream> file(openStartupFile(name));
 +	if (!file)
 +		return false;
 +
-+	// The exported list has its own GUID, distinct from the scene's l_texte.
++	// A standalone export has its own GUID. Match the destination by list type.
 +	Data::DataReader reader(0, *file, Data::kDataFormatWindows, _runtimeVersion, false);
 +	uint32 prefix;
 +	Data::PlugInModifier header;
 +	Common::SharedPtr<DynamicList> lines(new DynamicList());
 +	if (!reader.readU32(prefix) || prefix != 0 || !readAlbumNativePlugin(reader, header)
-+			|| !readAlbumNativeList(reader, file->size(), header, DynamicValueTypes::kString, *lines)
++			|| !readAlbumNativeList(reader, file->size(), header, variable.getPreferredContentType(), *lines)
 +			|| reader.tell() != file->size())
 +		return false;
 +
@@ -1117,7 +1122,7 @@
 +	value.setList(lines);
 +	if (!variable.varSetValue(nullptr, value))
 +		return false;
-+	debug(1, "Loaded Album laboratory text (%u strings)", static_cast<uint>(lines->getSize()));
++	debug(1, "Loaded native list %s (%u entries)", name.c_str(), static_cast<uint>(lines->getSize()));
 +	return true;
 +}
 +
@@ -1199,7 +1204,7 @@
  }
  
  void Project::loadFromDescription(const ProjectDescription &desc, const Hacks &hacks) {
-@@ -8389,7 +9025,18 @@
+@@ -8389,7 +9030,18 @@
  		if (!factory)
  			error("Unknown or unsupported modifier type, or non-modifier encountered where a modifier was expected");
  
@@ -1219,7 +1224,7 @@
  	}
  	if (!modifier)
  		error("Modifier object failed to load");
-@@ -9043,7 +9690,10 @@
+@@ -9043,7 +9695,10 @@
  
  	CORO_BEGIN_FUNCTION
  		CORO_IF(Event(EventIDs::kElementShow, 0).respondsTo(params->msg->getEvent()))
@@ -1231,7 +1236,7 @@
  				params->self->_visible = true;
  				params->runtime->setSceneGraphDirty();
  			}
-@@ -9055,7 +9705,16 @@
+@@ -9055,7 +9710,16 @@
  
  			CORO_RETURN;
  		CORO_ELSE_IF(Event(EventIDs::kElementHide, 0).respondsTo(params->msg->getEvent()))
@@ -1249,7 +1254,7 @@
  				params->self->_visible = false;
  
  				if (params->self->_hooks)
-@@ -9272,6 +9931,9 @@
+@@ -9272,6 +9936,9 @@
  	} else if (attrib == "direct") {
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetDirect, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
@@ -1259,7 +1264,7 @@
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -9383,12 +10045,12 @@
+@@ -9383,12 +10050,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -1278,7 +1283,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9473,7 +10135,6 @@
+@@ -9473,7 +10140,6 @@
  #endif
  
  MiniscriptInstructionOutcome VisualElement::scriptSetVisibility(MiniscriptThread *thread, const DynamicValue &result) {
@@ -1286,7 +1291,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10144,25 @@
+@@ -9483,8 +10149,25 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -1314,7 +1319,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9515,6 +10193,35 @@
+@@ -9515,6 +10198,35 @@
  	return kMiniscriptInstructionOutcomeFailed;
  }
  
@@ -1350,7 +1355,7 @@
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
  	if (value.getType() == DynamicValueTypes::kPoint) {
  		Common::Point destPoint = value.getPoint();
-@@ -9638,6 +10345,7 @@
+@@ -9638,6 +10350,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1358,7 +1363,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10360,9 @@
+@@ -9652,6 +10365,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1368,7 +1373,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9681,6 +10392,18 @@
+@@ -9681,6 +10397,18 @@
  	}
  
  	return kMiniscriptInstructionOutcomeContinue;
@@ -1387,7 +1392,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
-@@ -10100,16 +10823,44 @@
+@@ -10100,16 +10828,44 @@
  		return true;
  	}
  
@@ -1433,7 +1438,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10341,6 +11092,11 @@
+@@ -10341,6 +11097,11 @@
  }
  
  bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1577,11 +1582,20 @@
  
 +	bool loadAlbumPageLists(Modifier &target);
 +	bool loadAlbumFactoryState(Modifier &target);
-+	bool loadAlbumLabText(Modifier &target);
++	bool loadNativeList(const Common::String &name, Modifier &target);
  	const ProjectPresentationSettings &getPresentationSettings() const;
  
  	bool isProject() const override;
-@@ -2709,6 +2728,12 @@
+@@ -2525,6 +2544,8 @@
+ #endif
+ 
+ private:
++	Common::SeekableReadStream *openStartupFile(const Common::String &name) const;
++
+ 	struct LabelSuperGroup {
+ 		LabelSuperGroup();
+ 
+@@ -2709,6 +2730,12 @@
  	virtual void tryAutoSetName(Runtime *runtime, Project *project);
  
  	virtual bool resolveMediaMarkerLabel(const Label &label, int32 &outResolution) const;
@@ -1594,7 +1608,7 @@
  
  	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
  
-@@ -2824,6 +2849,10 @@
+@@ -2824,6 +2851,10 @@
  	bool _isDirty;
  };
  
@@ -1605,7 +1619,7 @@
  class VisualElement : public Element {
  public:
  	VisualElement();
-@@ -2866,6 +2895,10 @@
+@@ -2866,6 +2897,10 @@
  
  	void setRelativeRect(const Common::Rect &rect);
  
@@ -1616,7 +1630,7 @@
  	// The cached absolute origin is from the last time the element was rendered.
  	// Do not rely on it mid-frame.
  	const Common::Point &getCachedAbsoluteOrigin() const;
-@@ -2915,8 +2948,11 @@
+@@ -2915,8 +2950,11 @@
  	bool loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID);
  
  	MiniscriptInstructionOutcome scriptSetDirect(MiniscriptThread *thread, const DynamicValue &dest);
@@ -1628,7 +1642,7 @@
  	MiniscriptInstructionOutcome scriptSetPositionY(MiniscriptThread *thread, const DynamicValue &dest);
  	MiniscriptInstructionOutcome scriptSetCenterPosition(MiniscriptThread *thread, const DynamicValue &dest);
  	MiniscriptInstructionOutcome scriptSetCenterPositionX(MiniscriptThread *thread, const DynamicValue &dest);
-@@ -2927,6 +2963,7 @@
+@@ -2927,6 +2965,7 @@
  	MiniscriptInstructionOutcome scriptSetHeight(MiniscriptThread *thread, const DynamicValue &dest);
  	MiniscriptInstructionOutcome scriptSetLayer(MiniscriptThread *thread, const DynamicValue &dest);
  
@@ -1636,7 +1650,7 @@
  	MiniscriptInstructionOutcome scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
-@@ -3046,6 +3083,9 @@
+@@ -3046,6 +3085,9 @@
  	virtual bool isVariable() const;
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
@@ -1646,7 +1660,7 @@
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
  
-@@ -3128,6 +3168,7 @@
+@@ -3128,6 +3170,7 @@
  
  	virtual bool isVariable() const override;
  	virtual bool isListVariable() const;

@@ -211,18 +211,19 @@ hacks.cpp GameQuirks::isFactorySave
 hacks.h GameQuirks::isFactorySave
 
 ## Native records and notebook data
-Parse bounded tagged plug-in records and typed lists. Load page paths and names, with Voyage short-name fallback. Album lab text is a string list. Validate factory child identities and types before assigning integers, lists and explicitly empty object references.
-Albert startup. Expect 20 Album factory variables. Truncate a private copy, reject a wrong child and check Voyage LISTE_PA.GES alongside the long name.
+Parse bounded tagged plug-in records and typed lists. Load page paths and names, with Voyage short-name fallback. For standalone ListMod exports match the destination type, not its name or GUID. Require the zero prefix, revision 1001, ListMod revision 3, valid tags and exact EOF before assignment. Only the notebooks' startup-folder textes_labo.dat uses this path. The archive owns the source and the caller owns the returned stream. Validate factory child identities and types before assigning integers, lists and explicitly empty object references.
+Albert startup. Expect 20 Album factory variables. Truncate a private copy, reject a wrong child and check both Voyage aliases. Expect 400 laboratory strings in Album and 600 each in Voyage and Island.
 runtime.cpp readAlbumNativePlugin
 runtime.cpp readAlbumNativeList
 runtime.cpp Project::loadAlbumPageLists
-runtime.cpp Project::loadAlbumLabText
+runtime.cpp Project::openStartupFile
+runtime.cpp Project::loadNativeList
 runtime.cpp Project::loadAlbumFactoryState
 runtime.h Project::loadAlbumPageLists
 runtime.h Project::loadAlbumFactoryState
-runtime.h Project::loadAlbumLabText
-hacks.h GameQuirks::laboratoryText
-hacks.h GameQuirks::shortPageIndexName
+runtime.h Project::openStartupFile
+runtime.h Project::loadNativeList
+hacks.h GameQuirks::startupFileAlias
 
 ## Motion and path endpoints
 Reject a path index equal to point count. Save the layout during linking. Compute an offscreen endpoint for the direction. Interpolate translation from elapsed time using the stored delay divided by 4800 for milliseconds per step. Zero delay jumps to the last step. Send start and end notifications through runtime dispatch. The existing disable path cancels scheduled work.

@@ -111,6 +111,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [All three jewels, two keys and the termite mound](notes/fresh-notebooks.md#hover-rewards-and-the-mound) into Gallery A.
 - [x] [A, C and D to the completed stele](notes/fresh-notebooks.md#a-c-and-d-without-a-gallery-reset) without a new seed on gallery entry.
 - [x] [Coast, mask and egg](notes/fresh-notebooks.md#coast-and-cave), then straight to the pit and [the laboratory transformation](notes/fresh-notebooks.md#the-last-specimen).
+- [x] [Shared native list restore](notes/native-lists.md) in three laboratories, truncated Voyage control and four clean starts.
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
 - [x] [All three Albert stories from fresh notebooks](notes/fresh-notebooks.md), with input assistance and puzzle knowledge recorded. Island reached [both movies, credits and automatic exit](notes/fresh-notebooks.md#movies-and-credits) after the direct return from the egg.
 - [ ] Repeat Album on one final build from a fresh notebook. The completed route changed builds at Cave.

@@ -12,7 +12,7 @@ This register covers the additions for the four English Windows games in [07-gam
 
 | Policy and scope | What in the project needs it | Removal test or limit |
 | --- | --- | --- |
-| @nativeStartupFiles and @isFactorySave, all three | **Bridge.** Startup-folder liste_pages supplies native page lists. The factory sauve compound 19fbbe seeds the [first notebook](album-windows-factory-state.md). An empty user profile lacks both. | Replace the readers when native records load by type. Check blank, existing and corrupt named saves. Only absence permits factory fallback. Keep the prompt path separate. |
+| @nativeStartupFiles and @isFactorySave, all three | **Bridge.** Startup-folder liste_pages supplies native page lists. All three laboratories use [standalone typed lists](native-lists.md). The factory sauve compound 19fbbe seeds the [first notebook](album-windows-factory-state.md). An empty user profile lacks both. | Replace the readers when native records load by type. Check blank, existing and corrupt named saves. Only absence permits factory fallback. Keep the prompt path separate. |
 | @transposeSavedPositions and @isPositionList, all three | **Bridge.** The reset scripts expect the opposite coordinate order after load. CompoundVarLoader swaps points in child lists 19ecbe, 19e118 and 1a14f5 after commit. The ScummVM file stays unchanged. | Compare unequal x and y on disk, immediately after read and after script reset over two saves, including an unrelated list. A global swap could invert working saves. |
 | @photoPathVariable and @isPhotoPath, all three | **Open.** Album and Voyage placer_photo0 read .object on v_self 1a2677 holding an absolute path. VariableModifier returns the string itself. The [camera trace](album-camera.md#camera) needs the value to survive copying. | Compare .object on two differently named strings, a non-path string and ObjRefP. Record the returned type before any later path resolution. |
 | @hideSiblingOnShow, all three | **Open.** On storage, script 1a3b9d shows card 19ed3a under 1a2424. The [full print](phase-4-gameplay.md#retiring-the-full-print) keeps its large frame 1a1c7b and caption 19f57e. Expansion explicitly shows both. Hide only those siblings of this card. | Compare the original Hide events, parent and clipping on accepted and refused drops, then expand. ScummVM checks passed in all three. The missing visual transition alone cannot distinguish an omitted send from inherited visibility. |
@@ -36,7 +36,6 @@ This register covers the additions for the four English Windows games in [07-gam
 
 | Policy | Asset evidence and effect | Control |
 | --- | --- | --- |
-| @laboratoryText | **Bridge.** The [lab](album-laboratory.md) requests textes_labo.dat in native list format. Without that reader its strings are missing. | Share typed decoding with page lists once both parse. Reject truncated input and keep an unrelated named load unchanged. |
 | @mergePageRequests | **Open.** Rapid clicks during a fade can queue two adjacent plain requests for the same page and repeat entry work. Coalesce only matching plain transitions. This applies throughout Album. | Count starts in a project requesting one page twice. Include a return-list entry, a destination addition and an intervening request. |
 | @repairLocal | **Repair candidate.** [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
 | @keepCloneSource | **Open.** [Init_cloner](phase-4-gameplay.md#keeping-the-inventory-reply) 12bc7c writes null to 1a125b over live manager 1a4a04. Accept this write without replacing the receiver so Parent Changed can reply 55 and release the page via 51. | Log the incoming source before the write. Compare an explicit null, an omitted source and a second clone. A missing source upstream could explain why suppressing the write works. |
@@ -45,7 +44,7 @@ This register covers the additions for the four English Windows games in [07-gam
 
 | Policy | Asset evidence and effect | Control |
 | --- | --- | --- |
-| @shortPageIndexName | **Bridge.** Media can expose LISTE_PA.GES for liste_pages. Try the short spelling only after the long lookup misses. | Supply both names with different contents, then only the short one. Prefer archive-level resolution if it respects precedence. |
+| @startupFileAlias | **Bridge.** Media can expose LISTE_PA.GES for liste_pages and TEXTESLA.DAT for textes_labo.dat. Try the short spelling only after the long lookup misses. | Supply both names with different contents, then only the short one. Prefer archive-level resolution if it respects precedence. |
 
 ### Island
 

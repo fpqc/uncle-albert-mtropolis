@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Shared laboratory lists · 20 December
+
+[Native list replay](notes/native-lists.md) after the fresh endings. Use src205 for the reviewed engine, out206 for the four-game build and diag206 for input. Private traces al206, vo206, is206 and bad206. Discard results from the Voyage-only detector build out205. Check object reference initialization before broadening the clone exception. Keep the title-specific media aliases.
+
 ## Fresh Island ending · 20 December
 
 [The final route](notes/fresh-notebooks.md#coast-and-cave) uses the same diag190 player. Cold copies of isle204/cave and isle204/dino cover the mask and the last laboratory visit. Keep the entire native save directory together. After the egg go straight to the pit, open the skull first, then use the explosive. In the lab grab the head inside the right frame at (582,155). Wait for Tom.

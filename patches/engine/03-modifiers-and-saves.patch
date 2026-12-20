@@ -46,10 +46,10 @@
 +			if (!succeeded)
 +				warning("Could not load Album page index 'liste_pages'");
 +		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "textes_labo.dat"
-+				&& quirks.laboratoryText) {
-+			succeeded = runtime->getProject()->loadAlbumLabText(*static_cast<Modifier *>(obj));
++				&& quirks.nativeStartupFiles) {
++			succeeded = runtime->getProject()->loadNativeList(_fileName, *static_cast<Modifier *>(obj));
 +			if (!succeeded)
-+				warning("Could not load Album laboratory text 'textes_labo.dat'");
++				warning("Could not load native list 'textes_labo.dat'");
 +		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "sauve"
 +				&& quirks.isFactorySave(obj->getStaticGUID()) && !runtime->getLoadProvider()->namedSaveExists(_fileName)) {
 +			succeeded = runtime->getProject()->loadAlbumFactoryState(*static_cast<Modifier *>(obj));
