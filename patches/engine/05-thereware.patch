@@ -1,6 +1,6 @@
 --- a/engines/mtropolis/plugin/thereware.cpp
 +++ b/engines/mtropolis/plugin/thereware.cpp
-@@ -21,19 +21,182 @@
+@@ -21,19 +21,205 @@
  
  #include "mtropolis/plugin/thereware.h"
  #include "mtropolis/plugins.h"
@@ -21,6 +21,9 @@
 -	return true;
 +	if (data.unknown4Int.type == Data::PlugInTypeTaggedValue::kInteger)
 +		_angle = data.unknown4Int.value.asInt;
++
++	if (data.ink.type == Data::PlugInTypeTaggedValue::kInteger)
++		_keyed = data.ink.value.asInt == 1;
 +
 +	// Offset from the sprite centre to the rotation axis (e.g. clock hands).
 +	if (data.axisOffset.type == Data::PlugInTypeTaggedValue::kPoint) {
@@ -49,14 +52,19 @@
 +	return true;
 +}
 +
-+bool RotatorModifier::getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const {
++bool RotatorModifier::getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const {
 +	degrees = _angle;
 +	size = _size;
 +	pivot = _pivot;
++	keyed = _keyed;
 +	return _hasSize;
 +}
 +
 +bool RotatorModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "ink") {
++		result.setInt(_keyed ? 1 : 0);
++		return true;
++	}
 +	if (attrib == "angle") {
 +		result.setFloat(_angle);
 +		return true;
@@ -159,7 +167,22 @@
 +	}
 +};
 +
++MiniscriptInstructionOutcome RotatorModifier::scriptSetInk(MiniscriptThread *thread, const DynamicValue &value) {
++	int32 ink;
++	if (!value.roundToInt(ink) || (ink != 0 && ink != 1))
++		return kMiniscriptInstructionOutcomeFailed;
++	if (_keyed != (ink == 1)) {
++		_keyed = ink == 1;
++		thread->getRuntime()->setSceneGraphDirty();
++	}
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
 +MiniscriptInstructionOutcome RotatorModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "ink") {
++		DynamicValueWriteFuncHelper<RotatorModifier, &RotatorModifier::scriptSetInk, true>::create(this, result);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
 +	if (attrib == "angle") {
 +		thread->getRuntime()->setSceneGraphDirty();
 +		DynamicValueWriteFloatHelper<double>::create(&_angle, result);
@@ -185,7 +208,7 @@
  }
  
  bool RotatorModifier::respondsToEvent(const Event &evt) const {
-@@ -68,18 +231,70 @@
+@@ -68,18 +254,70 @@
  }
  
  bool TrackerModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::TrackerModifier &data) {
@@ -257,7 +280,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -89,7 +304,9 @@
+@@ -89,7 +327,9 @@
  #endif
  
  Common::SharedPtr<Modifier> TrackerModifier::shallowClone() const {
@@ -275,14 +298,14 @@
  	RotatorModifier();
  	~RotatorModifier();
 +	bool setRotationAngle(double degrees) override { _angle = degrees; return true; }
-+	bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const override;
++	bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const override;
 +
 +	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data);
  
-@@ -93,6 +98,16 @@
+@@ -93,6 +98,18 @@
  #endif
  
  private:
@@ -293,13 +316,15 @@
 +	Common::Point _referenceSize;
 +	bool _hasSize;
 +	bool _sizeToFit = false;
++	bool _keyed = true;
++	MiniscriptInstructionOutcome scriptSetInk(MiniscriptThread *thread, const DynamicValue &value);
 +
 +	friend struct RotatorPointWriter;
 +	void resizeCanvas();
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
-@@ -115,6 +130,10 @@
+@@ -115,6 +132,10 @@
  #endif
  
  private:
@@ -323,7 +348,7 @@
 -		return kDataReadErrorReadFailed;
 -
 -	if (!unknown16Point.load(reader) || !unknown17Point.load(reader) || !unknown18Bool.load(reader) || !unknown19Point.load(reader) || !unknown20Int.load(reader))
-+	if (!unknown6Bool.load(reader) || !axisOffset.load(reader) || !unknown8Int.load(reader) || !unknown9Bool.load(reader) || !unknown10Int.load(reader))
++	if (!unknown6Bool.load(reader) || !axisOffset.load(reader) || !ink.load(reader) || !unknown9Bool.load(reader) || !unknown10Int.load(reader))
 +		return kDataReadErrorReadFailed;
 +
 +	if (!unknown11Event.load(reader) || !unknown12Label.load(reader) || !unknown13Null.load(reader) || !unknown14Int.load(reader) || !spriteSize.load(reader))
@@ -335,16 +360,17 @@
  	return kDataReadErrorNone;
 --- a/engines/mtropolis/plugin/thereware_data.h
 +++ b/engines/mtropolis/plugin/thereware_data.h
-@@ -109,7 +109,7 @@
+@@ -109,18 +109,18 @@
  	PlugInTypeTaggedValue unknown4Int;
  	PlugInTypeTaggedValue unknown5Float;
  	PlugInTypeTaggedValue unknown6Bool;
 -	PlugInTypeTaggedValue unknown7Point;
+-	PlugInTypeTaggedValue unknown8Int;
 +	PlugInTypeTaggedValue axisOffset;
- 	PlugInTypeTaggedValue unknown8Int;
++	PlugInTypeTaggedValue ink;
  	PlugInTypeTaggedValue unknown9Bool;
  	PlugInTypeTaggedValue unknown10Int;
-@@ -117,10 +117,10 @@
+ 	PlugInTypeTaggedValue unknown11Event;
  	PlugInTypeTaggedValue unknown12Label;
  	PlugInTypeTaggedValue unknown13Null;
  	PlugInTypeTaggedValue unknown14Int;

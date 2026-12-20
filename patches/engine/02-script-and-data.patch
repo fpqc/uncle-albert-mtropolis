@@ -83,7 +83,7 @@
  	if (_messageFlags.immediate) {
  		thread->getRuntime()->sendMessageOnVThread(dispatch);
  		return kMiniscriptInstructionOutcomeYieldToVThread;
-@@ -779,6 +796,19 @@
+@@ -779,6 +796,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -93,17 +93,21 @@
 +	if (value.getType() != DynamicValueTypes::kObject)
 +		return;
 +	Common::SharedPtr<RuntimeObject> obj = value.getObject().object.lock();
-+	if (!obj || !obj->isModifier() || !static_cast<Modifier *>(obj.get())->isVariable())
-+		return;
-+	DynamicValue target;
-+	if (obj->readAttribute(thread, target, "object"))
-+		value = target;
++	if (obj && obj->isModifier() && static_cast<Modifier *>(obj.get())->isVariable()) {
++		DynamicValue target;
++		if (obj->readAttribute(thread, target, "object"))
++			value = target;
++	}
++
++	// Empty object results compare equal to null, but retain their type on assignment.
++	if (value.getType() == DynamicValueTypes::kObject && value.getObject().object.expired())
++		value.clear();
 +}
 +
  MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -795,6 +825,9 @@
+@@ -795,6 +829,9 @@
  
  	DynamicValue &rs = thread->getStackValueFromTop(0).value;
  	DynamicValue &lsDest = thread->getStackValueFromTop(1).value;
@@ -113,7 +117,7 @@
  
  	bool isEqual = false;
  	bool isUndefined = false;
-@@ -1016,6 +1049,9 @@
+@@ -1016,6 +1053,9 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -123,7 +127,7 @@
  	lsDest.setBool(this->compareFloat(leftValue, rightValue));
  	thread->popValues(1);
  
-@@ -1374,6 +1410,33 @@
+@@ -1374,6 +1414,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  

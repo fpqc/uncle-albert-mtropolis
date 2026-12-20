@@ -112,6 +112,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [A, C and D to the completed stele](notes/fresh-notebooks.md#a-c-and-d-without-a-gallery-reset) without a new seed on gallery entry.
 - [x] [Coast, mask and egg](notes/fresh-notebooks.md#coast-and-cave), then straight to the pit and [the laboratory transformation](notes/fresh-notebooks.md#the-last-specimen).
 - [x] [Shared native list restore](notes/native-lists.md) in three laboratories, truncated Voyage control and four clean starts.
+- [x] [Trace the four candidate mechanisms](notes/generic-operations.md) in the Windows player and kits. Remove the clone assignment exception, BLUE resizing flag and two rotation flags. Preserve explicit null and distinguish absent object lists from populated imports.
+- [x] [Repeat affected checkpoints](notes/generic-operations.md#regression-results) on the shared engine. Check both mask sizes and records, Album drag and cold reload, Istanbul score and the Island laboratory ending. Refresh all three Windows previews.
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
 - [x] [All three Albert stories from fresh notebooks](notes/fresh-notebooks.md), with input assistance and puzzle knowledge recorded. Island reached [both movies, credits and automatic exit](notes/fresh-notebooks.md#movies-and-credits) after the direct return from the egg.
 - [ ] Repeat Album on one final build from a fresh notebook. The completed route changed builds at Cave.

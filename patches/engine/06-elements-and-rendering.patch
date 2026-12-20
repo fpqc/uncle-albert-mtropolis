@@ -171,7 +171,7 @@
  	if (attrib == "text") {
  		// Obsidian accesses this on an image element in the menus, and if it fails, the "save first" warning
  		// prompt buttons aren't layered correctly?
-@@ -1216,7 +1302,75 @@
+@@ -1216,7 +1302,76 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -224,13 +224,14 @@
 +	debug(3, "Image asset %x -> %s", getStaticGUID(), name.getString().c_str());
 +	const GameQuirks &quirks = getRuntime()->getHacks().game;
 +	const Structural *scene = getRuntime()->getActiveMainScene().get();
-+	if (quirks.resizeOnAssetChange && quirks.resizeOnAssetChange(*this, scene)) {
-+		const Common::Rect &bounds = static_cast<ImageAsset *>(asset.get())->getRect();
++	// Asset assignment resets the media extent while retaining the local origin.
++	const Common::Rect &bounds = static_cast<ImageAsset *>(asset.get())->getRect();
++	if (_rect.width() != bounds.width() || _rect.height() != bounds.height()) {
 +		_rect.setWidth(bounds.width());
 +		_rect.setHeight(bounds.height());
 +		getRuntime()->setSceneGraphDirty();
-+		debug(3, "Record bounds %d %d %d %d", _rect.left, _rect.top, _rect.width(), _rect.height());
 +	}
++	debug(3, "Record bounds %d %d %d %d", _rect.left, _rect.top, _rect.width(), _rect.height());
 +	if (quirks.showOnAssetChange && quirks.showOnAssetChange(*this, scene)) {
 +		setVisible(getRuntime(), true);
 +	}
@@ -247,17 +248,17 @@
  	if (attrib == "text") {
  		DynamicValueWriteStringHelper::create(&_text, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1256,6 +1410,85 @@
+@@ -1256,6 +1411,84 @@
  	_name = project->getAssetNameByID(_assetID);
  }
  
 +// A Rotator can live directly on the element or in a shared behavior.
-+static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot) {
++static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot, bool &keyed) {
 +	for (const auto &modifier : container.getModifiers()) {
-+		if (modifier->getRotation(angle, size, pivot))
++		if (modifier->getRotation(angle, size, pivot, keyed))
 +			return true;
 +		IModifierContainer *children = modifier->getMessagePropagationContainer();
-+		if (children && findRotation(*children, angle, size, pivot))
++		if (children && findRotation(*children, angle, size, pivot, keyed))
 +			return true;
 +	}
 +	return false;
@@ -282,13 +283,14 @@
 +	double _c, _s;
 +};
 +
-+// Windows Album's Rotator draws a white-keyed sprite about the centre of
-+// a larger square canvas. Keep the canvas for script coordinates.
++// Rotator ink selects copy or keyed spans independently of the element ink.
++// Keep the canvas for script coordinates.
 +static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src,
-+		const Common::Rect &rect, const Palette &palette, ColorRGB8 key = ColorRGB8(255, 255, 255)) {
++		const Common::Rect &rect, const Palette &palette, const ColorRGB8 *key = nullptr) {
 +	double angle = 0;
 +	Common::Point size, pivot;
-+	if (findRotation(*element, angle, size, pivot)) {
++	bool keyed;
++	if (findRotation(*element, angle, size, pivot, keyed)) {
 +		RotatedCelTransform transform(angle, size, pivot);
 +		const Common::Rect &canvas = element->getRelativeRect();
 +		Common::Rect bounds = canvas;
@@ -308,7 +310,7 @@
 +					continue;
 +				const uint32 pixel = src.getPixel(rect.left + int(u * rect.width()), rect.top + int(v * rect.height()));
 +				const byte *rgb = colors + pixel * 3;
-+				if (!(key == ColorRGB8(rgb[0], rgb[1], rgb[2])))
++				if (key ? !(*key == ColorRGB8(rgb[0], rgb[1], rgb[2])) : (!keyed || pixel != 255))
 +					dest.setPixel(x, y, pixel);
 +			}
 +		}
@@ -318,12 +320,10 @@
 +	return false;
 +}
 +
-+// Voyage also uses Rotator with keyed ink. Keep the whole transparent
-+// canvas interactive: the outer ring's script routes clicks by radius.
-+static bool isRotatedKeyedInk(Runtime *runtime, VisualElementRenderProperties::InkMode ink) {
-+	return (ink == VisualElementRenderProperties::kInkModeBackgroundTransparent ||
-+			ink == VisualElementRenderProperties::kInkModeBackgroundMatte) &&
-+			runtime->getHacks().game.rotateKeyedInk;
++// Drawing a keyed image does not by itself change its hit rectangle.
++static bool isRotatedKeyedInk(VisualElementRenderProperties::InkMode ink) {
++	return ink == VisualElementRenderProperties::kInkModeBackgroundTransparent ||
++			ink == VisualElementRenderProperties::kInkModeBackgroundMatte;
 +}
 +
 +bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
@@ -372,13 +372,13 @@
  			}
  		}
  
-+		if (isRotatedKeyedInk(getRuntime(), inkMode) && optimized->format.bytesPerPixel == 1 && window->getSurface()->format.bytesPerPixel == 1
++		if (isRotatedKeyedInk(inkMode) && optimized->format.bytesPerPixel == 1 && window->getSurface()->format.bytesPerPixel == 1
 +				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect,
-+						getPalette() ? *getPalette() : getRuntime()->getGlobalPalette(), _renderProps.getBackColor()))
++						getPalette() ? *getPalette() : getRuntime()->getGlobalPalette(), &_renderProps.getBackColor()))
 +			return;
 +
 +		if (inkMode == VisualElementRenderProperties::kInkModeDefault && optimized->format.bytesPerPixel == 1
-+				&& window->getSurface()->format.bytesPerPixel == 1 && getRuntime()->getHacks().game.rotateDefaultInk
++				&& window->getSurface()->format.bytesPerPixel == 1
 +				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect, getRuntime()->getGlobalPalette()))
 +			return;
 +
@@ -590,18 +590,17 @@
  void MToonElement::render(Window *window) {
  	// Stopped mToons are not supposed to render
  	// FIXME: Should this also disable mouse collision?  Should we detect ths somewhere else?
-@@ -1562,7 +1981,20 @@
+@@ -1562,7 +1981,19 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
 -			destRect = Common::Rect(_cachedAbsoluteOrigin.x + frameRect.left, _cachedAbsoluteOrigin.y + frameRect.top, _cachedAbsoluteOrigin.x + frameRect.right, _cachedAbsoluteOrigin.y + frameRect.bottom);
-+			if (isRotatedKeyedInk(getRuntime(), inkMode) && palette && _renderSurface->format.bytesPerPixel == 1
++			if (isRotatedKeyedInk(inkMode) && palette && _renderSurface->format.bytesPerPixel == 1
 +					&& window->getSurface()->format.bytesPerPixel == 1
-+					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette, _renderProps.getBackColor()))
++					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette, &_renderProps.getBackColor()))
 +				return;
 +
-+			if (inkMode == VisualElementRenderProperties::kInkModeDefault && palette && window->getSurface()->format.bytesPerPixel == 1
-+					&& getRuntime()->getHacks().game.rotateDefaultInk
++			if (inkMode == VisualElementRenderProperties::kInkModeDefault && palette && _renderSurface->format.bytesPerPixel == 1 && window->getSurface()->format.bytesPerPixel == 1
 +					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette))
 +				return;
 +
@@ -612,7 +611,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2003,7 @@
+@@ -1571,23 +2002,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -637,17 +636,17 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1606,15 +2022,31 @@
+@@ -1606,15 +2021,31 @@
  	relativeY -= _rect.top;
  
  	if (_renderSurface) {
 +		// Exclude unused canvas outside the rotated sprite. Default ink still
 +		// accepts the interior of the sprite rectangle, including white pixels.
-+		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault && _renderSurface->format.bytesPerPixel == 1
-+				&& getRuntime()->getHacks().game.rotateDefaultInk) {
++		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault && _renderSurface->format.bytesPerPixel == 1) {
 +			double angle, u, v;
 +			Common::Point size, pivot;
-+			if (findRotation(*this, angle, size, pivot))
++			bool keyed;
++			if (findRotation(*this, angle, size, pivot, keyed))
 +				return RotatedCelTransform(angle, size, pivot).map(relativeX + 0.5 - _rect.width() * 0.5, relativeY + 0.5 - _rect.height() * 0.5, u, v);
 +		}
  		Common::Rect frameRect = _metadata->frames[_renderedFrame].rect;
@@ -672,7 +671,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2071,7 @@
+@@ -1639,7 +2070,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -681,7 +680,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2149,21 @@
+@@ -1717,6 +2148,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -703,7 +702,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2186,8 @@
+@@ -1739,6 +2185,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -712,7 +711,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2234,8 @@
+@@ -1785,6 +2233,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -721,7 +720,7 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1967,6 +2418,11 @@
+@@ -1967,6 +2417,11 @@
  }
  
  void MToonElement::onPauseStateChanged() {
@@ -733,7 +732,7 @@
  	_celStartTimeMSec = getRuntime()->getPlayTime();
  }
  
-@@ -1995,6 +2451,7 @@
+@@ -1995,6 +2450,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -741,7 +740,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2461,7 @@
+@@ -2004,6 +2460,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -749,7 +748,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2092,6 +2550,7 @@
+@@ -2092,6 +2549,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -757,7 +756,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2561,113 @@
+@@ -2102,10 +2560,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -872,7 +871,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2691,23 @@
+@@ -2129,9 +2690,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -896,7 +895,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2760,29 @@
+@@ -2184,28 +2759,29 @@
  			break;
  		}
  
@@ -933,7 +932,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2833,19 @@
+@@ -2256,6 +2832,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -953,7 +952,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +2914,7 @@
+@@ -2324,6 +2913,7 @@
  	}
  
  	_text = value.getString();
@@ -961,7 +960,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +2945,7 @@
+@@ -2354,6 +2944,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -969,7 +968,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2434,6 +3026,10 @@
+@@ -2434,6 +3025,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);

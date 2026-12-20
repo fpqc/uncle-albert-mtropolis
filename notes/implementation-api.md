@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Game quirks](#game-quirks) / [Phase 2 audit](phase-2-audit.md) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 397 mapped entries in 27 files across 47 cases. Engine digest `eec4a3c3f400699ad71f1d16cb79066dc5b0babc19064c311cc556d0236f8b5f`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 402 mapped entries in 27 files across 47 cases. Engine digest `f1eaa57d65fe79c9f19b5c3fe31b76b3ecaf2fed2ba87e0a5692552d23ea35cb`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -29,14 +29,14 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Notebook capacity](#notebook-capacity) | 2 |
 | [Script sends and destination](#script-sends-and-destination) | 6 |
 | [Object reference variables](#object-reference-variables) | 8 |
-| [List insertion and types](#list-insertion-and-types) | 5 |
+| [List insertion and types](#list-insertion-and-types) | 7 |
 | [Notebook position order](#notebook-position-order) | 6 |
 | [Startup file selection](#startup-file-selection) | 6 |
 | [Native records and notebook data](#native-records-and-notebook-data) | 11 |
 | [Motion and path endpoints](#motion-and-path-endpoints) | 11 |
 | [Timer fairness](#timer-fairness) | 9 |
 | [Cabin photograph weight](#cabin-photograph-weight) | 2 |
-| [Album inventory clone reply](#album-inventory-clone-reply) | 1 |
+| [Empty object references](#empty-object-references) | 2 |
 | [Margin photograph weight](#margin-photograph-weight) | 3 |
 | [Manny kit state](#manny-kit-state) | 2 |
 | [Photo path lookup](#photo-path-lookup) | 4 |
@@ -45,13 +45,13 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Bitmap files](#bitmap-files) | 22 |
 | [Bitmap display and removal](#bitmap-display-and-removal) | 18 |
 | [Bitmap scaling](#bitmap-scaling) | 10 |
-| [Rotator fields and geometry](#rotator-fields-and-geometry) | 36 |
+| [Rotator fields and geometry](#rotator-fields-and-geometry) | 41 |
 | [Tracker input](#tracker-input) | 8 |
 | [Movie commands and ranges](#movie-commands-and-ranges) | 6 |
 | [Movie colors](#movie-colors) | 3 |
-| [Asset writes and preloading](#asset-writes-and-preloading) | 19 |
+| [Asset writes and preloading](#asset-writes-and-preloading) | 18 |
 | [Image clipping and conversion](#image-clipping-and-conversion) | 8 |
-| [Rotated drawing and hit tests](#rotated-drawing-and-hit-tests) | 15 |
+| [Rotated drawing and hit tests](#rotated-drawing-and-hit-tests) | 13 |
 | [Media cue ranges](#media-cue-ranges) | 5 |
 | [Resume and sound activation](#resume-and-sound-activation) | 3 |
 | [Text focus and editing](#text-focus-and-editing) | 13 |
@@ -70,6 +70,8 @@ This register covers the additions for the four English Windows games in [07-gam
 * **Bridge** covers a file, host or legacy-save difference. **Choice** covers presentation preferences. Neither implies bad game data.
 * **Open** means the workaround makes a specific assumption about player behavior. Keep it local until a controlled comparison explains the failure.
 
+See [four retired exceptions](generic-operations.md) for image sizing, the two Rotator gates and the clone reply.
+
 ### Registration and shared notebook policies
 
 [Boot and project policy](#boot-and-project-policy) installs Hacks::game by boot ID. [`expectedProject`](#boot-and-project-policy) is a guard. After loadFromDescription, Runtime::runFrame clears the policy unless the platform is Windows and the selected Albert project matches album41, voyage or ile_myst respectively. This check happens after loading. A negative test should inspect load-time decisions as well as the final flags. World Broke relies on MTBOOT_WORLDBROKE_EN. The [developer detection overrides](#developer-detection) only affect launch eligibility.
@@ -80,8 +82,6 @@ This register covers the additions for the four English Windows games in [07-gam
 | [`transposeSavedPositions`](#notebook-position-order) and [`isPositionList`](#notebook-position-order), all three | **Bridge.** The reset scripts expect the opposite coordinate order after load. CompoundVarLoader swaps points in child lists 19ecbe, 19e118 and 1a14f5 after commit. The ScummVM file stays unchanged. | Compare unequal x and y on disk, immediately after read and after script reset over two saves, including an unrelated list. A global swap could invert working saves. |
 | [`photoPathVariable`](#photo-path-lookup) and [`isPhotoPath`](#photo-path-lookup), all three | **Open.** Album and Voyage placer_photo0 read .object on v_self 1a2677 holding an absolute path. VariableModifier returns the string itself. The [camera trace](album-camera.md#camera) needs the value to survive copying. | Compare .object on two differently named strings, a non-path string and ObjRefP. Record the returned type before any later path resolution. |
 | [`hideSiblingOnShow`](#visibility-and-mouse-routing), all three | **Open.** On storage, script 1a3b9d shows card 19ed3a under 1a2424. The [full print](phase-4-gameplay.md#retiring-the-full-print) keeps its large frame 1a1c7b and caption 19f57e. Expansion explicitly shows both. Hide only those siblings of this card. | Compare the original Hide events, parent and clipping on accepted and refused drops, then expand. ScummVM checks passed in all three. The missing visual transition alone cannot distinguish an omitted send from inherited visibility. |
-| [`rotateDefaultInk`](#rotated-drawing-and-hit-tests), all three | **Open.** Rotated indexed art exposes unused canvas around the sprite. Special drawing and hit handling preserve white interior pixels while excluding empty corners. | Compare an interior white pixel and a white canvas corner at 0 and 90 degrees. Separate image and mToon draws from clicks. |
-| [`rotateKeyedInk`](#rotated-drawing-and-hit-tests), Voyage and Island | **Open.** Background-transparent and background-matte art need the palette key during rotation. The [Istanbul ring](voyage.md#istanbul-rings-and-frog) also routes clicks by radius. | Test the same sprite over contrasting backgrounds and click the transparent part of the ring. A transparent draw does not establish click-through. |
 | [`useMonoStrikes`](#calculated-labels-and-fonts), all three | **Bridge.** Missing requested fonts change notebook glyph advances. The fallback can select monochrome strikes. This is separate from distributing a substitute font. | Compare [font coverage](phase-4-gameplay.md#font-coverage-in-the-previews), caret, wrap and a present-font control before selecting by font capability. |
 
 ### Forty photo slots
@@ -102,7 +102,6 @@ This register covers the additions for the four English Windows games in [07-gam
 | --- | --- | --- |
 | [`mergePageRequests`](#scene-stack-and-return) | **Open.** Rapid clicks during a fade can queue two adjacent plain requests for the same page and repeat entry work. Coalesce only matching plain transitions. This applies throughout Album. | Count starts in a project requesting one page twice. Include a return-list entry, a destination addition and an intervening request. |
 | [`repairLocal`](#binding-copied-locals) | **Repair candidate.** [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
-| [`keepCloneSource`](#album-inventory-clone-reply) | **Open.** [Init_cloner](phase-4-gameplay.md#keeping-the-inventory-reply) 12bc7c writes null to 1a125b over live manager 1a4a04. Accept this write without replacing the receiver so Parent Changed can reply 55 and release the page via 51. | Log the incoming source before the write. Compare an explicit null, an omitted source and a second clone. A missing source upstream could explain why suppressing the write works. |
 
 ### Voyage
 
@@ -130,7 +129,6 @@ See [registration](#world-broke-registration), the [original-data investigation]
 | [`useParentDestination`](#script-sends-and-destination) | **Open.** CR01NN waitasec 53e8c5 lacks an element ancestor. If destination resolution fails, use structural parent dc3eaf. | Count exactly one delivery. Compare another orphan timer and a timer inside an element. |
 | [`clearCursorScript`](#world-manager-and-cursor) | **Open.** ddbe0a requests cursor removal but supplies Boolean true. Clear the cursor element only for that combination. | Export None, true and false assignments separately and compare encoded types and live results. A shared encoding would point to a decoder issue. |
 | [`showOnResume`](#resume-and-sound-activation) | **Open.** Hidden 11f59 reddoor(t)_mToon remains invisible on resume. Show when unpaused. | Pause and resume twice alongside an intentionally hidden animation. Trace whether retail sends Show or changes draw state only. |
-| [`resizeOnAssetChange`](#asset-writes-and-preloading) | **Open.** BLUE 13850 in 137ab keeps stale bounds on asset replacement. Copy the new image width and height and dirty the scene. | Compare visible and clickable edges on both assets and a deliberately stretched neighbor. |
 | [`showOnAssetChange`](#asset-writes-and-preloading) | **Open.** Mask stays hidden after replacement in scene/object pairs 3c429/3993f and 3507a/39b88. Show that named image. | Replay both mask routes. Compare a pre-hidden image receiving the same asset and one receiving a new asset. |
 | [`fixMessage`](#script-sends-and-destination) | **Repair candidate.** VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | Listen at entry and revisit. Compare another ambient request and check for an authored alias before assuming a typo. |
 | [`extraMessage`](#script-sends-and-destination) | **Open.** BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). Disable only this reply and trace the control bar on two returns. Check a different scene using the same script. |
@@ -151,7 +149,7 @@ Run each probe against the original Windows player and the patched engine with j
 1. **Activation order.** Check PD03EE and the three startup warnings with the common Hide rule. Verify a redundant Hide produces no duplicate event, a visible peer appears, and a later Show works. The print sibling hides occur during a later drag and remain independent.
 2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. The remaining Album repair crosses from a behavior to a structural child. Terminal aliases concern shared storage after relinking.
 3. **Scheduler and initialization.** See [native order and remaining differences](scheduler.md), [frame order](#command-queue-and-frame-order) and [timer fairness](#timer-fairness). Still compare removing one active timer during another callback, a mixed queue of moves with Kill and the separate null ObjRefP assignment in Album.
-4. **Visual lifecycle.** Cross visible/hidden and native/custom dimensions with asset replacement, same-asset assignment and animation resume. Track Show events, rect, drawing and hit area separately. BLUE and Mask share a setter in elements.cpp but change different properties. The door takes a separate resume path. Only promote a default established by the control scenes. Run the two rotated-ink tests separately against the same palette.
+4. **Visual lifecycle.** Check Mask visibility and door resume against original hidden and paused controls. Asset geometry and Rotator ink now use the [shared implementations](generic-operations.md).
 5. **Native serialization and value types.** Startup readers already share typed list decoding. Compare the bytes and script-visible values of a point list and an ordinary scalar list in native and ScummVM restores. Inspect .object return type and point assignment in separate probes. Neither the absent margin field nor the legacy fixed positions follow from a generic coercion rule.
 
 **Keep content corrections separate.** A missing pair of Gallery D listeners and a disabled kit have different causes even though both involve messages. Do not auto-complete unanswered broadcasts, force-enable controls on scene return or change numerical comparisons globally. Check the [provisional contact rearm rule](phase-2-audit.md#what-belongs-in-the-engine) as well. It lives outside GameQuirks and can affect every title. Test two real contacts in one clock tick against recursive rearming before treating it as general player behavior.
@@ -202,6 +200,7 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `element` | [Behavior navigation](#behavior-navigation) |
 | `globalposition` | [Geometry and dragging](#geometry-and-dragging) |
 | `height` | [Bitmap variable and storage](#bitmap-variable-and-storage), [Rotator fields and geometry](#rotator-fields-and-geometry) |
+| `ink` | [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `insert` | [List insertion and types](#list-insertion-and-types) |
 | `object` | [Bitmap variable and storage](#bitmap-variable-and-storage), [Photo path lookup](#photo-path-lookup), [Reference comparison](#reference-comparison) |
 | `objectid` | [Element identity and loop](#element-identity-and-loop) |
@@ -243,17 +242,17 @@ Install the edition suite at player startup. Inherit its pointer down linking sc
 | Added | [runtime.h:1312](../patches/engine/01-runtime.patch#L1467) | `ObjectLinkingScope` | `void setQuirks(const GameQuirks *quirks)` |
 | Added | [runtime.h:1313](../patches/engine/01-runtime.patch#L1468) | `ObjectLinkingScope` | `const GameQuirks *getQuirks() const` |
 | Added | [runtime.h:1326](../patches/engine/01-runtime.patch#L1479) | `ObjectLinkingScope` | `const GameQuirks *_quirks = nullptr` |
-| Added | [hacks.cpp:140](../patches/engine/07-game-quirks.patch#L76) | `HackSuites` | `static void addNotebookQuirks(GameQuirks &q)` |
-| Added | [hacks.cpp:190](../patches/engine/07-game-quirks.patch#L126) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.cpp:222](../patches/engine/07-game-quirks.patch#L158) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.cpp:272](../patches/engine/07-game-quirks.patch#L208) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.h:51](../patches/engine/07-game-quirks.patch#L260) | - | `struct GameQuirks` |
-| Added | [hacks.h:52](../patches/engine/07-game-quirks.patch#L261) | `GameQuirks` | `const char *expectedProject = nullptr` |
-| Added | [hacks.h:53](../patches/engine/07-game-quirks.patch#L262) | `GameQuirks` | `bool nativeStartupFiles = false` |
-| Added | [hacks.h:111](../patches/engine/07-game-quirks.patch#L302) | `Hacks` | `GameQuirks game` |
-| Added | [hacks.h:128](../patches/engine/07-game-quirks.patch#L311) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.h:129](../patches/engine/07-game-quirks.patch#L312) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.h:130](../patches/engine/07-game-quirks.patch#L313) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:137](../patches/engine/07-game-quirks.patch#L73) | `HackSuites` | `static void addNotebookQuirks(GameQuirks &q)` |
+| Added | [hacks.cpp:186](../patches/engine/07-game-quirks.patch#L122) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:213](../patches/engine/07-game-quirks.patch#L149) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.cpp:262](../patches/engine/07-game-quirks.patch#L198) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.h:51](../patches/engine/07-game-quirks.patch#L249) | - | `struct GameQuirks` |
+| Added | [hacks.h:52](../patches/engine/07-game-quirks.patch#L250) | `GameQuirks` | `const char *expectedProject = nullptr` |
+| Added | [hacks.h:53](../patches/engine/07-game-quirks.patch#L251) | `GameQuirks` | `bool nativeStartupFiles = false` |
+| Added | [hacks.h:108](../patches/engine/07-game-quirks.patch#L288) | `Hacks` | `GameQuirks game` |
+| Added | [hacks.h:125](../patches/engine/07-game-quirks.patch#L297) | `HackSuites` | `void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.h:126](../patches/engine/07-game-quirks.patch#L298) | `HackSuites` | `void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.h:127](../patches/engine/07-game-quirks.patch#L299) | `HackSuites` | `void addMysteriousIslandQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
 | Changed | [mtropolis.cpp:107](../patches/engine/08-player.patch#L8) | - | `Common::Error MTropolisEngine::run()` |
 
 ## Binding copied locals
@@ -267,7 +266,7 @@ For MiniScript locals, keep an ID match with the expected name. For a mismatched
 | Added | [runtime.cpp:4185](../patches/engine/01-runtime.patch#L284) | - | `Common::WeakPtr<RuntimeObject> ObjectLinkingScope::resolveLocal(uint32 guid, const Common::String &name) const` |
 | Added | [runtime.h:1316](../patches/engine/01-runtime.patch#L1471) | `ObjectLinkingScope` | `Common::WeakPtr<RuntimeObject> resolveLocal(uint32 guid, const Common::String &name) const` |
 | Changed | [miniscript.cpp:93](../patches/engine/02-script-and-data.patch#L50) | - | `void MiniscriptReferences::linkInternalReferences(ObjectLinkingScope *scope)` |
-| Added | [hacks.h:71](../patches/engine/07-game-quirks.patch#L280) | `GameQuirks` | `void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr` |
+| Added | [hacks.h:69](../patches/engine/07-game-quirks.patch#L267) | `GameQuirks` | `void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr` |
 
 ## Aliases and clone ownership
 
@@ -283,7 +282,7 @@ Walk structural and modifier children during remapping. Visit the Messenger with
 | Changed | [runtime.cpp:2307](../patches/engine/01-runtime.patch#L91) | - | `void MessengerSendSpec::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
 | Changed | [runtime.cpp:3839](../patches/engine/01-runtime.patch#L250) | - | `void Structural::materializeDescendents(Runtime *runtime, ObjectLinkingScope *outerScope)` |
 | Removed | [runtime.h:1140](../patches/engine/01-runtime.patch#L1459) | `MessengerSendSpec` | `Common::WeakPtr<Modifier> _resolvedVarSource` |
-| Added | [hacks.h:72](../patches/engine/07-game-quirks.patch#L281) | `GameQuirks` | `uint32 (*sharedAlias)(uint32 parent, uint32 variable) = nullptr` |
+| Added | [hacks.h:70](../patches/engine/07-game-quirks.patch#L268) | `GameQuirks` | `uint32 (*sharedAlias)(uint32 parent, uint32 variable) = nullptr` |
 
 ## Command queue and frame order
 
@@ -351,7 +350,7 @@ Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement 
 | Added | [runtime.h:2147](../patches/engine/01-runtime.patch#L1554) | `WorldManagerInterface` | `const Common::Point &getCursorHotspot() const` |
 | Added | [runtime.h:2156](../patches/engine/01-runtime.patch#L1562) | `WorldManagerInterface` | `MiniscriptInstructionOutcome setAutoSharedScene(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [runtime.h:2160](../patches/engine/01-runtime.patch#L1566) | `WorldManagerInterface` | `Common::Point _cursorHotspot` |
-| Added | [hacks.h:65](../patches/engine/07-game-quirks.patch#L274) | `GameQuirks` | `uint32 clearCursorScript = 0` |
+| Added | [hacks.h:63](../patches/engine/07-game-quirks.patch#L261) | `GameQuirks` | `uint32 clearCursorScript = 0` |
 
 ## Scene stack and return
 
@@ -367,7 +366,7 @@ Preserve an additive caller while replacing its overlay. Allow no distinct share
 | Changed | [runtime.cpp:6934](../patches/engine/01-runtime.patch#L822) | - | `void Runtime::getScenesInRenderOrder(Common::Array<Structural*> &scenes) const` |
 | Changed | [runtime.cpp:7689](../patches/engine/01-runtime.patch#L893) | - | `void Runtime::addSceneStateTransition(const HighLevelSceneTransition &transition)` |
 | Changed | [runtime.cpp:7807](../patches/engine/01-runtime.patch#L912) | - | `void Runtime::getSceneStack(Common::Array<Common::SharedPtr<Structural> >& sceneStack) const` |
-| Added | [hacks.h:56](../patches/engine/07-game-quirks.patch#L265) | `GameQuirks` | `bool mergePageRequests = false` |
+| Added | [hacks.h:56](../patches/engine/07-game-quirks.patch#L254) | `GameQuirks` | `bool mergePageRequests = false` |
 
 ## Visibility and mouse routing
 
@@ -386,7 +385,7 @@ Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibil
 | Changed | [runtime.cpp:6740](../patches/engine/01-runtime.patch#L794) | - | `VThreadState Runtime::updateMousePositionTask(const UpdateMousePositionTaskData &data)` |
 | Changed | [runtime.cpp:9692](../patches/engine/01-runtime.patch#L1232) | - | `CORO_BEGIN_DEFINITION(VisualElement::VisualElementConsumeCommandCoroutine)` |
 | Changed | [runtime.cpp:10142](../patches/engine/01-runtime.patch#L1300) | - | `MiniscriptInstructionOutcome VisualElement::scriptSetVisibility(MiniscriptThread *thread, const DynamicValue &result)` |
-| Added | [hacks.h:74](../patches/engine/07-game-quirks.patch#L283) | `GameQuirks` | `bool (*hideSiblingOnShow)(uint32 script, const Structural &shown, const Structural &sibling) = nullptr` |
+| Added | [hacks.h:72](../patches/engine/07-game-quirks.patch#L270) | `GameQuirks` | `bool (*hideSiblingOnShow)(uint32 script, const Structural &shown, const Structural &sibling) = nullptr` |
 
 ## Geometry and dragging
 
@@ -439,22 +438,22 @@ Read internal tag 0x16 as an XPFloat vector. Convert stored radians to degrees. 
 | Changed | [data.cpp:429](../patches/engine/02-script-and-data.patch#L7) | `Data` | `bool InternalTypeTaggedValue::load(DataReader &reader)` |
 | Added | [data.h:432](../patches/engine/02-script-and-data.patch#L21) | `Data::InternalTypeTaggedValue::TypeCode` | `kVector = 0x16` |
 | Added | [data.h:449](../patches/engine/02-script-and-data.patch#L29) | `Data::InternalTypeTaggedValue::ValueUnion` | `XPFloatVector asVector` |
-| Added | [miniscript.cpp:1413](../patches/engine/02-script-and-data.patch#L130) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome VectorCreate::execute(MiniscriptThread *thread) const` |
-| Changed | [miniscript.h:304](../patches/engine/02-script-and-data.patch#L167) | `MiniscriptInstructions` | `class VectorCreate : public MiniscriptInstruction`<br>Previously `class VectorCreate : public UnimplementedInstruction` |
-| Added | [miniscript.h:306](../patches/engine/02-script-and-data.patch#L169) | `MiniscriptInstructions::VectorCreate` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
+| Added | [miniscript.cpp:1417](../patches/engine/02-script-and-data.patch#L134) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome VectorCreate::execute(MiniscriptThread *thread) const` |
+| Changed | [miniscript.h:304](../patches/engine/02-script-and-data.patch#L171) | `MiniscriptInstructions` | `class VectorCreate : public MiniscriptInstruction`<br>Previously `class VectorCreate : public UnimplementedInstruction` |
+| Added | [miniscript.h:306](../patches/engine/02-script-and-data.patch#L173) | `MiniscriptInstructions::VectorCreate` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
 | Changed | [modifiers.cpp:3454](../patches/engine/03-modifiers-and-saves.patch#L260) | - | `MiniscriptInstructionOutcome VectorVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
 | Changed | [modifiers.cpp:3568](../patches/engine/03-modifiers-and-saves.patch#L269) | - | `MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 
 ## Reference comparison
 
-Before unordered comparison, try reading object on each variable operand. Compare the resolved value including empty references. Leave operands without this attribute alone.
+Before unordered comparison, try reading object on each variable operand. Normalize an expired object to null on both sides of equality and inequality, including an explicit .object result. Preserve the typed object for assignment. Leave other operands alone. See [the drag regression](generic-operations.md#empty-object-references).
 
 **Regression** - Album tool selection. Compare two references to one owner, then clear one and compare with an empty reference.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [miniscript.cpp:801](../patches/engine/02-script-and-data.patch#L92) | `MiniscriptInstructions` | `static void resolveComparisonOperand(MiniscriptThread *thread, DynamicValue &value)` |
-| Changed | [miniscript.cpp:812](../patches/engine/02-script-and-data.patch#L110) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const` |
+| Changed | [miniscript.cpp:816](../patches/engine/02-script-and-data.patch#L114) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const` |
 
 ## Notebook capacity
 
@@ -464,8 +463,8 @@ The notebook hook adjusts numeric operands after coercion. Search 105a87 uses an
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [miniscript.cpp:1015](../patches/engine/02-script-and-data.patch#L120) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome OrderedCompareInstruction::execute(MiniscriptThread *thread) const` |
-| Added | [hacks.h:79](../patches/engine/07-game-quirks.patch#L288) | `GameQuirks` | `void (*adjustComparison)(MiniscriptThread *, double &, double &) = nullptr` |
+| Changed | [miniscript.cpp:1019](../patches/engine/02-script-and-data.patch#L124) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome OrderedCompareInstruction::execute(MiniscriptThread *thread) const` |
+| Added | [hacks.h:76](../patches/engine/07-game-quirks.patch#L274) | `GameQuirks` | `void (*adjustComparison)(MiniscriptThread *, double &, double &) = nullptr` |
 
 ## Script sends and destination
 
@@ -478,9 +477,9 @@ Use parent destination for one orphan waitasec timer. A script send may fix the 
 | Changed | [runtime.cpp:2450](../patches/engine/01-runtime.patch#L113) | - | `void MessengerSendSpec::sendFromMessengerWithCustomData(Runtime *runtime, Modifier *sender, RuntimeObject *triggerSource, const DynamicValue &data, RuntimeObject *customDestination) const` |
 | Changed | [runtime.cpp:2313](../patches/engine/01-runtime.patch#L99) | - | `void MessengerSendSpec::resolveDestination(Runtime *runtime, Modifier *sender, RuntimeObject *triggerSource, Common::WeakPtr<Structural> &outStructuralDest, Common::WeakPtr<Modifier> &outModifierDest, RuntimeObject *customDestination) const` |
 | Changed | [miniscript.cpp:596](../patches/engine/02-script-and-data.patch#L63) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome Send::execute(MiniscriptThread *thread) const` |
-| Added | [hacks.h:73](../patches/engine/07-game-quirks.patch#L282) | `GameQuirks` | `bool (*useParentDestination)(uint32 sender, uint32 parent) = nullptr` |
-| Added | [hacks.h:78](../patches/engine/07-game-quirks.patch#L287) | `GameQuirks` | `void (*fixMessage)(uint32 sender, uint32 target, const Event &, DynamicValue &) = nullptr` |
-| Added | [hacks.h:80](../patches/engine/07-game-quirks.patch#L289) | `GameQuirks` | `uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr` |
+| Added | [hacks.h:71](../patches/engine/07-game-quirks.patch#L269) | `GameQuirks` | `bool (*useParentDestination)(uint32 sender, uint32 parent) = nullptr` |
+| Added | [hacks.h:75](../patches/engine/07-game-quirks.patch#L273) | `GameQuirks` | `void (*fixMessage)(uint32 sender, uint32 target, const Event &, DynamicValue &) = nullptr` |
+| Added | [hacks.h:77](../patches/engine/07-game-quirks.patch#L275) | `GameQuirks` | `uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr` |
 
 ## Object reference variables
 
@@ -493,25 +492,27 @@ Recognize the serialized set-to-source-parent event. Store the sender parent whe
 | Added | [runtime.h:3173](../patches/engine/01-runtime.patch#L1667) | `VariableModifier` | `virtual bool isObjectReferenceVariable() const` |
 | Added | [plugin/standard.cpp:508](../patches/engine/03-modifiers-and-saves.patch#L332) | `Standard` | `bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const` |
 | Added | [plugin/standard.cpp:512](../patches/engine/03-modifiers-and-saves.patch#L336) | `Standard` | `VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [plugin/standard.cpp:561](../patches/engine/03-modifiers-and-saves.patch#L353) | `Standard` | `bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [plugin/standard.cpp:876](../patches/engine/03-modifiers-and-saves.patch#L388) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset)` |
-| Added | [plugin/standard.h:176](../patches/engine/03-modifiers-and-saves.patch#L477) | `Standard::ObjectReferenceVariableModifier` | `bool respondsToEvent(const Event &evt) const override` |
-| Added | [plugin/standard.h:177](../patches/engine/03-modifiers-and-saves.patch#L478) | `Standard::ObjectReferenceVariableModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [plugin/standard.h:180](../patches/engine/03-modifiers-and-saves.patch#L481) | `Standard::ObjectReferenceVariableModifier` | `bool isObjectReferenceVariable() const override` |
+| Changed | [plugin/standard.cpp:559](../patches/engine/03-modifiers-and-saves.patch#L366) | `Standard` | `bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [plugin/standard.cpp:865](../patches/engine/03-modifiers-and-saves.patch#L402) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset)` |
+| Added | [plugin/standard.h:176](../patches/engine/03-modifiers-and-saves.patch#L513) | `Standard::ObjectReferenceVariableModifier` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/standard.h:177](../patches/engine/03-modifiers-and-saves.patch#L514) | `Standard::ObjectReferenceVariableModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/standard.h:180](../patches/engine/03-modifiers-and-saves.patch#L517) | `Standard::ObjectReferenceVariableModifier` | `bool isObjectReferenceVariable() const override` |
 
 ## List insertion and types
 
-Expose preferred list type for native loading. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
+Expose preferred list type for native loading. Preserve it on empty list value assignment. Empty and nonpersistent object lists initialize without a warning. Populated object imports remain unsupported. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
 
 **Regression** - Album opening. Insert between two entries, append and try an invalid index and failed conversion. Verify order and length.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/standard.cpp:1024](../patches/engine/03-modifiers-and-saves.patch#L410) | `Standard` | `DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const` |
-| Added | [plugin/standard.cpp:1177](../patches/engine/03-modifiers-and-saves.patch#L435) | `Standard` | `struct ListInsert : DynamicValueWriteDiscardHelper` |
-| Added | [plugin/standard.cpp:1178](../patches/engine/03-modifiers-and-saves.patch#L436) | `Standard::ListInsert` | `static MiniscriptInstructionOutcome write(MiniscriptThread *, const DynamicValue &value, void *objectRef, uintptr index)` |
-| Changed | [plugin/standard.cpp:1196](../patches/engine/03-modifiers-and-saves.patch#L456) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
-| Added | [plugin/standard.h:290](../patches/engine/03-modifiers-and-saves.patch#L497) | `Standard::ListVariableModifier` | `DynamicValueTypes::DynamicValueType getPreferredContentType() const` |
+| Changed | [plugin/standard.cpp:941](../patches/engine/03-modifiers-and-saves.patch#L425) | `Standard` | `bool ListVariableModifier::load(const PlugInModifierLoaderContext &context, const Data::Standard::ListVariableModifier &data)` |
+| Changed | [plugin/standard.cpp:1015](../patches/engine/03-modifiers-and-saves.patch#L447) | `Standard` | `bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/standard.cpp:1011](../patches/engine/03-modifiers-and-saves.patch#L436) | `Standard` | `DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const` |
+| Added | [plugin/standard.cpp:1165](../patches/engine/03-modifiers-and-saves.patch#L471) | `Standard` | `struct ListInsert : DynamicValueWriteDiscardHelper` |
+| Added | [plugin/standard.cpp:1166](../patches/engine/03-modifiers-and-saves.patch#L472) | `Standard::ListInsert` | `static MiniscriptInstructionOutcome write(MiniscriptThread *, const DynamicValue &value, void *objectRef, uintptr index)` |
+| Changed | [plugin/standard.cpp:1184](../patches/engine/03-modifiers-and-saves.patch#L492) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
+| Added | [plugin/standard.h:290](../patches/engine/03-modifiers-and-saves.patch#L533) | `Standard::ListVariableModifier` | `DynamicValueTypes::DynamicValueType getPreferredContentType() const` |
 
 ## Notebook position order
 
@@ -522,11 +523,11 @@ On compound restore transpose point values only in the selected saved position l
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:54](../patches/engine/03-modifiers-and-saves.patch#L15) | - | `bool CompoundVarLoader::readSave(Common::ReadStream *stream, uint32 saveFileVersion)` |
-| Added | [plugin/standard.cpp:1094](../patches/engine/03-modifiers-and-saves.patch#L421) | `Standard` | `void ListVariableModifier::transposePoints()` |
-| Added | [plugin/standard.h:282](../patches/engine/03-modifiers-and-saves.patch#L489) | `Standard::ListVariableModifier` | `void transposePoints()` |
+| Added | [plugin/standard.cpp:1082](../patches/engine/03-modifiers-and-saves.patch#L457) | `Standard` | `void ListVariableModifier::transposePoints()` |
+| Added | [plugin/standard.h:282](../patches/engine/03-modifiers-and-saves.patch#L525) | `Standard::ListVariableModifier` | `void transposePoints()` |
 | Added | [hacks.cpp:79](../patches/engine/07-game-quirks.patch#L15) | - | `bool GameQuirks::isPositionList(uint32 guid) const` |
-| Added | [hacks.h:55](../patches/engine/07-game-quirks.patch#L264) | `GameQuirks` | `bool transposeSavedPositions = false` |
-| Added | [hacks.h:82](../patches/engine/07-game-quirks.patch#L291) | `GameQuirks` | `bool isPositionList(uint32 guid) const` |
+| Added | [hacks.h:55](../patches/engine/07-game-quirks.patch#L253) | `GameQuirks` | `bool transposeSavedPositions = false` |
+| Added | [hacks.h:79](../patches/engine/07-game-quirks.patch#L277) | `GameQuirks` | `bool isPositionList(uint32 guid) const` |
 
 ## Startup file selection
 
@@ -537,11 +538,11 @@ Keep prompt operations separate. For recognized startup folder requests route pa
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:416](../patches/engine/03-modifiers-and-saves.patch#L37) | - | `VThreadState SaveAndRestoreModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [saveload.cpp:188](../patches/engine/03-modifiers-and-saves.patch#L509) | - | `bool MTropolisEngine::namedSaveExists(const Common::String &fileName)` |
-| Added | [saveload.h:61](../patches/engine/03-modifiers-and-saves.patch#L520) | `ILoadUIProvider` | `virtual bool namedSaveExists(const Common::String &fileName) = 0` |
+| Added | [saveload.cpp:188](../patches/engine/03-modifiers-and-saves.patch#L545) | - | `bool MTropolisEngine::namedSaveExists(const Common::String &fileName)` |
+| Added | [saveload.h:61](../patches/engine/03-modifiers-and-saves.patch#L556) | `ILoadUIProvider` | `virtual bool namedSaveExists(const Common::String &fileName) = 0` |
 | Added | [mtropolis.h:70](../patches/engine/08-player.patch#L46) | `MTropolisEngine` | `bool namedSaveExists(const Common::String &fileName) override` |
 | Added | [hacks.cpp:83](../patches/engine/07-game-quirks.patch#L19) | - | `bool GameQuirks::isFactorySave(uint32 guid) const` |
-| Added | [hacks.h:83](../patches/engine/07-game-quirks.patch#L292) | `GameQuirks` | `bool isFactorySave(uint32 guid) const` |
+| Added | [hacks.h:80](../patches/engine/07-game-quirks.patch#L278) | `GameQuirks` | `bool isFactorySave(uint32 guid) const` |
 
 ## Native records and notebook data
 
@@ -561,7 +562,7 @@ Parse bounded tagged plug-in records and typed lists. Load page paths and names,
 | Added | [runtime.h:2505](../patches/engine/01-runtime.patch#L1584) | `Project` | `bool loadAlbumFactoryState(Modifier &target)` |
 | Added | [runtime.h:2547](../patches/engine/01-runtime.patch#L1593) | `Project` | `Common::SeekableReadStream *openStartupFile(const Common::String &name) const` |
 | Added | [runtime.h:2506](../patches/engine/01-runtime.patch#L1585) | `Project` | `bool loadNativeList(const Common::String &name, Modifier &target)` |
-| Added | [hacks.h:54](../patches/engine/07-game-quirks.patch#L263) | `GameQuirks` | `const char *(*startupFileAlias)(const Common::String &) = nullptr` |
+| Added | [hacks.h:54](../patches/engine/07-game-quirks.patch#L252) | `GameQuirks` | `const char *(*startupFileAlias)(const Common::String &) = nullptr` |
 
 ## Motion and path endpoints
 
@@ -610,17 +611,18 @@ Project::loadModifierObject uses the integer factory for the configured zero poi
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [runtime.cpp:9011](../patches/engine/01-runtime.patch#L1212) | - | `Common::SharedPtr<Modifier> Project::loadModifierObject(ModifierLoaderContext &loaderContext, const Data::DataObject &dataObject)` |
-| Added | [hacks.h:66](../patches/engine/07-game-quirks.patch#L275) | `GameQuirks` | `uint32 integerPointVariable = 0` |
+| Added | [hacks.h:64](../patches/engine/07-game-quirks.patch#L262) | `GameQuirks` | `uint32 integerPointVariable = 0` |
 
-## Album inventory clone reply
+## Empty object references
 
-When a MiniScript assignment to an object reference is null, varSetValue consults the optional keepCloneSource predicate with the script, destination variable and live receiver GUIDs. Album preserves the receiver only for 12bc7c writing 1a125b while it points at 1a4a04. The assignment succeeds without clearing the reference. Explicit object attribute writes, other receivers and other titles keep their usual behavior.
+Read .object as a typed object even if resolution fails. A typed empty object assigned to ObjRefP succeeds without changing its target. Explicit null clears the target and path. See [Windows dispatch and the clone reply](generic-operations.md#empty-object-references).
 
 **Regression** - Album. Save on the frog page with the blue ball in a margin. On cold load, check 12b030 sends 900/55 to 1a4a04, then 1a2f35 sends 900/51. Confirm the ball can be moved and saved again.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [hacks.h:67](../patches/engine/07-game-quirks.patch#L276) | `GameQuirks` | `bool (*keepCloneSource)(uint32 script, uint32 variable, uint32 receiver) = nullptr` |
+| Changed | [plugin/standard.cpp:525](../patches/engine/03-modifiers-and-saves.patch#L357) | `Standard` | `bool ObjectReferenceVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [plugin/standard.cpp:623](../patches/engine/03-modifiers-and-saves.patch#L390) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::scriptSetObject(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Margin photograph weight
 
@@ -631,8 +633,8 @@ After ordinary child lookup misses, the optional readMissingField hook can suppl
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:2963](../patches/engine/03-modifiers-and-saves.patch#L235) | - | `bool CompoundVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [hacks.h:68](../patches/engine/07-game-quirks.patch#L277) | `GameQuirks` | `bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr` |
-| Added | [hacks.cpp:256](../patches/engine/07-game-quirks.patch#L192) | `HackSuites` | `static bool readIslandPhotoWeight(MiniscriptThread *thread, Modifier &record, const Common::String &name, DynamicValue &result)` |
+| Added | [hacks.h:66](../patches/engine/07-game-quirks.patch#L264) | `GameQuirks` | `bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr` |
+| Added | [hacks.cpp:246](../patches/engine/07-game-quirks.patch#L182) | `HackSuites` | `static bool readIslandPhotoWeight(MiniscriptThread *thread, Modifier &record, const Common::String &name, DynamicValue &result)` |
 
 ## Manny kit state
 
@@ -643,7 +645,7 @@ Filter a Boolean true write by script, variable and triggering event. MN15 scrip
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:3156](../patches/engine/03-modifiers-and-saves.patch#L245) | - | `bool BooleanVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [hacks.h:69](../patches/engine/07-game-quirks.patch#L278) | `GameQuirks` | `bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr` |
+| Added | [hacks.h:67](../patches/engine/07-game-quirks.patch#L265) | `GameQuirks` | `bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr` |
 
 ## Photo path lookup
 
@@ -655,8 +657,8 @@ On the notebook variable v_self 1a2677 only, reading object returns the stored p
 | --- | --- | --- | --- |
 | Changed | [runtime.cpp:11099](../patches/engine/01-runtime.patch#L1445) | - | `bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [hacks.cpp:87](../patches/engine/07-game-quirks.patch#L23) | - | `bool GameQuirks::isPhotoPath(const Modifier &variable) const` |
-| Added | [hacks.h:60](../patches/engine/07-game-quirks.patch#L269) | `GameQuirks` | `bool photoPathVariable = false` |
-| Added | [hacks.h:84](../patches/engine/07-game-quirks.patch#L293) | `GameQuirks` | `bool isPhotoPath(const Modifier &variable) const` |
+| Added | [hacks.h:58](../patches/engine/07-game-quirks.patch#L256) | `GameQuirks` | `bool photoPathVariable = false` |
+| Added | [hacks.h:81](../patches/engine/07-game-quirks.patch#L279) | `GameQuirks` | `bool isPhotoPath(const Modifier &variable) const` |
 
 ## Bitmap variable and storage
 
@@ -704,8 +706,8 @@ Resolve the visual owner and allocate a shared result immediately. Queue a weak 
 | Added | [plugin/hoologic.h:80](../patches/engine/04-hoologic.patch#L444) | `Hoologic::CaptureBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
 | Added | [plugin/hoologic.h:83](../patches/engine/04-hoologic.patch#L447) | `Hoologic::CaptureBitmapModifier` | `VarReference _bitmap` |
 | Added | [plugin/hoologic.h:84](../patches/engine/04-hoologic.patch#L448) | `Hoologic::CaptureBitmapModifier` | `Event _applyWhen` |
-| Changed | [render.cpp:223](../patches/engine/06-elements-and-rendering.patch#L1083) | `Render` | `static void recursiveCollectDrawElementsAndUpdateOrigins(const Common::Point &parentOrigin, Structural *structural, size_t sceneStackDepth, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket)` |
-| Changed | [render.cpp:264](../patches/engine/06-elements-and-rendering.patch#L1093) | `Render` | `static void renderNormalElement(const RenderItem &item, Window *mainWindow)` |
+| Changed | [render.cpp:223](../patches/engine/06-elements-and-rendering.patch#L1082) | `Render` | `static void recursiveCollectDrawElementsAndUpdateOrigins(const Common::Point &parentOrigin, Structural *structural, size_t sceneStackDepth, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket)` |
+| Changed | [render.cpp:264](../patches/engine/06-elements-and-rendering.patch#L1092) | `Render` | `static void renderNormalElement(const RenderItem &item, Window *mainWindow)` |
 
 ## Bitmap files
 
@@ -786,48 +788,53 @@ Resolve one variable reference in the incoming message at execution time. Ignore
 
 ## Rotator fields and geometry
 
-Read degrees from field 4. Decode field 7 axisoffset, 15 sprite size, 16 canvas inset, 17 reference size and 18 fit. Expose angle in degrees, signed axisoffset, size, width and height. Component x and y writes share validation. A wrong type fails. Whole sizes below two or rounded scalar dimensions outside 2 through 32767 are ignored with Continue. Axis scalars accept -32768 through 32767. Refit about the saved reference point after size or axis changes. See the [audit](phase-2-audit.md#rotator-field-identification) for integer rounding.
+Read degrees from field 4. Decode field 7 axisoffset, 8 ink, 15 sprite size, 16 canvas inset, 17 reference size and 18 fit. Expose ink as an integer. Round the input, accept 0 for copy or 1 for keyed, fail otherwise. Dirty the scene on change. Expose angle in degrees, signed axisoffset, size, width and height. Component x and y writes share validation. A wrong type fails. Whole sizes below two or rounded scalar dimensions outside 2 through 32767 are ignored with Continue. Axis scalars accept -32768 through 32767. Refit about the saved reference point after size or axis changes. See the [audit](phase-2-audit.md#rotator-field-identification) for integer rounding.
 
 **Regression** - Voyage rings and Island Triceratops. At 83 square with horizontal offset 20 expect fitted side 148. Reverse the resize and check the origin.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [runtime.h:3088](../patches/engine/01-runtime.patch#L1657) | `Modifier` | `virtual bool setRotationAngle(double degrees)` |
-| Added | [runtime.h:3089](../patches/engine/01-runtime.patch#L1658) | `Modifier` | `virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const` |
+| Added | [runtime.h:3089](../patches/engine/01-runtime.patch#L1658) | `Modifier` | `virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
 | Changed | [plugin/thereware.cpp:30](../patches/engine/05-thereware.patch#L14) | `Thereware` | `RotatorModifier::RotatorModifier()` |
 | Changed | [plugin/thereware.cpp:36](../patches/engine/05-thereware.patch#L22) | `Thereware` | `bool RotatorModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data)` |
-| Added | [plugin/thereware.cpp:67](../patches/engine/05-thereware.patch#L52) | `Thereware` | `bool RotatorModifier::getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const` |
-| Added | [plugin/thereware.cpp:74](../patches/engine/05-thereware.patch#L59) | `Thereware` | `bool RotatorModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [plugin/thereware.cpp:104](../patches/engine/05-thereware.patch#L89) | `Thereware` | `void RotatorModifier::resizeCanvas()` |
-| Added | [plugin/thereware.cpp:132](../patches/engine/05-thereware.patch#L117) | `Thereware` | `struct RotatorPointWriter : DynamicValueWritePointHelper` |
-| Added | [plugin/thereware.cpp:133](../patches/engine/05-thereware.patch#L118) | `Thereware::RotatorPointWriter` | `enum Dimension { kSize, kWidth, kHeight, kAxis, kAxisX, kAxisY }` |
-| Added | [plugin/thereware.cpp:135](../patches/engine/05-thereware.patch#L120) | `Thereware::RotatorPointWriter` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *object, uintptr dim)` |
-| Added | [plugin/thereware.cpp:166](../patches/engine/05-thereware.patch#L151) | `Thereware::RotatorPointWriter` | `static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *object, uintptr dim, const Common::String &attrib)` |
-| Added | [plugin/thereware.cpp:177](../patches/engine/05-thereware.patch#L162) | `Thereware` | `MiniscriptInstructionOutcome RotatorModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Added | [plugin/thereware.h:82](../patches/engine/05-thereware.patch#L277) | `Thereware::RotatorModifier` | `bool setRotationAngle(double degrees) override` |
-| Added | [plugin/thereware.h:83](../patches/engine/05-thereware.patch#L278) | `Thereware::RotatorModifier` | `bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const override` |
-| Added | [plugin/thereware.h:85](../patches/engine/05-thereware.patch#L280) | `Thereware::RotatorModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/thereware.h:86](../patches/engine/05-thereware.patch#L281) | `Thereware::RotatorModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
-| Added | [plugin/thereware.h:101](../patches/engine/05-thereware.patch#L289) | `Thereware::RotatorModifier` | `double _angle` |
-| Added | [plugin/thereware.h:102](../patches/engine/05-thereware.patch#L290) | `Thereware::RotatorModifier` | `Common::Point _size` |
-| Added | [plugin/thereware.h:103](../patches/engine/05-thereware.patch#L291) | `Thereware::RotatorModifier` | `Common::Point _pivot` |
-| Added | [plugin/thereware.h:104](../patches/engine/05-thereware.patch#L292) | `Thereware::RotatorModifier` | `Common::Point _canvasInset` |
-| Added | [plugin/thereware.h:105](../patches/engine/05-thereware.patch#L293) | `Thereware::RotatorModifier` | `Common::Point _referenceSize` |
-| Added | [plugin/thereware.h:106](../patches/engine/05-thereware.patch#L294) | `Thereware::RotatorModifier` | `bool _hasSize` |
-| Added | [plugin/thereware.h:107](../patches/engine/05-thereware.patch#L295) | `Thereware::RotatorModifier` | `bool _sizeToFit = false` |
-| Added | [plugin/thereware.h:109](../patches/engine/05-thereware.patch#L297) | `Thereware::RotatorModifier` | `friend struct RotatorPointWriter` |
-| Added | [plugin/thereware.h:110](../patches/engine/05-thereware.patch#L298) | `Thereware::RotatorModifier` | `void resizeCanvas()` |
-| Changed | [plugin/thereware_data.cpp:30](../patches/engine/05-thereware.patch#L326) | `Data::Thereware` | `DataReadErrorCode RotatorModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Added | [plugin/thereware_data.h:112](../patches/engine/05-thereware.patch#L343) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue axisOffset` |
-| Added | [plugin/thereware_data.h:120](../patches/engine/05-thereware.patch#L355) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue spriteSize` |
-| Added | [plugin/thereware_data.h:121](../patches/engine/05-thereware.patch#L356) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue canvasInset` |
-| Added | [plugin/thereware_data.h:122](../patches/engine/05-thereware.patch#L357) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue referenceSize` |
-| Added | [plugin/thereware_data.h:123](../patches/engine/05-thereware.patch#L358) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue sizeToFit` |
-| Removed | [plugin/thereware_data.h:112](../patches/engine/05-thereware.patch#L342) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown7Point` |
-| Removed | [plugin/thereware_data.h:120](../patches/engine/05-thereware.patch#L351) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown15Point` |
-| Removed | [plugin/thereware_data.h:121](../patches/engine/05-thereware.patch#L352) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown16Point` |
-| Removed | [plugin/thereware_data.h:122](../patches/engine/05-thereware.patch#L353) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown17Point` |
-| Removed | [plugin/thereware_data.h:123](../patches/engine/05-thereware.patch#L354) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown18Bool` |
+| Added | [plugin/thereware.cpp:185](../patches/engine/05-thereware.patch#L170) | `Thereware` | `MiniscriptInstructionOutcome RotatorModifier::scriptSetInk(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/thereware.h:109](../patches/engine/05-thereware.patch#L320) | `Thereware::RotatorModifier` | `MiniscriptInstructionOutcome scriptSetInk(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/thereware.h:108](../patches/engine/05-thereware.patch#L319) | `Thereware::RotatorModifier` | `bool _keyed = true` |
+| Removed | [plugin/thereware_data.h:113](../patches/engine/05-thereware.patch#L368) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown8Int` |
+| Added | [plugin/thereware_data.h:113](../patches/engine/05-thereware.patch#L370) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue ink` |
+| Added | [plugin/thereware.cpp:70](../patches/engine/05-thereware.patch#L55) | `Thereware` | `bool RotatorModifier::getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
+| Added | [plugin/thereware.cpp:78](../patches/engine/05-thereware.patch#L63) | `Thereware` | `bool RotatorModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [plugin/thereware.cpp:112](../patches/engine/05-thereware.patch#L97) | `Thereware` | `void RotatorModifier::resizeCanvas()` |
+| Added | [plugin/thereware.cpp:140](../patches/engine/05-thereware.patch#L125) | `Thereware` | `struct RotatorPointWriter : DynamicValueWritePointHelper` |
+| Added | [plugin/thereware.cpp:141](../patches/engine/05-thereware.patch#L126) | `Thereware::RotatorPointWriter` | `enum Dimension { kSize, kWidth, kHeight, kAxis, kAxisX, kAxisY }` |
+| Added | [plugin/thereware.cpp:143](../patches/engine/05-thereware.patch#L128) | `Thereware::RotatorPointWriter` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *object, uintptr dim)` |
+| Added | [plugin/thereware.cpp:174](../patches/engine/05-thereware.patch#L159) | `Thereware::RotatorPointWriter` | `static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *object, uintptr dim, const Common::String &attrib)` |
+| Added | [plugin/thereware.cpp:196](../patches/engine/05-thereware.patch#L181) | `Thereware` | `MiniscriptInstructionOutcome RotatorModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Added | [plugin/thereware.h:82](../patches/engine/05-thereware.patch#L300) | `Thereware::RotatorModifier` | `bool setRotationAngle(double degrees) override` |
+| Added | [plugin/thereware.h:83](../patches/engine/05-thereware.patch#L301) | `Thereware::RotatorModifier` | `bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const override` |
+| Added | [plugin/thereware.h:85](../patches/engine/05-thereware.patch#L303) | `Thereware::RotatorModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/thereware.h:86](../patches/engine/05-thereware.patch#L304) | `Thereware::RotatorModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Added | [plugin/thereware.h:101](../patches/engine/05-thereware.patch#L312) | `Thereware::RotatorModifier` | `double _angle` |
+| Added | [plugin/thereware.h:102](../patches/engine/05-thereware.patch#L313) | `Thereware::RotatorModifier` | `Common::Point _size` |
+| Added | [plugin/thereware.h:103](../patches/engine/05-thereware.patch#L314) | `Thereware::RotatorModifier` | `Common::Point _pivot` |
+| Added | [plugin/thereware.h:104](../patches/engine/05-thereware.patch#L315) | `Thereware::RotatorModifier` | `Common::Point _canvasInset` |
+| Added | [plugin/thereware.h:105](../patches/engine/05-thereware.patch#L316) | `Thereware::RotatorModifier` | `Common::Point _referenceSize` |
+| Added | [plugin/thereware.h:106](../patches/engine/05-thereware.patch#L317) | `Thereware::RotatorModifier` | `bool _hasSize` |
+| Added | [plugin/thereware.h:107](../patches/engine/05-thereware.patch#L318) | `Thereware::RotatorModifier` | `bool _sizeToFit = false` |
+| Added | [plugin/thereware.h:111](../patches/engine/05-thereware.patch#L322) | `Thereware::RotatorModifier` | `friend struct RotatorPointWriter` |
+| Added | [plugin/thereware.h:112](../patches/engine/05-thereware.patch#L323) | `Thereware::RotatorModifier` | `void resizeCanvas()` |
+| Changed | [plugin/thereware_data.cpp:30](../patches/engine/05-thereware.patch#L351) | `Data::Thereware` | `DataReadErrorCode RotatorModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/thereware_data.h:112](../patches/engine/05-thereware.patch#L369) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue axisOffset` |
+| Added | [plugin/thereware_data.h:120](../patches/engine/05-thereware.patch#L381) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue spriteSize` |
+| Added | [plugin/thereware_data.h:121](../patches/engine/05-thereware.patch#L382) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue canvasInset` |
+| Added | [plugin/thereware_data.h:122](../patches/engine/05-thereware.patch#L383) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue referenceSize` |
+| Added | [plugin/thereware_data.h:123](../patches/engine/05-thereware.patch#L384) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue sizeToFit` |
+| Removed | [plugin/thereware_data.h:112](../patches/engine/05-thereware.patch#L367) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown7Point` |
+| Removed | [plugin/thereware_data.h:120](../patches/engine/05-thereware.patch#L377) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown15Point` |
+| Removed | [plugin/thereware_data.h:121](../patches/engine/05-thereware.patch#L378) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown16Point` |
+| Removed | [plugin/thereware_data.h:122](../patches/engine/05-thereware.patch#L379) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown17Point` |
+| Removed | [plugin/thereware_data.h:123](../patches/engine/05-thereware.patch#L380) | `Data::Thereware::RotatorModifier` | `PlugInTypeTaggedValue unknown18Bool` |
 
 ## Tracker input
 
@@ -837,14 +844,14 @@ Support the observed mouse-down/up or distinct author-message pair with label gr
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/thereware.cpp:233](../patches/engine/05-thereware.patch#L192) | `Thereware` | `bool TrackerModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::TrackerModifier &data)` |
-| Changed | [plugin/thereware.cpp:251](../patches/engine/05-thereware.patch#L211) | `Thereware` | `bool TrackerModifier::respondsToEvent(const Event &evt) const` |
-| Changed | [plugin/thereware.cpp:256](../patches/engine/05-thereware.patch#L216) | `Thereware` | `VThreadState TrackerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [plugin/thereware.cpp:296](../patches/engine/05-thereware.patch#L256) | `Thereware` | `void TrackerModifier::disable(Runtime *runtime)` |
-| Changed | [plugin/thereware.cpp:306](../patches/engine/05-thereware.patch#L265) | `Thereware` | `Common::SharedPtr<Modifier> TrackerModifier::shallowClone() const` |
-| Added | [plugin/thereware.h:133](../patches/engine/05-thereware.patch#L306) | `Thereware::TrackerModifier` | `Event _start, _stop` |
-| Added | [plugin/thereware.h:134](../patches/engine/05-thereware.patch#L307) | `Thereware::TrackerModifier` | `uint32 _rotatorID = 0` |
-| Added | [plugin/thereware.h:135](../patches/engine/05-thereware.patch#L308) | `Thereware::TrackerModifier` | `bool _tracking = false` |
+| Changed | [plugin/thereware.cpp:256](../patches/engine/05-thereware.patch#L215) | `Thereware` | `bool TrackerModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::TrackerModifier &data)` |
+| Changed | [plugin/thereware.cpp:274](../patches/engine/05-thereware.patch#L234) | `Thereware` | `bool TrackerModifier::respondsToEvent(const Event &evt) const` |
+| Changed | [plugin/thereware.cpp:279](../patches/engine/05-thereware.patch#L239) | `Thereware` | `VThreadState TrackerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [plugin/thereware.cpp:319](../patches/engine/05-thereware.patch#L279) | `Thereware` | `void TrackerModifier::disable(Runtime *runtime)` |
+| Changed | [plugin/thereware.cpp:329](../patches/engine/05-thereware.patch#L288) | `Thereware` | `Common::SharedPtr<Modifier> TrackerModifier::shallowClone() const` |
+| Added | [plugin/thereware.h:135](../patches/engine/05-thereware.patch#L331) | `Thereware::TrackerModifier` | `Event _start, _stop` |
+| Added | [plugin/thereware.h:136](../patches/engine/05-thereware.patch#L332) | `Thereware::TrackerModifier` | `uint32 _rotatorID = 0` |
+| Added | [plugin/thereware.h:137](../patches/engine/05-thereware.patch#L333) | `Thereware::TrackerModifier` | `bool _tracking = false` |
 
 ## Movie commands and ranges
 
@@ -859,7 +866,7 @@ Expose asset by name. Resolve the new movie, reset playback and reactivate when 
 | Changed | [elements.cpp:588](../patches/engine/06-elements-and-rendering.patch#L44) | - | `CORO_BEGIN_DEFINITION(MovieElement::MovieElementConsumeCommandCoroutine)` |
 | Added | [elements.cpp:1065](../patches/engine/06-elements-and-rendering.patch#L93) | - | `MiniscriptInstructionOutcome MovieElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | Changed | [elements.cpp:1169](../patches/engine/06-elements-and-rendering.patch#L138) | - | `MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Added | [elements.h:145](../patches/engine/06-elements-and-rendering.patch#L989) | `MovieElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:145](../patches/engine/06-elements-and-rendering.patch#L988) | `MovieElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Movie colors
 
@@ -871,11 +878,11 @@ Request QuickTime dithering to the indexed project palette when necessary. For W
 | --- | --- | --- | --- |
 | Changed | [elements.cpp:649](../patches/engine/06-elements-and-rendering.patch#L52) | - | `void MovieElement::activate()` |
 | Changed | [elements.cpp:789](../patches/engine/06-elements-and-rendering.patch#L63) | - | `void MovieElement::render(Window *window)` |
-| Added | [hacks.h:64](../patches/engine/07-game-quirks.patch#L273) | `GameQuirks` | `uint32 swapMovieEndpoints = 0` |
+| Added | [hacks.h:62](../patches/engine/07-game-quirks.patch#L260) | `GameQuirks` | `uint32 swapMovieEndpoints = 0` |
 
 ## Asset writes and preloading
 
-Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Scope BLUE resizing and Mask visibility to World Broke.
+Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. World Broke Mask visibility stays separate. See [the setter](generic-operations.md#image-replacement).
 
 **Regression** - World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
 
@@ -887,19 +894,18 @@ Read image and mToon asset names. The asset proxy supports direct replacement an
 | Added | [elements.cpp:1313](../patches/engine/06-elements-and-rendering.patch#L186) | `AssetPreloadWriteProxy` | `static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *objectRef, uintptr, const Common::String &attrib)` |
 | Added | [elements.cpp:1322](../patches/engine/06-elements-and-rendering.patch#L195) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [elements.cpp:1331](../patches/engine/06-elements-and-rendering.patch#L204) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:1367](../patches/engine/06-elements-and-rendering.patch#L241) | - | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| Changed | [elements.cpp:1368](../patches/engine/06-elements-and-rendering.patch#L242) | - | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | Changed | [elements.cpp:1712](../patches/engine/06-elements-and-rendering.patch#L493) | - | `bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [elements.cpp:1743](../patches/engine/06-elements-and-rendering.patch#L504) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [elements.cpp:1752](../patches/engine/06-elements-and-rendering.patch#L513) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | Changed | [elements.cpp:1786](../patches/engine/06-elements-and-rendering.patch#L548) | - | `MiniscriptInstructionOutcome MToonElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Added | [elements.h:199](../patches/engine/06-elements-and-rendering.patch#L997) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:222](../patches/engine/06-elements-and-rendering.patch#L1013) | `ImageElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
-| Added | [elements.h:223](../patches/engine/06-elements-and-rendering.patch#L1014) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:299](../patches/engine/06-elements-and-rendering.patch#L1041) | `MToonElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
-| Added | [elements.h:300](../patches/engine/06-elements-and-rendering.patch#L1042) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:302](../patches/engine/06-elements-and-rendering.patch#L1044) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [hacks.h:76](../patches/engine/07-game-quirks.patch#L285) | `GameQuirks` | `bool (*resizeOnAssetChange)(const Structural &, const Structural *) = nullptr` |
-| Added | [hacks.h:77](../patches/engine/07-game-quirks.patch#L286) | `GameQuirks` | `bool (*showOnAssetChange)(const Structural &, const Structural *) = nullptr` |
+| Added | [elements.h:199](../patches/engine/06-elements-and-rendering.patch#L996) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:222](../patches/engine/06-elements-and-rendering.patch#L1012) | `ImageElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
+| Added | [elements.h:223](../patches/engine/06-elements-and-rendering.patch#L1013) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:299](../patches/engine/06-elements-and-rendering.patch#L1040) | `MToonElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
+| Added | [elements.h:300](../patches/engine/06-elements-and-rendering.patch#L1041) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:302](../patches/engine/06-elements-and-rendering.patch#L1043) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [hacks.h:74](../patches/engine/07-game-quirks.patch#L272) | `GameQuirks` | `bool (*showOnAssetChange)(const Structural &, const Structural *) = nullptr` |
 
 ## Image clipping and conversion
 
@@ -912,35 +918,33 @@ Keep the full origin for child and script coordinates. Check the far edges in 32
 | Changed | [elements.cpp:1272](../patches/engine/06-elements-and-rendering.patch#L152) | - | `bool ImageElement::load(ElementLoaderContext &context, const Data::ImageElement &data)` |
 | Added | [elements.cpp:1488](../patches/engine/06-elements-and-rendering.patch#L329) | - | `bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
 | Changed | [elements.cpp:1492](../patches/engine/06-elements-and-rendering.patch#L340) | - | `void ImageElement::render(Window *window)` |
-| Added | [elements.h:210](../patches/engine/06-elements-and-rendering.patch#L1005) | `ImageElement` | `bool isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const override` |
-| Added | [elements.h:227](../patches/engine/06-elements-and-rendering.patch#L1018) | `ImageElement` | `Common::Rect _imageClip` |
-| Added | [elements.h:232](../patches/engine/06-elements-and-rendering.patch#L1023) | `ImageElement` | `Common::SharedPtr<Graphics::ManagedSurface> _indexedImage` |
-| Added | [elements.h:233](../patches/engine/06-elements-and-rendering.patch#L1024) | `ImageElement` | `uint32 _indexedAssetID = 0` |
-| Added | [elements.h:234](../patches/engine/06-elements-and-rendering.patch#L1025) | `ImageElement` | `byte _indexedPalette[256 * 3] = {}` |
+| Added | [elements.h:210](../patches/engine/06-elements-and-rendering.patch#L1004) | `ImageElement` | `bool isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const override` |
+| Added | [elements.h:227](../patches/engine/06-elements-and-rendering.patch#L1017) | `ImageElement` | `Common::Rect _imageClip` |
+| Added | [elements.h:232](../patches/engine/06-elements-and-rendering.patch#L1022) | `ImageElement` | `Common::SharedPtr<Graphics::ManagedSurface> _indexedImage` |
+| Added | [elements.h:233](../patches/engine/06-elements-and-rendering.patch#L1023) | `ImageElement` | `uint32 _indexedAssetID = 0` |
+| Added | [elements.h:234](../patches/engine/06-elements-and-rendering.patch#L1024) | `ImageElement` | `byte _indexedPalette[256 * 3] = {}` |
 
 ## Rotated drawing and hit tests
 
-Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. Select a palette key for keyed ink. Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
+Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. For default ink in indexed output, copy spans for Rotator ink 0 and skip index 255 for ink 1. Background transparent and matte use the explicit background color. See [the kit](generic-operations.md#rotator-ink). Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
 
 **Regression** - Voyage rings and Island inventory. Click inside the rotated sprite and then in an empty canvas corner. Try keyed and default ink.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [elements.cpp:1414](../patches/engine/06-elements-and-rendering.patch#L255) | - | `static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot)` |
-| Added | [elements.cpp:1425](../patches/engine/06-elements-and-rendering.patch#L266) | - | `struct RotatedCelTransform` |
-| Added | [elements.cpp:1426](../patches/engine/06-elements-and-rendering.patch#L267) | `RotatedCelTransform` | `RotatedCelTransform(double angle, Common::Point size, Common::Point pivot)` |
-| Added | [elements.cpp:1432](../patches/engine/06-elements-and-rendering.patch#L273) | `RotatedCelTransform` | `bool map(double dx, double dy, double &u, double &v) const` |
-| Added | [elements.cpp:1440](../patches/engine/06-elements-and-rendering.patch#L281) | `RotatedCelTransform` | `Common::Point _size, _pivot` |
-| Added | [elements.cpp:1441](../patches/engine/06-elements-and-rendering.patch#L282) | `RotatedCelTransform` | `double _c, _s` |
-| Added | [elements.cpp:1446](../patches/engine/06-elements-and-rendering.patch#L287) | - | `static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src, const Common::Rect &rect, const Palette &palette, ColorRGB8 key = ColorRGB8(255, 255, 255))` |
-| Added | [elements.cpp:1482](../patches/engine/06-elements-and-rendering.patch#L323) | - | `static bool isRotatedKeyedInk(Runtime *runtime, VisualElementRenderProperties::InkMode ink)` |
+| Added | [elements.cpp:1415](../patches/engine/06-elements-and-rendering.patch#L256) | - | `static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot, bool &keyed)` |
+| Added | [elements.cpp:1426](../patches/engine/06-elements-and-rendering.patch#L267) | - | `struct RotatedCelTransform` |
+| Added | [elements.cpp:1427](../patches/engine/06-elements-and-rendering.patch#L268) | `RotatedCelTransform` | `RotatedCelTransform(double angle, Common::Point size, Common::Point pivot)` |
+| Added | [elements.cpp:1433](../patches/engine/06-elements-and-rendering.patch#L274) | `RotatedCelTransform` | `bool map(double dx, double dy, double &u, double &v) const` |
+| Added | [elements.cpp:1441](../patches/engine/06-elements-and-rendering.patch#L282) | `RotatedCelTransform` | `Common::Point _size, _pivot` |
+| Added | [elements.cpp:1442](../patches/engine/06-elements-and-rendering.patch#L283) | `RotatedCelTransform` | `double _c, _s` |
+| Added | [elements.cpp:1447](../patches/engine/06-elements-and-rendering.patch#L288) | - | `static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src, const Common::Rect &rect, const Palette &palette, const ColorRGB8 *key = nullptr)` |
+| Added | [elements.cpp:1483](../patches/engine/06-elements-and-rendering.patch#L324) | - | `static bool isRotatedKeyedInk(VisualElementRenderProperties::InkMode ink)` |
 | Added | [elements.cpp:1908](../patches/engine/06-elements-and-rendering.patch#L561) | - | `static Common::Rect scaleMToonFrame(const Common::Rect &frame, const Common::Rect &asset, const Common::Rect &element)` |
 | Added | [elements.cpp:1917](../patches/engine/06-elements-and-rendering.patch#L570) | - | `static uint32 mToonColorKey(const Palette &palette, const ColorRGB8 &color, bool *warned)` |
 | Changed | [elements.cpp:1937](../patches/engine/06-elements-and-rendering.patch#L598) | - | `void MToonElement::render(Window *window)` |
-| Changed | [elements.cpp:2020](../patches/engine/06-elements-and-rendering.patch#L644) | - | `bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
-| Changed | [elements.cpp:2073](../patches/engine/06-elements-and-rendering.patch#L680) | - | `Common::Rect MToonElement::getRelativeCollisionRect() const` |
-| Added | [hacks.h:57](../patches/engine/07-game-quirks.patch#L266) | `GameQuirks` | `bool rotateDefaultInk = false` |
-| Added | [hacks.h:58](../patches/engine/07-game-quirks.patch#L267) | `GameQuirks` | `bool rotateKeyedInk = false` |
+| Changed | [elements.cpp:2019](../patches/engine/06-elements-and-rendering.patch#L643) | - | `bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
+| Changed | [elements.cpp:2072](../patches/engine/06-elements-and-rendering.patch#L679) | - | `Common::Rect MToonElement::getRelativeCollisionRect() const` |
 
 ## Media cue ranges
 
@@ -952,9 +956,9 @@ Allow a single marker to supply both endpoints. Resolve an mToon label case-inse
 | --- | --- | --- | --- |
 | Added | [runtime.h:2733](../patches/engine/01-runtime.patch#L1602) | `Element` | `virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | Changed | [plugin/standard.cpp:376](../patches/engine/03-modifiers-and-saves.patch#L324) | `Standard` | `VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [elements.cpp:2153](../patches/engine/06-elements-and-rendering.patch#L689) | - | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
-| Changed | [elements.cpp:2168](../patches/engine/06-elements-and-rendering.patch#L710) | - | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
-| Added | [elements.h:243](../patches/engine/06-elements-and-rendering.patch#L1033) | `MToonElement` | `bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
+| Added | [elements.cpp:2152](../patches/engine/06-elements-and-rendering.patch#L688) | - | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
+| Changed | [elements.cpp:2167](../patches/engine/06-elements-and-rendering.patch#L709) | - | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
+| Added | [elements.h:243](../patches/engine/06-elements-and-rendering.patch#L1032) | `MToonElement` | `bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
 
 ## Resume and sound activation
 
@@ -964,9 +968,9 @@ Reveal the selected preloaded red door on resume. Avoid starting unpaused sounds
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:2420](../patches/engine/06-elements-and-rendering.patch#L728) | - | `void MToonElement::onPauseStateChanged()` |
-| Changed | [elements.cpp:3024](../patches/engine/06-elements-and-rendering.patch#L976) | - | `bool SoundElement::load(ElementLoaderContext &context, const Data::SoundElement &data)` |
-| Added | [hacks.h:75](../patches/engine/07-game-quirks.patch#L284) | `GameQuirks` | `bool (*showOnResume)(const Structural &) = nullptr` |
+| Changed | [elements.cpp:2419](../patches/engine/06-elements-and-rendering.patch#L727) | - | `void MToonElement::onPauseStateChanged()` |
+| Changed | [elements.cpp:3023](../patches/engine/06-elements-and-rendering.patch#L975) | - | `bool SoundElement::load(ElementLoaderContext &context, const Data::SoundElement &data)` |
+| Added | [hacks.h:73](../patches/engine/07-game-quirks.patch#L271) | `GameQuirks` | `bool (*showOnResume)(const Structural &) = nullptr` |
 
 ## Text focus and editing
 
@@ -976,19 +980,19 @@ Subscribe the label to keyboard events on Enable Edit. Select arms replacement a
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:2452](../patches/engine/06-elements-and-rendering.patch#L740) | - | `TextLabelElement::TextLabelElement(const TextLabelElement &other)` |
-| Changed | [elements.cpp:2463](../patches/engine/06-elements-and-rendering.patch#L748) | - | `TextLabelElement::~TextLabelElement()` |
-| Changed | [elements.cpp:2538](../patches/engine/06-elements-and-rendering.patch#L756) | - | `void TextLabelElement::activate()` |
-| Added | [elements.cpp:2617](../patches/engine/06-elements-and-rendering.patch#L818) | - | `VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [elements.cpp:2644](../patches/engine/06-elements-and-rendering.patch#L845) | - | `void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event)` |
-| Changed | [elements.cpp:2665](../patches/engine/06-elements-and-rendering.patch#L867) | - | `void TextLabelElement::deactivate()` |
-| Changed | [elements.cpp:2910](../patches/engine/06-elements-and-rendering.patch#L960) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:2927](../patches/engine/06-elements-and-rendering.patch#L968) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetLine(MiniscriptThread *thread, size_t lineIndex, const DynamicValue &value)` |
-| Changed | [elements.h:348](../patches/engine/06-elements-and-rendering.patch#L1053) | - | `class TextLabelElement : public VisualElement, public IKeyboardEventReceiver`<br>Previously `class TextLabelElement : public VisualElement` |
-| Added | [elements.h:353](../patches/engine/06-elements-and-rendering.patch#L1058) | `TextLabelElement` | `VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [elements.h:354](../patches/engine/06-elements-and-rendering.patch#L1059) | `TextLabelElement` | `void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &evt) override` |
-| Added | [elements.h:402](../patches/engine/06-elements-and-rendering.patch#L1067) | `TextLabelElement` | `Common::SharedPtr<KeyboardEventSignaller> _editSignaller` |
-| Added | [elements.h:403](../patches/engine/06-elements-and-rendering.patch#L1068) | `TextLabelElement` | `bool _replaceOnType = false` |
+| Changed | [elements.cpp:2451](../patches/engine/06-elements-and-rendering.patch#L739) | - | `TextLabelElement::TextLabelElement(const TextLabelElement &other)` |
+| Changed | [elements.cpp:2462](../patches/engine/06-elements-and-rendering.patch#L747) | - | `TextLabelElement::~TextLabelElement()` |
+| Changed | [elements.cpp:2537](../patches/engine/06-elements-and-rendering.patch#L755) | - | `void TextLabelElement::activate()` |
+| Added | [elements.cpp:2616](../patches/engine/06-elements-and-rendering.patch#L817) | - | `VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [elements.cpp:2643](../patches/engine/06-elements-and-rendering.patch#L844) | - | `void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event)` |
+| Changed | [elements.cpp:2664](../patches/engine/06-elements-and-rendering.patch#L866) | - | `void TextLabelElement::deactivate()` |
+| Changed | [elements.cpp:2909](../patches/engine/06-elements-and-rendering.patch#L959) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:2926](../patches/engine/06-elements-and-rendering.patch#L967) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetLine(MiniscriptThread *thread, size_t lineIndex, const DynamicValue &value)` |
+| Changed | [elements.h:348](../patches/engine/06-elements-and-rendering.patch#L1052) | - | `class TextLabelElement : public VisualElement, public IKeyboardEventReceiver`<br>Previously `class TextLabelElement : public VisualElement` |
+| Added | [elements.h:353](../patches/engine/06-elements-and-rendering.patch#L1057) | `TextLabelElement` | `VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [elements.h:354](../patches/engine/06-elements-and-rendering.patch#L1058) | `TextLabelElement` | `void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &evt) override` |
+| Added | [elements.h:402](../patches/engine/06-elements-and-rendering.patch#L1066) | `TextLabelElement` | `Common::SharedPtr<KeyboardEventSignaller> _editSignaller` |
+| Added | [elements.h:403](../patches/engine/06-elements-and-rendering.patch#L1067) | `TextLabelElement` | `bool _replaceOnType = false` |
 
 ## Calculated labels and fonts
 
@@ -998,12 +1002,12 @@ Expand angle-bracket variable names from scope into cached display text for stri
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [elements.cpp:2568](../patches/engine/06-elements-and-rendering.patch#L769) | - | `void TextLabelElement::updateCalculatedFields()` |
-| Changed | [elements.cpp:2673](../patches/engine/06-elements-and-rendering.patch#L879) | - | `void TextLabelElement::render(Window *window)` |
-| Added | [elements.h:404](../patches/engine/06-elements-and-rendering.patch#L1069) | `TextLabelElement` | `bool _hasCalculatedText = false` |
-| Added | [elements.h:405](../patches/engine/06-elements-and-rendering.patch#L1070) | `TextLabelElement` | `Common::String _calculatedText` |
-| Added | [elements.h:407](../patches/engine/06-elements-and-rendering.patch#L1072) | `TextLabelElement` | `void updateCalculatedFields()` |
-| Added | [hacks.h:59](../patches/engine/07-game-quirks.patch#L268) | `GameQuirks` | `bool useMonoStrikes = false` |
+| Added | [elements.cpp:2567](../patches/engine/06-elements-and-rendering.patch#L768) | - | `void TextLabelElement::updateCalculatedFields()` |
+| Changed | [elements.cpp:2672](../patches/engine/06-elements-and-rendering.patch#L878) | - | `void TextLabelElement::render(Window *window)` |
+| Added | [elements.h:404](../patches/engine/06-elements-and-rendering.patch#L1068) | `TextLabelElement` | `bool _hasCalculatedText = false` |
+| Added | [elements.h:405](../patches/engine/06-elements-and-rendering.patch#L1069) | `TextLabelElement` | `Common::String _calculatedText` |
+| Added | [elements.h:407](../patches/engine/06-elements-and-rendering.patch#L1071) | `TextLabelElement` | `void updateCalculatedFields()` |
+| Added | [hacks.h:57](../patches/engine/07-game-quirks.patch#L255) | `GameQuirks` | `bool useMonoStrikes = false` |
 
 ## Transitions and palettes
 
@@ -1022,10 +1026,10 @@ Keep indexed pixels and the outgoing palette. Convert for optional RGB presentat
 | Changed | [runtime.cpp:5229](../patches/engine/01-runtime.patch#L548) | - | `void Runtime::drawFrame()` |
 | Changed | [runtime.cpp:7367](../patches/engine/01-runtime.patch#L867) | - | `void Runtime::setGlobalPalette(const Palette &palette)` |
 | Added | [runtime.h:2032](../patches/engine/01-runtime.patch#L1525) | `Runtime` | `Palette _outgoingPalette` |
-| Added | [render.cpp:465](../patches/engine/06-elements-and-rendering.patch#L1134) | `Render` | `template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
-| Changed | [render.cpp:487](../patches/engine/06-elements-and-rendering.patch#L1160) | `Render` | `void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
-| Added | [hacks.h:62](../patches/engine/07-game-quirks.patch#L271) | `GameQuirks` | `bool linearPresentation = false` |
-| Added | [hacks.h:63](../patches/engine/07-game-quirks.patch#L272) | `GameQuirks` | `uint32 patternDissolveMS = 0` |
+| Added | [render.cpp:465](../patches/engine/06-elements-and-rendering.patch#L1133) | `Render` | `template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
+| Changed | [render.cpp:487](../patches/engine/06-elements-and-rendering.patch#L1159) | `Render` | `void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
+| Added | [hacks.h:60](../patches/engine/07-game-quirks.patch#L258) | `GameQuirks` | `bool linearPresentation = false` |
+| Added | [hacks.h:61](../patches/engine/07-game-quirks.patch#L259) | `GameQuirks` | `uint32 patternDissolveMS = 0` |
 
 ## World Broke registration
 
@@ -1036,7 +1040,7 @@ Register presentation, terminal, timer, door, palette, cursor, Boolean, asset an
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [hacks.cpp:93](../patches/engine/07-game-quirks.patch#L29) | `HackSuites` | `void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
-| Added | [hacks.h:127](../patches/engine/07-game-quirks.patch#L310) | `HackSuites` | `void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
+| Added | [hacks.h:124](../patches/engine/07-game-quirks.patch#L296) | `HackSuites` | `void addWorldBrokeQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
 
 ## Island legacy props
 
@@ -1046,10 +1050,10 @@ Store an expected point for each fixed prop and repair just its reversed pair wh
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [hacks.cpp:240](../patches/engine/07-game-quirks.patch#L176) | `HackSuites` | `class IslandFixedPropHooks : public StructuralHooks` |
-| Added | [hacks.cpp:242](../patches/engine/07-game-quirks.patch#L178) | `HackSuites::IslandFixedPropHooks` | `IslandFixedPropHooks(int16 x, int16 y)` |
-| Added | [hacks.cpp:244](../patches/engine/07-game-quirks.patch#L180) | `HackSuites::IslandFixedPropHooks` | `void onSetPosition(Runtime *runtime, Structural *, const Common::Point &, Common::Point &pt) override` |
-| Added | [hacks.cpp:251](../patches/engine/07-game-quirks.patch#L187) | `HackSuites::IslandFixedPropHooks` | `const Common::Point _position` |
+| Added | [hacks.cpp:230](../patches/engine/07-game-quirks.patch#L166) | `HackSuites` | `class IslandFixedPropHooks : public StructuralHooks` |
+| Added | [hacks.cpp:232](../patches/engine/07-game-quirks.patch#L168) | `HackSuites::IslandFixedPropHooks` | `IslandFixedPropHooks(int16 x, int16 y)` |
+| Added | [hacks.cpp:234](../patches/engine/07-game-quirks.patch#L170) | `HackSuites::IslandFixedPropHooks` | `void onSetPosition(Runtime *runtime, Structural *, const Common::Point &, Common::Point &pt) override` |
+| Added | [hacks.cpp:241](../patches/engine/07-game-quirks.patch#L177) | `HackSuites::IslandFixedPropHooks` | `const Common::Point _position` |
 
 ## Regression evidence
 

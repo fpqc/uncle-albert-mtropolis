@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Four retired quirks · 20 December
+
+Use [the Windows player investigation](notes/generic-operations.md) and [targeted replays](notes/generic-operations.md#regression-results). Under .private/depart use src210, out210 (7afd79e1ae7e), diag210 and normal210. See live210.sh, driver210.py and wb210.py. Inputs for frog210, flute210, vo210 and is210 came from r118/saves, flute118/saves, vt1/saves and isle204/dino. For the Frog save click the two Yes ovals at (277,260) after the quit tool, then run driver210.py 1 resave210 frog210/saves. The driver's first two scripted confirmation clicks missed.
+
+For further cleanup isolate the player comparator before changing null coercion, test ink zero in authored indexed art and trace visibility separately from sizing. Use an asymmetric point list to test the remaining save adjustments. Keep the existing timing and fresh notebook results tied to their recorded builds.
+
 ## Shared laboratory lists · 20 December
 
 [Native list replay](notes/native-lists.md) after the fresh endings. Use src205 for the reviewed engine, out206 for the four-game build and diag206 for input. Private traces al206, vo206, is206 and bad206. Discard results from the Voyage-only detector build out205. Check object reference initialization before broadening the clone exception. Keep the title-specific media aliases.

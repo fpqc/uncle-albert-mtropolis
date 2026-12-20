@@ -346,20 +346,23 @@
  // Object reference variables are somewhat unusual in that they don't store a simple value,
  // they instead have "object" and "path" attributes AND as a value, they resolve to the
  // modifier itself.
-@@ -548,6 +559,33 @@
+@@ -522,10 +533,8 @@
+ 		if (storage->_object.object.expired())
+ 			resolve(thread->getRuntime());
+ 
+-		if (storage->_object.object.expired())
+-			result.clear();
+-		else
+-			result.setObject(storage->_object);
++		// ObjRefP returns a typed object even when resolving the path failed.
++		result.setObject(storage->_object.object.expired() ? ObjectReference() : storage->_object);
+ 		return true;
+ 	}
+ 
+@@ -548,6 +557,23 @@
  }
  
  bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
-+	if (thread && value.getType() == DynamicValueTypes::kNull) {
-+		const GameQuirks &game = thread->getRuntime()->getHacks().game;
-+		if (game.keepCloneSource && thread->getModifier()) {
-+			const auto *storage = static_cast<const ObjectReferenceVariableStorage *>(_storage.get());
-+			Common::SharedPtr<RuntimeObject> receiver = storage->_object.object.lock();
-+			if (receiver && game.keepCloneSource(thread->getModifier()->getStaticGUID(), getStaticGUID(), receiver->getStaticGUID()))
-+				return true;
-+		}
-+	}
-+
 +	// Set modifiers copy the reference value. MiniScript also permits
 +	// addressing the variable itself, so preserve explicit script writes.
 +	if (!thread && value.getType() == DynamicValueTypes::kObject) {
@@ -380,7 +383,18 @@
  	switch (value.getType()) {
  	case DynamicValueTypes::kNull:
  	case DynamicValueTypes::kObject:
-@@ -836,7 +874,19 @@
+@@ -605,8 +631,9 @@
+ 		return kMiniscriptInstructionOutcomeContinue;
+ 	} else if (value.getType() == DynamicValueTypes::kObject) {
+ 		Common::SharedPtr<RuntimeObject> obj = value.getObject().object.lock();
++		// A typed empty object is a successful no-op. Only explicit null clears.
+ 		if (!obj)
+-			return scriptSetObject(thread, DynamicValue());
++			return kMiniscriptInstructionOutcomeContinue;
+ 
+ 		if (!computeObjectPath(obj.get(), storage->_fullPath))
+ 			return scriptSetObject(thread, DynamicValue());
+@@ -836,7 +863,19 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset) {
@@ -401,18 +415,40 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {
-@@ -969,6 +1019,10 @@
- 
- bool ListVariableModifier::isListVariable() const {
+@@ -923,11 +962,9 @@
+ 		break;
+ 	case Data::Standard::ListVariableModifier::kContentsTypeObject:
+ 		storage->_preferredContentType = DynamicValueTypes::kObject;
+-		if (data.persistentValuesGarbled) {
+-			// Ignore and let the game fix it
+-		} else {
++		// An absent or empty payload is already represented by the typed list below.
++		if (data.havePersistentData && !data.persistentValuesGarbled && data.numValues != 0)
+ 			warning("Loading object reference lists from data is not implemented");
+-		}
+ 		loadData = false;
+ 		break;
+ 	case Data::Standard::ListVariableModifier::kContentsTypeVector:
+@@ -971,6 +1008,10 @@
  	return true;
-+}
-+
-+DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const {
-+	return static_cast<const ListVariableStorage *>(_storage.get())->_preferredContentType;
  }
  
++DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const {
++	return static_cast<const ListVariableStorage *>(_storage.get())->_preferredContentType;
++}
++
  bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -1035,6 +1089,14 @@
+ 	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
+ 
+@@ -978,6 +1019,7 @@
+ 		// Source value is a list.  In this case, it must be convertible, or an error occurs.
+ 		Common::SharedPtr<DynamicList> sourceList = value.getList();
+ 		Common::SharedPtr<DynamicList> newList(new DynamicList());
++		newList->forceType(storage->_preferredContentType);
+ 
+ 		for (size_t i = 0; i < sourceList->getSize(); i++) {
+ 			DynamicValue sourceElement;
+@@ -1035,6 +1077,14 @@
  	}
  
  	return true;
@@ -427,7 +463,7 @@
  }
  
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
-@@ -1111,8 +1173,40 @@
+@@ -1111,8 +1161,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  

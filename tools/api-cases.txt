@@ -148,7 +148,7 @@ modifiers.cpp VectorVariableModifier::writeRefAttribute
 modifiers.cpp PointVariableModifier::writeRefAttribute
 
 ## Reference comparison
-Before unordered comparison, try reading object on each variable operand. Compare the resolved value including empty references. Leave operands without this attribute alone.
+Before unordered comparison, try reading object on each variable operand. Normalize an expired object to null on both sides of equality and inequality, including an explicit .object result. Preserve the typed object for assignment. Leave other operands alone. See [the drag regression](generic-operations.md#empty-object-references).
 Album tool selection. Compare two references to one owner, then clear one and compare with an empty reference.
 miniscript.cpp MiniscriptInstructions::resolveComparisonOperand
 miniscript.cpp MiniscriptInstructions::UnorderedCompareInstruction::execute
@@ -182,8 +182,10 @@ plugin/standard.h Standard::ObjectReferenceVariableModifier::consumeMessage
 plugin/standard.h Standard::ObjectReferenceVariableModifier::isObjectReferenceVariable
 
 ## List insertion and types
-Expose preferred list type for native loading. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
+Expose preferred list type for native loading. Preserve it on empty list value assignment. Empty and nonpersistent object lists initialize without a warning. Populated object imports remain unsupported. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
 Album opening. Insert between two entries, append and try an invalid index and failed conversion. Verify order and length.
+plugin/standard.cpp Standard::ListVariableModifier::load
+plugin/standard.cpp Standard::ListVariableModifier::varSetValue
 plugin/standard.cpp Standard::ListVariableModifier::getPreferredContentType
 plugin/standard.cpp Standard::ListInsert
 plugin/standard.cpp Standard::ListInsert::write
@@ -259,10 +261,11 @@ Island cabin. Take two photos, turn away and return. Script 16762e should assign
 runtime.cpp Project::loadModifierObject
 hacks.h GameQuirks::integerPointVariable
 
-## Album inventory clone reply
-When a MiniScript assignment to an object reference is null, varSetValue consults the optional keepCloneSource predicate with the script, destination variable and live receiver GUIDs. Album preserves the receiver only for 12bc7c writing 1a125b while it points at 1a4a04. The assignment succeeds without clearing the reference. Explicit object attribute writes, other receivers and other titles keep their usual behavior.
+## Empty object references
+Read .object as a typed object even if resolution fails. A typed empty object assigned to ObjRefP succeeds without changing its target. Explicit null clears the target and path. See [Windows dispatch and the clone reply](generic-operations.md#empty-object-references).
 Album. Save on the frog page with the blue ball in a margin. On cold load, check 12b030 sends 900/55 to 1a4a04, then 1a2f35 sends 900/51. Confirm the ball can be moved and saved again.
-hacks.h GameQuirks::keepCloneSource
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::readAttribute
+plugin/standard.cpp Standard::ObjectReferenceVariableModifier::scriptSetObject
 
 ## Margin photograph weight
 After ordinary child lookup misses, the optional readMissingField hook can supply a value. Island resolves poids only on the margin record 1a4875. It dereferences indice and reads that entry from the shared photo list. Absent records and invalid indices retain normal lookup failure.
@@ -387,12 +390,17 @@ plugin/hoologic.h Hoologic::ScaleBitmapModifier::_applyWhen
 plugin/hoologic.h Hoologic::ScaleBitmapModifier::_mode
 
 ## Rotator fields and geometry
-Read degrees from field 4. Decode field 7 axisoffset, 15 sprite size, 16 canvas inset, 17 reference size and 18 fit. Expose angle in degrees, signed axisoffset, size, width and height. Component x and y writes share validation. A wrong type fails. Whole sizes below two or rounded scalar dimensions outside 2 through 32767 are ignored with Continue. Axis scalars accept -32768 through 32767. Refit about the saved reference point after size or axis changes. See the [audit](phase-2-audit.md#rotator-field-identification) for integer rounding.
+Read degrees from field 4. Decode field 7 axisoffset, 8 ink, 15 sprite size, 16 canvas inset, 17 reference size and 18 fit. Expose ink as an integer. Round the input, accept 0 for copy or 1 for keyed, fail otherwise. Dirty the scene on change. Expose angle in degrees, signed axisoffset, size, width and height. Component x and y writes share validation. A wrong type fails. Whole sizes below two or rounded scalar dimensions outside 2 through 32767 are ignored with Continue. Axis scalars accept -32768 through 32767. Refit about the saved reference point after size or axis changes. See the [audit](phase-2-audit.md#rotator-field-identification) for integer rounding.
 Voyage rings and Island Triceratops. At 83 square with horizontal offset 20 expect fitted side 148. Reverse the resize and check the origin.
 runtime.h Modifier::setRotationAngle
 runtime.h Modifier::getRotation
 plugin/thereware.cpp Thereware::RotatorModifier::RotatorModifier
 plugin/thereware.cpp Thereware::RotatorModifier::load
+plugin/thereware.cpp Thereware::RotatorModifier::scriptSetInk
+plugin/thereware.h Thereware::RotatorModifier::scriptSetInk
+plugin/thereware.h Thereware::RotatorModifier::_keyed
+plugin/thereware_data.h Data::Thereware::RotatorModifier::unknown8Int
+plugin/thereware_data.h Data::Thereware::RotatorModifier::ink
 plugin/thereware.cpp Thereware::RotatorModifier::getRotation
 plugin/thereware.cpp Thereware::RotatorModifier::readAttribute
 plugin/thereware.cpp Thereware::RotatorModifier::resizeCanvas
@@ -456,7 +464,7 @@ elements.cpp MovieElement::render
 hacks.h GameQuirks::swapMovieEndpoints
 
 ## Asset writes and preloading
-Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Scope BLUE resizing and Mask visibility to World Broke.
+Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. World Broke Mask visibility stays separate. See [the setter](generic-operations.md#image-replacement).
 World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
 elements.cpp ImageElement::readAttribute
 elements.cpp AssetPreloadWriteProxy
@@ -475,7 +483,6 @@ elements.h ImageElement::scriptSetPreload
 elements.h MToonElement::AssetPreloadWriteProxy
 elements.h MToonElement::scriptSetPreload
 elements.h MToonElement::scriptSetAsset
-hacks.h GameQuirks::resizeOnAssetChange
 hacks.h GameQuirks::showOnAssetChange
 
 ## Image clipping and conversion
@@ -491,7 +498,7 @@ elements.h ImageElement::_indexedAssetID
 elements.h ImageElement::_indexedPalette
 
 ## Rotated drawing and hit tests
-Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. Select a palette key for keyed ink. Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
+Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. For default ink in indexed output, copy spans for Rotator ink 0 and skip index 255 for ink 1. Background transparent and matte use the explicit background color. See [the kit](generic-operations.md#rotator-ink). Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
 Voyage rings and Island inventory. Click inside the rotated sprite and then in an empty canvas corner. Try keyed and default ink.
 elements.cpp findRotation
 elements.cpp RotatedCelTransform
@@ -506,8 +513,6 @@ elements.cpp mToonColorKey
 elements.cpp MToonElement::render
 elements.cpp MToonElement::isMouseCollisionAtPoint
 elements.cpp MToonElement::getRelativeCollisionRect
-hacks.h GameQuirks::rotateDefaultInk
-hacks.h GameQuirks::rotateKeyedInk
 
 ## Media cue ranges
 Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries.

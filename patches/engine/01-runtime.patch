@@ -1655,7 +1655,7 @@
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
 +	virtual bool setRotationAngle(double degrees) { return false; }
-+	virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot) const { return false; }
++	virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const { return false; }
 +	virtual Common::SharedPtr<BitmapSlot> getBitmapSlot() const { return Common::SharedPtr<BitmapSlot>(); }
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);

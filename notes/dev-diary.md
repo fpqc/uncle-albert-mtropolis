@@ -822,3 +822,13 @@ I nearly dismissed the laboratory warning because it had been there in earlier r
 The [same reader](native-lists.md) now loads 400 entries in Album and 600 in each sequel. I tried a snail in Voyage and the Triceratops in Island. Both monitors had a heading and a page of facts. In a disposable Voyage copy I left the short CD filename alone and added a long-name copy one byte short. The snail still sat on the slab. Both pages were blank.
 
 That’s a useful test for the rest of this work. A route to the credits can miss an entire page of the game.
+
+## 20 December · The ball that would not budge
+
+The blue ball was sitting exactly where I expected it. I couldn't pick it up.
+
+I had removed a check for one Album script after reading the Windows Extras kit in Ghidra. An empty object reference could leave an assignment alone. Passing an explicit null cleared it. That explained why a clone manager had been losing its source. It also left the cursor holding something that looked empty on screen but failed the game's test for an empty hand.
+
+I let the comparison treat that empty reference as null while keeping its type on assignment. Now I could put the ball on the page, drag it to the opposite margin, save and find it there after restarting. Istanbul scored three times again. Island let me into the lab and played both ending movies.
+
+[Four settings came out](generic-operations.md), including World Broke's special sizing for BLUE and two rotation switches. The most useful failure was the one I could have missed by looking at a screenshot. These were assisted checkpoint runs. The full routes belong to the earlier builds.
