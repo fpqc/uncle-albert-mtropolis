@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Notebook fixes, 20 December
+
+[Current Phase 4 evidence](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save). Build e40519ab998f in .private/four172 passed the four clean launches and is active in all Albert previews. The historical retail warnings below apply to old players. Human timing and visual review remains open. Next engineering task is Phase 5 instrumentation and regressions. Include a continuous C to D run and a mid-puzzle save. The current D check establishes scene and reward recovery, not live ant positions.
+
+Private .private/depart/src172 is the compared patch tree. diag172 adds input and trace probes. test172.py and cold172.py drove as172/is172/vs172 then ar172/ir172/vr172 with save172.py. Wait for the question before clicking Yes. bite172 used eat172.py. ds172 used the page override sd171, then dr172 with drive130.py level 3 and post130.py, then dp172 with pickup172.py. wood172 used wood172.py. Do not publish fixtures or probe builds.
+
 ## Retail follow-up, 20 December
 
 [Phase 4 results](notes/phase-4-gameplay.md#original-windows-players-20-december-2026). Only human review remains in Phase 4. Keep the D warning. Native matched both D failures on a continuous C-to-D run. A fresh stele save survived restart. No engine change. Both the archive and the installed package lack a Windows guest disk. Retail was run on isolated Windows desktops. All three test discs detached.
@@ -18,7 +24,7 @@ Next automated work is Phase 5. A private 1x test build diag133 compiled from sr
 
 Use the [tester guide](notes/human-playtest.md) and its linked ZIP. The optional human test pack contains gameplay saves, including captured photos and embedded previews, by explicit request. This is the only public save exception. Keep unrelated local saves, trial folders and logs private. Do not include this pack in upstream submissions or asset-free test jobs. Human reports are pending.
 
-## Current four-game build
+## Earlier four-game build
 
 [Phase 4 is underway](CHECKLIST.md#4-outstanding-gameplay-work). Read the [gallery trace](notes/phase-4-gameplay.md#saving-across-the-last-gallery) and [diary](notes/dev-diary.md#a-dragon-crosses-back). Build `8c8b8a4d93b2` from .private/four124 is active in all Albert previews. Compared engine .private/depart/src124, diagnostic build diag124. Keep the independent World Broke repository separate. The 12 normal-speed branch checks passed before the Bitmap change. Long replay remains Phase 5.
 

@@ -550,3 +550,39 @@ Back on the uninterrupted C-to-D run, use the ants to push the lower stone onto 
 * **Woodlice.** The converted checkpoint opened page 28. A trial sending clicks around the playing area ended with native process exit 0xc0000005 before I could measure paired deflections. A control using the original opening notebook with only its final page integer set to 28, without those clicks, showed the suitcase and exited with the same code. This also happened without translating a ScummVM object list. Neither trial establishes the cause or a fault on period hardware.
 
 Keep the [human review](human-playtest.md) open. These checks cannot rate difficulty, manual aim, font readability, audio cues or timing under a normal interactive desktop.
+
+## Forty usable photo slots and a Gallery D save
+
+English Windows, December 20. These two deliberate departures from the original players are confined to the Albert suites in [07-game-quirks](../patches/engine/07-game-quirks.patch). No changes to game files, serialization, detection or the number of flags. Keep backups of older notebooks. The change cannot recover overwritten pixels or reconstruct missing references. Previously damaged notebooks can still have stale references or orphaned files.
+
+### Photo test
+
+Follow the [original slot search](#why-the-total-warning-is-still-open). In OrderedCompareInstruction::execute the optional adjustComparison hook runs after numeric conversion. Restrict it to the known scripts and limits 40 and 51. Search 105a87 stops at 41 so it actually checks and marks slot 40. The guards 10b190 and 109ab1 cut off at 40. The shutter takes its existing warning path if all 40 entries in 1a18f4.occupe are true. The length of the name list alone cannot tell us whether a slot is free. The original comparison survives a failed occupancy lookup.
+
+To find the shutter copies, scan the MPL and MPX MiniScript records for Mouse Up (302) with a local reference named nbre_max_photo. Album has cd28e (album411.MPL 0xeb29), 132061, 18b7d5 and 2c5de. Voyage has 1bb184, 106ae, 2c5de, 5264d, 18417 and a0a62. Island has 15f16, 888536, 106ae and 2c5de. The first trial matched only 2c5de. Album and Island stopped writing via 659 but showed no warning. The second trial covered the other copies. We exercised one shutter per game.
+
+Use private copies with 39 busy flags and slot 40 free. Album and Island used **synthetic occupancy** on Dragon delivery and Cabin. Voyage used the resaved [older page 35 notebook](#voyage-photo-counts-in-scummvm) with a stale index. Input was automated on an instrumented build.
+
+| Title and scene | Shutter | First aim | SHA-256 prefix of photo40 after restart | Resaved indices |
+| --- | --- | --- | --- | --- |
+| Album 1a2af6 | cd28e | 396,142 | ce1b5a63c1 | 1,40 |
+| Voyage 1a4d84 | 2c5de | 441,143 | 6b49ab377b | 40 entries, one 40 |
+| Island 1a3e32 | 15f16 | 441,143 | e1134aeae6 | 40 alone |
+
+Select the camera at (232,458) or (205,458) on Island. Take the first shot and repeat at (174,277). Each run made 40 search iterations in total. The second shot sent 884, showed 6c471 and hid it on timer 68021. Put away the camera and confirm Save once the prompt settles. Reopen in a new process, try (398,127) and save again. All three showed the warning with zero search iterations on restart. No bitmap replacement. Each second save retained 40 true flags and one reference to 40. The equal Voyage hash alone is inconclusive because the previous test used the same aim. The dispatch counts distinguish a refusal from another exposure.
+
+For an ordinary deletion, open Voyage page 35 with 39 busy flags, turn to Marseilles (103,43) and shoot (175,175). Wait for 500f6 to send 149 and 43764 to consume it. Now shoot (380,165). Two 1a3af4 writes bracketed the deletion. Slot 40 changed from db97a67d61 to c64ed616ea with no full warning. The second exposure reused the newly freed slot.
+
+### Gallery D test
+
+Compare [Gallery C and the original D failure](#saving-across-the-last-gallery). The first experiment supplied only 254. Modifier 161144 delivered 2102 but the photo loop never finished, so there was still no save. C also answers 65 with 255. In D (active scene and destination a4653), Island now supplies 255 for 165dd4 sending 65 and 254 for 15fc7c sending 58. MessengerSendSpec::sendFromMessengerWithCustomData schedules each reply under the immediate dispatch on the virtual thread. This leaves the original save request and the shared writer in control. Look for both 2103 and 2102 on 19f692, then 1a15d4 consuming 900/8.
+
+Start from a private Gallery C save with only the final 19fbd1 page integer pointed to 20. This is an assisted entry. Use (618,449), wait for the save question, then (293,274). The first save changed SHA-256 prefix 422a9f9e5a to 1ef91d6118. A cold process reopened D. The seed 42 ant driver pushed the stones through 2200 and a333a sent 2189. Save again with the fragment on screen. The prefix changed to 5839ac3be4. These are notebook saves. Do not promise a snapshot of moving ants or partly pushed stones.
+
+A second cold process restored D with 41379 visible at (345,242), 75 × 77. Drag (345,244) to (597,239), then turn at (475,445). Scene 19e2d4 showed the fragment at (591,214), 29 × 30. This verifies a usable reward after reload. The earlier retail result and advice still apply to original players.
+
+### Windows verification after the save fixes
+
+The clean Windows x64 player e40519ab998f (executable SHA-256 79914f360132b40bb0d7ec6ddc2feadae4c07f104a265afb566a0a3a2107d2a9) auto-detected and launched World Broke on original data and all three Alberts from separate fresh profiles. All Albert preview smoke tests passed. The eight patches matched all 27 engine files in that build. The regenerated [API inventory](implementation-api.md) covers 390 entries. The gameplay traces above used the separately instrumented player.
+
+The [Woodlice checkpoint](human-playtest.md) opened 19fc47. A circular click stress test logged 448 inputs on that scene and the player remained live. The driver attempted 1,200 clicks faster than the probe consumed them. No reproduction of the native Windows crash here. This does not measure paired deflections or human difficulty. No crash quirk added.

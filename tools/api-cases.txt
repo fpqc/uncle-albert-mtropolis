@@ -153,9 +153,16 @@ Album tool selection. Compare two references to one owner, then clear one and co
 miniscript.cpp MiniscriptInstructions::resolveComparisonOperand
 miniscript.cpp MiniscriptInstructions::UnorderedCompareInstruction::execute
 
+## Notebook capacity
+The notebook hook adjusts numeric operands after coercion. Search 105a87 uses an exclusive upper bound of 41. Guards 10b190 and 109ab1 accept slots through 40. Each shutter compares against actual availability in liste_photos.occupe so a gap permits reuse and a full roll takes the existing 884 warning branch. Other comparisons keep their original operands.
+All three Alberts. Fill the last slot, refuse another picture, save, restart, delete one print and reuse the gap. Check that no bitmap changes on refusal.
+miniscript.cpp MiniscriptInstructions::OrderedCompareInstruction::execute
+hacks.h GameQuirks::adjustComparison
+
 ## Script sends and destination
-Use parent destination for one orphan waitasec timer. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. Ordinary sends retain their authored values.
-World Broke CR01NN, PodRoom and BM03WWPush. Check one timer delivery, ambient playback and control recovery after return.
+Use parent destination for one orphan waitasec timer. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. For immediate Messenger sends in Island Gallery D only, schedule the missing list replies 255 and 254 behind requests 65 and 58 on the virtual thread. The shared save still performs the writes.
+World Broke CR01NN, PodRoom and BM03WWPush. Check one timer delivery, ambient playback and control recovery after return. In Island confirm both list completions, save and reopen D.
+runtime.cpp MessengerSendSpec::sendFromMessengerWithCustomData
 runtime.cpp MessengerSendSpec::resolveDestination
 miniscript.cpp MiniscriptInstructions::Send::execute
 hacks.h GameQuirks::useParentDestination

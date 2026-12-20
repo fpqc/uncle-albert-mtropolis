@@ -51,9 +51,9 @@ These are development checkpoints, not proof of an unassisted route. Some earlie
 | Island · **Gallery C** | Use a disposable run. Save in C before D. Check how the ants push and lock stones and whether a stone appears to slide again after locking. Read the warning below before exiting. |
 | Island · **Third stele fragment** | Independent control. Confirm the fragment is on the right. Start a fresh save on the stele page, quit and resume. Is the fragment still usable? |
 
-**Gallery D warning.** [Retail and ScummVM](phase-4-gameplay.md#retail-gallery-c-to-d) both offer to save in D and leave the files unchanged, even after you win. Save in C. After D, choose No if asked to exit, take the third fragment to the stele and start a fresh save there. A second Yes can quit without saving. You can skip this comparison unless you see different behavior.
+**Gallery D retest.** Save in C as a backup. Save in D, restart and check that D opens. Save again with the fragment visible. After restarting, drag it to the margin and turn to the stele page. Report any missing piece. [Original players and older builds](phase-4-gameplay.md#retail-gallery-c-to-d) can silently skip the D save.
 
-**Optional camera limit test.** Only in a throwaway notebook. If you already have a nearly full original Album roll, photograph different subjects on shots 40, 41 and 42. Does the game refuse, reuse a file or keep both new shots after restart? Count visible prints before and after. We saw loss in the patched player. No need to take forty pictures from scratch.
+**Optional camera limit test.** Use a disposable near-full notebook. Take photo 40 and try a different subject. Expect a warning and no replacement. Put the camera away, save, restart and check the first picture. Try again after removing a photo. Please report the title and page. No need to take forty pictures from scratch.
 
 ## Navigation hints if needed
 

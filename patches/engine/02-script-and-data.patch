@@ -117,7 +117,17 @@
  
  	bool isEqual = false;
  	bool isUndefined = false;
-@@ -1374,6 +1412,33 @@
+@@ -1016,6 +1054,9 @@
+ 		return kMiniscriptInstructionOutcomeFailed;
+ 	}
+ 
++	const GameQuirks &game = thread->getRuntime()->getHacks().game;
++	if (game.adjustComparison)
++		game.adjustComparison(thread, leftValue, rightValue);
+ 	lsDest.setBool(this->compareFloat(leftValue, rightValue));
+ 	thread->popValues(1);
+ 
+@@ -1374,6 +1415,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  

@@ -63,9 +63,13 @@ def main():
     launcher = LAUNCHER.replace("album412.MPX", segment).replace("mtropolis:albert1", TARGETS[detector])
     launcher = launcher.replace("Album Playtest", preview.name)
     original_readme = README.replace("Magical Album", game_name)
-    readme = original_readme
+    readme = original_readme + """
+The notebook holds 40 photos. If the full warning appears, put the camera
+away and remove a print before trying again. Back up older notebooks first.
+"""
+    previous = original_readme
     if detector == "island":
-        readme += """
+        previous += """
 Gallery D does not write a notebook even after you confirm Save.
 Save in Gallery C before entering. After collecting the third fragment,
 turn to the stele page and start a new save there. Answer No to any
@@ -104,9 +108,9 @@ pending exit prompt if you want to keep playing.
         if not path.exists():
             with path.open("x", encoding="ascii", newline="\r\n") as stream:
                 stream.write(content)
-        elif name == "README.txt" and readme != original_readme:
+        elif name == "README.txt":
             # Update only our stock template. Leave local notes intact.
-            if path.read_bytes().replace(b"\r\n", b"\n") == original_readme.encode("ascii"):
+            if path.read_bytes().replace(b"\r\n", b"\n") in (original_readme.encode("ascii"), previous.encode("ascii")):
                 path.write_text(readme, encoding="ascii", newline="\r\n")
     marker = preview / "active-build.next"
     marker.write_text(build_id + "\n", encoding="ascii")

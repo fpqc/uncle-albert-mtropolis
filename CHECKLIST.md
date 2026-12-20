@@ -50,7 +50,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
 - [x] **All three notebooks** — [trigger and dismiss page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks).
 - [x] **Notebooks** — [compare fresh retail Voyage and fresh ScummVM Album](notes/phase-4-gameplay.md#the-original-windows-notebook), check the restored Album list and prove Island photo40 replacement by hash.
-- [x] **Voyage** — [verify retail shots 40–42](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Original player rewrites photo40 twice. Leave capacity logic intact.
+- [x] **Voyage** — [verify retail shots 40–42](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). Original player rewrites photo40 twice.
 - [x] **Voyage** — [cold-load the original notebook and save again](notes/phase-4-gameplay.md#cold-start-with-42-exposures). All three references to 40 disappeared. The next exposure reused photo40.
 - [x] **Voyage** — [match 42 → 39 → 40 indices](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm). Only five of eight page prints were reconstructed before resaving.
 - [x] **Album** — [reproduce index 51 overwrite and loss on cold reload](notes/phase-4-gameplay.md#album-slot-51) in a controlled notebook.
@@ -65,8 +65,12 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Notebooks** — [hide the large frame and caption on storage](notes/phase-4-gameplay.md#retiring-the-full-print), restore them on retrieval and repeat both photo deliveries.
 - [x] **Island** — [keep a rejected print intact](notes/phase-4-gameplay.md#rejected-drop-control) and retrieve both prints. Original alignment remains unverified.
 - [x] **Island** — [recover both prints at the extreme pixels](notes/phase-4-gameplay.md#the-last-pixel-of-the-page) and verify the Triceratops grab. Exact native alignment remains unverified.
-- [x] **Island** — [test Gallery D before and after 2189](notes/phase-4-gameplay.md#saving-across-the-last-gallery). Both saves failed, but the fragment remained collectible. Warn players to save on C and the stele. Keep the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
-- [x] **Island** — [confirm retail D skips saving before and after the win](notes/phase-4-gameplay.md#retail-gallery-c-to-d). Keep the warning. The fresh stele save retained the fragment through a cold restart. [Both edge grabs and the dinosaur](notes/phase-4-gameplay.md#island-edge-grabs-in-retail) also matched.
+- [x] **Island** — [test Gallery D before and after 2189](notes/phase-4-gameplay.md#saving-across-the-last-gallery). Both saves failed, but the fragment remained collectible. This describes the earlier build. Keep the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
+- [x] **Island** — [confirm retail D skips saving before and after the win](notes/phase-4-gameplay.md#retail-gallery-c-to-d). The fresh stele save retained the fragment through a cold restart. [Both edge grabs and the dinosaur](notes/phase-4-gameplay.md#island-edge-grabs-in-retail) also matched.
+
+- [x] **All three notebooks** — [protect slot 40, show the full warning and resave after restart](notes/phase-4-gameplay.md#photo-test). Voyage also reused a freed slot.
+- [x] **Island** — [save in D before and after solving it](notes/phase-4-gameplay.md#gallery-d-test), cold-load both and take the fragment to the stele.
+- [x] **Album** — [check the Woodlice crash](notes/phase-4-gameplay.md#windows-verification-after-the-save-fixes) in ScummVM. No crash during automated clicks. Human review remains open above.
 
 ## 5. Regression suite
 

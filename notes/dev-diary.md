@@ -678,3 +678,13 @@ Then I let the original Island player save in C and restarted it. A mouse driver
 The [safe route](phase-4-gameplay.md#retail-gallery-c-to-d) worked in the original too. I declined the exit, picked up the fragment, turned to the stele and asked for a fresh save. A new process opened the stele with the piece in the right margin. We can tell players exactly where to save and leave the game's message sequence alone.
 
 Album's scale read 120. The woodlice page was less cooperative. The original player crashed here even with a native notebook pointed at that page. The [timing checks](phase-4-gameplay.md#album-timing-and-display-checks) still need a player’s judgment.
+
+### The fortieth photograph
+
+I thought I had fixed the camera when the second picture stopped replacing the first. Then I noticed that Album had gone quiet. Voyage showed the warning, but Album and Island just stopped taking pictures. I had found one shutter script. The games have several copies of it.
+
+The [second pass](phase-4-gameplay.md#photo-test) let me fill the last slot, see the warning, close the game and try again. All three notebooks kept photo 40. In Marseilles I watched the woodlice eat a fresh print. Only then did the camera reuse its slot.
+
+Gallery D had another surprise. After I supplied the missing reply for objects, the game still refused to write. Gallery C also tells the notebook when it has finished saving photos. D skipped both replies. With both in place I could save in D, restart, solve it with the ant driver and save once more. On the next restart [the fragment was waiting](phase-4-gameplay.md#gallery-d-test). I picked it up and took it to the stele.
+
+These fixes deliberately change what the original players did. They leave the save layout and the game files alone. [All four games launched](phase-4-gameplay.md#windows-verification-after-the-save-fixes) on the same clean player. Automated Woodlice clicks ran without the original crash. I'd still like a player's take on the timing.
