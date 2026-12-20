@@ -129,7 +129,7 @@ The startup warning from ba33b is independent of scroll resizing. The local at M
 
 English Windows, same media as Manila. Followed the [GameBoomers route](https://www.gameboomers.com/wtcheats/pcUu/unclealbertfabulousvoyage.htm) with scripted mouse input at normal speed. This notebook inherits the earlier Nile bypass and automated dragonfly steering. No game files edited.
 
-On p17 click (544,369) and wait for control. Mouse Up at 80d37 sends GoToPoint (900,1170), 7fd43 calcul_dir computes heading and moveMap (1169) scrolls 80663 under the boat. For a reproducible course use (954 - map left, 898 - map top) as position, initially about (329,200). Click at (325,245) plus the displacement to each waypoint and correct as the map moves. Successful targets, approximate and sampled during play
+On p17 click (544,369) and wait for control. Mouse Up at 80d37 sends GoToPoint (900,1170), 7fd43 calcul_dir computes heading and moveMap (1169) scrolls 80663 under the boat. For a reproducible course use (954 - map center x, 898 - map center y) in the [fresh run's coordinate trace](fresh-notebooks.md#two-fuel-stops-and-four-ants) as position, initially about (329,200). Click at (325,245) plus the displacement to each waypoint and correct as the map moves. Successful targets, approximate and sampled during play
 
     318,235 287,252 287,334 292,397 406,408 514,406 578,424
     555,515 665,518 700,571 700,641 700,707 736,704 692,733

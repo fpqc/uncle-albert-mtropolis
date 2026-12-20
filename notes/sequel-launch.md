@@ -85,7 +85,7 @@ After narration, place the pot close to the left porthole. Click the three shutt
 
 ## Wreck and cinema
 
-English Windows Island, same media and player as above. The Wreck save is before the deal. Click 1ba5a6 at (504,255) on a297b. The deal generated a mixer slot warning. There are twelve piles in three rows, 32 cards. Putting the queen on the king failed (2454). Putting the king of hearts on the queen of hearts hid the king. MPL 33cff test_under_card at 0xda2f8 checks overlap, exposed target (cel 2), color and rank. Play the next higher card onto the lower of the same suit. Click each newly uncovered back to turn it over.
+English Windows Island, same media and player as above. The Wreck save is before the deal. Click 1ba5a6 at (504,255) on a297b. The deal generated a mixer slot warning. There are twelve piles in three rows, 32 cards. Putting the queen on the king failed (2454). The original notes identified the king as hidden after placing it on the queen. A [fresh deal](fresh-notebooks.md#mysterious-island--20-december) showed the target being hidden and the dragged higher card remaining. MPL 33cff test_under_card at 0xda2f8 checks overlap, exposed target (cel 2), color and rank. Play a higher card onto a lower card of the same suit. Ranks can be skipped. Click each newly uncovered back to turn it over.
 
 **Assisted deal**. I used the object names of hidden cards and the stagger within each stack to plan a sequence by depth-first search. The game handled all drags and flips. For this deal only, number the piles 0 to 11 in reading order from (126,124) with steps (90,120). The accepted moves were
 

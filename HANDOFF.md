@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Sequel checkpoints · 20 December
+
+[Fresh routes and World Broke controls](notes/fresh-notebooks.md#across-the-nile). Private diag190, play188.py with STORY=voy194 or isle197. Voyage saves copied in voy194/checkpoint199 at Beach, mapped199 after the three placements and manila199 with the lock open. Island has isle197/checkpoint199 with the fragment, wreck199 before the deal and cinema199 after reel three. Use all files in one directory together. The first World Broke replay full193 required an extra click. full196 passed both validators. Private r196.py adds 4800 ms before 951. Use wb194 for the two repeated masks. No new engine build after out190. Later local checkpoints under voy194 include croco199 and sydney199. Voyage gulper200 has the print, four200 has four pieces placed. Island pass199 is after the two animal photos, cache199 is before the skull. For Island cold reload use i201.py, never i197.py for a copy (wrong glob). At 73ba7 allow ten seconds, then Up at (318,192) and OK at (530,268).
+
 ## Same notebook to gold · 20 December
 
 [Route and sequel inputs](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook). Private story192 saved at Grotto before delivery. story195 carried those seven, saved after both films and story198 reopened on gold with reel five. Use their saves directories intact. Normal speed, diag190, seed 42. No puzzle bypass or older notebook. The telescope can traverse the map in one burst of zero timers. Check human steering. Leave the scheduler alone pending that comparison.

@@ -54,3 +54,56 @@ English Windows, fresh profile on the visibility fix, private normal-speed input
 
 In Paris wait for 290 before the matchbox. The paper must burn away before all four screws respond. Confirmed four 1462s and four croaks requested via 573. Carried the frog to the left margin. VOYAGE2.MPX 0xc6dc989 (324041) samples mouse position on 1459. At 0xc6ddf5e (323860) the click script checks the side and d_open. A left click at (272,241) reached 19ea29, the radio.
  Returning via p30, hovering at (370,250) for three seconds and clicking (355,257) reached Archives 1a4759. Took the gear at (118,343) back to Istanbul.
+
+### Across the Nile
+
+* At Istanbul moved the Archives wheel again by (−20,−10) after expansion. All four fixed gears received 1078. Used the [seven ring clicks](voyage.md#istanbul-rings-and-frog) at two-second intervals. 1089 arrived. The frog hopped away on the first drop. Grabbed it at (428,301) from a live sample and released at (320,245). Collected parchment one.
+* Took the Sphinx shot at cel 6 as in [Archives](voyage.md#from-the-archives-to-the-nile). A Cairo butterfly took the first drag at (21,298). The second at (16,298) hit photo1 and the Nile opened. Used the [normal-speed steering strategy](phase-4-gameplay.md#nile-with-active-collisions) without changing the seed or suppressing hazards. Starts at 13:00:54, 13:01:43 and 13:02:25. The last attempt reached the large island timer at 13:03:15. At 13:04:45 timer 8da17 sent 954. Saved on the beach.
+* Broke the bottle with the sphere from Marseilles. The Cairo scroll expanded to center (164,289), so moved it to (181,215) before unrolling. Collected parchment two. At Bombay repeated the butterfly drop after the narration, clicked the skull, assembled the statue and aligned all three mirrors. The lotus took the first ear drag. Move it to (487,397) and use (467,157) to (348,246) before the cap. Dropped the Shiva print at (480,304).
+* Accepted the Borneo shot in Bangkok. The [dragonfly steering test](voyage.md#normal-speed-dragonfly-win) lost after five deliveries and won on the next ten. The driver waited near the lily when the sensors covered the route. 52ac9 sent 991 at 13:20:26. Collected parchment three.
+* On p14 do not count visible paper alone. For this run the green fragment belongs bottom left, the pale one bottom right. Two convincing drops on the opposite sides left both draggable. Moving green from (336,258) to (268,277) and pale from (395,364) to (394,273) worked. The Bangkok piece went to (326,200). Check three 1566 sends from 9580c and fixed pieces 01, 03, 06. Saved on the map, then again after the Bangkok key exposed the red Manila button.
+
+### Two fuel stops and four ants
+
+Followed the [motorboat route](voyage.md#crocodile-island) by clicking relative to the live center of map 80663. Recompute position as (954 − center x, 898 − center y). The initial center was (625,698). The probe reports centers, so do not subtract half the map size again. The first fuel stop held at (566,421), the second near (708,706). Continue to the next waypoint after refueling. The game sent 1165 and 1261 at both stops, then reached 1a2cb5 after approaching from the east. No fuel edits.
+
+On p33 caught four 758d7 ants from the live coordinates. The driver kept using (30,127) because the stored ants disappeared from the active scene sample. All four occupied essentially the same visible card. After saving and returning to p18, **four separate drags from (30,128)** to the four wheel positions each registered 1103. Started 1105 through 1108, then 1109. The submarine lowered without an assertion. Short clicks and 760 ms holds on (201,162) entered 34. Movie 5290f and Sydney 1a2135 followed.
+
+### Fourth placement
+
+At Sydney pulled the neck from (514,342) to (477,349). The repair driver took boards from (142,404) to 14 pixels above visible water_crack centers. On the Play from 1fa50 to 1d3cc selected the camera at (232,459) and took the shot at (318,250). The developed print read gulper. Pulled the lever back and kept repairing. Counted five 1215 and six 1214 sends for this run. Verified daylight, the print and the three red lamps before saving. This counts observed messages, not a claim that exactly that many are required.
+
+Moved the photo into the right margin. On p17 dragged (600,284) to (400,205). Event 2028 played the opening sequence. Moved the piece at (423,216) to (597,182). On p14 dropped (589,168) at (395,185). At 13:42:08 9580c sent the fourth 1566. Confirmed the top right piece visually and saved.
+
+## Mysterious Island · 20 December
+
+Fresh English Windows profile, same normal-speed diagnostic build and seed 42. Entered ac. On the [dock](sequel-launch.md#the-dock) released the key and moved it to the left margin. On 13ffb used the ten recorded drags after 2348. All ten sent 2354. The game sent 2855 and 2858, played the flight and reached 1a0874. Saved there.
+
+* Used the [shell and scorpion route](sequel-launch.md). Took the fourth shell at Bay, caught 758d7 at Volcano by its live position and dropped it by the scorpion. After 2673 placed all four shells, stopping each series of clicks on 2229. The center released the first fragment. Moved it to the left margin and saved. Checked its thumbnail on Bay.
+* Picked up the camera at Skull Point. Dropped the pebble at (250,305), opened the grille and took the brass pot. Put it near the left shutter, then back in the margin. Reopened shutters as they closed. Three 2569 sends at 13:05:42, 13:06:25 and 13:06:50. Used the 30 degree chart route. Attempts at 340 m and after seeing 490 m played 1cfe33. On the successful run waited for 2971, clicked the wheel at (318,334) to resume and dove promptly after the next enable from find_check_point2. Confirmed 490 m, 2539 at 13:14:32 and **1a5cc7**, then Wreck a297b. The same 2539 and 1478 can precede a loss.
+* On the [Wreck](sequel-launch.md#wreck-and-cinema) used hidden card names and pile offsets to plan legal moves, clicking each newly exposed back. The queen of diamonds covered the ten of diamonds. 33cff sent 2393 to f00ac, the ten. The queen stayed on top. Aces rank high. Here are the 28 moves for this deal only, piles 0–11 in reading order, source to destination.
+
+```text
+0>3 7>3 7>11 10>0 8>10 6>2 1>6 4>1 4>5 0>5 9>6 2>4 3>0 2>3
+1>2 6>1 3>6 5>6 5>11 4>5 8>6 9>10 3>2 5>2 7>11 11>0 11>10 1>10
+```
+
+At 13:20:53 f1f30 sent 2396. Four aces remained. Took the green jewel and opened the cinema. Reel three played to its last cel at 13:24:08. Saved with the jewel, first fragment and reel on the machine.
+
+### Both photographs
+
+In Forest on first entry 94e3c ran to (14259,−2422). Timer 723eb sent 2726. MPL 713fb at 0xf521d adds v_point_speed components to position. Script 73250 at 0xf6fb5 repeatedly sent 2738. Compare the direction and collision with the key before altering the motion code. Left via p06, then returned via (395,440). The peanut remained. Dropped it at (413,307), waited for 2769, photographed Gus at (295,313). On Skull Point a hummingbird intercepted the first drag. Releasing near (223,422) registered 148 on 7707a.
+
+On Beach moved the brown shell, then the radio. Watched for 2438, sampled 4a822 during the walk and photographed the hermit crab. The print fell wide of the target and 500f6 sent 149. Repeated by moving the empty shell from (359,252) to (469,369), photographed at (279,109) and brought the print back. Drag (592,122) to (454,133). The game entered 19e177. Saved after narration.
+
+### Passage to the pit
+
+The [four board links](sequel-launch.md#devils-passage) gave eight sends of 2276. Scene 15ff02 opened at 13:37:08. Saved after narration. First clicked the skull and took the flame about a second later. No 2320 or 2336 in four minutes. In the same process clicked the skull again, waited two seconds and moved away to (105,246). This time 8b449 started 2320 and 15a9cc sent 2336. Wait for a snake before starting the flame driver. This distinguishes the attempts without assigning a cause to the timer.
+
+### Loose frames
+
+An empty frame stayed over the Istanbul gear, Island shell D and cinema projector after a drag from inventory. Revisiting the shell board cleared the frame. In the shell trace, 43e1e showed 1702a6 on storage. The release sent 134 from 42dbf, then 264 from 1ebc3. Modifier 4218e consumed 264. Island MPL 0x9c63b gates its Hide on est_objet. Messenger 14ceb2 hid 173b28 and 16fcb1. No Hide to 1702a6 until page exit. Check the value of 3f5dd and the expansion sequence for a drag within the current page versus a page change. This trace alone cannot establish that retail hides the frame. Avoid a blanket child visibility change.
+
+## World Broke control
+
+Original data, same visibility fix. Twelve normal-speed branch checks passed across runs. The first mask check took 549 ms against a 450 ms target. The repeat measured 470 and 457 ms with one completion each. The first 3× attempt hit hider 4934fa at reference 951. Retrying the click in that process reached Close Project but added a delivery. Excluded that run. Repeated the [synchronized route](scheduler.md#synchronizing-the-3-replay) from scratch with an extra 4,800 game ms before 951. From 12:42:39 to 13:13:06 all 1,024 actions matched, final game time 5,350,254 ms. Both validators passed, including all 15 story checks. Exit code zero. Dummy audio throughout.

@@ -760,3 +760,17 @@ A late save lets me ask whether seven statuettes will open the vault. It skips a
 I kept the same notebook through the [rest of the route](fresh-notebooks.md#seven-deliveries-from-the-same-notebook), including the change of player at Cave. The driver read the flute demonstration, chased stones and steered the scorpions. The game awarded every statuette. After the last trip from the Factory, the seventh one sat in the margin. My drag had missed its little square. Twelve pixels higher and the black statuette slid home. Both films played. I saved, started another process and found the gold with reel five still sitting on top.
 
 [Voyage](fresh-notebooks.md#fabulous-voyage--20-december) almost sent me back to the duplicate-ID code. I saw one dispatch on the second conveyor and no deliveries. Switching earlier on the next attempt earned all ten. Those clicks used information from the log, including which boxes held bombs.
+
+### The first move changed the solver
+
+My first model of [Island solitaire](fresh-notebooks.md#mysterious-island--20-december) ran out of moves. The old notes had me removing the card I dragged. I tried the queen of diamonds on the ten. The queen was still there, staring at me from the other pile. The message named the ten. Tracking the surviving queen and treating aces as high gave a 28-move route through this deal. The game opened the chest on the fourth ace. The solver knew the hidden cards.
+
+[Voyage](fresh-notebooks.md#across-the-nile) got a better test than the previous endgame notebook could give us. On this trip the Nile could sink the boat. Two restarts later, the game awarded the crossing after its full 140 seconds. The dragonfly lost a run at five deliveries and completed the next ten. Both pilots used the live positions. Three pieces are now locked into the parchment board.
+
+The [World Broke replay](fresh-notebooks.md#world-broke-control) hit a temporary input blocker at 951. A second click got through, but left an extra input. I waited longer at the same spot in a new run. This time the two independent checks agreed, right through the final close.
+
+### Four ants in one square
+
+I could see one ant on the [edge of the map](fresh-notebooks.md#two-fuel-stops-and-four-ants). I had put four there. Dragging from the same little square four times got four separate replies from the capstan. All four paths wrapped, the ants scattered and the submarine descended.
+
+The [gulper](fresh-notebooks.md#fourth-placement) came through the porthole with the camera ready. The labeled print stayed on the page while the driver patched leaks on the way back up. That brought the fourth fragment home. On [Island](fresh-notebooks.md#both-photographs), the first photo of the hermit crab missed the frame and the game destroyed it. A second picture, grabbed closer to the center and released higher, opened the route to the bridge.

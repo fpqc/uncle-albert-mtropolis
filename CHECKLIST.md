@@ -94,6 +94,14 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Restore the Cave notebook and revisit Space Base via Workshop](notes/fresh-notebooks.md#why-the-paper-vanished). Verify the background and the delivered photograph across the cold start.
 - [x] [Album through treasure and cold restart](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook) with no imported progress. Switched builds at Cave to fix re-entry. Timing and puzzle help are documented.
 - [x] [Fresh Voyage through Harbor, Paris and Archives](notes/fresh-notebooks.md#fabulous-voyage--20-december). Ten stamped deliveries on the second attempt.
+- [x] [Post-fix World Broke controls](notes/fresh-notebooks.md#world-broke-control) on original data. 1,024 deliveries, both validators and 12 branches with the mask rerun.
+- [x] [Fresh Voyage through three confirmed placements](notes/fresh-notebooks.md#across-the-nile). Nile hazards enabled. Ten consecutive pollen returns.
+- [x] [Fresh Island through the Cinema](notes/fresh-notebooks.md#mysterious-island--20-december). First fragment, green jewel and reel three.
+- [x] [Two fuel stops, four ants and Morse](notes/fresh-notebooks.md#two-fuel-stops-and-four-ants) through Sydney on the same Voyage notebook.
+- [x] [Gus and Bernie](notes/fresh-notebooks.md#both-photographs) through Devil's Passage after revisiting Forest.
+- [x] [Surface with a labeled gulper and place piece 05](notes/fresh-notebooks.md#fourth-placement). Four earned pieces on a fresh Voyage run.
+- [x] [Complete the bridge and save at Secret Cache](notes/fresh-notebooks.md#passage-to-the-pit).
+- [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 
