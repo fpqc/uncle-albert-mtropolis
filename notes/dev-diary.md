@@ -660,3 +660,11 @@ We tested [a fresh save on the stele page](phase-4-gameplay.md#saving-across-the
 Automated input can tell us that ten hits open the rocket. It cannot tell us whether the cannon feels a beat late. We put together [15 starting points and a player checklist](human-playtest.md), with the four timed Album puzzles first. Each Start makes a disposable copy. Resume reopens that same trial, so the tester can distinguish a real restore from a reset to the starting checkpoint.
 
 The notebooks store picture references separately from their pixels. The optional download therefore keeps all 100 in-game photo files with the 45 notebook files, including their embedded previews. No player, project segments or authoring tools are in the pack.
+
+## A dragon crosses back
+
+I handed the original Windows game a ScummVM notebook. It offered eight wrapped books. Changing filenames had fooled nobody.
+
+Both players know the same lists by their IDs. I copied their values into a disposable retail save and translated the paths back to the project's own spelling. This time the volcano opened. There was the [dragon we photographed in ScummVM](phase-4-gameplay.md#loading-a-scummvm-notebook-in-retail), complete with its label. The old player read the picture byte for byte and let me take another.
+
+That gave us a way to ask what happens to a broken notebook. Retail also lost both references to slot 51. In a separate [Voyage test](phase-4-gameplay.md#a-woodlouse-and-two-forties), a woodlouse ate one of two prints sharing slot 40. The other page kept its reference. The camera promptly wrote over the picture anyway. We can leave those rules with the games and warn players about the risk.

@@ -396,7 +396,7 @@ Controlled boundary test. Copy a Dragon delivery notebook and set just the remai
 
 On 1a2af6 use the camera at 232,458, aim at 396,142 then repeat at 174,277. Each exposure took 51 calls to [105a87](#the-original-windows-notebook) and logged ten failed indexed reads at album412.MPX 0x28a52. The second shot replaced photo51 (SHA-256 prefixes ce1b5a63c1f7 → 455593a9c65a). Both continued past slot 40. Save via 615,452 and 279,261. The game wrote indice [1,51,51], with occupe still length 40. Reopen in a new process. In [album411.MPL](#which-card-did-the-ball-hide), 10c795 afficher at 0x1e8d0 failed twice on the occupancy read at 0x1ec01. Only the original dragon appeared. Saving without another shot gave [1].
 
-The notebook has independent lengths for these lists. Extending an out-of-range read would still leave the strict upper bound unchecked. Avoid altering generic list semantics or claiming slot 51 is safe. A native Album save after shots 41–42 could distinguish a runtime list-growth rule from an original project defect. Back up notebooks before the limit.
+The notebook has independent lengths for these lists. Extending an out-of-range read would still leave the strict upper bound unchecked. Avoid altering generic list semantics or claiming slot 51 is safe. See the [later retail check](#retail-album-and-slot-51) for forced occupancy. A natural Album save after shots 41–42 could distinguish a runtime list-growth rule from an original project defect. Back up notebooks before the limit.
 
 ### Rejected drop control
 
@@ -472,3 +472,33 @@ This is a save limitation, not a progression lock. Adding a synthetic 254 would 
 **Current stele control.** Use the separate Third stele fragment checkpoint with the current diagnostic engine. Discard an early driver attempt that reused the startup input number and failed to open the dialog. With unique input numbers, 41379 was visible at 591,214 at 16:51:24. Click 618,449, then 293,274. At 16:51:27 443ac sent 2005 to 19e2d4, 1a15d4 consumed 8 and the albert3.sauve1 SHA-256 prefix changed from c84fe194014b to 90e9d1ec7acd. No at 383,271 sent 272. This verifies a separate save on the stele page. It does not establish recovery from the failed D save in the same process.
 
 All three preview refreshes passed isolated Windows startup with unchanged build `8c8b8a4d93b2`. Island passed again after adding the D warning to the launcher notes. No engine or detector change.
+
+## Retail Album and slot 51
+
+19 December 2026. English Windows, [same original player, data and QuickTime setup](#the-whistle-after-a-retail-restore), read-only disc, isolated Windows desktop and disposable working copies. The local DOSBox-X package had no bootable Windows guest. These results come from the original executable on modern Windows. No game project or player edits. Hashes below are SHA-256 prefixes.
+
+**Controlled boundary.** In a copy of the retail opening save, set all ten l_outil booleans (1a1baf) in sauve1 and the forty occupe booleans (105469) in photos1.dat. Leave the photo references empty. Identify ListMod by the little-endian GUID at marker +16, count at +54 and payload at +58. Each boolean is tag 20 followed by a 16-bit value. The earlier 40-integer list 19ffe6 is page. An initial trial changed that wrong list and exited during a page turn. Exclude it.
+
+On page 1 select the camera at (232,458), move, then click (396,142). Repeat with (174,277). Both captures wrote PHOTO1/photo51, first 0a7c341092b5 then 08a6ee3ce281. Save with (615,452) and (279,261) twice. Native photos1.dat 65433a24b58c held indice 1a0cac = [51,51], page length 42, layer length 51 and exactly 40 true occupancy flags. This confirms the [ScummVM boundary result](#album-slot-51) with forced occupancy. It does not establish how often a player reaches it.
+
+### Loading a ScummVM notebook in retail
+
+Renaming the three files and putting BMPs in PHOTO1 left all eight books wrapped. ScummVM writes mTSV version 2 with big-endian fields (engines/mtropolis/saveload.cpp, kSavegameSignature). Retail uses little-endian object records. Keeping retail users.dat alone did not produce a usable restore.
+
+For this experiment only, keep a native name and use its empty English Album slot as a structural template. Match the two saved object trees by GUID. For each ListMod preserve the native descriptor, replace the count and tagged values, and set the record size at marker −4 to 72 plus payload bytes. Integer, point, boolean and string tags here are 1, 10, 20 and 102. Strings carry the NUL-inclusive byte length twice. For vectors (16) the test used eight zero bytes then the two doubles in little-endian order. Copy the page integer (19fbd1) and put the original ScummVM BMPs in PHOTO1 as photoN without extensions. Preserve the originals separately.
+
+The first conversions stalled on the loading bar, including a trial using palette-stripped photos. Rewriting the saved path prefix `/album41/` to `/<project>/` and keeping the BMPs intact worked on both Dragon saves. This is a limited diagnostic conversion. It does not prove every object, vector or string round-trips.
+
+* Dragon save bee7da0695fe1acc restored page 21, camera and a recognizable labeled dragon. The 10,978-byte photo1 matched 02c7370edc91a3ea in both directories. Take another shot at (396,142) and save. Retail added a 9,954-byte photo2 and recorded [1,2] on [21,21] with two occupied slots.
+* The [controlled duplicate](#album-slot-51) 7f5b0c209409ab60 loaded with indices [1,51,51]. Only the dragon was visible. Two attempts to shoot produced no new bitmap. Retail resaved [1], with 40 true flags and the unchanged photo51 file 455593a9c65a. The metadata loss across restart matches ScummVM. The exact moment of removal remains unknown.
+
+## A woodlouse and two forties
+
+English Windows Voyage, [retail setup](#past-the-native-loading-screen). Restore the [39-shot native checkpoint](#the-fortieth-photograph-in-retail-voyage) with the matching first 39 photos. No edited lists or flags. Select (318,192), confirm (530,268), wait for page 35. Use (232,458) and aim at (421,133), then turn to Marseilles (103,43) and photograph (175,175). Save before the woodlice eat the new print. After the visible bite and disappearance, save again without leaving. Use the save prompts from the earlier run.
+
+| Native photos1.dat | Index count | Pages referencing 40 | Flag 40 | photo40 |
+| --- | ---: | --- | --- | --- |
+| Before bite a3fcd1ba0279 | 41 | 6 and 35 | false | 582b04ce8c43 |
+| After bite eaa03ba6b20f | 40 | 35 | false | 582b04ce8c43 |
+
+The first shot wrote e48605d985b6. Marseilles replaced those pixels. After deletion the next shot at (448,180) wrote 87b6c7f15e24 to the same file. The surviving page reference did not protect it. Compare the [synthetic Island test](#deleting-one-of-two-references). This resolves the natural maximum-index question for Voyage. It cannot tell whether deletion explicitly cleared an already false flag. Keep the capacity warnings in the player documentation. Neither result justifies a generic list extension or engine-managed reference counting.

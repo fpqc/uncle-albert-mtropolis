@@ -55,7 +55,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Voyage** — [match 42 → 39 → 40 indices](notes/phase-4-gameplay.md#voyage-photo-counts-in-scummvm). Only five of eight page prints were reconstructed before resaving.
 - [x] **Album** — [reproduce index 51 overwrite and loss on cold reload](notes/phase-4-gameplay.md#album-slot-51) in a controlled notebook.
 - [x] **Notebooks** — [delete one of two references in a disposable Island notebook](notes/phase-4-gameplay.md#deleting-one-of-two-references) and verify slot reuse after restart.
-- [ ] **Notebooks** — distinguish native Album capacity behavior from an engine defect and confirm deletion at a naturally shared maximum index. Reserve additional retail runs for specific differences that would change the fix.
+- [x] **Notebooks** — [confirm retail Album overwrites slot 51](notes/phase-4-gameplay.md#retail-album-and-slot-51) under controlled occupancy and [watch one of two natural Voyage references disappear](notes/phase-4-gameplay.md#a-woodlouse-and-two-forties). The remaining reference did not prevent reuse.
 - [x] **Album** — [compare the pre-pickup whistle with retail](notes/phase-4-gameplay.md#the-whistle-after-a-retail-restore). Both leave it disabled. Use the second tab to advance in ScummVM.
 - [x] **Island** — [restore both cabin prints](notes/phase-4-gameplay.md#the-weight-of-a-cabin-photograph) after a page turn and cold reload with a scoped weight correction.
 - [x] **Island** — save and cold-load Gallery C, third fragment and Triceratops. Replay lab to credits after restore.
