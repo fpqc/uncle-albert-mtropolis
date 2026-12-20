@@ -75,6 +75,26 @@ At Sydney pulled the neck from (514,342) to (477,349). The repair driver took bo
 
 Moved the photo into the right margin. On p17 dragged (600,284) to (400,205). Event 2028 played the opening sequence. Moved the piece at (423,216) to (597,182). On p14 dropped (589,168) at (395,185). At 13:42:08 9580c sent the fourth 1566. Confirmed the top right piece visually and saved.
 
+### Mexico and the last two pieces
+
+English Windows, same fresh Voyage process. After the gulper print, caught the crab on the Bangkok page, cut both ropes in Tahiti and took the sextant. On the Los Angeles page before [Mexico](voyage.md#mexico-city), waited for narration and repeated the missed robot drags. Oiled the robot, set the three clocks and punched the flight pattern. Waited for the flight and the Mexican narration before returning to Crocodile Island (406,42). Collected moving 758d7, then saved in Mexico before offering the ant.
+
+* After 1801 to c6c21, clicked the face and waited for 1795. Yellow, white, black, green, blue led to 1782. On the next face click b496 showed black, blue, green, blue, black, black, white. After 1789 the driver retried any press without 1796, including the second black. At 13:55:45 the trace showed 2018. At 13:56:12 9580c sent 1566 for the fifth placement.
+* Saved before Caracas. Used the known combination 0762. This run does not exercise the [toucan and caterpillar](phase-4-gameplay.md#the-toucan-and-the-boundary-flag). Moved the bottle, then the parchment. At (597,332) the down event hit 19eb45, the page edge. At (599,333) it hit 14024. Releasing at (323,232) led to 1566 at 13:58:46. The map turned over to the golden scarab clue. Saved again.
+* Took the snail, installed the sextant on the map and saw the coordinate displays. Three pulls at y 168,199,222 brought drawer 146f8f to center y 162. Clicking (235,225) already freed 45d0c0. Caught it moving at (276,336), then dropped it at (144,305) on the map. Reached 19e177. Left after the recorder closed, without selecting the boiler oil. Collected frangipani, cinnamon and the red lotus. On this visit the flower was at (479,359) on 1a4f2b. The old (113,131) drag missed.
+
+### The lab remembers fewer ingredients than it draws
+
+Voyage, English Windows. VOYAGE2.MPX SHA-256 442db6cf31e568c97d02efd4cde8674be8c02be1fb1f4c9f2e31652a9f80524d. At 0xcdf0342, cdfa4 handles 900/1590. For receipe 1 it checks four indexed values in cdc45 against 1. The other branch for recipes 2 through 4 checks three. The failure path clears the counter and list. After missing cinnamon on the first attempt, adding just the stick and turning d04c6 still gave 222 and 1568. Repeating the snail alone after 1593 did too. The three static ingredients were still drawn on the pot. VOYAGE1.MPL 0x752b6, 13d0f tests the released animal's center before sending 1591. The snail can crawl away after this event.
+
+Moved lotus, cinnamon and frangipani out of the pot. Added lotus, frangipani, snail and cinnamon to (499,131), waiting for 1593 each time. Saw four 1591 sends at 14:09:47, :51, :57 and 14:10:03. Turned the burner. At 14:10:12 cdfa4 sent 1579 and the pipe turned blue. The snail was already outside by then. The important observation is the accepted drop, not the animal remaining in the vessel.
+
+### One drop of oil
+
+The full trace has six posted 1566 messages and exactly one 1466. At 13:49:04 da326 sent oiled_here to the Los Angeles scene 1a011f with (126,379). No 1466 went to the boiler. Picked up the blue vial and saved in the lab. Dropped from (599,315) to (490,196). At 14:10:59 e16df sent 1761. The ants moved along the pipe. At 14:11:42 164e12 sent 991 to 19e177. At 14:12:24 1c6f0 sent 991 to 19953. The [earlier five wheel clicks](voyage.md#easter-island-and-the-boiler) can be omitted on this route. This does not test omitting oil from the robot.
+
+At 14:13:17 515d82 sent 991 to 15ff02. Hollywood 19e66c received 2023 and 2022 at 14:13:25 and :26. Waited through fin_message at 14:13:48. Dragged reel five from (362,386) to (367,323). At 14:14:04 3f294 sent Play to b849d. The movie appeared between the curtains. At 14:15:15 b849d posted At Last Cell (805), then stopped and hid. This is a fresh assisted story completion in one process, with direct entry of the Caracas code. Audio and human timing remain unverified.
+
 ## Mysterious Island · 20 December
 
 Fresh English Windows profile, same normal-speed diagnostic build and seed 42. Entered ac. On the [dock](sequel-launch.md#the-dock) released the key and moved it to the left margin. On 13ffb used the ten recorded drags after 2348. All ten sent 2354. The game sent 2855 and 2858, played the flight and reached 1a0874. Saved there.
@@ -104,44 +124,20 @@ The [four board links](sequel-launch.md#devils-passage) gave eight sends of 2276
 
 An empty frame stayed over the Istanbul gear, Island shell D and cinema projector after a drag from inventory. Revisiting the shell board cleared the frame. In the shell trace, 43e1e showed 1702a6 on storage. The release sent 134 from 42dbf, then 264 from 1ebc3. Modifier 4218e consumed 264. Island MPL 0x9c63b gates its Hide on est_objet. Messenger 14ceb2 hid 173b28 and 16fcb1. No Hide to 1702a6 until page exit. Check the value of 3f5dd and the expansion sequence for a drag within the current page versus a page change. This trace alone cannot establish that retail hides the frame. Avoid a blanket child visibility change.
 
-## World Broke control
-
-Original data, same visibility fix. Twelve normal-speed branch checks passed across runs. The first mask check took 549 ms against a 450 ms target. The repeat measured 470 and 457 ms with one completion each. The first 3× attempt hit hider 4934fa at reference 951. Retrying the click in that process reached Close Project but added a delivery. Excluded that run. Repeated the [synchronized route](scheduler.md#synchronizing-the-3-replay) from scratch with an extra 4,800 game ms before 951. From 12:42:39 to 13:13:06 all 1,024 actions matched, final game time 5,350,254 ms. Both validators passed, including all 15 story checks. Exit code zero. Dummy audio throughout.
-
-## Mexico and the last two pieces
-
-English Windows, same fresh Voyage process. After the gulper print, caught the crab on the Bangkok page, cut both ropes in Tahiti and took the sextant. On the Los Angeles page before [Mexico](voyage.md#mexico-city), waited for narration and repeated the missed robot drags. Oiled the robot, set the three clocks and punched the flight pattern. Waited for the flight and the Mexican narration before returning to Crocodile Island (406,42). Collected moving 758d7, then saved in Mexico before offering the ant.
-
-* After 1801 to c6c21, clicked the face and waited for 1795. Yellow, white, black, green, blue led to 1782. On the next face click b496 showed black, blue, green, blue, black, black, white. After 1789 the driver retried any press without 1796, including the second black. At 13:55:45 the trace showed 2018. At 13:56:12 9580c sent 1566 for the fifth placement.
-* Saved before Caracas. Used the known combination 0762. This run does not exercise the [toucan and caterpillar](phase-4-gameplay.md#the-toucan-and-the-boundary-flag). Moved the bottle, then the parchment. At (597,332) the down event hit 19eb45, the page edge. At (599,333) it hit 14024. Releasing at (323,232) led to 1566 at 13:58:46. The map turned over to the golden scarab clue. Saved again.
-* Took the snail, installed the sextant on the map and saw the coordinate displays. Three pulls at y 168,199,222 brought drawer 146f8f to center y 162. Clicking (235,225) already freed 45d0c0. Caught it moving at (276,336), then dropped it at (144,305) on the map. Reached 19e177. Left after the recorder closed, without selecting the boiler oil. Collected frangipani, cinnamon and the red lotus. On this visit the flower was at (479,359) on 1a4f2b. The old (113,131) drag missed.
-
-## Ten at the door
+### Ten at the door
 
 Island 15ff02, same fresh route and a cold copy of its own pre-skull save. In the copy, waiting after the first attempt with the flame gave zero exits. Clicked the skull again and moved away. Six 2336 sends at 13:51:20. This rules out a permanently inert restored room. The exact prerequisite for the first click is still unclear.
 
 Tracked [distinct GUIDs](sequel-launch.md#eleven-snakes-and-the-blue-jewel) from 2336 until 2342. Refreshed the flame on Hide of 1a0d51. Aiming slightly ahead of the centers toward the pit and moving off every third move reached ten at 14:01:22, :28 and :34. The eleventh never overlapped. The copy logged 167 exits, 162 returns and 46 reversals (2343). No 2315 or 2550. This is an incomplete timing test. Do not mark blue collected based on the cumulative total or import the previous successful notebook.
 
-## The lab remembers fewer ingredients than it draws
-
-Voyage, English Windows. VOYAGE2.MPX SHA-256 442db6cf31e568c97d02efd4cde8674be8c02be1fb1f4c9f2e31652a9f80524d. At 0xcdf0342, cdfa4 handles 900/1590. For receipe 1 it checks four indexed values in cdc45 against 1. The other branch for recipes 2 through 4 checks three. The failure path clears the counter and list. After missing cinnamon on the first attempt, adding just the stick and turning d04c6 still gave 222 and 1568. Repeating the snail alone after 1593 did too. The three static ingredients were still drawn on the pot. VOYAGE1.MPL 0x752b6, 13d0f tests the released animal's center before sending 1591. The snail can crawl away after this event.
-
-Moved lotus, cinnamon and frangipani out of the pot. Added lotus, frangipani, snail and cinnamon to (499,131), waiting for 1593 each time. Saw four 1591 sends at 14:09:47, :51, :57 and 14:10:03. Turned the burner. At 14:10:12 cdfa4 sent 1579 and the pipe turned blue. The snail was already outside by then. The important observation is the accepted drop, not the animal remaining in the vessel.
-
-## One drop of oil
-
-The full trace has six posted 1566 messages and exactly one 1466. At 13:49:04 da326 sent oiled_here to the Los Angeles scene 1a011f with (126,379). No 1466 went to the boiler. Picked up the blue vial and saved in the lab. Dropped from (599,315) to (490,196). At 14:10:59 e16df sent 1761. The ants moved along the pipe. At 14:11:42 164e12 sent 991 to 19e177. At 14:12:24 1c6f0 sent 991 to 19953. The [earlier five wheel clicks](voyage.md#easter-island-and-the-boiler) can be omitted on this route. This does not test omitting oil from the robot.
-
-At 14:13:17 515d82 sent 991 to 15ff02. Hollywood 19e66c received 2023 and 2022 at 14:13:25 and :26. Waited through fin_message at 14:13:48. Dragged reel five from (362,386) to (367,323). At 14:14:04 3f294 sent Play to b849d. The movie appeared between the curtains. At 14:15:15 b849d posted At Last Cell (805), then stopped and hid. This is a fresh assisted story completion in one process, with direct entry of the Caracas code. Audio and human timing remain unverified.
-
-## Eleven out in one round
+### Eleven out in one round
 
 English Windows Island, same diagnostic player, seed 42. Cold copies of the fresh pre-skull notebook. The center-seeking driver was aiming at the wrong object. In the earlier ten-snake trace, of 120 Mouse Over events on animations matched to recent coordinate samples, 108 were at least 25 pixels from the sampled center on one axis. At (238,130) the receiver was 42d0d snake_cobra. At (110,218) it was 3f66c animation. The logical snake has a 50 × 50 rectangle. The animation can be 106 or 114 pixels across. Runtime::recursiveFindMouseCollision picks a single winner. This explains why movement alone was weak evidence. No change to hit priority.
 
 * Waited out the intro, clicked (305,105), then the skull (310,273) and moved away. At 14:36:31 9157f sent 2317. Tracked incoming GUIDs from 2341 or 2134 until 2343, 2336 or 2342. Extrapolated the last two visible centers by two sample intervals, capped at ten pixels per axis. Aim roughly 35 pixels left, right, above or below that point, alternating directions. Move off every third pass when only one target is active. Refresh fire when hidden.
 * Eleven distinct 2336 destinations before any 2342. At 14:37:01 3e0cc was last. Clicked the skull, saw 8d68e send 2315, then clicked (304,258). At 14:37:02 47bee sent 2550. Dragged 11ecd from (309,269) to (25,176) and saved. Both jewels were visible on the canoe spread. Assisted mouse input, no change to scripts or game state outside normal play. See the [earlier route](sequel-launch.md#eleven-snakes-and-the-blue-jewel).
 
-## River to the recorder
+### River to the recorder
 
 Used the [nine print placements](sequel-launch.md#canoe-and-river), checking 148 before turning each page. 87d440 accepted the last at 14:39:29. Save clicks during speech at 14:39:48 did not update the file. Repeated after 290 at 14:40:00. Stored de604 from Volcano at (600,275). On the river page dropped the card at (145,285). Saw 2941 in B, C and D and reached Cabin without steering. Read the paper before going to Beach.
 
@@ -149,6 +145,75 @@ At 14:45:14 15b221 prepare_clonage sent 47 to 23503 twice. Two visible radios at
 
 Dragged the first radio to (595,288) and its frame at (577,276) to (222,169) in Cabin. Record and playback sat at (248,215) and (269,215). After the first good clip, the stop arrived too late on message 8. Used dispatch logs and dummy audio. Playback showed 13,8. Played and stopped on 8, recorded another attempt, verified 13 alone, and repeated playback after every take. At 14:50:04 348c4 sent 2885 after 13,14,15. 169e14 sent 2930 two seconds later. (212,351) released the telescope. Stored it from (204,316).
 
-## Telescope and cliffs
+### Telescope and cliffs
 
 Took de52 from Skull Point with the telescope already in inventory. At Tower, steering around the four corners in sequence kept missing. After a drag from (289,111) to (90,182), 1a8a6d sent 2458 at 14:53:33. Entered the observatory via (459,257). After 290, the (593,206) to (202,243) drag placed the telescope center at (210,281). Dragging that center back to the mount triggered 3091 at 14:54:46. Rotated from (201,161) via (225,166) to (273,202). Saw 2848, 2849 and the island in the porthole. (450,331) reached 1a2af6. Saved after narration.
+
+### Two fragments and an open grate
+
+Steered 426cc around the [cliff obstacles](sequel-launch.md#cliffs-and-the-second-fragment) using the 27-pixel clearance path. Reached relative (566,−611), where motion stopped for the pickup. At 14:56:24 the listeners consumed 2666. Dragged the newly visible 41379 from (529,119) to (603,142). Saved and turned to Bay. Both pieces were visible.
+
+Moved the thermometer to Volcano. After the upper gauges, the fourth lower-left increase at (241,396) made 7e0b5 send 3114 with value 2. Waited for 2234 at 14:59:04. Took the banana and entered Laboratory. Left the pineapple there. Took passion fruit, star fruit and hibiscus from Observatory, Cabin and Forest. Dropped star fruit, passion fruit and hibiscus in the pot and watched for three 1591 sends. Allow the button action to finish before turning the burner.
+
+The first successful 1579 at 15:02:08 was too early to take the pipette. Left while d2a6e was still playing the tubes. Returning and heating again gave a failed test. Moved all three ingredients out and back. On the second successful mix at 15:04:21, stayed through 1599 to d3715 at 15:04:37, then clicked (150,147) at 15:04:42. Saw the pipette on the toolbar. On Forest used (161,459) then (151,359). 595d5 sent 2880 at 15:05:11. Saved before entering Clearing.
+
+### Three prints and a third banana
+
+Used the camera in Clearing and waited for a visible subject within x 97–535 and y 81–404. Clicked tarantula f9f65 at (532,200), jerboa f90c3 at (101,165), then Hercules beetle f8f4c at (127,83). All three developed with labels. The spider was hard to see near the right edge behind leaves. Carried the prints at top right, lower left and lower right. On Forest dragged beetle (599,268) to (132,155), jerboa (24,344) to (457,145), tarantula (601,63) to (409,343). At 15:08:05 244a8 sent 148 to 65d4a, then a0ae sent 1564 and the book opened 19fc47.
+
+The first banana, from Volcano, disappeared after 2752 at 15:08:46. Left at 15:08:57 before stage three had started. On Tall grass took another banana and hovered then clicked the cricket zones at (145,362), (341,308) and (514,149). Waited for 290 and fitted the fragments from (15,302) to (348,162) and (603,141) to (362,331). Only the left socket stayed empty.
+
+Returned to stage two in the tree. Fed the second banana at (262,173), saw 2752 at 15:10:40 and waited for 1090b7 at 15:10:53 before leaving. A third banana from (201,409) on Termite mound was available. Returned to stage three and fed it. 10433e enabled stage four at 15:12:16. Wait for stage changes before turning pages. This run cannot establish the minimum food count or whether retail protects early departures.
+
+### Hover rewards and the mound
+
+Plain hover worked for all three rewards. Moved to sampled centers of 106a46 for about 1.3 seconds then off to (109,96). No clicks on the monkey or dragging a jewel across it. At 15:12:48 d53ad sent 2793, then 3067 at 15:13:23. Took the key from (144,257). At 15:14:10 the same script sent 2550. Took the yellow jewel from (331,406). Saved with all three and both keys. The empty food card persisted until leaving the scene.
+
+From 1a0874 took 758d7. On Termite mound moved the stone to (535,402) and put the ant at (184,140). Two more 758d7 instances overlapped at (523,392). Dragged them apart. Used the [18-pixel offset](sequel-launch.md#sealing-the-mound) to direct the five termites. At 15:16:02 7a4fe sent 3077. Moved the stone from (540,398) to (117,87). 3078 at 15:16:03 and 2132 one second later. No ant pickups after sealing. Two 2207 at 15:16:09 and a third at 15:16:22, then 7854d sent 1478. The last ant was visible moving under its own power. Gallery A saved after narration.
+
+### A, C and D without a gallery reset
+
+Ran the [gallery controller](../tools/gallery_regression.py) against the same process, with normal game turns. Seed 42 on initial launch only. No reseeding on scene entry or direction overrides. Driver seed 88 selects mouse actions. Used the alternate A targets. All times below are from the diagnostic log.
+
+| Scene | Evidence |
+| --- | --- |
+| A | 2168 for 96f4a at 15:17:43, 993db at 15:18:21 and 97584 at 15:18:47. Door 2170 at 15:18:47, exit 1478 at 15:18:58. |
+| C | d00db reached cell 77. 6f50 sent 2170 at 15:19:41. 1478 at 15:19:46. |
+| D | 149bc sent 2200 at 15:20:10 and a8bfd sent 2185, 2201 and 2202. Lower stone sampled at (265,341) after locking. The earlier one-square displacement did not recur. 17bcee crossed the upper bridge. a333a sent 2189 at 15:21:08. |
+| Stele | Dragged (345,244) to (597,239). Saved after the reveal, returned via (475,445) and dragged (591,215) to (225,245). At 15:22:09 13a9e3 sent 3086, then 13b1b5 sent 1478. |
+
+No visit to B on this entrance. See [the alternate branch](sequel-launch.md#gallery-b) for separate coverage.
+
+### Coast and cave
+
+At the dock used (118,334), (145,333) twice and (145,360). At 15:23:23 be132 sent 2671. Clicked the cracked glass at (440,229) for 3060 from 55c2c at 15:23:33. Saved after fin_message on 19e869. An earlier save attempt during narration did not produce a checkpoint.
+
+Started at (345,226) and used the [coast steering routine](sequel-launch.md#sailing-the-coast). The four turns measured in scrolling coordinates were (345,347), (−394,536), (−396,−415) and (86,−400). At 15:26:19 1a1bd9 sent 2501. Three seconds later 1b317a sent 1478. Reached 19db4c on the first crossing.
+
+After narration, saved and dragged blue (28,176) to (377,185), yellow (600,135) to (377,240) and green (598,372) to (376,210). Three 1566 messages from 1d00a at 15:27:14, 15:27:17 and 15:27:19. Waited for 3010, then clicked (354,264) three times and (394,264) five times. At 15:27:22 59f5b sent 3019 and the mask opened. At 15:28:11 910ed sent 2555. Clicked the egg at (376,258). At 15:29:07 6cd3c sent 2556.
+
+### Straight back to the pit
+
+Waited out the robot cursor. The tab (147,40) took me straight to 15ff02. At 15:29:45 b228b enabled aa141. No cave side room, dock, computer or lab visit between the egg and the pit.
+
+The door was closed. Using the explosive at (306,273) gave 2880 at 15:30:21 and an ordinary impact. Clicked the skull with the bare pointer for open_door at 15:30:46. Selected (162,458) again and clicked the same point in the open hole. This time b3a8d sent 3020 at 15:30:59, then b6cd3 sent 3021 and b9dc6 sent 1478 at 15:31:03. Entered 7bce0.
+
+### The last specimen
+
+The driver targeted the moving center of 97c65. Several mouse downs registered while Ernesto was present and the animal kept walking. After his departure a drag to (610,170) at 15:32:08 held. Saved with the Triceratops in the right margin. Its tail extended past the frame. See [retail comparison](phase-4-gameplay.md#island-edge-grabs-in-retail).
+
+Took (531,441) to 19ea29. Tried to clear the pineapple. (286,387) hit the slab and the pineapple stayed. A drag from (600,165) missed. From (582,155) to (346,336) the animal snapped to (320,341). The X-ray appeared even with the pineapple underneath. Clicked (124,147) without using the red switch. At 15:33:20 23770 sent 863 and 251f2 sent 3149. At 15:33:28 26dd1 sent 3022 and a second later 10ee2 sent 3069. A blue and orange lizard replaced the dinosaur.
+
+### Movies and credits
+
+No more gameplay input. At 15:34:17 19197 sent 1478. The book returned to the dock. At 15:34:21 17d3c3 sent 3124 and 184fd7 sent 3125. At 15:34:25 189a34 played Fin_Ernest.mov in 1836c2. Its last cel and 188937 starting film5.mov in 18ece6 both logged at 15:34:56. At 15:36:04 1891e4 reached its last cel and quitte started. At 15:36:10 the log reached quitte2 (10a153). Screenshots eight seconds apart showed different pictures and scrolling credits.
+
+At 15:38:10 129a10 sent 1941 for the last slide. At 15:38:33 5237d sent 1960 and quitte3 started. After quitte4 (15:38:39), 1a5c4 sent 96 and 1d757 posted Close Project to 1a3ad6 at 15:38:45. The log closed successfully one second later. The player exited on its own.
+
+Compared the distinct text after WARNING in the pre-skull-to-exit log against older Island diagnostic logs. All 22 messages had prior matches. These include negative list size in 3dc72, river references in a39f7 and 60804 and unresolved pos_stone (3e731). No assertion or fatal error in the log. Prior occurrence does not establish correct behavior. No new progression regression reproduced and no engine change made.
+
+One fresh notebook with its own saves, normal speed, diagnostic input and dummy audio. The player restarted from the pre-skull save. From the successful snake round through the credits the process stayed open. This covers one story route. It does not test audible playback, manual timing, Gallery B or the optional computer on this build.
+
+## World Broke control
+
+Original data, same visibility fix. Twelve normal-speed branch checks passed across runs. The first mask check took 549 ms against a 450 ms target. The repeat measured 470 and 457 ms with one completion each. The first 3× attempt hit hider 4934fa at reference 951. Retrying the click in that process reached Close Project but added a delivery. Excluded that run. Repeated the [synchronized route](scheduler.md#synchronizing-the-3-replay) from scratch with an extra 4,800 game ms before 951. From 12:42:39 to 13:13:06 all 1,024 actions matched, final game time 5,350,254 ms. Both validators passed, including all 15 story checks. Exit code zero. Dummy audio throughout.

@@ -11,9 +11,9 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 | The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | [Full 3× replay and 12 branch checks](notes/fresh-notebooks.md#world-broke-control) passed. |
 | Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | [New notebook through treasure and cold reload](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook), assisted. |
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | [Fresh notebook through reel five](notes/fresh-notebooks.md#one-drop-of-oil), assisted with the known chest code. |
-| Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | Earlier endings. [Fresh notebook through the observatory](notes/fresh-notebooks.md#telescope-and-cliffs). |
+| Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | [Fresh notebook through credits and automatic exit](notes/fresh-notebooks.md#the-last-specimen), assisted. |
 
-[One Windows build launches all four games](notes/scheduler.md#regression-results). [Retail timing traces](notes/scheduler.md#native-order) let us replace both scheduling workarounds. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. The full 3× World Broke replay passed. Continuous Albert validation continues.
+[One Windows build launches all four games](notes/scheduler.md#regression-results). [Retail timing traces](notes/scheduler.md#native-order) let us replace both scheduling workarounds. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. All three Albert stories reached their endings from fresh notebooks. Album switched builds at the Cave. [Validation continues](CHECKLIST.md).
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 

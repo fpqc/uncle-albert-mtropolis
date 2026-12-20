@@ -792,3 +792,25 @@ I kept putting the flame right on the snake. The event log named the snake, too.
 I measured [where the successful hovers landed](fresh-notebooks.md#eleven-out-in-one-round) and aimed a little to the side. On the next copy of the same notebook, eleven snakes left before a single one made it back. The door opened, the blue jewel came out, and the canoe page showed both jewels in the margin. The nine pictures went into the canoe and a ladybug took the first seat. All of this was assisted mouse play. The engine code stayed the same.
 
 I stopped the recorder a fraction too late and got the wrong second line. Stopping playback during that line let me record over it. [Playback](fresh-notebooks.md#river-to-the-recorder) finally gave 13, 14, 15. The chest opened. From there I took the telescope back to the tower, turned the vane with the hummingbird and saw the island in the porthole.
+
+## 20 December · Two ways to leave too soon
+
+The burner accepted the mixture, but the pipette did nothing. In [the lab trace](fresh-notebooks.md#two-fragments-and-an-open-grate) the liquid took another sixteen seconds to reach it. The second time I watched it fill, took it to the grate and opened the clearing.
+
+After [the three prints](fresh-notebooks.md#three-prints-and-a-third-banana), I left the tree when the monkey had taken a banana. I was still too early. The next feeding stage hadn't started. A spare banana on the termite page saved the attempt. Plain hovering brought all three rewards, including the yellow jewel. Then the ants walked into the mound themselves, a bit of automation I could finally leave to the game.
+
+## 20 December · Across the galleries
+
+The first time through these tunnels we nudged the game’s random turns in the test player. Later we tried five seeds at each gallery entrance. This time [the ant driver](../tools/gallery_regression.py) had to work with whatever turns came after the snake pit, river, recorder and robot. The seed was set at launch. Nothing reset it at the doors.
+
+The first three stones disappeared into the holes in A. C opened the way to D. The lower stone stayed centered on its plate while the second crossed the upper bridge. The [third piece](fresh-notebooks.md#a-c-and-d-without-a-gallery-reset) appeared at 15:21:08. A minute later the stele was whole. That’s one continuous A, C, D route with assisted steering. B belongs to the other entrance.
+
+## 20 December · The second trip to the snake pit
+
+Last time I took the long way home from the egg, stopping at the dock and the laboratory. This time I went [straight to the pit](fresh-notebooks.md#straight-back-to-the-pit). The explosive left a mark on the skull door. I put the tool away, clicked the skull and tried again in exactly the same place. With the door open, the blast took me underground.
+
+I had left a pineapple on the X-ray machine. It was still there when I brought the Triceratops back. The machine scanned the dinosaur anyway. One click on the left pipette turned it into a blue and orange lizard. Tom finished talking, the notebook turned its own pages and [both movies played](fresh-notebooks.md#movies-and-credits).
+
+That gives us an assisted ending for each Albert game from its own fresh notebook. Island used the same process from the winning snake round to the credits. The driver could see moving targets in the log. We still need human feedback on timing and sound.
+
+The game closed itself after the last logos. All 22 distinct warnings from the pit through exit had appeared in earlier Island logs. That leaves questions about individual scripts, but this run gave us no reason to change the engine.

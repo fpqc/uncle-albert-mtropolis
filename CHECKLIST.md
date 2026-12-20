@@ -107,8 +107,13 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] Repeat the optional Caracas clue route on this stack from the five-piece notebook.
 - [x] [All eleven out, blue jewel and nine canoe photographs](notes/fresh-notebooks.md#eleven-out-in-one-round) from the fresh Island notebook.
 - [x] [River crossing, recorded phrase and telescope](notes/fresh-notebooks.md#river-to-the-recorder) to Cliffs.
+- [x] [Second fragment and laboratory](notes/fresh-notebooks.md#two-fragments-and-an-open-grate), all three forest prints and two fitted pieces.
+- [x] [All three jewels, two keys and the termite mound](notes/fresh-notebooks.md#hover-rewards-and-the-mound) into Gallery A.
+- [x] [A, C and D to the completed stele](notes/fresh-notebooks.md#a-c-and-d-without-a-gallery-reset) without a new seed on gallery entry.
+- [x] [Coast, mask and egg](notes/fresh-notebooks.md#coast-and-cave), then straight to the pit and [the laboratory transformation](notes/fresh-notebooks.md#the-last-specimen).
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
-- [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
+- [x] [All three Albert stories from fresh notebooks](notes/fresh-notebooks.md), with input assistance and puzzle knowledge recorded. Island reached [both movies, credits and automatic exit](notes/fresh-notebooks.md#movies-and-credits) after the direct return from the egg.
+- [ ] Repeat Album on one final build from a fresh notebook. The completed route changed builds at Cave.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 
 ## 6. Developer and installation guides
