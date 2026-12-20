@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Same notebook to gold · 20 December
+
+[Route and sequel inputs](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook). Private story192 saved at Grotto before delivery. story195 carried those seven, saved after both films and story198 reopened on gold with reel five. Use their saves directories intact. Normal speed, diag190, seed 42. No puzzle bypass or older notebook. The telescope can traverse the map in one burst of zero timers. Check human steering. Leave the scheduler alone pending that comparison.
+
 ## Scene visibility on re-entry · 20 December
 
 See [the cold-restore reproduction](notes/fresh-notebooks.md#why-the-paper-vanished). Engine 7d56aaadeb4b, clean out190, all previews abf4ca35a7b6. The diagnostic 189 reproduced the loss, diag190 restores Show on re-entry. Keep the script Hide case in player-binding. Only the automatic command carries the new flag. Private story188 saved at Cave with yellow, story190 restored it and saved at drained Pond with four. story192 continues the same notebook using diag190. Use the play188.py commands below with STORY set to the matching run directory. The original notebook checkpoints are the saves subdirectories, including all prints.

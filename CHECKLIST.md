@@ -92,6 +92,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Clear [all 20 gallery and seed combinations](notes/phase-5-regressions.md#gallery-routes) with adaptive ant steering. Includes retries.
 - [x] [Album from a blank profile through launch](notes/fresh-notebooks.md). Includes the Stadium pendant and a ten-hit automated win.
 - [x] [Restore the Cave notebook and revisit Space Base via Workshop](notes/fresh-notebooks.md#why-the-paper-vanished). Verify the background and the delivered photograph across the cold start.
+- [x] [Album through treasure and cold restart](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook) with no imported progress. Switched builds at Cave to fix re-entry. Timing and puzzle help are documented.
+- [x] [Fresh Voyage through Harbor, Paris and Archives](notes/fresh-notebooks.md#fabulous-voyage--20-december). Ten stamped deliveries on the second attempt.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 

@@ -752,3 +752,11 @@ After saving in the Cave I found a short way to repeat it. Visit the Space Base,
 An earlier fix let a script hide something before its first appearance. That same rule had caught the automatic Hide the engine sends when leaving a scene. The page itself survives that trip. It remembered the wrong instruction. I marked the automatic command and [repeated the loop](fresh-notebooks.md#why-the-paper-vanished). The telescope was back. The three Windows playtests now use this fix.
 
 The same notebook continued through the Desert, the fuse puzzle and the mouse in the dark. I followed the fuse order from the log and used the mouse's live coordinates. The print and Speedy's portrait earned the next two statuettes.
+
+### A notebook with a history
+
+A late save lets me ask whether seven statuettes will open the vault. It skips a harder question. Can the game remember what I did with the first one while I go looking for the seventh?
+
+I kept the same notebook through the [rest of the route](fresh-notebooks.md#seven-deliveries-from-the-same-notebook), including the change of player at Cave. The driver read the flute demonstration, chased stones and steered the scorpions. The game awarded every statuette. After the last trip from the Factory, the seventh one sat in the margin. My drag had missed its little square. Twelve pixels higher and the black statuette slid home. Both films played. I saved, started another process and found the gold with reel five still sitting on top.
+
+[Voyage](fresh-notebooks.md#fabulous-voyage--20-december) almost sent me back to the duplicate-ID code. I saw one dispatch on the second conveyor and no deliveries. Switching earlier on the next attempt earned all ten. Those clicks used information from the log, including which boxes held bombs.
