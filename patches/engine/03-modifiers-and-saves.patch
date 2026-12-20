@@ -13,20 +13,20 @@
  
  	saveLoad->commitLoad();
 +
-+	// The Windows Album and Voyage reset_pos_* scripts transpose these three lists after
-+	// loading. Present the expected order without changing ScummVM save files.
-+	const GameQuirks &quirks = _runtime->getHacks().game;
-+	if (quirks.transposeSavedPositions && modifier->isCompoundVariable()) {
++	// Windows 1.x writes typed points in reverse word order and reads the
++	// payload verbatim. Reproduce the script-visible result of that round
++	// trip without changing the portable on-disk encoding or factory imports.
++	const Project *project = _runtime->getProject();
++	if (project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() < kRuntimeVersion200 &&
++			modifier->isCompoundVariable()) {
 +		for (const auto &child : modifier->getChildContainer()->getModifiers()) {
-+			const uint32 guid = child->getStaticGUID();
-+			if (!child->isVariable() || !quirks.isPositionList(guid))
++			if (!child->isVariable())
 +				continue;
 +			VariableModifier *variable = static_cast<VariableModifier *>(child.get());
 +			if (variable->isListVariable())
 +				static_cast<Standard::ListVariableModifier *>(variable)->transposePoints();
 +		}
 +	}
-+
  
  	return true;
  }

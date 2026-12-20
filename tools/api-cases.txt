@@ -198,14 +198,11 @@ plugin/standard.cpp Standard::ListVariableModifier::writeRefAttributeIndexed
 plugin/standard.h Standard::ListVariableModifier::getPreferredContentType
 
 ## Notebook position order
-On compound restore transpose point values only in the selected saved position lists. Preserve ScummVM file encoding and other list types. This compensates for the authored reset scripts.
+After a Windows 1.x compound restore, reverse the two components of each point in direct child ListMod variables. This reproduces the [typed stream round trip](windows-streams.md#point-order) while keeping the ScummVM file encoding, standalone imports and non-point lists unchanged.
 All three notebooks. Restore asymmetric coordinates twice, including Island shell and hatch, and compare a control point list.
 modifiers.cpp CompoundVarLoader::readSave
 plugin/standard.cpp Standard::ListVariableModifier::transposePoints
 plugin/standard.h Standard::ListVariableModifier::transposePoints
-hacks.cpp GameQuirks::isPositionList
-hacks.h GameQuirks::transposeSavedPositions
-hacks.h GameQuirks::isPositionList
 
 ## Startup file selection
 Keep prompt operations separate. For recognized startup folder requests route page and lab data to native readers. Test for a target-specific named save before substituting factory sauve for compound 19fbbe.
@@ -462,14 +459,14 @@ elements.cpp MovieElement::scriptRangeWriteRefAttribute
 elements.h MovieElement::scriptSetAsset
 
 ## Movie colors
-Request QuickTime dithering to the indexed project palette when necessary. For World Broke d165 remap swapped palette endpoints only if the middle 254 colors match.
+Request QuickTime dithering to the indexed project palette when necessary. On indexed output [match movie colors](windows-streams.md#movie-colors) by RGB. Return false for missing, identical or incompatible tables. A true result supplies a complete index permutation for a scratch frame. Preserve decoder references.
 World Broke. Compare black and white in d165, then play a movie with a different palette.
 elements.cpp MovieElement::activate
 elements.cpp MovieElement::render
-hacks.h GameQuirks::swapMovieEndpoints
+elements.cpp buildMoviePaletteMap
 
 ## Asset writes and preloading
-Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. World Broke Mask visibility stays separate. See [the setter](generic-operations.md#image-replacement).
+Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. [Restart attached Windows 1.x images](windows-streams.md#image-restart) after replacement. When a hidden image already has cached media and belongs to the active main or shared scene, use the visibility setter to deliver Show. Leave the first binding, inactive scenes and failed assignments alone.
 World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
 elements.cpp ImageElement::readAttribute
 elements.cpp AssetPreloadWriteProxy
@@ -488,7 +485,6 @@ elements.h ImageElement::scriptSetPreload
 elements.h MToonElement::AssetPreloadWriteProxy
 elements.h MToonElement::scriptSetPreload
 elements.h MToonElement::scriptSetAsset
-hacks.h GameQuirks::showOnAssetChange
 
 ## Image clipping and conversion
 Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
@@ -580,7 +576,7 @@ hacks.h GameQuirks::linearPresentation
 hacks.h GameQuirks::patternDissolveMS
 
 ## World Broke registration
-Register presentation, terminal, timer, door, palette, cursor, Boolean, asset and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
+Register presentation, timer, door, cursor, Boolean and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
 World Broke original MPX. Run the 3x route, then Manny separately at normal speed. Verify notebook policies stay off.
 hacks.cpp HackSuites::addWorldBrokeQuirks
 hacks.h HackSuites::addWorldBrokeQuirks

@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Shared Windows operations · 20 December
+
+[Three replacements and regression inputs](notes/windows-streams.md) supersede the previous saved-list and Mask advice. Current private tree under .private/depart is src213. The four-game build is out213 (3780765b280f), with normal213 and diag213 for probes. All three previews activated. See live213.sh, wb213.py, driver213.py and twice-driver213.py. Use wb213-logo, wb213-wear and wb213-wear-small logs plus r118, frog213 and resave213 saves/albert1.sauve1 for tools/check-windows-streams.py. Verify twice213 visually. The earlier 212 candidate showed cached backgrounds too early. Keep its logs for the negative control.
+
+Remaining [unresolved cases](notes/implementation-api.md#unresolved-cases) include the red door, which is an animation resume, not a static image replacement. If revisiting the new rules, prioritize a mode-zero compound or a deliberately stopped image before expanding scope.
+
 ## Terminal aliases · 20 December
 
 [Inline variable evidence and visibility and point traces](notes/inline-aliases.md) supersede the previous alias mapping. Current private build under .private/depart is src211, out211 (14189ae8c1f0), normal211 and diag211. See live211.sh, wb211.py, driver211.py and twice-driver211.py. For the second cold reload use twice211 with resave211/saves. The normal-speed controls are wb211-records-retry, wb211-ohm, wb211-wear and wb211-wear-small. All three previews activated. Use the [policy register](notes/implementation-api.md#game-policies) for remaining issues. Next high-value comparison is the native stream mode and readback of an asymmetric point outside the notebook. Keep the three-list fix pending that control.

@@ -6,12 +6,12 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World Broke | 0 | 2 | 5 | 2 | 1 | 10 |
-| Album | 2 | 0 | 4 | 1 | 1 | 8 |
-| Voyage | 3 | 0 | 2 | 1 | 1 | 7 |
-| Island | 3 | 0 | 4 | 1 | 2 | 10 |
+| World Broke | 0 | 2 | 5 | 0 | 1 | 8 |
+| Album | 2 | 0 | 4 | 0 | 1 | 7 |
+| Voyage | 3 | 0 | 2 | 0 | 1 | 6 |
+| Island | 3 | 0 | 4 | 0 | 2 | 9 |
 
-Six rules apply to each Albert title. Across all four games there are 23 distinct policies. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Five rules apply to each Albert title. Across all four games there are 20 distinct policies. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -66,20 +66,14 @@ Run each probe against the original Windows player and the patched engine with j
 1. **Activation order.** Check PD03EE and the three startup warnings with the common Hide rule. Verify a redundant Hide produces no duplicate event, a visible peer appears, and a later Show works. The print sibling hides occur during a later drag and remain independent.
 2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. The remaining Album repair crosses from a behavior to a structural child. The [terminal variables](inline-aliases.md) now use the serialized project slots.
 3. **Scheduler and initialization.** See [native order and remaining differences](scheduler.md), [frame order](#command-queue-and-frame-order) and [timer fairness](#timer-fairness). Still compare removing one active timer during another callback, a mixed queue of moves with Kill and the separate null ObjRefP assignment in Album.
-4. **Visual lifecycle.** Check Mask visibility and door resume against original hidden and paused controls. Asset geometry and Rotator ink now use the [shared implementations](generic-operations.md).
+4. **Visual lifecycle.** Check [image restart](windows-streams.md#image-restart) and door resume against original hidden and paused controls. Asset geometry and Rotator ink now use the [shared implementations](generic-operations.md).
 5. **Native serialization and value types.** Startup readers already share typed list decoding. Compare the bytes and script-visible values of a point list and an ordinary scalar list in native and ScummVM restores. Inspect .object return type and point assignment in separate probes. Neither the absent margin field nor the legacy fixed positions follow from a generic coercion rule.
 
 **Keep content corrections separate.** A missing pair of Gallery D listeners and a disabled kit have different causes even though both involve messages. Do not auto-complete unanswered broadcasts, force-enable controls on scene return or change numerical comparisons globally. Check the [provisional contact rearm rule](phase-2-audit.md#what-belongs-in-the-engine) as well. It lives outside GameQuirks and can affect every title. Test two real contacts in one clock tick against recursive rearming before treating it as general player behavior.
 
 ### Hacks
 
-A hack is a narrow substitute for an engine operation that is still incomplete. The [player investigation](inline-aliases.md) shows why we restrict the restart and point-order rules. The movie workaround substitutes a palette check for general indexed color remapping. These are the first candidates for shared implementation.
-
-| Scope | Policy | Evidence and effect | Control or limit |
-| --- | --- | --- | --- |
-| Trilogy | @transposeSavedPositions and @isPositionList | The reset scripts expect the opposite coordinate order after load. CompoundVarLoader swaps points in child lists 19ecbe, 19e118 and 1a14f5 after commit. The ScummVM file stays unchanged. | Compare unequal x and y on disk, immediately after read and after script reset over two saves, including an unrelated list. A global swap could invert working saves. |
-| World Broke | @showOnAssetChange | Mask stays hidden after replacement in scene/object pairs 3c429/3993f and 3507a/39b88. Show that named image. | Replay both mask routes. Compare a pre-hidden image receiving the same asset and one receiving a new asset. |
-| World Broke | @swapMovieEndpoints | On indexed output movie d165 can exchange black and white. Correct indices 0 and 255 only when the endpoints are reversed and the other 254 entries agree. | Compare exact, reversed and one-middle-entry-different palettes. Check whether normal palette remapping could cover this case. |
+A hack is a title-specific substitute for a known gap in the engine. No confirmed cases remain in this register. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. The [unresolved cases](#unresolved-cases) may still hide missing engine behavior. Review them before inferring that a game is at fault.
 
 ### Quirks
 

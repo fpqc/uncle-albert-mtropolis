@@ -842,3 +842,15 @@ I took the terminal IDs out of the engine. The normal-speed replay could type M,
 The [Windows disassembly](inline-aliases.md#saved-points) gave me a reason to keep the position workaround. One writer reverses the two halves of a point. Another passes them through. Before changing every save I want to see which route the notebook takes and what the reader hands back.
 
 The [API register](implementation-api.md#game-policies) now ends with separate lists of engine hacks and game quirks. A CD with two spellings for a file gets its own explanation under file compatibility.
+
+## 20 December · The background that arrived early
+
+I was watching for two masks and caught a third picture. Both masks came back when the game replaced their artwork. The trace also showed the conversation backdrop waking up before its scene had started. That picture was cached and waiting its turn.
+
+The distinction mattered. I limited the restart to children of the active scenes and used the same Show path a script would use. Now the masks receive Show before the click, and the backdrop waits for its scene. Both normal-speed fittings returned to the shop.
+
+The Windows point reader supplied the other half of last session's puzzle. The default writer exchanges the two coordinates and the reader copies them straight through. In Album I moved the ball to the opposite margin. Its saved origin went from (582,278) to (2,233) and stayed there on the next save. I checked the book in two new processes.
+
+Istanbul scored three times. Island played both ending movies, rolled the credits and closed itself.
+
+The logo lost its special case too. The engine matches identical colors across two palettes while keeping the decoder's original frame intact. [These assisted checks](windows-streams.md#regression-results) let me remove the last three entries under [Hacks](implementation-api.md#hacks). The unanswered cases are still listed, including the red door.
