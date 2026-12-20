@@ -1,0 +1,80 @@
+--- a/engines/mtropolis/runtime.cpp
++++ b/engines/mtropolis/runtime.cpp
+@@ -4725,7 +4725,77 @@
+ 	_subtitleRenderer.reset();
+ }
+ 
++// Development-only controls for the engine scheduler. Use a local scheduler
++// so the tests do not advance the game's clock or enqueue game messages.
++struct SchedulerPollTest {
++	Scheduler scheduler;
++	Common::SharedPtr<ScheduledEvent> pending;
++	uint sequence = 0;
++
++	void first(Runtime *) {
++		sequence = sequence * 10 + 1;
++		pending = scheduler.scheduleMethod<SchedulerPollTest, &SchedulerPollTest::first>(8, this, true);
++	}
++
++	void second(Runtime *) {
++		sequence = sequence * 10 + 2;
++		pending->cancel();
++	}
++
++	void fire() {
++		Common::SharedPtr<ScheduledEvent> evt = scheduler.getFirstEvent();
++		if (!evt)
++			error("Missing poll callback");
++		scheduler.descheduleFirstEvent();
++		evt->activate(nullptr);
++	}
++
++	void run() {
++		scheduler.scheduleMethod<SchedulerPollTest, &SchedulerPollTest::first>(8, this, true);
++		scheduler.scheduleMethod<SchedulerPollTest, &SchedulerPollTest::second>(8, this, true);
++		if (scheduler.getFirstEvent() || !scheduler.hasPendingPoll())
++			error("Zero period ran during registration");
++		scheduler.beginPoll();
++		fire();
++		fire();
++		if (sequence != 12 || scheduler.hasPendingPoll() || scheduler.getFirstEvent())
++			error("Peer cancellation or equal deadline order failed");
++
++		first(nullptr);
++		scheduler.beginPoll();
++		fire();
++		if (sequence != 1211 || scheduler.getFirstEvent() || !scheduler.hasPendingPoll())
++			error("Loop re-entered its own poll");
++		scheduler.beginPoll();
++		pending->cancel();
++		if (scheduler.getFirstEvent())
++			error("Could not cancel a promoted timer");
++
++		scheduler.scheduleMethod<SchedulerPollTest, &SchedulerPollTest::second>(12, this);
++		first(nullptr);
++		scheduler.beginPoll();
++		fire();
++		if (!scheduler.getFirstEvent() || scheduler.getFirstEvent()->getScheduledTime() != 12)
++			error("Timed event lost or reordered");
++		fire();
++		if (sequence != 1211112 || scheduler.hasPendingPoll())
++			error("Timed peer cancellation failed");
++		{
++			Scheduler temporary;
++			pending = temporary.scheduleMethod<SchedulerPollTest, &SchedulerPollTest::first>(0, this, true);
++		}
++		pending->cancel();
++		debug(1, "Scheduler poll controls passed");
++	}
++};
++
+ bool Runtime::runFrame() {
++	static bool tested = false;
++	if (!tested) {
++		tested = true;
++		SchedulerPollTest test;
++		test.run();
++	}
+ 	uint32 timeMillis = _system->getMillis();
+ 
+ 	uint32 realMSec = timeMillis - _realTimeBase - _realTime;

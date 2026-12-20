@@ -148,36 +148,48 @@
  	}
  }
  
-@@ -1949,6 +2045,11 @@
+@@ -1949,21 +2045,21 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
+-		// 0-time events are not allowed
+-		uint32 realMilliseconds = _milliseconds;
+-		if (realMilliseconds == 0)
+-			realMilliseconds = 1;
 +		// A peer timer can reissue Execute on the same tick. Replacing
 +		// a due loop here would starve it when both periods match.
 +		if (_looping && _scheduledEvent && _scheduledEvent->getScheduledTime() <= runtime->getPlayTime())
 +			return kVThreadReturn;
-+
- 		// 0-time events are not allowed
- 		uint32 realMilliseconds = _milliseconds;
- 		if (realMilliseconds == 0)
-@@ -2006,7 +2107,15 @@
- 		uint32 realMilliseconds = _milliseconds;
- 		if (realMilliseconds == 0)
- 			realMilliseconds = 1;
+ 
+ 		_triggerSource = msg->getSource();
+ 
+-		debug(3, "Timer %x '%s' scheduled to execute in %i milliseconds", getStaticGUID(), getName().c_str(), realMilliseconds);
++		debug(3, "Timer %x '%s' scheduled to execute in %i milliseconds", getStaticGUID(), getName().c_str(), _milliseconds);
+ 
+ 		if (_scheduledEvent) {
+ 			_scheduledEvent->cancel();
+ 			_scheduledEvent.reset();
+ 		}
+ 
 -		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + realMilliseconds, this);
-+		// Island walks the saved positions with a finite zero-period loop.
-+		// Account for elapsed ticks during the attic transition instead of
-+		// allowing only one list entry per frame. Keep normal message dispatch
-+		// so the script can cancel this timer on completion.
-+		uint64 baseTime = runtime->getPlayTime();
-+		const uint32 restoreTimer = runtime->getHacks().game.restorePositionTimer;
-+		if (!_milliseconds && restoreTimer && getStaticGUID() == restoreTimer)
-+			baseTime = _scheduledEvent->getScheduledTime();
-+		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(baseTime + realMilliseconds, this);
++		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds);
+ 		_incomingData = msg->getValue();
+ 		if (_incomingData.getType() == DynamicValueTypes::kList)
+ 			_incomingData.setList(_incomingData.getList()->clone());
+@@ -2003,10 +2099,8 @@
+ void TimerMessengerModifier::trigger(Runtime *runtime) {
+ 	debug(3, "Timer %x '%s' triggered", getStaticGUID(), getName().c_str());
+ 	if (_looping) {
+-		uint32 realMilliseconds = _milliseconds;
+-		if (realMilliseconds == 0)
+-			realMilliseconds = 1;
+-		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + realMilliseconds, this);
++		// Re-arm before dispatch so that the message may cancel the next poll.
++		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds);
  	} else
  		_scheduledEvent.reset();
  
-@@ -2033,7 +2142,7 @@
+@@ -2033,7 +2127,7 @@
  		return false;
  
  	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
@@ -186,7 +198,7 @@
  
  	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
  	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
-@@ -2216,6 +2325,7 @@
+@@ -2216,6 +2310,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
  	clone->_isActive = false;
@@ -194,7 +206,7 @@
  	clone->_incomingData = DynamicValue();
  	return clone;
  }
-@@ -2240,6 +2350,21 @@
+@@ -2240,6 +2335,21 @@
  	case kDetectionModeFirstContact:
  		if (!isInContact || wasInContact)
  			return;
@@ -216,7 +228,7 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2857,6 +2982,9 @@
+@@ -2857,6 +2967,9 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -226,7 +238,7 @@
  	return Modifier::readAttribute(thread, result, attrib);
  }
  
-@@ -3045,6 +3173,13 @@
+@@ -3045,6 +3158,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -240,7 +252,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3477,7 @@
+@@ -3342,7 +3462,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -249,7 +261,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3592,7 @@
+@@ -3457,7 +3577,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  

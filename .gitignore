@@ -62,3 +62,5 @@
 !/patches/dev/local-binding-test.patch
 !/tools/gallery_regression.py
 !/tools/test-gallery.py
+!/patches/dev/scheduler-test.patch
+!/tools/check-scheduler.py

@@ -718,3 +718,19 @@ The other surprise was in [the original local lookup](player-binding.md#why-a-li
 The [timer code](player-binding.md#timers-and-parent-changes) gave us a useful limit. The original rechecks the clock when it rearms a looping timer. Our Island workaround catches up missed ticks. It protects an existing restore, but copying it into every timer would move us further from the original player.
 
 All three ending checks passed from saved checkpoints. Island took a second attempt because my first copy already had the player in the laboratory. The test was waiting for a scene behind us.
+
+## The missing shutter, 20 December
+
+The first pass through the scheduler tests looked good. All fifteen notebooks reached their expected scenes. The Secret Cache saved 77 positions correctly after skipping the attic and again after watching it. Then I tried to take a picture in the Garden. There was no camera.
+
+The [retail trace](scheduler.md#native-order) had given us a useful sequence. One clone waited for processing. On the next pass a parent change was waiting, three zero-period timers sent messages, then the player handled the move. The same timer could send on two passes within one clock tick. A long pause did not earn a timer extra turns.
+
+I had put timer callbacks ahead of the move. But a callback can put a message in the queue and return. ScummVM was moving the object before its script read that message. A loop missed its last entry, so the notebook got only one of the two signals that release the toolbar.
+
+With the queue fixed I could click the camera again. The woodlouse found the print. Its behavior moved to a new owner before the old one was destroyed, and twelve seconds later the script sent the last bite. That was the [regression check](scheduler.md#why-firing-the-timers-was-insufficient) we needed. The two game settings for clone deferral and Island timer catch-up are gone.
+
+All 15 test saves now have to release the controls. Ten of the apparently successful restores on my first attempt failed that stronger check. The revised player passed all fifteen, the three ending checkpoints and all twenty seeded gallery combinations. The [run notes](scheduler.md#regression-results) include two gallery retries.
+
+The World Broke replay also stopped in the image renderer. A rectangle edge could go out of range before the clipping code ever saw it. I added a check before constructing the rectangle and exercised both coordinate limits on a private test image. The exact reason for the original displacement remains open.
+
+The fastest way to miss the postcard was to add a fixed delay. One click came during the transition. On the next try I waited too long and hit the newly dispensed postcard instead of the background. Synchronizing on the scene transition gave us the right window. With the [other input waits](scheduler.md#synchronizing-the-3-replay) in place, World Broke played through at 3× in 30 minutes 13 seconds. Both validators accepted all 1,024 actions and the player closed the project itself.

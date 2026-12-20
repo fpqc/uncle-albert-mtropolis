@@ -38,11 +38,10 @@ runtime.h MessengerSendSpec::_resolvedVarSource
 hacks.h GameQuirks::sharedAlias
 
 ## Command queue and frame order
-Queue Clone and Kill for runtime handling. Drain scheduled work, moves, kills and deferred clone visibility with special notebook timing for structural moves. Modifier moves and destructive operations must still progress. Revoke notebook policy on the wrong platform or project. Also gates transition presentation and skips missing scenes for autoplay.
-Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Log callback order before generalizing the delay.
+Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay.
+Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4.
 runtime.cpp Structural::StructuralConsumeCommandCoroutine
 runtime.cpp Runtime::runFrame
-hacks.h GameQuirks::deferCloneReparent
 
 ## Tree insertion and layers
 Default addChild appends on load. A move prepends. A clone follows its source and queues visibility after initialization. Collect eligible scene layers before splicing, reserve a block for the copy and guard overflow.
@@ -236,11 +235,17 @@ modifiers.h SimpleMotionModifier::notifyMotion
 modifiers.h SimpleMotionModifier::_to
 
 ## Timer fairness
-A due looping timer survives a peer Execute on the same tick. Normally reschedule from play time. Only Island zero-period 19ed8b uses the last due time to catch up after a slow frame.
+A due looping timer survives a peer Execute. Schedule positive delays from play time. For zero delay, scheduleMethod with nextPoll true parks the event until beginPoll inserts it in deadline order. Re-arm before sending so cancellation reaches the replacement. removeEvent searches both queues. Destruction detaches outstanding handles. Runtime::runFrame permits up to 16 passes before yielding for rendering and input. This is a fairness bound. The native player has no known limit of 16.
 Island attic. Repeat slow and ordinary notebook restores and verify reset_pos_plat finishes before the page deletes positions. Also test two equal-period timers.
 modifiers.cpp TimerMessengerModifier::consumeMessage
 modifiers.cpp TimerMessengerModifier::trigger
-hacks.h GameQuirks::restorePositionTimer
+runtime.h Scheduler::scheduleMethod
+runtime.h Scheduler::beginPoll
+runtime.h Scheduler::hasPendingPoll
+runtime.h Scheduler::_nextPoll
+runtime.cpp Scheduler::beginPoll
+runtime.cpp Scheduler::removeEvent
+runtime.cpp Scheduler::~Scheduler
 
 ## Cabin photograph weight
 Project::loadModifierObject uses the integer factory for the configured zero point only. Keep the original header and normal hook dispatch. Island registers 1658b3, the Poids field of the temporary photo record. Other points retain their authored type.
@@ -468,8 +473,8 @@ hacks.h GameQuirks::resizeOnAssetChange
 hacks.h GameQuirks::showOnAssetChange
 
 ## Image clipping and conversion
-Keep the full origin for child and script coordinates. Apply a local image clip to rendering and mouse tests. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
-Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Retail overhang remains open.
+Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
+Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Also check an image moving beyond the positive coordinate range and ordinary partial clipping. See the [3x observation](scheduler.md#image-destination-assertion).
 elements.cpp ImageElement::load
 elements.cpp ImageElement::isMouseCollisionAtPoint
 elements.cpp ImageElement::render

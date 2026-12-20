@@ -90,6 +90,8 @@ def collect(data, edits):
 
 def key(name, prefix, sig):
     # Match definitions by qualified name, keeping overload collisions fatal.
+    # Ignore parentheses inside a pointer-to-member template parameter.
+    sig = re.sub(r"^template\s*<[^<>]*>\s*", "", sig)
     if sig.startswith("CORO_BEGIN_DEFINITION"):
         ident = sig.split("(")[1].rstrip(")")
     elif "(*" in sig:

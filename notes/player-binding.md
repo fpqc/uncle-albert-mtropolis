@@ -2,7 +2,7 @@
 
 [API and remaining exceptions](implementation-api.md#game-quirks) / [Earlier exception register](phase-2-audit.md#exception-register) / [Child order](quirks.md#element-order)
 
-The shared patches replace two families of special cases. Explicit Hide participates in startup visibility. A MiniScript local that points to a modifier with the wrong name gets a second lookup. Keep the two scheduling exceptions separate for now.
+The shared patches replace two families of special cases. Explicit Hide participates in startup visibility. A MiniScript local that points to a modifier with the wrong name gets a second lookup. The [follow-up Windows trace](scheduler.md) supersedes the two scheduling exceptions discussed below.
 
 ## Reproducing the static analysis
 
@@ -47,6 +47,8 @@ BASIC.X95 export miniscriptmod at 1e680 reaches 1eae1 and 1f93d. A local's six-b
 The [Album card](phase-4-gameplay.md#which-card-did-the-ball-hide) requires a structural child of the enclosing object. No such descent appears in 137a0. Keep its callback. Test a renamed ID with no replacement, an exact ID/name with a same-name shadow, a structural decoy, and a cloned scope before extending the rule. Existing Obsidian sDest duplicates are a useful outside control.
 
 ## Timers and parent changes
+
+Historical baseline. See [the scheduler implementation and validation](scheduler.md) for the current code.
 
 BASIC.X95 d2e0 dispatches request 10 hex to e05b. It compares a nonzero deadline at +7c with the current 60 Hz tick count. A due one-shot clears the deadline. A looping timer calls e0e6 **before** e194 sends its message. The delay is whole seconds times 60 plus the integer part of hundredths times 60 divided by 100. It is added to the current tick. A zero delay can be due on the next callback in the very same tick. There is no loop to replay missed deadlines in this handler. ae50 requests host service 1ba with selector 10 decimal and an enable flag.
 

@@ -124,6 +124,19 @@ class Probe:
             self.proc.wait(timeout=15)
 
 
+def verify_page_release(log, scene):
+    """A restored scene can draw while the notebook toolbar is still locked."""
+    _, start, page = log.rpartition(f"'Scene Started' to {scene} ".encode())
+    if not start:
+        raise ValueError(f"No scene start for {scene}")
+    before, turn, after = page.partition(b"'tourne_start' posted message (900,200)")
+    for completion in (b"fin_clonage_objet", b"fin_restaure_plat"):
+        if b"'" + completion + b"' to " not in before:
+            raise ValueError(f"Missing {completion.decode()} before page turn in {scene}")
+    if not turn or b"'libere_tourne' to " not in after:
+        raise ValueError(f"Notebook controls still locked in {scene}")
+
+
 def ending(p, game):
     if game == "album":
         p.enter("1a546d", 10)
@@ -189,7 +202,10 @@ def main():
                 from gallery_regression import play
                 play(p, args.media, args.gallery, args.mid_save, args.alternate_a)
             elif target:
-                p.enter(f"{int(target, 16):x}", 5)
+                scene = f"{int(target, 16):x}"
+                p.enter(scene, 5)
+                if scene in CHECKPOINTS[args.game].values():
+                    verify_page_release(p.log.read_bytes(), scene)
             else:
                 ending(p, args.game)
             print("PASS", args.game, name or target or args.gallery or "ending", flush=True)

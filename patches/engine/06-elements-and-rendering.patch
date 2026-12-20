@@ -333,10 +333,21 @@
  void ImageElement::render(Window *window) {
  	if (_cachedImage) {
  		VisualElementRenderProperties::InkMode inkMode = _renderProps.getInkMode();
-@@ -1266,6 +1499,23 @@
+@@ -1263,9 +1496,33 @@
+ 		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
+ 			return;
+ 
++		// Motion can carry an image beyond the signed 16-bit destination
++		// range. Check the far edges before Common::Rect narrows them.
++		const int32 right = int32(_cachedAbsoluteOrigin.x) + _rect.width();
++		const int32 bottom = int32(_cachedAbsoluteOrigin.y) + _rect.height();
++		if (right <= _cachedAbsoluteOrigin.x || bottom <= _cachedAbsoluteOrigin.y || right > 0x7fff || bottom > 0x7fff)
++			return;
++
  		Common::SharedPtr<Graphics::ManagedSurface> optimized = _cachedImage->optimize(getRuntime());
  		Common::Rect srcRect(optimized->w, optimized->h);
- 		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
+-		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
++		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, right, bottom);
 +
 +		// Copy blits to an indexed window need pixel indices, not packed RGB bytes.
 +		if (optimized->format.bytesPerPixel > 1 && window->getSurface()->format.bytesPerPixel == 1 &&
@@ -357,7 +368,7 @@
  
  		if (optimized->format.bytesPerPixel == 1) {
  			// FIXME: Pass palette to blit functions instead
-@@ -1284,6 +1534,29 @@
+@@ -1284,6 +1541,29 @@
  			}
  		}
  
@@ -387,7 +398,7 @@
  		uint8 alpha = _transitionProps.getAlpha();
  
  		Graphics::Surface *postShadingSource = optimized->surfacePtr();
-@@ -1298,20 +1571,77 @@
+@@ -1298,20 +1578,77 @@
  
  		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
@@ -475,7 +486,7 @@
  		} else {
  			warning("Unimplemented image ink mode");
  		}
-@@ -1373,6 +1703,10 @@
+@@ -1373,6 +1710,10 @@
  }
  
  bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -486,7 +497,7 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1733,56 @@
+@@ -1399,7 +1740,56 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -543,7 +554,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1515,6 +1898,35 @@
+@@ -1515,6 +1905,35 @@
  	return _visible && !_paused;
  }
  
@@ -579,7 +590,7 @@
  void MToonElement::render(Window *window) {
  	// Stopped mToons are not supposed to render
  	// FIXME: Should this also disable mouse collision?  Should we detect ths somewhere else?
-@@ -1562,7 +1974,20 @@
+@@ -1562,7 +1981,20 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -601,7 +612,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +1996,7 @@
+@@ -1571,23 +2003,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -626,7 +637,7 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1606,15 +2015,31 @@
+@@ -1606,15 +2022,31 @@
  	relativeY -= _rect.top;
  
  	if (_renderSurface) {
@@ -661,7 +672,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2064,7 @@
+@@ -1639,7 +2071,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -670,7 +681,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2142,21 @@
+@@ -1717,6 +2149,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -692,7 +703,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2179,8 @@
+@@ -1739,6 +2186,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -701,7 +712,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2227,8 @@
+@@ -1785,6 +2234,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -710,7 +721,7 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1967,6 +2411,11 @@
+@@ -1967,6 +2418,11 @@
  }
  
  void MToonElement::onPauseStateChanged() {
@@ -722,7 +733,7 @@
  	_celStartTimeMSec = getRuntime()->getPlayTime();
  }
  
-@@ -1995,6 +2444,7 @@
+@@ -1995,6 +2451,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -730,7 +741,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2454,7 @@
+@@ -2004,6 +2461,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -738,7 +749,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2092,6 +2543,7 @@
+@@ -2092,6 +2550,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -746,7 +757,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2554,113 @@
+@@ -2102,10 +2561,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -861,7 +872,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2684,23 @@
+@@ -2129,9 +2691,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -885,7 +896,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2753,29 @@
+@@ -2184,28 +2760,29 @@
  			break;
  		}
  
@@ -922,7 +933,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2826,19 @@
+@@ -2256,6 +2833,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -942,7 +953,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +2907,7 @@
+@@ -2324,6 +2914,7 @@
  	}
  
  	_text = value.getString();
@@ -950,7 +961,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +2938,7 @@
+@@ -2354,6 +2945,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -958,7 +969,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2434,6 +3019,10 @@
+@@ -2434,6 +3026,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);

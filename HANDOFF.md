@@ -2,6 +2,16 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Windows scheduler and image bounds, 20 December
+
+Start at [the scheduler investigation](notes/scheduler.md) and [the current register](notes/implementation-api.md#game-quirks). This supersedes the timer instructions below. The two timing fields are gone. A zero-period timer waits for the next host poll. Its queued send must reach the script before a waiting move. Preserve the low-level scene barrier. Check the camera after Garden restore and compare both Secret Cache save cycles. The pack now verifies toolbar release. The optional [scheduler test](patches/dev/scheduler-test.patch) goes on a separate diagnostic build only.
+
+Private evidence under .private/depart. Retail Album trace in .private/a179/DATA/passes.txt. Discarded diag180 reaches all 15 scenes but loses ten control releases. garden180.log fails and garden183.log passes. See race183.log, run183.log, grid183.log, end183*.log, warning183.log. Follow the first path line of each probe log to its startup.log. diag183 is the corrected Albert scheduler. wb185-* covers normal branches, wb187-* the four sequential rechecks and check187.log the combined validators. The 3x player is diag186 with r8run.py and r8launch.py. Use a fresh run directory. Keep capture off for this replay. Test input 194 relative to transition completion. Earlier runs 179, 181, 182, 184 and 185 stopped at different points.
+
+Release engine digest `6f79b9ee91c1`, clean out186, active previews `cdf11ed500ab`. Do not repackage the incremental build directory directly after a probe. Its sources are restored by EXIT traps, its executable can be diagnostic. Use out186 or rebuild clean. Follow up on motion at 2caf0e, live-list registration during a callback, mixed move/kill ordering and continuous Albert routes. Keep unsupported flags and the existing human timing review.
+
+Results on the final build. replay186/startup.log, driver186.log, 1,024/1,024 deliveries with no rejections and clean exit. Both tools/check-replay.py and r3verify.py replay186 passed. The full diagnostic run took 30m13s. Keep the fresh replay186 evidence separate from the earlier control attempts. First remaining work is continuous Albert validation. Prefer the added page-release check and [scheduler log checks](tools/check-scheduler.py) to page entry alone.
+
 ## Shared visibility and local binding, 20 December
 
 Start at [the player investigation](notes/player-binding.md) and the [current register](notes/implementation-api.md#game-quirks). Engine digest `8403ddaa7a07`, clean four-game executable `f7055d414397`. All three Windows playtests refreshed. The old visibility and copied modifier exceptions are gone. Leave structural Album references, clone deferral and Island timer catch-up scoped. Next isolate two same-pass timers and observe parent changes before altering the scheduler. Rerun the continuous 3x replay and seeded galleries against the new digest.

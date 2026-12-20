@@ -1,5 +1,7 @@
 # Phase 5 regression log
 
+See [the scheduler rerun](scheduler.md#regression-results) for the new engine. The detailed baseline below predates the shared visibility, binding and polling changes.
+
 English Windows. Pin `2bbefad4a420d18cb50a67e18749df05638f1c9e`. The engine under test is the [eight-patch series](../patches/series) with [the notebook fixes](phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save). The compared 27-file engine digest is `bffb59d90f0046f6257880919f4404ac2fbcae88cf9a34b292ce8716a561c48b`. Use original files and private copies of saves. The current [Windows previews](phase-4-gameplay.md#windows-verification-after-the-save-fixes) remain uninstrumented.
 
 ## World Broke
