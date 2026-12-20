@@ -774,3 +774,13 @@ The [World Broke replay](fresh-notebooks.md#world-broke-control) hit a temporary
 I could see one ant on the [edge of the map](fresh-notebooks.md#two-fuel-stops-and-four-ants). I had put four there. Dragging from the same little square four times got four separate replies from the capstan. All four paths wrapped, the ants scattered and the submarine descended.
 
 The [gulper](fresh-notebooks.md#fourth-placement) came through the porthole with the camera ready. The labeled print stayed on the page while the driver patched leaks on the way back up. That brought the fourth fragment home. On [Island](fresh-notebooks.md#both-photographs), the first photo of the hermit crab missed the frame and the game destroyed it. A second picture, grabbed closer to the center and released higher, opened the route to the bridge.
+
+## 20 December · The snail walked out of the recipe
+
+Mexico showed black twice in a row. The driver watched for a registered press before going on to white. That opened the mouth of the stone face. I used the known Caracas code for the last piece and watched the [six-piece map](fresh-notebooks.md#mexico-and-the-last-two-pieces) turn into a clue.
+
+The lab gave me a much better puzzle. I could see two flowers and a stick of cinnamon sitting on the pot. The snail kept crawling away. I put it back, tried the burner and got another lecture. The [recipe script](fresh-notebooks.md#the-lab-remembers-fewer-ingredients-than-it-draws) had cleared its ingredient list on the failed attempt. I took everything out, put it back one piece at a time and waited for four splashes. The pipe turned blue with the snail halfway across the desk.
+
+On Island the [count reached ten](fresh-notebooks.md#ten-at-the-door) three times. One snake always made it back. The notebook is saved before the skull. The older blue jewel save stays out of this run.
+
+Then the [boiler started](fresh-notebooks.md#one-drop-of-oil). The whole run had a single oil message, addressed to the robot in Los Angeles. We can take the five wheel clicks out of the route. The ants, clockwork and cave led back to Hollywood and the fifth reel in the same process that began with a blank notebook.

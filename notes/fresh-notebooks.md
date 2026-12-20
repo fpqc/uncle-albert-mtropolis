@@ -107,3 +107,29 @@ An empty frame stayed over the Istanbul gear, Island shell D and cinema projecto
 ## World Broke control
 
 Original data, same visibility fix. Twelve normal-speed branch checks passed across runs. The first mask check took 549 ms against a 450 ms target. The repeat measured 470 and 457 ms with one completion each. The first 3× attempt hit hider 4934fa at reference 951. Retrying the click in that process reached Close Project but added a delivery. Excluded that run. Repeated the [synchronized route](scheduler.md#synchronizing-the-3-replay) from scratch with an extra 4,800 game ms before 951. From 12:42:39 to 13:13:06 all 1,024 actions matched, final game time 5,350,254 ms. Both validators passed, including all 15 story checks. Exit code zero. Dummy audio throughout.
+
+## Mexico and the last two pieces
+
+English Windows, same fresh Voyage process. After the gulper print, caught the crab on the Bangkok page, cut both ropes in Tahiti and took the sextant. On the Los Angeles page before [Mexico](voyage.md#mexico-city), waited for narration and repeated the missed robot drags. Oiled the robot, set the three clocks and punched the flight pattern. Waited for the flight and the Mexican narration before returning to Crocodile Island (406,42). Collected moving 758d7, then saved in Mexico before offering the ant.
+
+* After 1801 to c6c21, clicked the face and waited for 1795. Yellow, white, black, green, blue led to 1782. On the next face click b496 showed black, blue, green, blue, black, black, white. After 1789 the driver retried any press without 1796, including the second black. At 13:55:45 the trace showed 2018. At 13:56:12 9580c sent 1566 for the fifth placement.
+* Saved before Caracas. Used the known combination 0762. This run does not exercise the [toucan and caterpillar](phase-4-gameplay.md#the-toucan-and-the-boundary-flag). Moved the bottle, then the parchment. At (597,332) the down event hit 19eb45, the page edge. At (599,333) it hit 14024. Releasing at (323,232) led to 1566 at 13:58:46. The map turned over to the golden scarab clue. Saved again.
+* Took the snail, installed the sextant on the map and saw the coordinate displays. Three pulls at y 168,199,222 brought drawer 146f8f to center y 162. Clicking (235,225) already freed 45d0c0. Caught it moving at (276,336), then dropped it at (144,305) on the map. Reached 19e177. Left after the recorder closed, without selecting the boiler oil. Collected frangipani, cinnamon and the red lotus. On this visit the flower was at (479,359) on 1a4f2b. The old (113,131) drag missed.
+
+## Ten at the door
+
+Island 15ff02, same fresh route and a cold copy of its own pre-skull save. In the copy, waiting after the first attempt with the flame gave zero exits. Clicked the skull again and moved away. Six 2336 sends at 13:51:20. This rules out a permanently inert restored room. The exact prerequisite for the first click is still unclear.
+
+Tracked [distinct GUIDs](sequel-launch.md#eleven-snakes-and-the-blue-jewel) from 2336 until 2342. Refreshed the flame on Hide of 1a0d51. Aiming slightly ahead of the centers toward the pit and moving off every third move reached ten at 14:01:22, :28 and :34. The eleventh never overlapped. The copy logged 167 exits, 162 returns and 46 reversals (2343). No 2315 or 2550. This is an incomplete timing test. Do not mark blue collected based on the cumulative total or import the previous successful notebook.
+
+## The lab remembers fewer ingredients than it draws
+
+Voyage, English Windows. VOYAGE2.MPX SHA-256 442db6cf31e568c97d02efd4cde8674be8c02be1fb1f4c9f2e31652a9f80524d. At 0xcdf0342, cdfa4 handles 900/1590. For receipe 1 it checks four indexed values in cdc45 against 1. The other branch for recipes 2 through 4 checks three. The failure path clears the counter and list. After missing cinnamon on the first attempt, adding just the stick and turning d04c6 still gave 222 and 1568. Repeating the snail alone after 1593 did too. The three static ingredients were still drawn on the pot. VOYAGE1.MPL 0x752b6, 13d0f tests the released animal's center before sending 1591. The snail can crawl away after this event.
+
+Moved lotus, cinnamon and frangipani out of the pot. Added lotus, frangipani, snail and cinnamon to (499,131), waiting for 1593 each time. Saw four 1591 sends at 14:09:47, :51, :57 and 14:10:03. Turned the burner. At 14:10:12 cdfa4 sent 1579 and the pipe turned blue. The snail was already outside by then. The important observation is the accepted drop, not the animal remaining in the vessel.
+
+## One drop of oil
+
+The full trace has six posted 1566 messages and exactly one 1466. At 13:49:04 da326 sent oiled_here to the Los Angeles scene 1a011f with (126,379). No 1466 went to the boiler. Picked up the blue vial and saved in the lab. Dropped from (599,315) to (490,196). At 14:10:59 e16df sent 1761. The ants moved along the pipe. At 14:11:42 164e12 sent 991 to 19e177. At 14:12:24 1c6f0 sent 991 to 19953. The [earlier five wheel clicks](voyage.md#easter-island-and-the-boiler) can be omitted on this route. This does not test omitting oil from the robot.
+
+At 14:13:17 515d82 sent 991 to 15ff02. Hollywood 19e66c received 2023 and 2022 at 14:13:25 and :26. Waited through fin_message at 14:13:48. Dragged reel five from (362,386) to (367,323). At 14:14:04 3f294 sent Play to b849d. The movie appeared between the curtains. At 14:15:15 b849d posted At Last Cell (805), then stopped and hid. This is a fresh assisted story completion in one process, with direct entry of the Caracas code. Audio and human timing remain unverified.

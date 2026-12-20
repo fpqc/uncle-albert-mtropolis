@@ -101,6 +101,11 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Gus and Bernie](notes/fresh-notebooks.md#both-photographs) through Devil's Passage after revisiting Forest.
 - [x] [Surface with a labeled gulper and place piece 05](notes/fresh-notebooks.md#fourth-placement). Four earned pieces on a fresh Voyage run.
 - [x] [Complete the bridge and save at Secret Cache](notes/fresh-notebooks.md#passage-to-the-pit).
+- [x] [Mexico, Caracas and the complete map](notes/fresh-notebooks.md#mexico-and-the-last-two-pieces). Timed lights assisted. Entered the known combination.
+- [x] [Make the blue elixir](notes/fresh-notebooks.md#the-lab-remembers-fewer-ingredients-than-it-draws) after a failed mix in the same process.
+- [x] [Voyage from a fresh notebook through Hollywood](notes/fresh-notebooks.md#one-drop-of-oil). No river bypass or boiler oil. Robot oiled.
+- [ ] Repeat the optional Caracas clue route on this stack from the five-piece notebook.
+- [ ] [Reach eleven snakes at once](notes/fresh-notebooks.md#ten-at-the-door) from the fresh Island save. Peak ten. Continue with the blue jewel.
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
