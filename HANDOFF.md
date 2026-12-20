@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Fresh Island past the pit · 20 December
+
+The [offset driver](notes/fresh-notebooks.md#eleven-out-in-one-round) worked. Use isle204/blue, isle204/river or isle204/cliff with i201.py as cold copies, diag190, seed 42. Private pit204.py expects the scene ready and narration finished. The earlier center pilot and ten-snake limit below are superseded.
+
 ## Six parchments and the pit · 20 December
 
 [Route](notes/fresh-notebooks.md#mexico-and-the-last-two-pieces). Same diag190. Private voy194/mex202 before ant, five202 before Caracas (use for a full clue route), six202 with the completed map flask202 in the lab and hollywood202 after reel five. No boiler oil needed. Keep directories intact. Island isle197/cache199 is still the pre-skull checkpoint. The cold copy isle201 also started after another click. Peak ten, no blue jewel. Count from the beginning of the scene, not a sliding log tail. Try tracking the velocity of each animation using consecutive COORD samples and compare 2136 per incoming snake before spending more time on retries. The most successful pilot offset targets 6.5 percent toward the pit and parked off every third move for its best result. The private snake202.py preserves that attempt for STORY set to a new cold copy after the first 2336. Check the flame before running it. See [counts](notes/fresh-notebooks.md#ten-at-the-door).

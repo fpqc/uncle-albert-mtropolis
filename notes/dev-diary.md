@@ -784,3 +784,11 @@ The lab gave me a much better puzzle. I could see two flowers and a stick of cin
 On Island the [count reached ten](fresh-notebooks.md#ten-at-the-door) three times. One snake always made it back. The notebook is saved before the skull. The older blue jewel save stays out of this run.
 
 Then the [boiler started](fresh-notebooks.md#one-drop-of-oil). The whole run had a single oil message, addressed to the robot in Los Angeles. We can take the five wheel clicks out of the route. The ants, clockwork and cave led back to Hollywood and the fifth reel in the same process that began with a blank notebook.
+
+## 20 December · Thirty-five pixels
+
+I kept putting the flame right on the snake. The event log named the snake, too. That was the problem. The script for turning it around listened on a larger animation. The center could hit a different object entirely.
+
+I measured [where the successful hovers landed](fresh-notebooks.md#eleven-out-in-one-round) and aimed a little to the side. On the next copy of the same notebook, eleven snakes left before a single one made it back. The door opened, the blue jewel came out, and the canoe page showed both jewels in the margin. The nine pictures went into the canoe and a ladybug took the first seat. All of this was assisted mouse play. The engine code stayed the same.
+
+I stopped the recorder a fraction too late and got the wrong second line. Stopping playback during that line let me record over it. [Playback](fresh-notebooks.md#river-to-the-recorder) finally gave 13, 14, 15. The chest opened. From there I took the telescope back to the tower, turned the vane with the hummingbird and saw the island in the porthole.

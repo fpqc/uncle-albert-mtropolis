@@ -105,7 +105,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Make the blue elixir](notes/fresh-notebooks.md#the-lab-remembers-fewer-ingredients-than-it-draws) after a failed mix in the same process.
 - [x] [Voyage from a fresh notebook through Hollywood](notes/fresh-notebooks.md#one-drop-of-oil). No river bypass or boiler oil. Robot oiled.
 - [ ] Repeat the optional Caracas clue route on this stack from the five-piece notebook.
-- [ ] [Reach eleven snakes at once](notes/fresh-notebooks.md#ten-at-the-door) from the fresh Island save. Peak ten. Continue with the blue jewel.
+- [x] [All eleven out, blue jewel and nine canoe photographs](notes/fresh-notebooks.md#eleven-out-in-one-round) from the fresh Island notebook.
+- [x] [River crossing, recorded phrase and telescope](notes/fresh-notebooks.md#river-to-the-recorder) to Cliffs.
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
