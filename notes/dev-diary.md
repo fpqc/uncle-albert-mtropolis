@@ -698,3 +698,11 @@ The [15 Albert notebooks](phase-5-regressions.md#albert-test-player) opened on t
 I tried saving in the middle of Gallery D with just one stone in place. The notebook reopened in D with both stones back where they started. I could still solve it and make the reward appear. Saving after the solve keeps the fragment.
 
 The most useful thing the ants taught me was to check where a stone actually landed. In Gallery A another ant pushed the first stone into a different hole. The driver spent minutes trying to fill an occupied hole. The game had already told us which stone vanished. Now the [test driver](../tools/gallery_regression.py) looks back at its last visible position and gives the remaining stones new targets. In B the answer was to take the long way around. A wall prevented a clean push from the left. All five seeds cleared B when the ants approached the last hole from the right. Seed 45 finally made it through A, C and D too. That gives us [20 successful gallery cases](phase-5-regressions.md#gallery-routes), including retries.
+
+## What the control bar taught us about quirks
+
+I thought two uses of the same callback would tell us how to fix a missing reply. In Gallery D the save needs two list completions. In World Broke a room needs its controls back. Both use extraMessage. Then I noticed the World Broke code queues the extra message before it sends the original.
+
+I went back to the [instruction in the boot stream](implementation-api.md#control-bar-message-order). Its flags are zero, which means immediate delivery. The existing replay shows the back button receiving 113, the scene starting, then the control bar receiving 340. Moving the two calls around based on their order in the source would miss the distinction between the virtual thread and the queue.
+
+The [four-game review](implementation-api.md#game-quirks) turned up a better candidate for sharing. World Broke picks a key during startup and the Albert notebooks hide their warnings. In both cases the player can undo that decision with a default Show. The next useful test is a parent that hides one of two visible children as it starts. The event order should tell us whether to change activation or keep the exceptions. This was a source and replay review. The player stayed unchanged.

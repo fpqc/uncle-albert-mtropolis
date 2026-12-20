@@ -21,4 +21,4 @@ The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-ga
 
 [Read the playtest guide](notes/human-playtest.md) and [download 15 checkpoints with photos](https://github.com/fpqc/uncle-albert-mtropolis/raw/refs/heads/main/playtesting/albert-checkpoints.zip). We’re especially interested in how Album’s timed puzzles feel at normal speed.
 
-[Project checklist](CHECKLIST.md) · [Engine API](notes/implementation-api.md) · [Build guide, research and playthrough notes](memories.md)
+[Project checklist](CHECKLIST.md) · [Engine API](notes/implementation-api.md) · [Game quirks](notes/implementation-api.md#game-quirks) · [Build guide, research and playthrough notes](memories.md)

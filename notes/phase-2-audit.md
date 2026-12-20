@@ -51,6 +51,8 @@ Island MPL offset c99b0e, 92adb, supplies 270 x 270, inset 71 on both axes and r
 
 ## Exception register
 
+This is the Phase 2 snapshot. Use the [current game quirks](implementation-api.md#game-quirks) for the expanded notebook policies, retail evidence and shared engine questions.
+
 The [suite definitions](../patches/engine/07-game-quirks.patch) identify the precise predicates. IDs below are hex unless stated otherwise. Rows without an object ID are project, resource or mode predicates. These are candidates for removal, with a test in each row. A passing route with the hook enabled establishes compatibility evidence only. Before removing one, run that test with the hook disabled and a nearby unaffected case on original data. Where evidence is limited to a code predicate, treat the failure as the rationale to test.
 
 ### Notebook family

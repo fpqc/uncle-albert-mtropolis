@@ -48,6 +48,7 @@
 
 !/tools/api-inventory.py
 !/tools/api-cases.txt
+!/tools/api-quirks.txt
 
 # Only the reviewed human-playtest download, including in-game photo saves.
 !/playtesting/

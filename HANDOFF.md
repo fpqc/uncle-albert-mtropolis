@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Quirk review before further regressions
+
+Read the [current register](notes/implementation-api.md#game-quirks) and edit tools/api-quirks.txt before regeneration. The first shared test is explicit Hide during activation in PD03EE and the notebook warnings. Next compare duplicate and stale locals separately, then timer deadlines versus reparent order. The existing replay173/startup.log lines 285863 through 285928 verify the immediate 113 and queued 340 in the [control bar trace](notes/implementation-api.md#control-bar-message-order). No player or save changes. The regression checkpoint below still applies.
+
 ## Phase 5 regression checkpoint, 20 December
 
 Read the [regression report](notes/phase-5-regressions.md) before the historical entries. Current public player remains e40519ab998f. The new albert-test build target is diagnostic only. Do not activate it as a preview. The full World Broke run and 12 normal-speed branches passed. All 15 Albert restores, three checkpoint ending routes and 20 gallery cases passed with retries. A mid-D save resumes the page with reset stones. A post-win save retains the reward.

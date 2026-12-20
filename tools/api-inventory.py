@@ -174,6 +174,24 @@ def coverage(rows, cases):
     return sections, owners
 
 
+def quirk_register(owners):
+    # Keep signatures in their subsystem tables. Link each policy to its owner.
+    prefix = "hacks.h GameQuirks::"
+    policies = {k[len(prefix):]: v for k, v in owners.items() if k.startswith(prefix)}
+    text = (ROOT / "tools/api-quirks.txt").read_text(encoding="utf-8").strip()
+    mentioned = set(re.findall(r"@([A-Za-z_]\w*)", text))
+    if mentioned != policies.keys():
+        raise ValueError(f"Missing quirk rationale {sorted(policies.keys() - mentioned)}, "
+                         f"unknown policy {sorted(mentioned - policies.keys())}")
+
+    def reference(match):
+        name = match[1]
+        anchor = policies[name].lower().replace(" ", "-")
+        return f"[`{name}`](#{anchor})"
+
+    return re.sub(r"@([A-Za-z_]\w*)", reference, text).splitlines()
+
+
 def render(archive):
     rows, events, ids, attributes, digest = inventory(archive)
     cases = (ROOT / "tools/api-cases.txt").read_text(encoding="utf-8").strip()
@@ -190,7 +208,7 @@ def render(archive):
 
     output = [
         "# mTropolis implementation and API inventory", "",
-        "[Build](../README.md) / [Audit and exception register](phase-2-audit.md#exception-register) / "
+        "[Build](../README.md) / [Game quirks](#game-quirks) / [Phase 2 audit](phase-2-audit.md) / "
         "[Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)", "",
         f"ScummVM {code(CHECK['PIN'])} with [patches/series](../patches/series). "
         f"Verified {len(rows)} mapped entries in {len({k.split()[0] for k in rows})} files "
@@ -209,6 +227,7 @@ def render(archive):
         "## Find a subsystem", "",
         "| Cases | Entries |", "| --- | ---: |",
         *(f"| {link(title)} | {len(members)} |" for title, _, _, members in sections), "",
+        "## Game quirks", "", *quirk_register(owners), "",
         "## Events and numeric attributes", "",
         "Direct EventIDs and AttributeIDs references in added lines, resolved against runtime.h. "
         "These IDs already exist at the pin. An event type and its eventInfo are separate.", "",
@@ -323,7 +342,10 @@ def render(archive):
         "python -B tools/api-inventory.py .private/source.tar --check",
         "~~~", "",
         "Edit [case assignments](../tools/api-cases.txt) in blocks of heading, behavior, "
-        "regression and one file-qualified key per line. Omit --check to regenerate. "
+        "regression and one file-qualified key per line. In the [quirk register](../tools/api-quirks.txt) "
+        "use @member for each GameQuirks field and method. Generation checks the names and "
+        "links them to the signature tables. Review individual callback branches manually. "
+        "Omit --check to regenerate. "
         "[The generator](../tools/api-inventory.py) replays the manifest, parses both sides "
         "with Tree-sitter and checks changed lines against declarations. It rejects unknown "
         "edited code, duplicate assignments, missing keys and stale entries. It treats "
