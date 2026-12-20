@@ -9,7 +9,7 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 | Game | Setup | Progress |
 | --- | --- | --- |
 | The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | Reached credits on an earlier build. The combined build passed 12 targeted checks. |
-| Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | Found the treasure and reopened the ending save. |
+| Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | Treasure and ending save verified earlier. [Fresh replay in progress](notes/fresh-notebooks.md). |
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | Reached the ending. |
 | Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | Reached both ending movies. |
 

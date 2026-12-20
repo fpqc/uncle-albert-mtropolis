@@ -734,3 +734,11 @@ All 15 test saves now have to release the controls. Ten of the apparently succes
 The World Broke replay also stopped in the image renderer. A rectangle edge could go out of range before the clipping code ever saw it. I added a check before constructing the rectangle and exercised both coordinate limits on a private test image. The exact reason for the original displacement remains open.
 
 The fastest way to miss the postcard was to add a fixed delay. One click came during the transition. On the next try I waited too long and hit the newly dispensed postcard instead of the background. Synchronizing on the scene transition gave us the right window. With the [other input waits](scheduler.md#synchronizing-the-3-replay) in place, World Broke played through at 3× in 30 minutes 13 seconds. Both validators accepted all 1,024 actions and the player closed the project itself.
+
+## 20 December · The missing pendant
+
+Starting with an empty directory changed the rocket puzzle. The old save put a little oval in the margin. My new notebook had a blue planet there. I put it on the star chart and saw the game register the collision with the dragon constellation. Nothing happened.
+
+Leaving to look for the pendant cost me all twelve pieces of the rocket. At the Stadium I clicked right through the open metalwork twice before catching the rim. Back on the rocket page I built it again, put the pendant on the chart and nudged it ten pixels higher. The word *dragon* appeared and the rocket took off.
+
+The [fresh route](fresh-notebooks.md) includes that detour and the ten-hit asteroid streak. I used scripted clicks at normal speed. Steering toward the nearest rock was a good way to get the cannon blown up.

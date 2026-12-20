@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Fresh Album · 20 December
+
+[New notebook trace](notes/fresh-notebooks.md). Private Y drive run under .private/depart/story188. diag188 uses the out186 engine with live188.cpp input and position logging only. qrun1.py story188 diag188 with ALBUM_SEED=42 and no ALBUM_TEST_SAVES. Do not reuse this output path for a new launch. Check startup.log and actions.txt before sending further input. From the workspace, python -B .private/depart/play188.py s captures the current game in story188/frames. Pass x,y to click, x,y,u,v to drag, w2 to wait two seconds. Use l1 and l0 around short COORD samples. Keep the same notebook. No imported saves.
+
 ## Windows scheduler and image bounds, 20 December
 
 Start at [the scheduler investigation](notes/scheduler.md) and [the current register](notes/implementation-api.md#game-quirks). This supersedes the timer instructions below. The two timing fields are gone. A zero-period timer waits for the next host poll. Its queued send must reach the script before a waiting move. Preserve the low-level scene barrier. Check the camera after Garden restore and compare both Secret Cache save cycles. The pack now verifies toolbar release. The optional [scheduler test](patches/dev/scheduler-test.patch) goes on a separate diagnostic build only.

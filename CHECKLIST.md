@@ -90,6 +90,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Replay [three assisted ending routes](notes/phase-5-regressions.md#ending-routes) from late checkpoints.
 - [x] Play [C through D and cold-load the first-plate save](notes/phase-5-regressions.md#gallery-routes). D reset its stones and the driver solved it again.
 - [x] Clear [all 20 gallery and seed combinations](notes/phase-5-regressions.md#gallery-routes) with adaptive ant steering. Includes retries.
+- [x] [Album from a blank profile through launch](notes/fresh-notebooks.md). Includes the Stadium pendant and a ten-hit automated win.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 
