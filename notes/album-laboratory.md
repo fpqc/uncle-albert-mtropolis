@@ -1,6 +1,6 @@
 # Four Stones and ThereWare Tracker
 
-Use the [English Windows Album detector](../patches/dev/album-win-en-detector.patch) and the media sizes in the [build guide](../README.md#stage-the-game). Offsets below are absolute, GUIDs hexadecimal and messages decimal. This continues the [two statuettes notebook](album-cellar.md). All observations are from ScummVM. No game scripts or save data were edited.
+Use the [English Windows Album detector](../patches/dev/album-win-en-detector.patch) and the media sizes in the [build guide](../memories.md#stage-magical-album). Offsets below are absolute, GUIDs hexadecimal and messages decimal. This continues the [two statuettes notebook](album-cellar.md). All observations are from ScummVM. No game scripts or save data were edited.
 
 ## Bring a ladybug
 

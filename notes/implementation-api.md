@@ -948,7 +948,7 @@ Compare the cases above with [World Broke playback](quirks.md#synchronized-3x-re
 
 ## Developer detection
 
-The [four independent overrides](../patches/dev/) edit English Windows rows in detection_tables.h for albert1, albert2, albert3 and worldbroke. They clear the warning text and replace ADGF_UNSUPPORTED with ADGF_NO_FLAGS for preview testing. They introduce no engine function and are excluded from the digest. Check each directory with the [one-player smoke test](../README.md#one-player-four-directories).
+The [four independent overrides](../patches/dev/) edit English Windows rows in detection_tables.h for albert1, albert2, albert3 and worldbroke. They clear the warning text and replace ADGF_UNSUPPORTED with ADGF_NO_FLAGS for preview testing. They introduce no engine function and are excluded from the digest. Check each directory with the [one-player smoke test](../memories.md#one-player-four-directories).
 
 ## Regeneration
 

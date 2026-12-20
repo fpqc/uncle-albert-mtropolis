@@ -36,7 +36,7 @@ All three English Windows stories reached assisted endings. [A, C and D](notes/s
 
 [French package](notes/sequel-launch.md#french-automatic-package) inspected privately under .private/w98/fr. Native launcher, no guest disk. No Windows installation. The original player was not run. Prefer a retail recording or a late-game native checkpoint for D and card edges. No 254 in either D block. Keep old hooks. [Targeted regressions](notes/sequel-launch.md#earlier-game-checks-after-the-timer-fix) used private rg70build.sh and ra70, rv70, rg70-natural-busy and rg71-shop under .private/depart. Allow 142 s for shop. No change to engine or previews. The full World Broke route remains to be repeated on the current stack.
 
-Windows preview 95236ba27a00 passed clean startup. Launch Island Playtest/Play.cmd or Start.cmd under Tester checkpoints. Choose ac with down, up, OK. Escape in the attic speeds the return. Each launcher copies the save to a new trial. Gallery B starts in the alternate grid. Three jewels starts before the mound. Triceratops has both keys for the computer. For the ending choose (531,441), wait ten seconds, drag (610,170) to (323,337), wait for the X-ray and click (124,147). See [build steps](README.md#build-and-stage-mysterious-island). Preserve Album and Voyage.
+Windows preview 95236ba27a00 passed clean startup. Launch Island Playtest/Play.cmd or Start.cmd under Tester checkpoints. Choose ac with down, up, OK. Escape in the attic speeds the return. Each launcher copies the save to a new trial. Gallery B starts in the alternate grid. Three jewels starts before the mound. Triceratops has both keys for the computer. For the ending choose (531,441), wait ten seconds, drag (610,170) to (323,337), wait for the X-ray and click (124,147). See [build steps](memories.md#build-and-stage-mysterious-island). Preserve Album and Voyage.
 
 Private .private/depart it36 from Three jewels saved Gallery B after sealing hole2. it37 from Triceratops solved the computer on i10island. it38 started from a later autosave in it34/saves. Use the Triceratops tester copy instead. it39 diag38 traced the missing dinosaur. it40 i11island replayed the ending after resizing. it41 to it45 used seed41 from it36/saves with fixed seeds and mouse steering, [five clears to C](notes/sequel-launch.md#five-seeded-runs). it46 i11island verified Observatory to Cliffs. Previous normal stage .private/i11stage-island. Clean source replay matched 67 engine patches plus separate Island detector.
 
@@ -105,7 +105,7 @@ Earlier route details follow. Restored full-size objects are visible again and c
 
 `Album Playtest/Play.cmd` launches the last verified Windows x64 build. Each player version lives in `builds/`. The active marker points to the checked version. The playtest keeps its own game directory, saves, `player.ini`, screenshots and logs.
 
-When engine patches change, use an MSYS2 UCRT64 shell with Git for Windows on PATH. Build to a new ignored staging directory. Keep the build and temp directories on the workspace drive. Use the [build instructions](README.md#build-the-windows-x64-player) to create the source archive.
+When engine patches change, use an MSYS2 UCRT64 shell with Git for Windows on PATH. Build to a new ignored staging directory. Keep the build and temp directories on the workspace drive. Use the [build instructions](memories.md#build-the-windows-x64-player) to create the source archive.
 
 ```sh
 bash tools/build-windows-preview.sh .private/source.tar .private/album-win64-staging-NEXT

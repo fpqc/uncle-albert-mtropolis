@@ -8,7 +8,7 @@ English Windows, original files, isolated copies of checkpoints, normal game clo
 
 ## World Broke first
 
-Verified all five original hashes with the launcher before reading the external game directory. Used the consolidated engine before the Albert-only warning change below. Ran twelve fixtures independently from copies of the restoration reference saves at 1x. Use the [separate restoration project](../README.md#the-day-the-world-broke) for the fixture inputs and validators. Allow 12 seconds after each route. No edited MPX, imported media or replacement save in the public tree.
+Verified all five original hashes with the launcher before reading the external game directory. Used the consolidated engine before the Albert-only warning change below. Ran twelve fixtures independently from copies of the restoration reference saves at 1x. Use the [separate restoration project](../memories.md#the-day-the-world-broke) for the fixture inputs and validators. Allow 12 seconds after each route. No edited MPX, imported media or replacement save in the public tree.
 
 | Reference tests | Start | Acceptance observed |
 | --- | --- | --- |

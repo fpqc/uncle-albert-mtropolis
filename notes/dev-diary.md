@@ -498,7 +498,7 @@ The separate builds had let us test a game at a time. They left a simple questio
 
 I started from a fresh archive of [2bbefad4](https://github.com/scummvm/scummvm/tree/2bbefad4a420d18cb50a67e18749df05638f1c9e). The build applied four narrow detector switches and the same 69 engine patches. I compared the 25 engine source files touched by the stack with the previous build. They matched after normalizing line endings. In detection_tables.h, the four English Windows entries each lost their unsupported flag and message. The signatures stayed intact.
 
-Then I ran [the four-directory check](../README.md#one-player-four-directories). Four clean profiles, four separate processes, one absolute path to scummvm.exe. Each process received a game directory and `--auto-detect`. Here is what the player reported.
+Then I ran [the four-directory check](../memories.md#one-player-four-directories). Four clean profiles, four separate processes, one absolute path to scummvm.exe. Each process received a game directory and `--auto-detect`. Here is what the player reported.
 
 | Detected target | Last startup check |
 | --- | --- |

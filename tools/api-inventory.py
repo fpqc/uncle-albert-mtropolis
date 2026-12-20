@@ -311,7 +311,7 @@ def render(archive):
         "detection_tables.h for albert1, albert2, albert3 and worldbroke. They clear the warning "
         "text and replace ADGF_UNSUPPORTED with ADGF_NO_FLAGS for preview testing. "
         "They introduce no engine function and are excluded from the digest. "
-        "Check each directory with the [one-player smoke test](../README.md#one-player-four-directories).", "",
+        "Check each directory with the [one-player smoke test](../memories.md#one-player-four-directories).", "",
         "## Regeneration", "",
         "Use the uncompressed git archive from the build instructions. From the repository "
         "root with Python 3.13 and Git, run the following in PowerShell. Only the inventory "
