@@ -1,76 +1,57 @@
-**Shared rules replaced title exceptions.** The [native poll sequence](scheduler.md) replaces clone deferral and the Island reset timer override. See [the original player analysis](player-binding.md) for the five startup visibility IDs, the Voyage duplicate-ID switch and four copied references. The [visibility](#visibility-and-mouse-routing) and [binding](#binding-copied-locals) tables cover the implementations. The [photo limit](#forty-photo-slots) and [Gallery D](#island) instead have evidence of broken game logic in the original Windows players.
+<a id="game-quirks"></a>
 
-This register covers the additions for the four English Windows games in [07-game-quirks.patch](../patches/engine/07-game-quirks.patch), including nested callbacks and the structural hook. Follow each linked policy name to its signature table. Static GUIDs are hex, messages, alias slots and dimensions decimal. The [Phase 2 register](phase-2-audit.md#exception-register) describes an older revision. A successful [Phase 5 route](phase-5-regressions.md) tests the combination and cannot establish that every exception is necessary.
+## Game policies
 
-* **Repair** means the content or its behavior supplies positive evidence for a particular correction. **Repair candidate** marks a concrete mismatch whose original resolution still needs verification. Only rows citing a retail observation claim reproduction there.
-* **Bridge** covers a file, host or legacy-save difference. **Choice** covers presentation preferences. Neither implies bad game data.
-* **Open** means the workaround makes a specific assumption about player behavior. Keep it local until a controlled comparison explains the failure.
+The register groups the policies in [07-game-quirks.patch](../patches/engine/07-game-quirks.patch) by cause. Follow a policy name to its signature. GUIDs are hexadecimal. Counts treat a shared rule once and count the two unrelated extraMessage actions separately. The project guard selects policies and is excluded.
 
-See [four retired exceptions](generic-operations.md) for image sizing, the two Rotator gates and the clone reply.
+| Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World Broke | 0 | 2 | 5 | 2 | 1 | 10 |
+| Album | 2 | 0 | 4 | 1 | 1 | 8 |
+| Voyage | 3 | 0 | 2 | 1 | 1 | 7 |
+| Island | 3 | 0 | 4 | 1 | 2 | 10 |
+
+Six rules apply to each Albert title. Across all four games there are 23 distinct policies. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
 [Boot and project policy](#boot-and-project-policy) installs Hacks::game by boot ID. @expectedProject is a guard. After loadFromDescription, Runtime::runFrame clears the policy unless the platform is Windows and the selected Albert project matches album41, voyage or ile_myst respectively. This check happens after loading. A negative test should inspect load-time decisions as well as the final flags. World Broke relies on MTBOOT_WORLDBROKE_EN. The [developer detection overrides](#developer-detection) only affect launch eligibility.
 
-| Policy and scope | What in the project needs it | Removal test or limit |
-| --- | --- | --- |
-| @nativeStartupFiles and @isFactorySave, all three | **Bridge.** Startup-folder liste_pages supplies native page lists. All three laboratories use [standalone typed lists](native-lists.md). The factory sauve compound 19fbbe seeds the [first notebook](album-windows-factory-state.md). An empty user profile lacks both. | Replace the readers when native records load by type. Check blank, existing and corrupt named saves. Only absence permits factory fallback. Keep the prompt path separate. |
-| @transposeSavedPositions and @isPositionList, all three | **Bridge.** The reset scripts expect the opposite coordinate order after load. CompoundVarLoader swaps points in child lists 19ecbe, 19e118 and 1a14f5 after commit. The ScummVM file stays unchanged. | Compare unequal x and y on disk, immediately after read and after script reset over two saves, including an unrelated list. A global swap could invert working saves. |
-| @photoPathVariable and @isPhotoPath, all three | **Open.** Album and Voyage placer_photo0 read .object on v_self 1a2677 holding an absolute path. VariableModifier returns the string itself. The [camera trace](album-camera.md#camera) needs the value to survive copying. | Compare .object on two differently named strings, a non-path string and ObjRefP. Record the returned type before any later path resolution. |
-| @hideSiblingOnShow, all three | **Open.** On storage, script 1a3b9d shows card 19ed3a under 1a2424. The [full print](phase-4-gameplay.md#retiring-the-full-print) keeps its large frame 1a1c7b and caption 19f57e. Expansion explicitly shows both. Hide only those siblings of this card. | Compare the original Hide events, parent and clipping on accepted and refused drops, then expand. ScummVM checks passed in all three. The missing visual transition alone cannot distinguish an omitted send from inherited visibility. |
-| @useMonoStrikes, all three | **Bridge.** Missing requested fonts change notebook glyph advances. The fallback can select monochrome strikes. This is separate from distributing a substitute font. | Compare [font coverage](phase-4-gameplay.md#font-coverage-in-the-previews), caret, wrap and a present-font control before selecting by font capability. |
+### File, font and save compatibility
 
-### Forty photo slots
+ScummVM already opens files through its archive and save interfaces. The engine still needs the game's names, record layout and fallback order. For example, Voyage tries two known CD spellings. It never generates DOS filenames. The font row selects glyphs from a substitute font. The Island hook preserves playability of earlier saves.
 
-@adjustComparison is a **repair** with a fragile implementation. The notebooks save 40 occupancy flags. [Retail Voyage](phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage) overwrote photo40 on shot 41 from an empty notebook. [Retail Album](phase-4-gameplay.md#retail-album-and-slot-51) wrote photo51 twice with occupancy forced full. Island shares the script pattern and has [ScummVM boundary tests](phase-4-gameplay.md#photo-test). Keep the evidence for the three games distinct.
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| Trilogy | @nativeStartupFiles and @isFactorySave | Startup-folder liste_pages supplies native page lists. All three laboratories use [standalone typed lists](native-lists.md). The factory sauve compound 19fbbe seeds the [first notebook](album-windows-factory-state.md). An empty user profile lacks both. | Replace the readers when native records load by type. Check blank, existing and corrupt named saves. Only absence permits factory fallback. Keep the prompt path separate. |
+| Trilogy | @useMonoStrikes | Missing requested fonts change notebook glyph advances. The fallback can select monochrome strikes. This is separate from distributing a substitute font. | Compare [font coverage](phase-4-gameplay.md#font-coverage-in-the-previews), caret, wrap and a present-font control before selecting by font capability. |
+| Voyage | @startupFileAlias | Media can expose LISTE_PA.GES for liste_pages and TEXTESLA.DAT for textes_labo.dat. Try the short spelling only after the long lookup misses. | Supply both names with different contents, then only the short one. Prefer archive-level resolution if it respects precedence. |
+| Island | [IslandFixedPropHooks](#island-legacy-props) | [Older notebooks](sequel-launch.md#three-reversed-points) can retain reversed points. On position writes with policy active, correct only the reverse of Shell B 118997 (114,308), Volcano note 5f8cf (343,48) and left hatch 11178d (96,157). | The hook sees every position write, without a save-version check. Compare an old and a clean notebook twice and move a different prop. Fixing future timer order cannot repair already persisted pairs. |
 
-| Site in OrderedCompareInstruction::execute | Why change that comparison |
-| --- | --- |
-| 105a87 | The search stops before the bound. Use 41 so it tests and marks slot 40. |
-| 10b190 and 109ab1 | Limit the guards to 40. Album's nominal 51 exceeds the persisted flags. |
-| Shutters 2c5de, 106ae, cd28e, 132061, 18b7d5, 1bb184, 5264d, 18417, a0a62, 15f16, 888536 | The name list can have holes. Read shared 1a18f4.occupe from 1 through 40. At the first free flag use left operand zero. If all are true use right plus one to select the game's warning 884. A failed read before a decision leaves operands alone. |
+### Presentation settings
 
-**Narrow this first.** The hook sees converted operands and a script ID. All three titles accept the union of IDs and any ordered comparison there with right operand 40 or 51. The hook receives neither the operator nor an instruction offset. Trace each edition's operator and program counter, then constrain matching to verified sites. Test another comparison with the same literal, a missing flag, a hole, slot 40, refusal after restart and deletion followed by reuse. Preserve the existing save layout and warning script.
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| World Broke | @linearPresentation | Indexed frames cannot directly represent every blended color. worldbroke_linear can request true-color output for an indexed project. The game keeps its indexed pixels. | Compare default and enabled fades with palette changes. Consider an independent renderer option. |
+| World Broke | @patternDissolveMS | The retirement photo motivated a 450 ms estimate. It affects every eight-step 2000 ms pattern dissolve in this game. No corrupt duration is established. | Measure multiple transitions in the original player including another preset. Review independently of palette correctness. |
 
-### Magical Album
+### Unresolved cases
 
-| Policy | Asset evidence and effect | Control |
-| --- | --- | --- |
-| @mergePageRequests | **Open.** Rapid clicks during a fade can queue two adjacent plain requests for the same page and repeat entry work. Coalesce only matching plain transitions. This applies throughout Album. | Count starts in a project requesting one page twice. Include a return-list entry, a destination addition and an intervening request. |
-| @repairLocal | **Repair candidate.** [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
+The symptoms are reproducible. An original-player control could still change the diagnosis. In particular, the [pause setter](inline-aliases.md#visibility) does not prove that resuming a hidden animation should show it.
 
-### Voyage
-
-| Policy | Asset evidence and effect | Control |
-| --- | --- | --- |
-| @startupFileAlias | **Bridge.** Media can expose LISTE_PA.GES for liste_pages and TEXTESLA.DAT for textes_labo.dat. Try the short spelling only after the long lookup misses. | Supply both names with different contents, then only the short one. Prefer archive-level resolution if it respects precedence. |
-
-### Island
-
-| Policy | Asset evidence and effect | Control |
-| --- | --- | --- |
-| @extraMessage | **Repair.** [Retail C saves and D silently fails](phase-4-gameplay.md#retail-gallery-c-to-d). D lacks C's two loop completions. For active scene and target a4653, supply 255 for 165dd4 sending 65 and 254 for 15fc7c sending 58. The immediate Messenger path runs the original first. | [254 alone failed](phase-4-gameplay.md#gallery-d-test). Require 2103 and 2102 on 19f692 and writer 1a15d4 receiving 8 once. Check C unchanged. [Mid-D reload](phase-5-regressions.md#gallery-routes) resets stones. Saving after the win retains the fragment. |
-| @integerPointVariable | **Repair candidate.** [Cabin photo_a_afficher.Poids](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) 1658b3 is declared as point (0,0) but receives a scalar weight. Construct an integer zero only for that declaration. | Compare retail assignment and readback into a zero and a nonzero point. Check two different weights after a page turn. |
-| @readMissingField | **Repair candidate.** [Margin record](phase-4-gameplay.md#recovering-the-shared-photo-weight) 1a4875 lacks poids. On a miss read indice and fetch the corresponding poids from shared 1a18f4, as the page loader does. | Test unequal weights, a present field and an absent index. A type conversion cannot supply a missing field. |
-| [IslandFixedPropHooks](#island-legacy-props) | **Bridge.** [Older notebooks](sequel-launch.md#three-reversed-points) can retain reversed points. On position writes with policy active, correct only the reverse of Shell B 118997 (114,308), Volcano note 5f8cf (343,48) and left hatch 11178d (96,157). | The hook sees every position write, without a save-version check. Compare an old and a clean notebook twice and move a different prop. Fixing future timer order cannot repair already persisted pairs. |
-
-### World Broke
-
-See [registration](#world-broke-registration), the [original-data investigation](quirks.md#world-broke-on-original-data) and [normal-speed branches](phase-4-gameplay.md#world-broke-first). Where the only evidence is a predicate inherited from the restoration, the symptom is the rationale for that predicate. Its necessity on the current engine remains open.
-
-| Policy | Asset evidence and effect | Control |
-| --- | --- | --- |
-| @clearBoolean | **Repair.** MN15 10c09d explicitly sets EkitDisabled 12e8b7 true at PC 56/57. On At Last Cel 805/0 clear that write so Manny's kit opens. Preserve PC 61's shared-scene assignment. | [Original MPX before and after](quirks.md#world-broke-on-original-data). Run shop and natural-busy at normal speed. The full route skips MN15. |
-| @sharedAlias | **Open.** Terminal keys must share values with Enter while keeping private loop counters. Under f155 map f658, a950 and fe6b to project aliases 191, 189 and 192 respectively. Require a variable with matching name. | Compare value identity across keys, Enter and revisit. Trace original alias slots during clone relinking before generalizing. |
-| @useParentDestination | **Open.** CR01NN waitasec 53e8c5 lacks an element ancestor. If destination resolution fails, use structural parent dc3eaf. | Count exactly one delivery. Compare another orphan timer and a timer inside an element. |
-| @clearCursorScript | **Open.** ddbe0a requests cursor removal but supplies Boolean true. Clear the cursor element only for that combination. | Export None, true and false assignments separately and compare encoded types and live results. A shared encoding would point to a decoder issue. |
-| @showOnResume | **Open.** Hidden 11f59 reddoor(t)_mToon remains invisible on resume. Show when unpaused. | Pause and resume twice alongside an intentionally hidden animation. Trace whether retail sends Show or changes draw state only. |
-| @showOnAssetChange | **Open.** Mask stays hidden after replacement in scene/object pairs 3c429/3993f and 3507a/39b88. Show that named image. | Replay both mask routes. Compare a pre-hidden image receiving the same asset and one receiving a new asset. |
-| @fixMessage | **Repair candidate.** VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | Listen at entry and revisit. Compare another ambient request and check for an authored alias before assuming a typo. |
-| @extraMessage | **Open.** BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). Disable only this reply and trace the control bar on two returns. Check a different scene using the same script. |
-| @swapMovieEndpoints | **Open.** On indexed output movie d165 can exchange black and white. Correct indices 0 and 255 only when the endpoints are reversed and the other 254 entries agree. | Compare exact, reversed and one-middle-entry-different palettes. Check whether normal palette remapping could cover this case. |
-| @linearPresentation | **Choice.** Indexed frames cannot directly represent every blended color. worldbroke_linear can request true-color output for an indexed project. The game keeps its indexed pixels. | Compare default and enabled fades with palette changes. Consider an independent renderer option. |
-| @patternDissolveMS | **Choice.** The retirement photo motivated a 450 ms estimate. It affects every eight-step 2000 ms pattern dissolve in this game. No corrupt duration is established. | Measure multiple transitions in the original player including another preset. Review independently of palette correctness. |
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| Trilogy | @photoPathVariable and @isPhotoPath | Album and Voyage placer_photo0 read .object on v_self 1a2677 holding an absolute path. VariableModifier returns the string itself. The [camera trace](album-camera.md#camera) needs the value to survive copying. | Compare .object on two differently named strings, a non-path string and ObjRefP. Record the returned type before any later path resolution. |
+| Trilogy | @hideSiblingOnShow | On storage, script 1a3b9d shows card 19ed3a under 1a2424. The [full print](phase-4-gameplay.md#retiring-the-full-print) keeps its large frame 1a1c7b and caption 19f57e. Expansion explicitly shows both. Hide only those siblings of this card. | Compare the original Hide events, parent and clipping on accepted and refused drops, then expand. ScummVM checks passed in all three. The missing visual transition alone cannot distinguish an omitted send from inherited visibility. |
+| Album | @mergePageRequests | Rapid clicks during a fade can queue two adjacent plain requests for the same page and repeat entry work. Coalesce only matching plain transitions. This applies throughout Album. | Count starts in a project requesting one page twice. Include a return-list entry, a destination addition and an intervening request. |
+| Album | @repairLocal | [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
+| Island | @integerPointVariable | [Cabin photo_a_afficher.Poids](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) 1658b3 is declared as point (0,0) but receives a scalar weight. Construct an integer zero only for that declaration. | Compare retail assignment and readback into a zero and a nonzero point. Check two different weights after a page turn. |
+| Island | @readMissingField | [Margin record](phase-4-gameplay.md#recovering-the-shared-photo-weight) 1a4875 lacks poids. On a miss read indice and fetch the corresponding poids from shared 1a18f4, as the page loader does. | Test unequal weights, a present field and an absent index. A type conversion cannot supply a missing field. |
+| World Broke | @useParentDestination | CR01NN waitasec 53e8c5 lacks an element ancestor. If destination resolution fails, use structural parent dc3eaf. | Count exactly one delivery. Compare another orphan timer and a timer inside an element. |
+| World Broke | @clearCursorScript | ddbe0a requests cursor removal but supplies Boolean true. Clear the cursor element only for that combination. | Export None, true and false assignments separately and compare encoded types and live results. A shared encoding would point to a decoder issue. |
+| World Broke | @showOnResume | Hidden 11f59 reddoor(t)_mToon remains invisible on resume. Show when unpaused. | Pause and resume twice alongside an intentionally hidden animation. Trace whether retail sends Show or changes draw state only. |
+| World Broke | @fixMessage | VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | Listen at entry and revisit. Compare another ambient request and check for an authored alias before assuming a typo. |
+| World Broke | @extraMessage | BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). Disable only this reply and trace the control bar on two returns. Check a different scene using the same script. |
 
 #### Control bar message order
 
@@ -83,9 +64,47 @@ In the [3x replay](phase-5-regressions.md#full-replay) at 05:05:11, Back Behavio
 Run each probe against the original Windows player and the patched engine with just the relevant predicate disabled. Use small independently authored scenes where possible. Capture the first differing event, target, value type and visible state. Promote a rule only when it explains the positive cases and preserves the controls. These are proposed experiments.
 
 1. **Activation order.** Check PD03EE and the three startup warnings with the common Hide rule. Verify a redundant Hide produces no duplicate event, a visible peer appears, and a later Show works. The print sibling hides occur during a later drag and remain independent.
-2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. The remaining Album repair crosses from a behavior to a structural child. Terminal aliases concern shared storage after relinking.
+2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. The remaining Album repair crosses from a behavior to a structural child. The [terminal variables](inline-aliases.md) now use the serialized project slots.
 3. **Scheduler and initialization.** See [native order and remaining differences](scheduler.md), [frame order](#command-queue-and-frame-order) and [timer fairness](#timer-fairness). Still compare removing one active timer during another callback, a mixed queue of moves with Kill and the separate null ObjRefP assignment in Album.
 4. **Visual lifecycle.** Check Mask visibility and door resume against original hidden and paused controls. Asset geometry and Rotator ink now use the [shared implementations](generic-operations.md).
 5. **Native serialization and value types.** Startup readers already share typed list decoding. Compare the bytes and script-visible values of a point list and an ordinary scalar list in native and ScummVM restores. Inspect .object return type and point assignment in separate probes. Neither the absent margin field nor the legacy fixed positions follow from a generic coercion rule.
 
 **Keep content corrections separate.** A missing pair of Gallery D listeners and a disabled kit have different causes even though both involve messages. Do not auto-complete unanswered broadcasts, force-enable controls on scene return or change numerical comparisons globally. Check the [provisional contact rearm rule](phase-2-audit.md#what-belongs-in-the-engine) as well. It lives outside GameQuirks and can affect every title. Test two real contacts in one clock tick against recursive rearming before treating it as general player behavior.
+
+### Hacks
+
+A hack is a narrow substitute for an engine operation that is still incomplete. The [player investigation](inline-aliases.md) shows why we restrict the restart and point-order rules. The movie workaround substitutes a palette check for general indexed color remapping. These are the first candidates for shared implementation.
+
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| Trilogy | @transposeSavedPositions and @isPositionList | The reset scripts expect the opposite coordinate order after load. CompoundVarLoader swaps points in child lists 19ecbe, 19e118 and 1a14f5 after commit. The ScummVM file stays unchanged. | Compare unequal x and y on disk, immediately after read and after script reset over two saves, including an unrelated list. A global swap could invert working saves. |
+| World Broke | @showOnAssetChange | Mask stays hidden after replacement in scene/object pairs 3c429/3993f and 3507a/39b88. Show that named image. | Replay both mask routes. Compare a pre-hidden image receiving the same asset and one receiving a new asset. |
+| World Broke | @swapMovieEndpoints | On indexed output movie d165 can exchange black and white. Correct indices 0 and 255 only when the endpoints are reversed and the other 254 entries agree. | Compare exact, reversed and one-middle-entry-different palettes. Check whether normal palette remapping could cover this case. |
+
+### Quirks
+
+A quirk corrects a specific mistake in the shipped game. The controls below distinguish direct evidence from a matching script in another edition.
+
+#### Island
+
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| Island | @extraMessage | [Retail C saves and D silently fails](phase-4-gameplay.md#retail-gallery-c-to-d). D lacks C's two loop completions. For active scene and target a4653, supply 255 for 165dd4 sending 65 and 254 for 15fc7c sending 58. The immediate Messenger path runs the original first. | [254 alone failed](phase-4-gameplay.md#gallery-d-test). Require 2103 and 2102 on 19f692 and writer 1a15d4 receiving 8 once. Check C unchanged. [Mid-D reload](phase-5-regressions.md#gallery-routes) resets stones. Saving after the win retains the fragment. |
+
+#### World Broke
+
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| World Broke | @clearBoolean | MN15 10c09d explicitly sets EkitDisabled 12e8b7 true at PC 56/57. On At Last Cel 805/0 clear that write so Manny's kit opens. Preserve PC 61's shared-scene assignment. | [Original MPX before and after](quirks.md#world-broke-on-original-data). Run shop and natural-busy at normal speed. The full route skips MN15. |
+
+#### Forty photo slots
+
+@adjustComparison protects all three notebooks with a comparison hook. The notebooks save 40 occupancy flags. [Retail Voyage](phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage) overwrote photo40 on shot 41 from an empty notebook. [Retail Album](phase-4-gameplay.md#retail-album-and-slot-51) wrote photo51 twice with occupancy forced full. Island shares the script pattern and has [ScummVM boundary tests](phase-4-gameplay.md#photo-test). Keep the evidence for the three games distinct.
+
+| Site in OrderedCompareInstruction::execute | Why change that comparison |
+| --- | --- |
+| 105a87 | The search stops before the bound. Use 41 so it tests and marks slot 40. |
+| 10b190 and 109ab1 | Limit the guards to 40. Album's nominal 51 exceeds the persisted flags. |
+| Shutters 2c5de, 106ae, cd28e, 132061, 18b7d5, 1bb184, 5264d, 18417, a0a62, 15f16, 888536 | The name list can have holes. Read shared 1a18f4.occupe from 1 through 40. At the first free flag use left operand zero. If all are true use right plus one to select the game's warning 884. A failed read before a decision leaves operands alone. |
+
+**Narrow this first.** The hook sees converted operands and a script ID. All three titles accept the union of IDs and any ordered comparison there with right operand 40 or 51. The hook receives neither the operator nor an instruction offset. Trace each edition's operator and program counter, then constrain matching to verified sites. Test another comparison with the same literal, a missing flag, a hole, slot 40, refusal after restart and deletion followed by reuse. Preserve the existing save layout and warning script.

@@ -27,7 +27,7 @@ miniscript.cpp MiniscriptReferences::linkInternalReferences
 hacks.h GameQuirks::repairLocal
 
 ## Aliases and clone ownership
-Walk structural and modifier children during remapping. Visit the Messenger with-value rather than relying on a cached source. Register instantiated aliases under the authored ID. For selected World Broke terminal variables share storage only with a matching named alias.
+Walk structural and modifier children during remapping. Visit the Messenger with-value rather than relying on a cached source. Register instantiated aliases under the authored ID. When instantiating a Windows alias, let nested string and list copies share storage only with a project variable matching the header key, one-based slot, kind and name. Copy the header fields with the variable. A missing or stale slot keeps the clone private.
 World Broke terminal and Album copied tools. Change a shared terminal value, revisit and check that ordinary clone-local variables remain separate.
 runtime.cpp ModifierChildCloner::visitChildModifierRef
 runtime.cpp ObjectRefRemapper::visitChildStructuralRef
@@ -35,7 +35,12 @@ runtime.cpp ObjectRefRemapper::visitChildModifierRef
 runtime.cpp MessengerSendSpec::visitInternalReferences
 runtime.cpp Structural::materializeDescendents
 runtime.h MessengerSendSpec::_resolvedVarSource
-hacks.h GameQuirks::sharedAlias
+runtime.cpp VariableModifier::linkSharedStorage
+runtime.h VariableModifier::linkSharedStorage
+runtime.h VariableModifier::_aliasKey
+runtime.h VariableModifier::_aliasSlot
+runtime.cpp VariableModifier::VariableModifier
+modifiers.cpp StringVariableModifier::load
 
 ## Command queue and frame order
 Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay.

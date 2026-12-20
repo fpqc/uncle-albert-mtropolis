@@ -210,7 +210,7 @@ def render(archive):
 
     output = [
         "# mTropolis implementation and API inventory", "",
-        "[Build](../README.md) / [Game quirks](#game-quirks) / [Phase 2 audit](phase-2-audit.md) / "
+        "[Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / "
         "[Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)", "",
         f"ScummVM {code(CHECK['PIN'])} with [patches/series](../patches/series). "
         f"Verified {len(rows)} mapped entries in {len({k.split()[0] for k in rows})} files "
@@ -229,7 +229,6 @@ def render(archive):
         "## Find a subsystem", "",
         "| Cases | Entries |", "| --- | ---: |",
         *(f"| {link(title)} | {len(members)} |" for title, _, _, members in sections), "",
-        "## Game quirks", "", *quirk_register(owners), "",
         "## Events and numeric attributes", "",
         "Direct EventIDs and AttributeIDs references in added lines, resolved against runtime.h. "
         "These IDs already exist at the pin. An event type and its eventInfo are separate.", "",
@@ -356,6 +355,7 @@ def render(archive):
         "show their edited members. Includes, access labels, forward declarations and brace-only "
         "edits are excluded. This checks source coverage. ABI and gameplay tests remain separate.", "",
     ])
+    output.extend([*quirk_register(owners), ""])
     return "\n".join(output)
 
 

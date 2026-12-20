@@ -8,12 +8,12 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 
 | Game | Setup | Progress |
 | --- | --- | --- |
-| The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | [Image replacement checks](notes/generic-operations.md#regression-results). [Full 3× replay and 12 branch checks](notes/fresh-notebooks.md#world-broke-control) passed. |
+| The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | [Terminal and mask checks](notes/inline-aliases.md#regression-results) passed. [Full 3× replay and 12 branch checks](notes/fresh-notebooks.md#world-broke-control) passed. |
 | Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | [New notebook through treasure and cold reload](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook), assisted. |
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | [Fresh notebook through reel five](notes/fresh-notebooks.md#one-drop-of-oil), assisted with the known chest code. |
 | Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | [Fresh notebook through credits and automatic exit](notes/fresh-notebooks.md#the-last-specimen), assisted. |
 
-[One Windows build launches all four games](notes/generic-operations.md#regression-results). [Four game-specific settings](notes/generic-operations.md) gave way to shared object references, image sizing and Rotator ink. The [laboratory monitors](notes/native-lists.md) now read the shipped text in all three Albert games. [Retail timing traces](notes/scheduler.md#native-order) let us replace both scheduling workarounds. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. All three Albert stories reached their endings from fresh notebooks. Album switched builds at the Cave. [Validation continues](CHECKLIST.md).
+[One Windows build launches all four games](notes/inline-aliases.md#regression-results). [Four game-specific settings](notes/generic-operations.md) gave way to shared object references, image sizing and Rotator ink. The [laboratory monitors](notes/native-lists.md) now read the shipped text in all three Albert games. [Retail timing traces](notes/scheduler.md#native-order) let us replace both scheduling workarounds. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. All three Albert stories reached their endings from fresh notebooks. Album switched builds at the Cave. [Validation continues](CHECKLIST.md).
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
@@ -21,4 +21,4 @@ The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-ga
 
 [Read the playtest guide](notes/human-playtest.md) and [download 15 checkpoints with photos](https://github.com/fpqc/uncle-albert-mtropolis/raw/refs/heads/main/playtesting/albert-checkpoints.zip). We’re especially interested in how Album’s timed puzzles feel at normal speed.
 
-[Project checklist](CHECKLIST.md) · [Engine API](notes/implementation-api.md) · [Game quirks](notes/implementation-api.md#game-quirks) · [Build guide, research and playthrough notes](memories.md)
+[Project checklist](CHECKLIST.md) · [Engine API](notes/implementation-api.md) · [Hacks](notes/implementation-api.md#hacks) · [Quirks](notes/implementation-api.md#quirks) · [Build guide, research and playthrough notes](memories.md)

@@ -832,3 +832,13 @@ I had removed a check for one Album script after reading the Windows Extras kit 
 I let the comparison treat that empty reference as null while keeping its type on assignment. Now I could put the ball on the page, drag it to the opposite margin, save and find it there after restarting. Istanbul scored three times again. Island let me into the lab and played both ending movies.
 
 [Four settings came out](generic-operations.md), including World Broke's special sizing for BLUE and two rotation switches. The most useful failure was the one I could have missed by looking at a screenshot. These were assisted checkpoint runs. The full routes belong to the earlier builds.
+
+## 20 December · The numbers were in the file
+
+The terminal patch used to tell World Broke that three variables belonged to slots 191, 189 and 192. I found all three numbers in the six bytes after the variables' IDs. Each sequence appeared exactly twice in the project, once on the key's copy and once on the variable it needed to share.
+
+I took the terminal IDs out of the engine. The normal-speed replay could type M, clear it, search again, open the OHM record and return. Both mask fittings passed. In Album I moved the ball across the book and saved twice with a fresh process between saves. It stayed on the left. Voyage opened the rings and Island closed itself after the credits. These were [assisted checkpoint runs](inline-aliases.md#regression-results).
+
+The [Windows disassembly](inline-aliases.md#saved-points) gave me a reason to keep the position workaround. One writer reverses the two halves of a point. Another passes them through. Before changing every save I want to see which route the notebook takes and what the reader hands back.
+
+The [API register](implementation-api.md#game-policies) now ends with separate lists of engine hacks and game quirks. A CD with two spellings for a file gets its own explanation under file compatibility.

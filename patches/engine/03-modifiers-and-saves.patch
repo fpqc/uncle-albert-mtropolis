@@ -270,6 +270,16 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -3600,6 +3720,9 @@
+ bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
+ 	if (!loadTypicalHeader(data.modHeader))
+ 		return false;
++
++	_aliasKey = READ_LE_UINT32(data.modHeader.unknown3);
++	_aliasSlot = READ_LE_UINT16(data.modHeader.unknown3 + 4);
+ 
+ 	StringVariableStorage *storage = static_cast<StringVariableStorage *>(_storage.get());
+ 
 --- a/engines/mtropolis/modifiers.h
 +++ b/engines/mtropolis/modifiers.h
 @@ -509,6 +509,11 @@
@@ -415,7 +425,17 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {
-@@ -923,11 +962,9 @@
+@@ -900,6 +939,9 @@
+ }
+ 
+ bool ListVariableModifier::load(const PlugInModifierLoaderContext &context, const Data::Standard::ListVariableModifier &data) {
++	_aliasKey = READ_LE_UINT32(context.plugInModifierData.unknown2);
++	_aliasSlot = READ_LE_UINT16(context.plugInModifierData.unknown2 + 4);
++
+ 	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
+ 
+ 	bool loadData = true;
+@@ -923,11 +965,9 @@
  		break;
  	case Data::Standard::ListVariableModifier::kContentsTypeObject:
  		storage->_preferredContentType = DynamicValueTypes::kObject;
@@ -429,7 +449,7 @@
  		loadData = false;
  		break;
  	case Data::Standard::ListVariableModifier::kContentsTypeVector:
-@@ -971,6 +1008,10 @@
+@@ -971,6 +1011,10 @@
  	return true;
  }
  
@@ -440,7 +460,7 @@
  bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
  	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
  
-@@ -978,6 +1019,7 @@
+@@ -978,6 +1022,7 @@
  		// Source value is a list.  In this case, it must be convertible, or an error occurs.
  		Common::SharedPtr<DynamicList> sourceList = value.getList();
  		Common::SharedPtr<DynamicList> newList(new DynamicList());
@@ -448,7 +468,7 @@
  
  		for (size_t i = 0; i < sourceList->getSize(); i++) {
  			DynamicValue sourceElement;
-@@ -1035,6 +1077,14 @@
+@@ -1035,6 +1080,14 @@
  	}
  
  	return true;
@@ -463,7 +483,7 @@
  }
  
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
-@@ -1111,8 +1161,40 @@
+@@ -1111,8 +1164,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  

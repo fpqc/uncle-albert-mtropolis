@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Terminal aliases · 20 December
+
+[Inline variable evidence and visibility and point traces](notes/inline-aliases.md) supersede the previous alias mapping. Current private build under .private/depart is src211, out211 (14189ae8c1f0), normal211 and diag211. See live211.sh, wb211.py, driver211.py and twice-driver211.py. For the second cold reload use twice211 with resave211/saves. The normal-speed controls are wb211-records-retry, wb211-ohm, wb211-wear and wb211-wear-small. All three previews activated. Use the [policy register](notes/implementation-api.md#game-policies) for remaining issues. Next high-value comparison is the native stream mode and readback of an asymmetric point outside the notebook. Keep the three-list fix pending that control.
+
 ## Four retired quirks · 20 December
 
 Use [the Windows player investigation](notes/generic-operations.md) and [targeted replays](notes/generic-operations.md#regression-results). Under .private/depart use src210, out210 (7afd79e1ae7e), diag210 and normal210. See live210.sh, driver210.py and wb210.py. Inputs for frog210, flute210, vo210 and is210 came from r118/saves, flute118/saves, vt1/saves and isle204/dino. For the Frog save click the two Yes ovals at (277,260) after the quit tool, then run driver210.py 1 resave210 frog210/saves. The driver's first two scripted confirmation clicks missed.
