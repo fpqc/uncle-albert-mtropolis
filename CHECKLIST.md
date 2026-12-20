@@ -46,7 +46,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Voyage** — [scale referenced thumbnails](notes/phase-4-gameplay.md#a-photograph-in-the-margin), recover the Sphinx from the old margin save and verify a new margin → page → cold reload cycle.
 - [x] **Voyage** — [correct first boundary detection](notes/phase-4-gameplay.md#the-toucan-and-the-boundary-flag) against the Windows library. One toucan click reached the Amazon twice at 1x.
 - [x] **Voyage** — [match the two darkest saved shots to the developing prints](notes/phase-4-gameplay.md#the-dark-voyage-prints).
-- [ ] **Voyage** — compare the card snap with retail if placement affects play.
+- [x] **Voyage** — [verify the inward snap in retail](notes/phase-4-gameplay.md#voyage-card-placement) and retrieve the Borneo card after restart.
 - [x] **All three notebooks** — suppress spurious startup warnings on ordinary restores.
 - [x] **All three notebooks** — [trigger and dismiss page and margin warnings](notes/phase-4-gameplay.md#filling-the-notebooks).
 - [x] **Notebooks** — [compare fresh retail Voyage and fresh ScummVM Album](notes/phase-4-gameplay.md#the-original-windows-notebook), check the restored Album list and prove Island photo40 replacement by hash.
@@ -66,7 +66,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Island** — [keep a rejected print intact](notes/phase-4-gameplay.md#rejected-drop-control) and retrieve both prints. Original alignment remains unverified.
 - [x] **Island** — [recover both prints at the extreme pixels](notes/phase-4-gameplay.md#the-last-pixel-of-the-page) and verify the Triceratops grab. Exact native alignment remains unverified.
 - [x] **Island** — [test Gallery D before and after 2189](notes/phase-4-gameplay.md#saving-across-the-last-gallery). Both saves failed, but the fragment remained collectible. Warn players to save on C and the stele. Keep the [slow restore test](notes/sequel-launch.md#restore-race-reproduced).
-- [ ] **Island** — retain the D save limitation for release review. A repair needs evidence of what should persist across a native restart.
+- [x] **Island** — [confirm retail D skips saving before and after the win](notes/phase-4-gameplay.md#retail-gallery-c-to-d). Keep the warning. The fresh stele save retained the fragment through a cold restart. [Both edge grabs and the dinosaur](notes/phase-4-gameplay.md#island-edge-grabs-in-retail) also matched.
 
 ## 5. Regression suite
 

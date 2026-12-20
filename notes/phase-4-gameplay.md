@@ -502,3 +502,51 @@ English Windows Voyage, [retail setup](#past-the-native-loading-screen). Restore
 | After bite eaa03ba6b20f | 40 | 35 | false | 582b04ce8c43 |
 
 The first shot wrote e48605d985b6. Marseilles replaced those pixels. After deletion the next shot at (448,180) wrote 87b6c7f15e24 to the same file. The surviving page reference did not protect it. Compare the [synthetic Island test](#deleting-one-of-two-references). This resolves the natural maximum-index question for Voyage. It cannot tell whether deletion explicitly cleared an already false flag. Keep the capacity warnings in the player documentation. Neither result justifies a generic list extension or engine-managed reference counting.
+
+## Original Windows players, 20 December 2026
+
+I tested the English Windows editions at normal speed with automated mouse input on isolated Windows desktops. DOSBox-X was present. The supplied package and workspace contained no bootable Windows virtual disk. I mounted the original images read-only and used disposable native game folders with the [QuickTime setup](#past-the-native-loading-screen). These are native Windows player results, with no Windows 98 guest or game project edits. SHA-256 prefixes for ALBUM.EXE, VOYAGE.EXE and Ile_myst.exe were 713826a1b03ea42d, 2fd16dd167c64138 and 2fd16dd167c64138 respectively.
+
+### Translating the sequel checkpoints
+
+Start with a copy of a [checkpoint](human-playtest.md). Apply the [native template method](#loading-a-scummvm-notebook-in-retail) to the matching edition. Preserve each native list descriptor. Island adds a photo list 85c451. Rewrite the saved root /voyage/ or /ile_myst/ to `/<project>/` in path strings and keep the captured BMPs intact. Use the up arrow (318,192) and OK (530,268) to select the native test slot.
+
+**Correction to the earlier translation.** ScummVM tag 4 stores x then y, each big-endian. The retail list payload after little-endian tag 10 stores y then x, each little-endian. Reverse all four bytes together. In a Voyage resave the visible card near (35,314) had values 303 and 17 in file order. Reversing only within each half made Island inventory items pile up at the top, hid the dinosaur and misplaced the pressure plate art. Discard those placements. The earlier Album test establishes that retail can read the image, without verifying its position.
+
+### Voyage card placement
+
+The fresh Five Parchments shot on this setup stayed white. Several drags left it in place. I used the labeled **Borneo** print instead. It was visible on the map. This first conversion still had the point error. The following drop, save and reload all ran in retail and the player generated the new position itself.
+
+1. Drag (240,310) to (36,316). The new frame spanned approximately x10 through 59, centered near 35. The large white border disappeared.
+2. Save with (618,449), (284,296), (378,291). In photos1.dat a43f73c7af29c1b5, page 41 referenced index 4 at (17,303).
+3. Restart the player. The frame extended off the left edge to about x42 on its right, with the image centered near x20. Drag (20,316) to (320,200). The full Borneo image and caption returned.
+
+This is the same inward adjustment observed in [ScummVM](#a-photograph-in-the-margin). Keep the stored coordinates intact. No new snap or clipping rule is needed.
+
+### Island edge grabs in retail
+
+Use the [refused Cabin notebook](#one-accepted-drop-and-one-refusal), with the point correction above. The card at the lower left and the full print extending to the right edge both returned. Drag (639,270) to (421,196), then (0,400) to (220,300). Save with (618,449) then (293,274). In photos1.dat 22c053e87e7c, indices 6 and 7 were both on page 34. Their origins (292,159) and (220,264) give centers (357,196) and (285,301). Both match the [engine trace](#the-last-pixel-of-the-page).
+
+The Triceratops artwork projected across the right card. Dragging (587,144) to (400,265) left the card in place. From (610,172) the same drag expanded the animal on the page. The third object record in sauve1 736f24317a92 moved from page 41 to page 9. The drawing is a poor guide to the hit area in both players.
+
+### Retail Gallery C to D
+
+With corrected points, load **Gallery C** from the tester pack. In Island liste_pages (324873cf95e3e25a), the first ListMod contains 49 strings including empty entries. Slots 19 and 20 contain the C and D scene paths at 0x363 and 0x394. Save in C with (618,449), (293,274). The native page and photo hashes changed from 5ac16b4bc7ac and adb9813d1c41 to 4d2d402edd97 and bac0fc3ca282. Restart the original player. The single stone returned near (202,341).
+
+Use [the gallery route](sequel-launch.md#gallery-c). A private mouse driver tracked the sprites by comparing screen frames. It used the game grid for planning, with no RNG override, object edits or script changes. In C the stone reached (328,248) and the exit opened. Drop the ants at (519,246). Watch for a page turn, two stones and two bridges. Now repeat the save and decline exit at (380,271). Both hashes and modification times stayed at their C values.
+
+For a second control I changed only the converted C save's final page integer to 20 in a disposable copy before launching. D offered the same two prompts, including after stone movement. Choosing Yes twice left both files unchanged (51ad0cc5b709 and adb9813d1c41). This bypasses the puzzle entry and is weaker evidence than the continuous test above.
+
+Back on the uninterrupted C-to-D run, use the ants to push the lower stone onto cell 117, then steer the other across the upper bridge to cell 80. Both held, near (265,341) and (425,245). The fragment appeared. No extra lateral slide was apparent in these samples. The earlier one-cell offset in the engine remains worth watching. Repeat Save and Yes. Both files still matched C, including modification times. Decline exit (383,271). Drag the fragment from (345,244) to (597,239), turn to the stele (475,445), then start a **fresh** save. The hashes changed to 0bed7381a97e and 414d43cf0f3a, with final page 39. A new retail process opened a copy on the stele with the fragment still visible in the right margin.
+
+**Release decision.** Preserve this behavior and warn players. The [missing completion message](#saving-across-the-last-gallery) aligns with retail. Do not synthesize a completion message or persist unsupported puzzle state.
+
+### Album timing and display checks
+
+* **Scale 120.** A series of frames from the corrected checkpoint showed the snail on the scale, a settled **120** and then the Factory. Retail supports the [ordering test](album-laboratory.md) that distinguished 120 from 020. In a separate earlier trial two clicks at (375,218) changed the conveyor corner and then produced a straight section. No complete delivery sequence was timed here.
+* **Asteroids.** The hatch at (220,355) and the round door at (484,260) opened. Moving and repeatedly firing at (489,360) took the visible counter from 0 to 2. No ten-hit claim. **Spiderweb.** Dragging the fly toward the spider removed it. Selecting the fly picture at (127,91) brought it back. Both were early conversion trials. Use them only for these local interactions.
+* **Seven statuettes.** The private Album process stopped on attempted travel from page 28. For a separate controlled start I set the page scalar in the translated save to 16, the sarcophagus entry in liste_pages. The slab moved at (361,316). The flame could be selected at (146,456). Screen-guided sweeps moved the scorpions, but the tracker also picked up stale silhouettes. No reliable flame offset or double fall established.
+
+* **Woodlice.** The converted checkpoint opened page 28. A trial sending clicks around the playing area ended with native process exit 0xc0000005 before I could measure paired deflections. A control using the original opening notebook with only its final page integer set to 28, without those clicks, showed the suitcase and exited with the same code. This also happened without translating a ScummVM object list. Neither trial establishes the cause or a fault on period hardware.
+
+Keep the [human review](human-playtest.md) open. These checks cannot rate difficulty, manual aim, font readability, audio cues or timing under a normal interactive desktop.

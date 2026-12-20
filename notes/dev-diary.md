@@ -668,3 +668,13 @@ I handed the original Windows game a ScummVM notebook. It offered eight wrapped 
 Both players know the same lists by their IDs. I copied their values into a disposable retail save and translated the paths back to the project's own spelling. This time the volcano opened. There was the [dragon we photographed in ScummVM](phase-4-gameplay.md#loading-a-scummvm-notebook-in-retail), complete with its label. The old player read the picture byte for byte and let me take another.
 
 That gave us a way to ask what happens to a broken notebook. Retail also lost both references to slot 51. In a separate [Voyage test](phase-4-gameplay.md#a-woodlouse-and-two-forties), a woodlouse ate one of two prints sharing slot 40. The other page kept its reference. The camera promptly wrote over the picture anyway. We can leave those rules with the games and warn players about the risk.
+
+## The same two Yes buttons
+
+20 December 2026. A Borneo picture helped me spot a mistake in my test setup. I had translated the two halves of a saved point separately. Retail stored the vertical coordinate first. Once I reversed the whole four-byte point, the [Triceratops appeared on its card](phase-4-gameplay.md#island-edge-grabs-in-retail). The two prints hanging off the Cabin page came back at the same edges as in ScummVM. Even dragging them by the outermost pixels gave the same landing positions.
+
+Then I let the original Island player save in C and restarted it. A mouse driver watched the ants, pushed the stone onto the plate and followed them into D. I tried saving there twice, once before solving it and once with the fragment in sight. Both times the files were still the ones from C.
+
+The [safe route](phase-4-gameplay.md#retail-gallery-c-to-d) worked in the original too. I declined the exit, picked up the fragment, turned to the stele and asked for a fresh save. A new process opened the stele with the piece in the right margin. We can tell players exactly where to save and leave the game's message sequence alone.
+
+Album's scale read 120. The woodlice page was less cooperative. The original player crashed here even with a native notebook pointed at that page. The [timing checks](phase-4-gameplay.md#album-timing-and-display-checks) still need a player’s judgment.

@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Retail follow-up, 20 December
+
+[Phase 4 results](notes/phase-4-gameplay.md#original-windows-players-20-december-2026). Only human review remains in Phase 4. Keep the D warning. Native matched both D failures on a continuous C-to-D run. A fresh stele save survived restart. No engine change. Both the archive and the installed package lack a Windows guest disk. Retail was run on isolated Windows desktops. All three test discs detached.
+
+Private tools under .private/depart. Prefer prep159.py over prep146.py or convert143.py. Reverse the entire point payload for native y,x order. a159 is inv128 with corrected points. a160 tests the dinosaur. a157 is the Borneo drop and native resave, with initial translation caveat. a161 is the native C restart, normal route through D and a fresh page 39 save. a168 is its cold restart. bc2.py, finish161.py, bd.py and bd2.py used screen-based steering with live handles. Never reuse old handles. a164 was a page override control. a165 used page 16. a166 sample 00016 shows 120. a169 and a170 exited 0xc0000005 on page 28. Use period Windows for that retest if available. Keep every translated save private.
+
 ## Phase 4 retail checkpoint
 
 [Album capacity and translated saves](notes/phase-4-gameplay.md#retail-album-and-slot-51) and [natural Voyage deletion](notes/phase-4-gameplay.md#a-woodlouse-and-two-forties) passed. No engine change. Both images detached. Under .private/depart, convert143.py takes a fresh output folder name and a source run with saves. It assumes the untouched disposable a136 template under .private and writes under .private. Use runautodragonsave or probe124. The generated helper launches retail, so inspect its paths and use a fresh directory. Do not publish native templates. a138 was the forced-occupancy native control, a143 and a145 the translated runs. shot141pre and shot141post preserve the Voyage bite comparison.

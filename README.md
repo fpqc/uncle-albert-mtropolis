@@ -15,7 +15,7 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 
 All four games [launched on the same build](notes/phase-4-gameplay.md#windows-verification-after-the-print-fix). The Albert playthroughs used automation and some puzzle assistance. Validation is ongoing.
 
-**Protect your saves.** Back up Albert notebooks [before photo 40](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). In Island, [Gallery D doesn’t save](notes/phase-4-gameplay.md#saving-across-the-last-gallery). Save in C, then start a fresh save on the stele page after collecting the fragment.
+**Protect your saves.** Back up Albert notebooks [before photo 40](notes/phase-4-gameplay.md#the-fortieth-photograph-in-retail-voyage). In Island, [Gallery D doesn’t save](notes/phase-4-gameplay.md#retail-gallery-c-to-d). Save in C, then start a fresh save on the stele page after collecting the fragment.
 
 ## Help test
 
