@@ -92,8 +92,13 @@ runtime.cpp Runtime::getSceneStack
 hacks.h GameQuirks::mergePageRequests
 
 ## Visibility and mouse routing
-Skip vacant scene slots for mouse state and motion. A Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. In the three Albert projects the hideSiblingOnShow predicate selects only the frame and caption in the same photo when 1a3b9d shows its card. Script hides use the normal visibility task and cannot trigger a second Show. Expansion remains authored.
-World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
+Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibility marks its transition sends in MessageProperties. The flag defaults to false for existing callers. A transition Hide still changes current visibility and sends notifications, preserving the default for re-entry. An explicit Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. In the three Albert projects the hideSiblingOnShow predicate selects only the frame and caption in the same photo when 1a3b9d shows its card. Script hides use the normal visibility task and cannot trigger a second Show. Expansion remains authored.
+Return to Album Space Base via Workshop. Require a second Show on 1a2cb5 and check the telescope. World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
+runtime.cpp MessageProperties::MessageProperties
+runtime.cpp Runtime::applyDefaultVisibility
+runtime.h MessageProperties::MessageProperties
+runtime.h MessageProperties::_isDefaultVisibility
+runtime.h MessageProperties::isDefaultVisibility
 runtime.cpp Runtime::updateMouseStateTask
 runtime.cpp Runtime::updateMousePositionTask
 runtime.cpp VisualElement::VisualElementConsumeCommandCoroutine

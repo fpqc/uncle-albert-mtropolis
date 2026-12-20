@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 391 entries include fields, declarations and definitions. Each belongs to one of 47 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 396 entries include fields, declarations and definitions. Each belongs to one of 47 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -91,6 +91,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Play [C through D and cold-load the first-plate save](notes/phase-5-regressions.md#gallery-routes). D reset its stones and the driver solved it again.
 - [x] Clear [all 20 gallery and seed combinations](notes/phase-5-regressions.md#gallery-routes) with adaptive ant steering. Includes retries.
 - [x] [Album from a blank profile through launch](notes/fresh-notebooks.md). Includes the Stadium pendant and a ten-hit automated win.
+- [x] [Restore the Cave notebook and revisit Space Base via Workshop](notes/fresh-notebooks.md#why-the-paper-vanished). Verify the background and the delivered photograph across the cold start.
 - [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 

@@ -742,3 +742,13 @@ Starting with an empty directory changed the rocket puzzle. The old save put a l
 Leaving to look for the pendant cost me all twelve pieces of the rocket. At the Stadium I clicked right through the open metalwork twice before catching the rim. Back on the rocket page I built it again, put the pendant on the chart and nudged it ten pixels higher. The word *dragon* appeared and the rocket took off.
 
 The [fresh route](fresh-notebooks.md) includes that detour and the ten-hit asteroid streak. I used scripted clicks at normal speed. Steering toward the nearest rock was a good way to get the cannon blown up.
+
+## 20 December · The second visit
+
+I got a photo of the dragon by the very edge of the page. The Space Base took it, gave me the yellow statuette, then lost nearly all the paper behind the picture. I could still drag the statuette across the black space.
+
+After saving in the Cave I found a short way to repeat it. Visit the Space Base, open the Workshop, then go straight back. I put a trace on image drawing. There was no second draw call for the background. The engine had quietly hidden the entire page.
+
+An earlier fix let a script hide something before its first appearance. That same rule had caught the automatic Hide the engine sends when leaving a scene. The page itself survives that trip. It remembered the wrong instruction. I marked the automatic command and [repeated the loop](fresh-notebooks.md#why-the-paper-vanished). The telescope was back. The three Windows playtests now use this fix.
+
+The same notebook continued through the Desert, the fuse puzzle and the mouse in the dark. I followed the fuse order from the log and used the mouse's live coordinates. The print and Speedy's portrait earned the next two statuettes.

@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Scene visibility on re-entry · 20 December
+
+See [the cold-restore reproduction](notes/fresh-notebooks.md#why-the-paper-vanished). Engine 7d56aaadeb4b, clean out190, all previews abf4ca35a7b6. The diagnostic 189 reproduced the loss, diag190 restores Show on re-entry. Keep the script Hide case in player-binding. Only the automatic command carries the new flag. Private story188 saved at Cave with yellow, story190 restored it and saved at drained Pond with four. story192 continues the same notebook using diag190. Use the play188.py commands below with STORY set to the matching run directory. The original notebook checkpoints are the saves subdirectories, including all prints.
+
 ## Fresh Album · 20 December
 
 [New notebook trace](notes/fresh-notebooks.md). Private Y drive run under .private/depart/story188. diag188 uses the out186 engine with live188.cpp input and position logging only. qrun1.py story188 diag188 with ALBUM_SEED=42 and no ALBUM_TEST_SAVES. Do not reuse this output path for a new launch. Check startup.log and actions.txt before sending further input. From the workspace, python -B .private/depart/play188.py s captures the current game in story188/frames. Pass x,y to click, x,y,u,v to drag, w2 to wait two seconds. Use l1 and l0 around short COORD samples. Keep the same notebook. No imported saves.
