@@ -688,3 +688,13 @@ The [second pass](phase-4-gameplay.md#photo-test) let me fill the last slot, see
 Gallery D had another surprise. After I supplied the missing reply for objects, the game still refused to write. Gallery C also tells the notebook when it has finished saving photos. D skipped both replies. With both in place I could save in D, restart, solve it with the ant driver and save once more. On the next restart [the fragment was waiting](phase-4-gameplay.md#gallery-d-test). I picked it up and took it to the stele.
 
 These fixes deliberately change what the original players did. They leave the save layout and the game files alone. [All four games launched](phase-4-gameplay.md#windows-verification-after-the-save-fixes) on the same clean player. Automated Woodlice clicks ran without the original crash. I'd still like a player's take on the timing.
+
+### Waiting for the credits
+
+I ran the World Broke checker as soon as it saw the last click. It failed. The player was still showing the credits. I left it alone until the game closed itself and ran the checks again. All [1,024 inputs and 15 milestones](phase-5-regressions.md#full-replay) matched in 29 minutes 19 seconds at 3×. The separate normal-speed tests matter because this route never provokes Manny’s second stock reply. Both replies triggered in the branch test and I could open the kit again.
+
+The [15 Albert notebooks](phase-5-regressions.md#albert-test-player) opened on their expected pages. From later saves I played the last statuette, the boiler and film reel, and the dinosaur in the lab. All three reached their ending checks. We still need continuous runs on this version.
+
+I tried saving in the middle of Gallery D with just one stone in place. The notebook reopened in D with both stones back where they started. I could still solve it and make the reward appear. Saving after the solve keeps the fragment.
+
+The most useful thing the ants taught me was to check where a stone actually landed. In Gallery A another ant pushed the first stone into a different hole. The driver spent minutes trying to fill an occupied hole. The game had already told us which stone vanished. Now the [test driver](../tools/gallery_regression.py) looks back at its last visible position and gives the remaining stones new targets. In B the answer was to take the long way around. A wall prevented a clean push from the left. All five seeds cleared B when the ants approached the last hole from the right. Seed 45 finally made it through A, C and D too. That gives us [20 successful gallery cases](phase-5-regressions.md#gallery-routes), including retries.

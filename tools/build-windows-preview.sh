@@ -30,9 +30,10 @@ fi
 # Keep the experimental detector switches independent of the engine changes.
 export LC_ALL=C
 case ${3:-all} in
+    albert-test) games=(album voyage island) ;;
     all) games=(album voyage island worldbroke) ;;
     album|voyage|island|worldbroke) games=("$3") ;;
-    *) echo "Choose all, album, voyage, island or worldbroke" >&2; exit 2 ;;
+    *) echo "Choose all, album, voyage, island, worldbroke or albert-test" >&2; exit 2 ;;
 esac
 patches=()
 for game in "${games[@]}"; do
@@ -43,6 +44,9 @@ while IFS= read -r entry; do
     patches+=("$repo/patches/$entry")
 done < "$repo/patches/series"
 (( ${#patches[@]} > ${#games[@]} )) || { echo "Empty engine series" >&2; exit 2; }
+if [[ ${3:-all} == albert-test ]]; then
+    patches+=("$repo/patches/dev/albert-regression.patch")
+fi
 for patch in "${patches[@]}"; do
     git apply --verbose --whitespace=error "$patch"
 done
@@ -67,5 +71,10 @@ cp -r /ucrt64/share/licenses/{sdl2-compat,SDL3,libiconv,libpng,zlib,libgcc,libst
 } >"$staging/BUILD.txt"
 (
     cd "$staging"
+    # The preview activator requires SHA256SUMS. Never activate a probe build.
+    if [[ ${3:-all} == albert-test ]]; then
+        echo "Diagnostic player only. Use tools/albert-regression.py." >> BUILD.txt
+        exit 0
+    fi
     sha256sum scummvm.exe ./*.dll ua-mono-*.bdf OFL.txt >SHA256SUMS
 )

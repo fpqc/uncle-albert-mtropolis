@@ -74,9 +74,15 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 5. Regression suite
 
-- [ ] Separate reusable test instrumentation from distribution builds. Publish asset-free drivers, synthetic cases and repeatable reports for user-supplied media.
-- [ ] Repeat the [1,024-input World Broke run](notes/quirks.md#synchronized-3x-replay-on-original-media) and its 15 checks, including a separate normal-speed Manny test.
-- [ ] Complete each Albert route on the final stack, distinguishing automation and inherited assistance. Preserve the [five-seed gallery cases](notes/sequel-launch.md#five-seeds-across-a-c-and-d).
+[Phase 5 inputs, results and limits](notes/phase-5-regressions.md). These checks use diagnostic builds on the same 27-file engine. The Windows playtests retain the uninstrumented player.
+
+- [x] Separate [Albert input and gallery probes](notes/phase-5-regressions.md#albert-test-player) from preview builds. Publish replay checks, synthetic cases and drivers for external media.
+- [x] Repeat the [1,024-input World Broke run](notes/phase-5-regressions.md#full-replay) and 15 ordered checks. Repeat all 12 normal-speed branches including Manny.
+- [x] Reopen the [15 published notebooks](notes/phase-5-regressions.md#albert-test-player) in separate processes.
+- [x] Replay [three assisted ending routes](notes/phase-5-regressions.md#ending-routes) from late checkpoints.
+- [x] Play [C through D and cold-load the first-plate save](notes/phase-5-regressions.md#gallery-routes). D reset its stones and the driver solved it again.
+- [x] Clear [all 20 gallery and seed combinations](notes/phase-5-regressions.md#gallery-routes) with adaptive ant steering. Includes retries.
+- [ ] Complete each Albert route from a new notebook on the final stack, distinguishing automation and inherited assistance.
 - [ ] Exercise clean starts, save round trips, audio, input and critical puzzle states across all four. Track unresolved visual and timing differences separately.
 
 ## 6. Developer and installation guides

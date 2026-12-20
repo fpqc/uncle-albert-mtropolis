@@ -53,3 +53,10 @@
 !/playtesting/
 /playtesting/*
 !/playtesting/albert-checkpoints.zip
+
+# Optional diagnostics, excluded from the engine series.
+!/tools/check-replay.py
+!/tools/albert-regression.py
+!/patches/dev/albert-regression.patch
+!/tools/gallery_regression.py
+!/tools/test-gallery.py

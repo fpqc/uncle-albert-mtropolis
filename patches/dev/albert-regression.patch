@@ -1,0 +1,109 @@
+--- a/engines/mtropolis/mtropolis.cpp
++++ b/engines/mtropolis/mtropolis.cpp
+@@ -23,6 +23,8 @@
+ #include "common/debug.h"
+ #include "common/events.h"
+ #include "common/file.h"
++#include "common/fs.h"
++#include "common/random.h"
+ #include "common/macresman.h"
+ #include "common/ptr.h"
+ #include "common/compression/stuffit.h"
+@@ -354,8 +356,97 @@
+ 	}
+ 
+ 
++	// Diagnostic builds only. One local command at a time, scoped to a scene.
++	const Common::Path control = ConfMan.getPath("album_probe");
++	uint32 lastSerial = 0, lastScene = 0, reportAt = 0, sampleAt = 0, clickAt = 0;
++	int clickX = 0, clickY = 0, remaining = 0;
++	bool release = false;
++	const auto button = MTropolis::Actions::kMouseButtonLeft;
++
+ 	while (!shouldQuit()) {
+ 		handleEvents();
++		if (!control.empty()) {
++			const auto &scene = _runtime->getActiveMainScene();
++			const uint32 guid = scene ? scene->getStaticGUID() : 0;
++			const uint32 now = _system->getMillis();
++			const bool gallery = _gameDescription->bootID == MTBOOT_ALBERT3_WIN_EN &&
++					(guid == 0x1a363d || guid == 0xec296 || guid == 0xa5baf || guid == 0xa4653);
++			if (guid != lastScene || now >= reportAt) {
++				if (gallery && guid != lastScene && ConfMan.hasKey("testseed")) {
++					const int seed = ConfMan.getInt("testseed");
++					_runtime->getRandom()->setSeed(seed);
++					debug(1, "SEED %d %x", seed, guid);
++				}
++				lastScene = guid;
++				debug(1, "PROBE FRAME %x %u", guid, now);
++				reportAt = now + 1000;
++			}
++
++			if (gallery && now >= sampleAt) {
++				sampleAt = now + 55;
++				Common::Array<Structural *> pending;
++				pending.push_back(scene.get());
++				while (!pending.empty()) {
++					Structural *obj = pending.back();
++					pending.pop_back();
++					for (auto &child : obj->getChildren())
++						pending.push_back(child.get());
++					if (!obj->isElement() || !static_cast<Element *>(obj)->isVisual())
++						continue;
++					VisualElement *el = static_cast<VisualElement *>(obj);
++					if (el->getName() != "fourmi_galeries" && !el->getName().hasPrefix("boule") && el->getStaticGUID() != 0x41379)
++						continue;
++					const int w = el->getRelativeRect().width(), h = el->getRelativeRect().height();
++					const auto pos = el->getGlobalPosition();
++					debug(1, "COORD %x %d %d %d %d %d %s", obj->getStaticGUID(),
++							pos.x + w / 2, pos.y + h / 2, w, h, (int)el->isVisible(), el->getName().c_str());
++				}
++			}
++
++			if (release) {
++				_runtime->onMouseUp(clickX, clickY, button);
++				release = false;
++				clickAt = now + 50;
++			} else if (remaining && now >= clickAt) {
++				_runtime->onMouseMove(clickX, clickY);
++				_runtime->onMouseDown(clickX, clickY, button);
++				--remaining;
++				release = true;
++			} else if (!remaining && now >= clickAt) {
++				clickAt = now + 30;
++				Common::ScopedPtr<Common::SeekableReadStream> in(Common::FSNode(control).createReadStream());
++				if (in) {
++					unsigned serial, target;
++					char op, line[128] = {};
++					int x, y, count;
++					in->read(line, sizeof(line) - 1);
++					if (sscanf(line, "%u %x %c %d %d %d", &serial, &target, &op, &x, &y, &count) == 6 &&
++							serial > lastSerial && target == guid && count >= 1 && count <= 16) {
++						lastSerial = serial;
++						debug(1, "PROBE INPUT %u %x %d %d %d %c", serial, guid, x, y, count, op);
++						if (op == 'q') {
++							quitGame();
++						} else if (op == 'k' && x >= 0 && x < 128) {
++							Common::KeyState key(static_cast<Common::KeyCode>(x), x, 0);
++							_runtime->onKeyboardEvent(Common::EVENT_KEYDOWN, false, key);
++							_runtime->onKeyboardEvent(Common::EVENT_KEYUP, false, key);
++						} else if (x >= 0 && x < 640 && y >= 0 && y < 480) {
++							if (op == 'c') {
++								clickX = x;
++								clickY = y;
++								remaining = count;
++							} else if (op == 'm' || op == 'd' || op == 'u') {
++								_runtime->onMouseMove(x, y);
++								if (op == 'd')
++									_runtime->onMouseDown(x, y, button);
++								else if (op == 'u')
++									_runtime->onMouseUp(x, y, button);
++							}
++						}
++					}
++				}
++			}
++		}
+ 
+ 		if (!_runtime->runFrame())
+ 			break;

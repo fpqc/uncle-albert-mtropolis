@@ -2,6 +2,14 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. English Windows Magical Album has an assisted story completion. Fabulous Voyage also reached its ending with assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Phase 5 regression checkpoint, 20 December
+
+Read the [regression report](notes/phase-5-regressions.md) before the historical entries. Current public player remains e40519ab998f. The new albert-test build target is diagnostic only. Do not activate it as a preview. The full World Broke run and 12 normal-speed branches passed. All 15 Albert restores, three checkpoint ending routes and 20 gallery cases passed with retries. A mid-D save resumes the page with reset stones. A post-win save retains the reward.
+
+Private paths under .private/depart. diag173build.sh built diag173 (synchronized SDL) and normal173 from src172 plus private test overlays. r4run.py replay173 diag173, driver173.log, r3verify.py replay173, wb173.py and wb173-* are the runs. Compare with the normal build before investigating acceleration. The Albert pack used diag174 and pack174*.log. The clean albert-test build is .private/probe175. See end175*.log, mid175.log and mid175cold.log, gal175A*, gal175B*, gal175top*, gal175alt45, gal175adapt45 and gal175right45. The first A45 and alternate timed out. Use --alternate-a for seed 45. The top runs supersede the stalled direct B attempts. First line of each driver log points to a disposable test folder. No probes or clock changes in patches/series.
+
+Next prioritize an uninterrupted Album run from a new notebook. Cover every skipped or inherited puzzle in new Voyage and Island runs, record any assistance, repeat native save cycles and do audible and human checks. Phase 4 player feedback and Phase 5 continuous coverage remain open.
+
 ## Notebook fixes, 20 December
 
 [Current Phase 4 evidence](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save). Build e40519ab998f in .private/four172 passed the four clean launches and is active in all Albert previews. The historical retail warnings below apply to old players. Human timing and visual review remains open. Next engineering task is Phase 5 instrumentation and regressions. Include a continuous C to D run and a mid-puzzle save. The current D check establishes scene and reward recovery, not live ant positions.
