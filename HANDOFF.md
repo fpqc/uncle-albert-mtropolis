@@ -2,17 +2,23 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
+## Zoom and printable pages
+
+Start with the [routes and Ghidra evidence](notes/zoom-print.md). On Y use .private/fairy229/src and .private/depart/out253. The production player reached all six starts. The two new game launchers use player253. Diagnostic routes fwa253, pa253 and sb253 confirm the PDF contents against separate BMPs. Only the diagnostic player accepts the PDF prompt automatically. The earlier fwa250 logs show the partial Zoom rectangles.
+
+Next investigate jr250. In Attic move the journal clear of the left edge before clicking. The load fails at AlienWriter. See Alien251 and .private/fairy229/ALIEN.R95.txt. Check the ten programs before assuming this is just a text widget. Start with the two deactivate handlers. The Journal print record is known but unreachable. Manual checks include the PDF confirmation and print from a viewer.
+
 ## Fun with Architecture
 
 Read the [rendering, construction and save trace](notes/architecture.md). The default all build supports the existing unstable architecture target without a detector change. Local Architecture Playtest/Play.cmd uses the uninstrumented player. The Windows project starts with color table asset 1. A synthetic default palette makes drawing visible but gives incorrect colors and transparency. The editable design records pieces. Use the separate camera export to preserve scenery.
 
-Private work on Y under .private/fairy229/src and .private/depart/out245. Routes fwaPages, fwa245, fwa246, fwa247 and fwa248 cover reading, export, slot-assisted save, fresh restore, Alt input and the 45-shape round trip. The comparison of fwa248 frames 10 and 13 differed only at the cursor. Diagnostic builds automate input or slot choice. Do not distribute those builds. Next compare Zoom in the intro with retail, listen for missing audio and test the unmodified slot dialog. Printing remains outside the implemented bitmap path.
+Private work on Y under .private/fairy229/src and .private/depart/out245. Routes fwaPages, fwa245, fwa246, fwa247 and fwa248 cover reading, export, slot-assisted save, fresh restore, Alt input and the 45-shape round trip. The comparison of fwa248 frames 10 and 13 differed only at the cursor. Diagnostic builds automate input or slot choice. Do not distribute those builds. Next compare Zoom in the intro with retail, listen for missing audio and test the unmodified slot dialog. The later printable export supersedes this checkpoint.
 
 ## Fairy Tale
 
 Start with the [activity trace and build instructions](notes/fairy-tale.md). Private source snapshot .private/fairy229/src, staged player .private/depart/out239, input traces pt239 and tr239, earlier six-piece win ft234 and Great Escape entry th235. The standard player launched all five. The four-game check is still a four-game check. The local Fairy Tale Playtest/Play.cmd uses ftts and one retail EXE. Skip narration with Space and **hold** the edge.
 
-Next try Great Escape from the right side of the Theater, finish a stones round and test picture changes, erasure and printer behavior. Compare fast brush motion and particle timing against retail. Do not use the generic boot fallback to test edition quirks.
+Next try Great Escape from the right side of the Theater, finish a stones round and test picture changes and erasure. Compare fast brush motion and particle timing against retail. Do not use the generic boot fallback to test edition quirks.
 
 ## Frog idle comparison · 20 December
 

@@ -59,6 +59,10 @@ Click red (214,264), drag (400,140) to (500,280), select blue (107,125) and cros
 
 Exact range lookup runs first. `HackSuites::addFairyTaleQuirks` handles five observed misses on the English Windows boot ID. Script 36f2c asks Set Builder host 43e6f for chesttap where metadata says cheattap. Painting host 37d22 has handfick for handflick. Script 39a95 requests Enabled on FairyButton 36fd9, FrameButton 37903 and PrintButton 38f74. Each offers only enable, over and down. No general fuzzy matching. The two final routes passed those initializers without script errors.
 
+### Printable pictures
+
+[Painting and Set Builder](zoom-print.md) can export BMP and printable PDF files. Opening the Attic journal still stops at AlienWriter.
+
 ### Separate disc · Fun with Architecture
 
 The supplied Voyager image has MTPLAY95 and MTPLAY31 directories. Only the Windows 95 variant was exercised. FWA1041.MPL is 50,695,771 bytes, SHA-256 68a9f8d8e839324541cbec438a1e0db3ea84cfe01b52c03adf5991e0b236c190. The existing unstable mtropolis:architecture target detected the MTPLAY95 directory. Input reached MainMenu 4ffad and clicking (220,160) reached TOC 122c6e, but the captured frames were black. The log also reports unsupported transitions. The [follow-up investigation](architecture.md) traced this to the initial project palette and verified the book and construction tools.

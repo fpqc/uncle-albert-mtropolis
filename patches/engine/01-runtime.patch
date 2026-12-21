@@ -1319,7 +1319,34 @@
  	}
  	if (!modifier)
  		error("Modifier object failed to load");
-@@ -8980,13 +9643,13 @@
+@@ -8860,6 +9523,26 @@
+ 	_alpha = alpha;
+ }
+ 
++void VisualElementTransitionProperties::setZoom(uint32 step, uint32 steps) {
++	_zoomStep = steps ? MIN(step, steps) : 1;
++	_zoomSteps = steps ? steps : 1;
++	_isDirty = true;
++}
++
++void VisualElementTransitionProperties::applyZoom(Common::Rect &dest) const {
++	if (_zoomStep == _zoomSteps)
++		return;
++
++	// BASIC scales the four distances independently. Halving a scaled
++	// extent instead would move the center of odd-sized images.
++	const int32 x = (int32(dest.left) + dest.right) >> 1;
++	const int32 y = (int32(dest.top) + dest.bottom) >> 1;
++	dest.left = x - (x - dest.left) * int32(_zoomStep) / int32(_zoomSteps);
++	dest.top = y - (y - dest.top) * int32(_zoomStep) / int32(_zoomSteps);
++	dest.right = x + (dest.right - x) * int32(_zoomStep) / int32(_zoomSteps);
++	dest.bottom = y + (dest.bottom - y) * int32(_zoomStep) / int32(_zoomSteps);
++}
++
+ bool VisualElementTransitionProperties::isDirty() const {
+ 	return _isDirty;
+ }
+@@ -8980,13 +9663,13 @@
  }
  
  VisualElement::VisualElement()
@@ -1336,7 +1363,7 @@
  	, _bottomRightBevelShading(other._bottomRightBevelShading), _interiorShading(other._interiorShading), _bevelSize(other._bevelSize)
  	, _dragProps(nullptr), _renderProps(other._renderProps), _primaryGraphicModifier(nullptr), _transitionProps(other._transitionProps)
  	, _palette(other._palette), _prevRect(other._prevRect), _contentsDirty(true) {
-@@ -9006,6 +9669,11 @@
+@@ -9006,6 +9689,11 @@
  
  bool VisualElement::isVisibleByDefault() const {
  	return _visibleByDefault;
@@ -1348,7 +1375,7 @@
  }
  
  void VisualElement::setVisible(Runtime *runtime, bool visible) {
-@@ -9043,7 +9711,10 @@
+@@ -9043,7 +9731,10 @@
  
  	CORO_BEGIN_FUNCTION
  		CORO_IF(Event(EventIDs::kElementShow, 0).respondsTo(params->msg->getEvent()))
@@ -1360,7 +1387,7 @@
  				params->self->_visible = true;
  				params->runtime->setSceneGraphDirty();
  			}
-@@ -9055,7 +9726,16 @@
+@@ -9055,7 +9746,16 @@
  
  			CORO_RETURN;
  		CORO_ELSE_IF(Event(EventIDs::kElementHide, 0).respondsTo(params->msg->getEvent()))
@@ -1378,7 +1405,7 @@
  				params->self->_visible = false;
  
  				if (params->self->_hooks)
-@@ -9077,6 +9757,24 @@
+@@ -9077,6 +9777,24 @@
  CORO_END_DEFINITION
  
  VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
@@ -1403,7 +1430,7 @@
  	runtime->getVThread().pushCoroutine<VisualElementConsumeCommandCoroutine>(this, runtime, msg);
  	return kVThreadReturn;
  }
-@@ -9233,6 +9931,10 @@
+@@ -9233,6 +9951,10 @@
  }
  
  bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1414,7 +1441,7 @@
  	if (attrib == "visible") {
  		result.setBool(_visible);
  		return true;
-@@ -9266,11 +9968,19 @@
+@@ -9266,11 +9988,19 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1434,7 +1461,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
-@@ -9383,12 +10093,12 @@
+@@ -9383,12 +10113,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -1453,7 +1480,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9472,8 +10182,24 @@
+@@ -9472,8 +10202,24 @@
  }
  #endif
  
@@ -1479,7 +1506,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10209,11 @@
+@@ -9483,8 +10229,11 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -1493,7 +1520,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9498,7 +10227,7 @@
+@@ -9498,7 +10247,7 @@
  
  	_name = name;
  	_guid = guid;
@@ -1502,7 +1529,7 @@
  	_directToScreen = ((elementFlags & Data::ElementFlags::kNotDirectToScreen) == 0);
  	_streamLocator = streamLocator;
  	_sectionID = sectionID;
-@@ -9513,6 +10242,35 @@
+@@ -9513,6 +10262,35 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  	return kMiniscriptInstructionOutcomeFailed;
@@ -1538,7 +1565,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -9638,6 +10396,7 @@
+@@ -9638,6 +10416,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1546,7 +1573,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10411,9 @@
+@@ -9652,6 +10431,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1556,7 +1583,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9681,6 +10443,18 @@
+@@ -9681,6 +10463,18 @@
  	}
  
  	return kMiniscriptInstructionOutcomeContinue;
@@ -1575,7 +1602,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
-@@ -10100,16 +10874,44 @@
+@@ -10100,16 +10894,44 @@
  		return true;
  	}
  
@@ -1621,7 +1648,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10316,7 +11118,8 @@
+@@ -10316,7 +11138,8 @@
  VariableModifier::VariableModifier(const Common::SharedPtr<VariableStorage> &storage) : _storage(storage) {
  }
  
@@ -1631,7 +1658,7 @@
  }
  
  bool VariableModifier::isVariable() const {
-@@ -10334,6 +11137,21 @@
+@@ -10334,6 +11157,21 @@
  
  const Common::SharedPtr<VariableStorage> &VariableModifier::getStorage() const {
  	return _storage;
@@ -1808,20 +1835,34 @@
  
  	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
  
-@@ -2824,6 +2850,12 @@
+@@ -2732,10 +2758,15 @@
+ 	uint8 getAlpha() const;
+ 	void setAlpha(uint8 alpha);
+ 
++	void setZoom(uint32 step, uint32 steps);
++	void applyZoom(Common::Rect &dest) const;
++
+ 	bool isDirty() const;
+ 	void clearDirty();
+ 
+ private:
++	uint32 _zoomStep = 1;
++	uint32 _zoomSteps = 1;
+ 	uint8 _alpha;
+ 	bool _isDirty;
+ };
+@@ -2824,6 +2855,10 @@
  	bool _isDirty;
  };
  
 +struct BitmapSlot {
 +	Common::SharedPtr<Graphics::ManagedSurface> pixels;
-+	// A save request can arrive in the same dispatch as the capture.
-+	void (*onCapture)(Runtime *, const Graphics::ManagedSurface &) = nullptr;
 +};
 +
  class VisualElement : public Element {
  public:
  	VisualElement();
-@@ -2843,6 +2875,7 @@
+@@ -2843,6 +2878,7 @@
  
  	bool isVisible() const;
  	bool isVisibleByDefault() const;
@@ -1829,7 +1870,7 @@
  	void setVisible(Runtime *runtime, bool visible);
  
  	bool isDirectToScreen() const;
-@@ -2866,6 +2899,12 @@
+@@ -2866,6 +2902,12 @@
  
  	void setRelativeRect(const Common::Rect &rect);
  
@@ -1842,7 +1883,7 @@
  	// The cached absolute origin is from the last time the element was rendered.
  	// Do not rely on it mid-frame.
  	const Common::Point &getCachedAbsoluteOrigin() const;
-@@ -2915,18 +2954,23 @@
+@@ -2915,18 +2957,23 @@
  	bool loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID);
  
  	MiniscriptInstructionOutcome scriptSetDirect(MiniscriptThread *thread, const DynamicValue &dest);
@@ -1866,7 +1907,7 @@
  	MiniscriptInstructionOutcome scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
-@@ -2967,8 +3011,10 @@
+@@ -2967,8 +3014,10 @@
  	bool _directToScreen;
  	bool _visible;
  	bool _visibleByDefault;
@@ -1877,7 +1918,7 @@
  	uint16 _layer;
  
  	int16 _topLeftBevelShading;
-@@ -3046,6 +3092,9 @@
+@@ -3046,6 +3095,9 @@
  	virtual bool isVariable() const;
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
@@ -1887,7 +1928,7 @@
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
  
-@@ -3128,11 +3177,13 @@
+@@ -3128,11 +3180,13 @@
  
  	virtual bool isVariable() const override;
  	virtual bool isListVariable() const;
@@ -1901,7 +1942,7 @@
  
  	virtual bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) = 0;
  	virtual void varGetValue(DynamicValue &dest) const = 0;
-@@ -3158,6 +3209,10 @@
+@@ -3158,6 +3212,10 @@
  
  protected:
  	Common::SharedPtr<VariableStorage> _storage;

@@ -17,7 +17,7 @@ scummvm.exe --path="D:\Games\Architecture\MTPLAY95" --savepath="D:\Saves\Archite
 ### Two ways to save
 
 - **Editable construction** — Click the tower, then the left chest arrow to save or the right one to restore. The helmet on the right confirms. Choose a ScummVM slot. The tested save restored the individual shapes. Select the backdrop again if needed.
-- **Finished picture** — Click the camera, disk and right helmet. Find the numbered BMP in the ScummVM save directory. The picture includes scenery and excludes the tools. Export before leaving if the exact appearance matters. Native printing is unimplemented.
+- **Finished picture** — Click the camera, disk and right helmet. Find the numbered BMP in the ScummVM save directory. The picture includes scenery and excludes the tools. Export before leaving if the exact appearance matters. Use the printer in the same menu for a [printable PDF](zoom-print.md).
 
 ## The black screen
 
@@ -39,7 +39,7 @@ In the same segment, photoFrame aabb4 receives DoImgSave (900/110 decimal). Capt
 
 BITMAP.R95 export 616d registers event handler 6cbe. Field values at +36 and +3a select the file dialog and optional path handling. This case calls GetSaveFileNameA and then 7244. Our adaptation keeps the game's confirmation and chooses an unused `<target>-image-NNNN.bmp` through SaveFileManager instead of exposing arbitrary host paths. The range is 0001–9999. An on-screen message identifies the result. Named Albert saves keep their existing path handling.
 
-Capture allocates a shared surface before it has pixels. The save event can therefore precede the redraw in the very same dispatch. `BitmapSlot::onCapture` runs once after `Render::renderNormalElement` copies the clipped frame. A new capture clears the previous request. A filled bitmap exports immediately. The engine does not need a guessed delay or a forced extra redraw.
+Capture allocates a shared surface before it has pixels. Export now composites a pending page immediately. The [Painting test](zoom-print.md#how-a-picture-gets-to-the-page) explains why the original deferred callback could lose it.
 
 ## Reproduction and results
 
@@ -50,7 +50,7 @@ These are assisted input traces at 640×480 on a Windows build with dummy video 
 - Camera (65,353), disk (242,172), confirm (413,295). The first 640×392 indexed BMP had 108 colors, with red at (391,190) and (390,220), and sky at (36,38) where the screen shows a tool. Add a template via (21,275), (112,114) and export again. Two different files survived, with SHA-256 prefixes e7a8840b1046 and f716b6ed2421. Cancel produced no picture in the control run.
 - The save-on-exit route (23,315), (414,303) reached modifier 10a2b at a5a4c1. A private driver substituted slot 5 for the two modal slot selectors. It used the normal save writer and reader. Copying only that save into a clean profile and choosing tower (64,315), open (399,175), confirm (415,297) restored both tiles. Dragging the roof left the base in place. The v2 payload identified saveList 1f658c and two six-integer records ending in positions (376,204) and (376,172). There was no separate backdrop record. Help 6 describes restoring shapes. The driver is absent from the playtest.
 - In a second slot-assisted run, double-click the eraser and confirm. Drag the 15 shapes from each of the two rows, advance the strip with its down arrow and drag the 15 new shapes. Save through the tower and left chest, erase everything and restore. The payload was one list of 270 integers with shape IDs 1 through 45 in the third field of each six-integer record. The cleared work area was a single color. After LoopFinished, the RGB comparison of 640×480 captures differed only in the top-left 9×15 pointer area. The entire construction matched.
-- Remaining checks include human slot selection, print support, audio, transform combinations and comparison with a running original. The intro reports unsupported element transitions including Zoom 044c on 11dd0b at 1e512a. It completes and exposes the menu. A sound reference of -1 is logged on entering construction. Neither warning stopped these routes.
+- [Zoom and print checks](zoom-print.md) cover the three intro buttons and construction page. Compare timing, audio (including the sound reference of -1 in construction), manual slot selection and transform combinations against retail.
 
 ## Source fingerprints
 

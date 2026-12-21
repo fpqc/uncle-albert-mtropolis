@@ -327,9 +327,6 @@ plugin/hoologic.h Hoologic::CaptureBitmapModifier::_bitmap
 plugin/hoologic.h Hoologic::CaptureBitmapModifier::_applyWhen
 render.cpp Render::recursiveCollectDrawElementsAndUpdateOrigins
 render.cpp Render::renderNormalElement
-render.cpp Render::renderDirectElement
-render.cpp Render::renderProject
-runtime.h BitmapSlot::onCapture
 
 ## Bitmap files
 Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. Missing or malformed input returns without replacing pixels.
@@ -759,7 +756,35 @@ plugin/hoologic.cpp Hoologic::KeyStateModifier::readAttribute
 plugin/hoologic.h Hoologic::KeyStateModifier::readAttribute
 
 ## Hoo Logic picture export
-In SaveBitmap's prompted, no-path mode with no path writeback, select an unused target-image-NNNN.bmp through SaveFileManager. Write immediately if pixels exist or register a completion callback on the pending bitmap. A new capture discards an old callback. The upper bound is 9999. Named notebook paths keep their existing behavior.
+Export a prompted picture with no destination or a self-reference to an unused target-image-NNNN.bmp. Print uses target-print-NNNN.pdf. If pixels are pending, composite the scene before the script can move its temporary page. Both paths use SaveFileManager, stop at 9999 and report failure. Named notebook paths retain their existing behavior.
 Architecture. Choose the camera, disk and OK twice with a changed design. Decode both BMPs, check the first remains intact and verify no tool palette is included. Cancel must create no file.
 plugin/hoologic.cpp Hoologic::exportBitmap
 plugin/hoologic.h Hoologic::SaveBitmapModifier::_exportImage
+
+## Element Zoom
+Clamp the current step and reverse conceal progress. Scale each edge about the integer midpoint of the destination, truncating distances separately. Image and mToon rendering use the resulting rectangle without moving the element. The identity scale leaves other transitions unchanged.
+Architecture. In buttons on, check Credits at 8/20 covers [79,365,146,393) and at 20/20 covers [28,344,197,415). Check Help and Quit reach full size too.
+modifiers.cpp ElementTransitionModifier::setTransitionProgress
+runtime.cpp VisualElementTransitionProperties::applyZoom
+runtime.cpp VisualElementTransitionProperties::setZoom
+runtime.h VisualElementTransitionProperties::_zoomStep
+runtime.h VisualElementTransitionProperties::_zoomSteps
+runtime.h VisualElementTransitionProperties::applyZoom
+runtime.h VisualElementTransitionProperties::setZoom
+
+## Printable bitmap pages
+Link and visit the source variable, match the authored event and honor the extra confirmation. Write a one-page RGB PDF using the runtime palette for indexed images. Support centered pages with automatic, portrait or landscape orientation and optional fit. Letter size and 96 dpi are portable defaults. No host printer is accessed.
+Architecture and Fairy Tale. Confirm Print, decode the resulting page and compare its image with the separate BMP. Test a painted frame as well as a stage. Cancel must leave existing files untouched.
+plugin/hoologic.cpp Hoologic::PrintBitmapModifier::consumeMessage
+plugin/hoologic.cpp Hoologic::PrintBitmapModifier::linkInternalReferences
+plugin/hoologic.cpp Hoologic::PrintBitmapModifier::load
+plugin/hoologic.cpp Hoologic::PrintBitmapModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::PrintBitmapModifier::visitInternalReferences
+plugin/hoologic.cpp Hoologic::writePrintPage
+plugin/hoologic.h Hoologic::PrintBitmapModifier::_applyWhen
+plugin/hoologic.h Hoologic::PrintBitmapModifier::_bitmap
+plugin/hoologic.h Hoologic::PrintBitmapModifier::_fit
+plugin/hoologic.h Hoologic::PrintBitmapModifier::_orientation
+plugin/hoologic.h Hoologic::PrintBitmapModifier::_prompt
+plugin/hoologic.h Hoologic::PrintBitmapModifier::linkInternalReferences
+plugin/hoologic.h Hoologic::PrintBitmapModifier::visitInternalReferences

@@ -926,3 +926,13 @@ I tried the player's built-in palette. I could finally see the menu, complete wi
 I followed both contents screens through all 66 pages and back. Then I put a roof on a house. To move an existing tile the game first asks whether Option is down, even on Windows. The original plug-in answers that question with the Alt key. Holding Alt during the same drag now leaves a second tile behind.
 
 The camera gave me a last surprise. It asked to save before the renderer had filled the picture. Waiting for that redraw produced a clean BMP without the tool palettes. I saved the editable house separately, opened it in a fresh process and moved just the roof. The scenery was gone. The save contained two records of six numbers, one per piece. I tried again with all 45 shapes, erased the board and restored it. The only pixels that changed were under the mouse pointer. The [activity trace](architecture.md) shows how to keep both versions and which checks used an automated save slot.
+
+## The picture that left before the printer arrived
+
+The Credits button is 169 pixels wide. At eight steps into its intro, the left half takes up 33 pixels and the right takes up 34. Ghidra showed why. The original Zoom routine measures each side from the center and rounds each distance down. I watched the three buttons grow together in Architecture, then went back to the construction site to print a house.
+
+The first page matched the camera BMP down to the last pixel. So did a Fairy Tale stage with purple curtains. Then I drew a red stripe across a portrait and pressed Print. The confirmation closed. No file appeared.
+
+Painting builds a page out of sight, slides it into place and moves it away again before the next redraw. I tried drawing the whole scene at every capture. The portrait came back, stripe and all. I narrowed that down to the instant an export needs pixels that haven't been drawn yet. Both versions produced identical pages. Painting's Save button had another surprise. It pointed to the picture itself for a filename. It now writes a numbered BMP, which gave me the same pixel check on the third page.
+
+The [print trace](zoom-print.md) has the clicks and comparisons. I automated the confirmation in the test player. The regular player asks before saving a printable PDF. It reached all six starts. The book in the Attic stopped me at a new plug-in, AlienWriter. Four of its programs deal with typing, leaving a text field and turning pages. We know where the journal sends its print request. We still have to get the book open.

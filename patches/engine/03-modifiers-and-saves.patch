@@ -148,7 +148,25 @@
  	}
  }
  
-@@ -1949,21 +2045,21 @@
+@@ -1754,11 +1850,15 @@
+ 		VisualElement *visual = static_cast<VisualElement *>(structural);
+ 		VisualElementTransitionProperties props = visual->getTransitionProperties();
+ 
+-		if (_transitionType == kTransitionTypeFade) {
++		if (_transitionType == kTransitionTypeZoom) {
++			step = MIN(step, maxSteps);
++			props.setZoom(_revealType == kRevealTypeConceal ? maxSteps - step : step, maxSteps);
++			visual->setTransitionProperties(props);
++		} else if (_transitionType == kTransitionTypeFade) {
+ 			if (step > maxSteps)
+ 				step = maxSteps;
+ 
+-			uint32 alpha = step * 255 / maxSteps;
++			uint32 alpha = maxSteps ? step * 255 / maxSteps : 255;
+ 			if (_revealType == kRevealTypeConceal)
+ 				alpha = 255 - alpha;
+ 
+@@ -1949,21 +2049,21 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
@@ -176,7 +194,7 @@
  		_incomingData = msg->getValue();
  		if (_incomingData.getType() == DynamicValueTypes::kList)
  			_incomingData.setList(_incomingData.getList()->clone());
-@@ -2003,10 +2099,8 @@
+@@ -2003,10 +2103,8 @@
  void TimerMessengerModifier::trigger(Runtime *runtime) {
  	debug(3, "Timer %x '%s' triggered", getStaticGUID(), getName().c_str());
  	if (_looping) {
@@ -189,7 +207,7 @@
  	} else
  		_scheduledEvent.reset();
  
-@@ -2033,7 +2127,7 @@
+@@ -2033,7 +2131,7 @@
  		return false;
  
  	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
@@ -198,7 +216,7 @@
  
  	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
  	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
-@@ -2216,6 +2310,7 @@
+@@ -2216,6 +2314,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
  	clone->_isActive = false;
@@ -206,7 +224,7 @@
  	clone->_incomingData = DynamicValue();
  	return clone;
  }
-@@ -2240,6 +2335,21 @@
+@@ -2240,6 +2339,21 @@
  	case kDetectionModeFirstContact:
  		if (!isInContact || wasInContact)
  			return;
@@ -228,7 +246,7 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2857,6 +2967,9 @@
+@@ -2857,6 +2971,9 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -238,7 +256,7 @@
  	return Modifier::readAttribute(thread, result, attrib);
  }
  
-@@ -3045,6 +3158,13 @@
+@@ -3045,6 +3162,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -252,7 +270,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3462,7 @@
+@@ -3342,7 +3466,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -261,7 +279,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3577,7 @@
+@@ -3457,7 +3581,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -270,7 +288,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3720,9 @@
+@@ -3600,6 +3724,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;
