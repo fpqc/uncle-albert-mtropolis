@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,169 @@
+@@ -75,7 +76,174 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -19,6 +19,11 @@
  namespace HackSuites {
 +
 +void addFairyTaleQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
++	// The journal requests Courier New for its fixed-width entries.
++	hacks.game.useMonoStrikes = true;
++	// The Windows diary toggles bDel and bRet for paired control-key
++	// messages. A single message leaves the editing script inhibited.
++	hacks.game.pairedControlKeyMessenger = 0x4697f;
 +	// Set Builder requests chesttap, but the host animation calls it cheattap.
 +	hacks.game.rangeAlias = [](uint32 guid, const Common::String &name) -> const char * {
 +		if (guid == 0x43e6f && name.equalsIgnoreCase("chesttap"))
@@ -188,7 +193,7 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,36 @@
+@@ -36,6 +37,37 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
@@ -207,6 +212,7 @@
 +	bool nativeStartupFiles = false;
 +	const char *(*startupFileAlias)(const Common::String &) = nullptr;
 +	bool useMonoStrikes = false;
++	uint32 pairedControlKeyMessenger = 0;
 +
 +	bool linearPresentation = false;
 +	uint32 patternDissolveMS = 0;
@@ -225,7 +231,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +92,7 @@
+@@ -61,6 +93,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -233,7 +239,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +108,12 @@
+@@ -76,6 +109,12 @@
  
  namespace HackSuites {
  

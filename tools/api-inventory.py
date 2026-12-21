@@ -127,7 +127,7 @@ def inventory(archive):
                 found, missing = collect(blob, edits)
                 for line in missing:
                     code = lines[line - 1].strip()
-                    if code and not code.startswith(("//", "#include")) and not re.fullmatch(
+                    if code and not code.startswith(("//", "#include", "#ifdef MTROPOLIS_DEBUG_ENABLE", "#endif")) and not re.fullmatch(
                             r"};|(?:public|private|protected):|(?:class|struct) \w+;", code):
                         raise ValueError(f"Unaccounted {side} {name}:{line} {code}")
                 for lo, hi, prefix, sig, link, changed in found:
@@ -139,6 +139,9 @@ def inventory(archive):
                         sig = text.strip().rstrip(",;")
                         lo = changed[0]
                     ident = key(name, prefix, sig)
+                    # A private class can declare and define a method in one translation unit.
+                    if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith(");") and "(*" not in sig:
+                        ident += " (declaration)"
                     if side == "old":
                         if ident in before:
                             raise ValueError(ident)

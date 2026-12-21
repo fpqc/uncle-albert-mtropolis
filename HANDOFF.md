@@ -2,11 +2,17 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
+## AlienWriter journal
+
+Read the [execution and cold-restore trace](notes/alienwriter.md). Private source .private/fairy229/src, clean stage .private/depart/out259, instrumented diag259. On Y the folders jr257 (control keys and wrap), jr258a (authored Quit), jr259s (cold load, printable page, long entry) and jr259t (cold long entry) have the inputs and results. Use jr259.py with ALBUM_TEST_SAVES set to an isolated saves folder containing ftts.user.dat. A restored game returns directly to GirlsRoom after Intro. Skip narration and pan until the book is clear of the edge. The previous full Beck driver is wrong for a cold restore.
+
+Next tackle the FTW programs at 6ff617e and 6ff88f7. Inspect the ACod branches and library calls in ALIEN.R95.txt before extending the bounded interpreter. Test the control-key policy against Windows retail. Do not assume that a window close invokes the save script. The clean Windows launchers passed startup. Full regressions remain separate.
+
 ## Zoom and printable pages
 
 Start with the [routes and Ghidra evidence](notes/zoom-print.md). On Y use .private/fairy229/src and .private/depart/out253. The production player reached all six starts. The two new game launchers use player253. Diagnostic routes fwa253, pa253 and sb253 confirm the PDF contents against separate BMPs. Only the diagnostic player accepts the PDF prompt automatically. The earlier fwa250 logs show the partial Zoom rectangles.
 
-Next investigate jr250. In Attic move the journal clear of the left edge before clicking. The load fails at AlienWriter. See Alien251 and .private/fairy229/ALIEN.R95.txt. Check the ten programs before assuming this is just a text widget. Start with the two deactivate handlers. The Journal print record is known but unreachable. Manual checks include the PDF confirmation and print from a viewer.
+Historical trace jr250 is the pre-AlienWriter loader failure. See Alien251 and .private/fairy229/ALIEN.R95.txt.
 
 ## Fun with Architecture
 

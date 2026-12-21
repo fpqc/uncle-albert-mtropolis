@@ -10,9 +10,9 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 | Album | 2 | 0 | 0 | 0 | 1 | 3 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
 | Island | 3 | 0 | 0 | 0 | 4 | 7 |
-| Fairy Tale | 0 | 0 | 0 | 0 | 1 | 1 |
+| Fairy Tale | 1 | 0 | 0 | 1 | 1 | 3 |
 
-Three rules apply to each Albert title. Across five games there are 14 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across five games there are 15 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -25,7 +25,7 @@ ScummVM already opens files through its archive and save interfaces. The engine 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
 | Trilogy | @nativeStartupFiles and @isFactorySave | Startup-folder liste_pages supplies native page lists. All three laboratories use [standalone typed lists](native-lists.md). The factory sauve compound 19fbbe seeds the [first notebook](album-windows-factory-state.md). An empty user profile lacks both. | Replace the readers when native records load by type. Check blank, existing and corrupt named saves. Only absence permits factory fallback. Keep the prompt path separate. |
-| Trilogy | @useMonoStrikes | Missing requested fonts change notebook glyph advances. The fallback can select monochrome strikes. This is separate from distributing a substitute font. | Compare [font coverage](phase-4-gameplay.md#font-coverage-in-the-previews), caret, wrap and a present-font control before selecting by font capability. |
+| Trilogy and Fairy Tale | @useMonoStrikes | Missing requested fonts change notebook glyph advances. The fallback can select monochrome strikes. This is separate from distributing a substitute font. | Compare [font coverage](phase-4-gameplay.md#font-coverage-in-the-previews), caret, wrap and a present-font control before selecting by font capability. |
 | Voyage | @startupFileAlias | Media can expose LISTE_PA.GES for liste_pages and TEXTESLA.DAT for textes_labo.dat. Try the short spelling only after the long lookup misses. | Supply both names with different contents, then only the short one. Prefer archive-level resolution if it respects precedence. |
 | Island | [IslandFixedPropHooks](#island-legacy-props) | [Older notebooks](sequel-launch.md#three-reversed-points) can retain reversed points. On position writes with policy active, correct only the reverse of Shell B 118997 (114,308), Volcano note 5f8cf (343,48) and left hatch 11178d (96,157). | The hook sees every position write, without a save-version check. Compare an old and a clean notebook twice and move a different prop. Fixing future timer order cannot repair already persisted pairs. |
 
@@ -60,7 +60,9 @@ Run each probe against the original Windows player and the patched engine with j
 
 ### Hacks
 
-A hack is a title-specific substitute for a known gap in the engine. No confirmed cases remain in this register. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. See [shared engine tests](#shared-engine-tests) for limits on generalization.
+The Windows Fairy Tale journal uses @pairedControlKeyMessenger on 4697f. One Backspace or Return dispatch leaves bDel or bRet set, blocking edits. Paired delivery restores both keys. Check the original player’s key and character event order before generalizing. [Journal evidence](alienwriter.md).
+
+A hack is a title-specific substitute for a known gap in the engine. The journal workaround above remains provisional. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. See [shared engine tests](#shared-engine-tests) for limits on generalization.
 
 ### Quirks
 

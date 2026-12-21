@@ -246,7 +246,37 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2857,6 +2971,9 @@
+@@ -2407,6 +2521,7 @@
+ 		break;
+ 	case Common::KEYCODE_BACKSPACE:
+ 		resolvedType = kBackspace;
++		outCharStr = Common::String(char(8));
+ 		break;
+ 	case Common::KEYCODE_TAB:
+ 		resolvedType = kTab;
+@@ -2419,9 +2534,11 @@
+ 		break;
+ 	case Common::KEYCODE_RETURN:
+ 		resolvedType = kReturn;
++		outCharStr = Common::String(char(13));
+ 		break;
+ 	case Common::KEYCODE_ESCAPE:
+ 		resolvedType = kEscape;
++		outCharStr = Common::String(char(27));
+ 		break;
+ 	case Common::KEYCODE_LEFT:
+ 		resolvedType = kArrowLeft;
+@@ -2473,6 +2590,9 @@
+ 	DynamicValue charStrValue;
+ 	charStrValue.setString(charStr);
+ 	_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
++	const uint32 paired = runtime->getHacks().game.pairedControlKeyMessenger;
++	if (paired && paired == getStaticGUID() && charStr.size() == 1 && (charStr[0] == 8 || charStr[0] == 13))
++		_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
+ }
+ 
+ void KeyboardMessengerModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
+@@ -2857,6 +2977,9 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -256,7 +286,7 @@
  	return Modifier::readAttribute(thread, result, attrib);
  }
  
-@@ -3045,6 +3162,13 @@
+@@ -3045,6 +3168,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -270,7 +300,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3466,7 @@
+@@ -3342,7 +3472,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -279,7 +309,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3581,7 @@
+@@ -3457,7 +3587,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -288,7 +318,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3724,9 @@
+@@ -3600,6 +3730,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;

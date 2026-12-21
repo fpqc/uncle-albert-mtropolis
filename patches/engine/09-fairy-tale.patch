@@ -1,16 +1,311 @@
 --- a/engines/mtropolis/plugin/ftts.cpp
 +++ b/engines/mtropolis/plugin/ftts.cpp
-@@ -21,6 +21,9 @@
+@@ -21,30 +21,441 @@
  
  #include "mtropolis/plugin/ftts.h"
  #include "mtropolis/plugins.h"
 +#include "mtropolis/miniscript.h"
 +#include "common/random.h"
++#include "common/endian.h"
 +#include "graphics/managed_surface.h"
  
  namespace MTropolis {
  
-@@ -30,21 +33,136 @@
+ namespace FTTS {
+ 
++bool AlienWriterModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data) {
++	_program = data.program;
++	return data.execute.type == Data::PlugInTypeTaggedValue::kEvent && _execute.load(data.execute.value.asEvent);
++}
++
++bool AlienWriterModifier::respondsToEvent(const Event &evt) const {
++	return _execute.respondsTo(evt);
++}
++
++Common::SharedPtr<Modifier> AlienWriterModifier::shallowClone() const {
++	return Common::SharedPtr<Modifier>(new AlienWriterModifier(*this));
++}
++
++// ACod uses big-endian operands even in Windows projects. Keep offsets
++// and values separate. No project-supplied address is a host pointer.
++class AlienExecution {
++public:
++	AlienExecution(Runtime *runtime, Modifier *owner, const Common::SharedPtr<MessageProperties> &msg)
++		: _runtime(runtime), _owner(owner), _thread(runtime, msg, nullptr, nullptr, owner) {}
++
++	bool run(const Common::Array<byte> &code);
++
++private:
++	struct Argument {
++		int slot = -1;
++		DynamicValue literal;
++	};
++
++	Runtime *_runtime;
++	Modifier *_owner;
++	MiniscriptThread _thread;
++	Common::Array<DynamicValue> _locals;
++	Common::Array<Argument> _args;
++
++	bool invoke(const Common::String &name, uint count);
++	bool access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing);
++};
++
++bool AlienExecution::run(const Common::Array<byte> &code) {
++	if (code.size() < 28 || READ_BE_UINT32(&code[4]) != 24)
++		return false;
++	const uint end = READ_BE_UINT32(&code[12]);
++	if (end < 28 || end > code.size() || code[24] != 1 || code[25] != 0x46)
++		return false;
++
++	// Locals use even byte offsets (including the cleanup references).
++	// Register 6 addresses locals and 8 addresses PC-relative constants.
++	_locals.resize(READ_BE_UINT16(&code[26]) / 2);
++	uint pc = 28;
++	int status = 0;
++	bool equal = false;
++	for (uint budget = 0; budget < 16384 && pc < end; ++budget) {
++		const byte *op = &code[pc];
++		if (*op == 6)
++			return true;
++		if (end - pc < 2 || _args.size() > 32)
++			return false;
++		if (*op == 7 && op[1] == 0xc6) {
++			pc += 2;
++			continue;
++		}
++		if (*op == 0x12 && op[1] == 0xcd) {
++			_args.push_back(Argument()); // Execution context
++			pc += 2;
++			continue;
++		}
++		if (end - pc < 4)
++			return false;
++		const uint offset = READ_BE_UINT16(op + 2);
++		const uint target = pc + offset;
++		if (*op == 5 && end - pc >= 5) {
++			Argument arg;
++			arg.literal.setInt(int32(READ_BE_UINT32(op + 1)));
++			_args.push_back(arg);
++			pc += 5;
++		} else if (*op == 0x16 && op[1] == 0xd6) {
++			if (offset % 2 || offset / 2 >= _locals.size())
++				return false;
++			Argument arg;
++			arg.slot = offset / 2;
++			_args.push_back(arg);
++			pc += 4;
++		} else if (*op == 0x16 && op[1] == 0xd8) {
++			if (target < end || target >= code.size())
++				return false;
++			const char *str = reinterpret_cast<const char *>(&code[target]);
++			if (!memchr(str, 0, code.size() - target))
++				return false;
++			Argument arg;
++			arg.literal.setString(str);
++			_args.push_back(arg);
++			pc += 4;
++		} else if (*op == 4 && op[1] == 0xd8) {
++			if (target < end || target + 60 > code.size())
++				return false;
++			const byte *desc = &code[target];
++			if (!memchr(desc, 0, 33) || !memchr(desc + 33, 0, 17))
++				return false;
++			const char *library = reinterpret_cast<const char *>(desc + 33);
++			if (strcmp(library, "XCodeLibraryStnd") && strcmp(library, "AlienStringLib") && strcmp(library, "SLib"))
++				return false;
++			const uint count = desc[58] + (desc[59] & 1);
++			const char *name = reinterpret_cast<const char *>(desc);
++			if (!count || count > 4 || count > _args.size())
++				return false;
++			status = invoke(name, count) ? 0 : 1;
++			if (status)
++				warning("AlienWriter: unsupported call %s at %x", name, pc);
++			_args.resize(_args.size() - count);
++			pc += 4;
++		} else if (*op == 10 && end - pc >= 6) {
++			int32 actual = status;
++			if (op[1] == 0xd6 && end - pc >= 8) {
++				const uint pos = READ_BE_UINT16(op + 6);
++				if (pos % 2 || pos / 2 >= _locals.size() || !_locals[pos / 2].roundToInt(actual))
++					return false;
++				pc += 8;
++			} else if (op[1] == 0xc9)
++				pc += 6;
++			else
++				return false;
++			equal = actual == int32(READ_BE_UINT32(op + 2));
++		} else if ((*op == 30 || *op == 31) && op[1] == 0xd6) {
++			if (offset % 2 || offset / 2 >= _locals.size())
++				return false;
++			_locals[offset / 2].setInt((*op == 30) == equal ? 1 : 0);
++			pc += 4;
++		} else if ((*op == 3 || *op == 12) && op[1] == 0xd8) {
++			// The journal uses forward branches only.
++			if (target <= pc || target >= end)
++				return false;
++			pc = (*op == 3 || !equal) ? target : pc + 4;
++		} else {
++			warning("Alien opcode %x at %x", *op, pc);
++			return false;
++		}
++	}
++	return false;
++}
++
++bool AlienExecution::access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing) {
++	if (!object)
++		return false;
++	attr.toLowercase();
++	const bool indexed = index.getType() != DynamicValueTypes::kInteger || index.getInt() != 0;
++	if (!writing)
++		return indexed ? object->readAttributeIndexed(&_thread, value, attr, index) : object->readAttribute(&_thread, value, attr);
++
++	if (!indexed && attr == "value" && object->isModifier() && static_cast<Modifier *>(object)->isVariable())
++		return static_cast<VariableModifier *>(object)->varSetValue(&_thread, value);
++	DynamicValueWriteProxy proxy;
++	MiniscriptInstructionOutcome result = indexed ? object->writeRefAttributeIndexed(&_thread, proxy, attr, index)
++		: object->writeRefAttribute(&_thread, proxy, attr);
++	if (result != kMiniscriptInstructionOutcomeContinue || !proxy.pod.ifc)
++		return false;
++	return proxy.pod.ifc->write(&_thread, value, proxy.pod.objectRef, proxy.pod.ptrOrOffset) == kMiniscriptInstructionOutcomeContinue;
++}
++
++bool AlienExecution::invoke(const Common::String &name, uint count) {
++	// Nested calls leave earlier arguments on the stack. Only the
++	// descriptor's trailing arguments participate in the current call.
++	DynamicValue scratch[4];
++	DynamicValue *args[4];
++	for (uint i = 0; i < 4; ++i) {
++		args[i] = &scratch[i];
++		if (i < count) {
++			Argument &arg = _args[_args.size() - count + i];
++			args[i] = arg.slot < 0 ? &arg.literal : &_locals[arg.slot];
++		}
++	}
++	DynamicValue &a = *args[0], &b = *args[1], &c = *args[2], &d = *args[3];
++	auto object = [](const DynamicValue &v) -> RuntimeObject * {
++		return v.getType() == DynamicValueTypes::kObject ? v.getObject().object.lock().get() : nullptr;
++	};
++	auto str = [](const DynamicValue &v) {
++		return v.getType() == DynamicValueTypes::kString ? v.getString() : Common::String();
++	};
++	auto number = [](const DynamicValue &v) {
++		int32 n = 0;
++		if (v.getType() == DynamicValueTypes::kBoolean)
++			return int32(v.getBool());
++		v.roundToInt(n);
++		return n;
++	};
++
++	if (name == "_ResolveSelf")
++		b.setObject(_owner->getSelfReference());
++	else if (name == "_ResolveObjectRef") {
++		RuntimeObject *scope = object(a);
++		if (!scope)
++			return false;
++		Common::WeakPtr<RuntimeObject> found;
++		const Common::String key = str(b);
++		VarReference ref(0xffffffff, key);
++		if (scope->isModifier()) {
++			Modifier *mod = static_cast<Modifier *>(scope);
++			if (key.equalsIgnoreCase("element") && mod->findStructuralOwner())
++				found = mod->findStructuralOwner()->getSelfReference();
++			else {
++				if (mod->getChildContainer()) {
++					for (const auto &child : mod->getChildContainer()->getModifiers())
++						if (key.equalsIgnoreCase(child->getName()))
++							found = child->getSelfReference();
++				}
++				if (found.expired())
++					ref.resolve(mod, found);
++			}
++		} else if (scope->isStructural())
++			ref.resolve(static_cast<Structural *>(scope), found);
++		if (found.expired()) {
++			auto global = _runtime->getProject()->findGlobalVarWithName(key);
++			if (global)
++				found = global->getSelfReference();
++		}
++		if (found.expired()) {
++			warning("Missing Alien reference %s", key.c_str());
++			return false;
++		}
++		c.setObject(found);
++	} else if (name == "_GetAttribute" || name == "_SetAttribute") {
++		return access(object(a), str(b), c, d, name == "_SetAttribute");
++	} else if (name == "_DisposeData")
++		a = DynamicValue();
++	else if (name == "_CopyData" || name == "_InitString" || name == "_InitInteger")
++		a = b;
++	else if (name == "_InitBoolean")
++		a.setBool(number(b) != 0);
++	else if (name == "_CompareData") {
++		const int cmp = a.getType() == DynamicValueTypes::kString ? strcmp(str(a).c_str(), str(b).c_str()) :
++			(number(a) < number(b) ? -1 : number(a) > number(b) ? 1 : 0);
++		c.setInt(cmp < 0 ? -1 : cmp > 0 ? 1 : 0);
++	} else if (name == "_AddData" && a.getType() == DynamicValueTypes::kString) {
++		if (str(a).size() + str(b).size() > 65535)
++			return false;
++		c.setString(str(a) + str(b));
++	} else if (name == "_AddData")
++		c.setInt(uint32(number(a)) + uint32(number(b)));
++	else if (name == "_SubtractData")
++		c.setInt(uint32(number(a)) - uint32(number(b)));
++	else if (name == "StringSize")
++		b.setInt(str(a).size());
++	else if (name == "Ascii")
++		b.setString(Common::String(char(number(a))));
++	else if (name == "GetChars") {
++		const Common::String text = str(a);
++		const uint start = MAX<int32>(1, number(b)) - 1;
++		const uint end = MIN<uint>(text.size(), MAX<int32>(0, number(c)));
++		d.setString(start < end ? text.substr(start, end - start) : Common::String());
++	} else if (name == "ItemCount" || name == "GetItem" || name == "DeleteItem") {
++		const Common::String text = str(a);
++		const Common::String sep = name == "ItemCount" ? str(b) : str(c);
++		if (sep.size() != 1)
++			return false;
++		int item = 1;
++		uint start = 0;
++		for (uint i = 0; i <= text.size(); ++i) {
++			if (i != text.size() && text[i] != sep[0])
++				continue;
++			if (name != "ItemCount" && item == number(b)) {
++				if (name == "GetItem")
++					d.setString(text.substr(start, i - start));
++				else
++					d.setString(text.substr(0, start) + (i == text.size() ? Common::String() : text.substr(i + 1)));
++				return true;
++			}
++			start = i + 1;
++			++item;
++		}
++		if (name != "ItemCount")
++			return false;
++		c.setInt(item - 1);
++	} else if (name == "_SendMessage") {
++		RuntimeObject *target = object(b);
++		if (!target || !target->isStructural())
++			return false;
++		Event evt;
++		if (!_runtime->getProject()->findAuthorMessage(str(c), evt))
++			return false;
++		Common::SharedPtr<MessageProperties> props(new MessageProperties(evt, DynamicValue(), _owner->getSelfReference()));
++		_runtime->queueMessage(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, static_cast<Structural *>(target), true, true, false)));
++	} else if (name != "_PostDebugMessage")
++		return false;
++	return true;
++}
++
++VThreadState AlienWriterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	AlienExecution execution(runtime, this, msg);
++	if (!execution.run(_program))
++		warning("AlienWriter: stopped unsupported program %x", getStaticGUID());
++	return kVThreadReturn;
++}
++
+ MotionModifier::MotionModifier() {
  }
  
  MotionModifier::~MotionModifier() {
@@ -148,7 +443,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -54,32 +172,173 @@
+@@ -54,32 +465,173 @@
  #endif
  
  Common::SharedPtr<Modifier> MotionModifier::shallowClone() const {
@@ -325,7 +620,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -89,11 +348,18 @@
+@@ -89,15 +641,23 @@
  #endif
  
  Common::SharedPtr<Modifier> SparkleModifier::shallowClone() const {
@@ -346,9 +641,47 @@
  }
  
  FTTSPlugIn::FTTSPlugIn()
+-	: _motionModifierFactory(this)
++	: _alienWriterFactory(this)
++	, _motionModifierFactory(this)
+ 	, _sparkleModifierFactory(this) {
+ }
+ 
+@@ -105,6 +665,7 @@
+ }
+ 
+ void FTTSPlugIn::registerModifiers(IPlugInModifierRegistrar *registrar) const {
++	registrar->registerPlugInModifier("AlienWriter", &_alienWriterFactory);
+ 	registrar->registerPlugInModifier("Motion", &_motionModifierFactory);
+ 	registrar->registerPlugInModifier("Sparkle", &_sparkleModifierFactory);
+ }
 --- a/engines/mtropolis/plugin/ftts.h
 +++ b/engines/mtropolis/plugin/ftts.h
-@@ -42,6 +42,10 @@
+@@ -31,6 +31,23 @@
+ 
+ namespace FTTS {
+ 
++class AlienWriterModifier : public Modifier {
++public:
++	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data);
++	bool respondsToEvent(const Event &evt) const override;
++	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
++	void disable(Runtime *runtime) override {}
++#ifdef MTROPOLIS_DEBUG_ENABLE
++	const char *debugGetTypeName() const override { return "AlienWriter"; }
++	void debugInspect(IDebugInspectionReport *report) const override { Modifier::debugInspect(report); }
++#endif
++private:
++	Event _execute;
++	Common::Array<byte> _program;
++	Common::SharedPtr<Modifier> shallowClone() const override;
++	const char *getDefaultName() const override { return "AlienWriter"; }
++};
++
+ class MotionModifier : public Modifier {
+ public:
+ 	MotionModifier();
+@@ -42,6 +59,10 @@
  	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
  
  	void disable(Runtime *runtime) override;
@@ -359,7 +692,7 @@
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
  	const char *debugGetTypeName() const override { return "Motion Modifier"; }
-@@ -49,14 +53,33 @@
+@@ -49,14 +70,33 @@
  #endif
  
  private:
@@ -394,7 +727,7 @@
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data);
  
-@@ -73,6 +96,21 @@
+@@ -73,6 +113,21 @@
  private:
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
@@ -416,9 +749,40 @@
  };
  
  class FTTSPlugIn : public MTropolis::PlugIn {
+@@ -83,6 +138,7 @@
+ 	void registerModifiers(IPlugInModifierRegistrar *registrar) const override;
+ 
+ private:
++	PlugInModifierFactory<AlienWriterModifier, Data::FTTS::AlienWriterModifier> _alienWriterFactory;
+ 	PlugInModifierFactory<MotionModifier, Data::FTTS::MotionModifier> _motionModifierFactory;
+ 	PlugInModifierFactory<SparkleModifier, Data::FTTS::SparkleModifier> _sparkleModifierFactory;
+ };
 --- a/engines/mtropolis/plugin/ftts_data.cpp
 +++ b/engines/mtropolis/plugin/ftts_data.cpp
-@@ -31,13 +31,13 @@
+@@ -27,17 +27,36 @@
+ 
+ namespace FTTS {
+ 
++DataReadErrorCode AlienWriterModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
++	if (prefix.plugInRevision != 1 || reader.getDataFormat() != kDataFormatWindows)
++		return kDataReadErrorUnsupportedRevision;
++
++	// Revision 1 wraps the ACod block in tagged events, compiler
++	// settings and a fixed trailer identifying the language and executor.
++	uint16 version;
++	uint32 length;
++	if (!reader.readU16(version) || version != 2 || !execute.load(reader) || !stop.load(reader) ||
++			!reader.skip(26) || !reader.readU32(length) || length < 24 || length > 65535 ||
++			prefix.subObjectSize != length + 107)
++		return kDataReadErrorReadFailed;
++
++	program.resize(length);
++	if (!reader.read(&program[0], length) || !reader.skip(55))
++		return kDataReadErrorReadFailed;
++	return kDataReadErrorNone;
++}
++
+ DataReadErrorCode MotionModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
  	if (prefix.plugInRevision != 0)
  		return kDataReadErrorUnsupportedRevision;
  
@@ -435,7 +799,7 @@
  		return kDataReadErrorReadFailed;
  
  	return kDataReadErrorNone;
-@@ -47,10 +47,10 @@
+@@ -47,10 +66,10 @@
  	if (prefix.plugInRevision != 0)
  		return kDataReadErrorUnsupportedRevision;
  
@@ -450,7 +814,18 @@
  	return kDataReadErrorNone;
 --- a/engines/mtropolis/plugin/ftts_data.h
 +++ b/engines/mtropolis/plugin/ftts_data.h
-@@ -36,31 +36,31 @@
+@@ -33,34 +33,42 @@
+ // Known Fairy Tale: A True Story - Activity Center custom modifiers:
+ // - Motion
+ // - Sparkle
++// - AlienWriter
++
++struct AlienWriterModifier : public PlugInModifierData {
++	PlugInTypeTaggedValue execute, stop;
++	Common::Array<byte> program;
++protected:
++	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
++};
  
  
  struct MotionModifier : public PlugInModifierData {

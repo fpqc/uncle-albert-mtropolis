@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 559 entries include fields, declarations and definitions across 58 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 606 entries include fields, declarations and definitions across 62 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -153,4 +153,5 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Fun with Architecture](notes/architecture.md) project palette, 66 book pages, nine Help screens, all 45 shape IDs through save, clear and restore, Alt duplication, BMP export and assisted editable save and restore across processes. All six titles reached startup on the same Windows build.
 - [x] [Zoom and printing](notes/zoom-print.md). Trace three button reveals. Match the PDF image to the BMP for construction, Painting and Set Builder. Recheck all six startups.
 - [ ] Compare Architecture intro timing and sound against retail. Check slot selection and PDF confirmation by hand.
-- [ ] Decode [AlienWriter](notes/zoom-print.md#journal-is-a-separate-loader-failure) and check journal typing, page turns, reopening and printing.
+- [x] [AlienWriter journal](notes/alienwriter.md). Test typing, corrections, word wrap, deactivation, page turns, PDF and BMP output, authored quit and two cold launches. Check an entry beyond the 250-character split.
+- [ ] Trace FTW and the six other AlienWriter programs. Compare the Windows control key pair with retail and check the journal limits.

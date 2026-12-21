@@ -2,7 +2,7 @@
 
 These bitmap fonts are derived from [Cousine](https://github.com/google/fonts/tree/f8656d9819bfc7754f09a597410c58825a5efcfc/ofl/cousine), copyright 2026 The Cousine Project Authors. They remain under the [SIL Open Font License 1.1](OFL.txt). Keep the license with them. The family has been renamed for the bitmap conversion. No Microsoft font is included. [Upstream describes the metric relationship to Courier New](https://github.com/google/fonts/blob/f8656d9819bfc7754f09a597410c58825a5efcfc/ofl/cousine/DESCRIPTION.en_us.html).
 
-Album, Voyage and Island builds ship regular and bold BDF files for 7, 8, 9, 10, 11, 12, 14 and 16 points. The generator maps printable Windows-1252 bytes and uses 96 dpi with one-bit coverage. Both dpi and threshold are reconstruction choices. There is no italic synthesis. Stock ScummVM's BDF loader works without FreeType. Point ScummVM's extra path at this directory when using a manual build. The preview takes care of this.
+The Albert games and Fairy Tale builds ship regular and bold BDF files for 7, 8, 9, 10, 11, 12, 14 and 16 points. The generator maps printable Windows-1252 bytes and uses 96 dpi with one-bit coverage. Both dpi and threshold are reconstruction choices. There is no italic synthesis. Stock ScummVM's BDF loader works without FreeType. Point ScummVM's extra path at this directory when using a manual build. The preview takes care of this.
 
 To regenerate, place Cousine-Regular.ttf and Cousine-Bold.ttf from the linked revision in an ignored folder. Run the following from the checkout using Python and Pillow 10.4.0. The script verifies both input hashes. FreeType versions may change the rasterization.
 

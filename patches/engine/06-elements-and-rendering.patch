@@ -846,7 +846,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
-+	, _hasCalculatedText(other._hasCalculatedText), _calculatedText(other._calculatedText)
++	, _editable(other._editable), _hasCalculatedText(other._hasCalculatedText), _calculatedText(other._calculatedText)
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
@@ -858,7 +858,33 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2092,6 +2620,7 @@
+@@ -2021,6 +2549,14 @@
+ }
+ 
+ bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "linecount") {
++		result.setInt(countLines());
++		return true;
++	}
++	if (attrib == "editable") {
++		result.setBool(_editable);
++		return true;
++	}
+ 	if (attrib == "text") {
+ 		result.setString(_text);
+ 		return true;
+@@ -2052,6 +2588,10 @@
+ }
+ 
+ MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
++	if (attrib == "editable") {
++		DynamicValueWriteBoolHelper::create(&_editable, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	if (attrib == "text") {
+ 		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -2092,6 +2632,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -866,7 +892,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2631,113 @@
+@@ -2102,10 +2643,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -981,7 +1007,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2761,23 @@
+@@ -2129,9 +2773,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1005,7 +1031,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2830,29 @@
+@@ -2184,28 +2842,29 @@
  			break;
  		}
  
@@ -1042,7 +1068,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2903,19 @@
+@@ -2256,6 +2915,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1062,7 +1088,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +2984,7 @@
+@@ -2324,6 +2996,7 @@
  	}
  
  	_text = value.getString();
@@ -1070,7 +1096,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3015,7 @@
+@@ -2354,6 +3027,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1078,7 +1104,44 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2434,6 +3096,10 @@
+@@ -2363,26 +3037,16 @@
+ }
+ 
+ bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
+-	uint32 lineStart = 0;
+-	uint32 lineEnd = _text.size();
+-	size_t linesToScan = lineIndex + 1;
+-
+-	while (linesToScan > 0) {
+-		linesToScan--;
+-
+-		lineEnd = _text.find('\r', lineStart);
+-		if (lineEnd == Common::String::npos) {
+-			lineEnd = _text.size();
+-			break;
+-		}
+-	}
+-
+-	if (linesToScan > 0)
+-		return false;
+-
+-	outStartPos = lineStart;
+-	outEndPos = lineEnd;
+-
++	outStartPos = 0;
++	for (size_t i = 0; i < lineIndex; ++i) {
++		const uint32 pos = _text.find('\r', outStartPos);
++		if (pos == Common::String::npos)
++			return false;
++		outStartPos = pos + 1;
++	}
++	outEndPos = _text.find('\r', outStartPos);
++	if (outEndPos == Common::String::npos)
++		outEndPos = _text.size();
+ 	return true;
+ }
+ 
+@@ -2434,6 +3098,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1089,7 +1152,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2725,10 +3391,9 @@
+@@ -2725,10 +3393,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {
@@ -1193,12 +1256,13 @@
  
  	bool isTextLabel() const override;
  
-@@ -382,6 +402,12 @@
+@@ -382,6 +402,13 @@
  	bool _needsRender;
  
  	bool _isBitmap;
 +	Common::SharedPtr<KeyboardEventSignaller> _editSignaller;
 +	bool _replaceOnType = false;
++	bool _editable = false;
 +	bool _hasCalculatedText = false;
 +	Common::String _calculatedText;
 +

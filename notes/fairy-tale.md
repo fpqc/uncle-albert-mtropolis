@@ -61,7 +61,7 @@ Exact range lookup runs first. `HackSuites::addFairyTaleQuirks` handles five obs
 
 ### Printable pictures
 
-[Painting and Set Builder](zoom-print.md) can export BMP and printable PDF files. Opening the Attic journal still stops at AlienWriter.
+[Painting and Set Builder](zoom-print.md) and the [journal](alienwriter.md) can export BMP and printable PDF files. For the journal, point ScummVM's extra path at the [fonts folder](../fonts) to use the optional monospace fallback. Click outside the text, leave the journal and choose Quit and Yes in the game. Wait for the presentation to finish so the game can save. On restart, skip the intro to return to the saved room.
 
 ### Separate disc · Fun with Architecture
 

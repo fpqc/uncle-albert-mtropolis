@@ -788,3 +788,66 @@ plugin/hoologic.h Hoologic::PrintBitmapModifier::_orientation
 plugin/hoologic.h Hoologic::PrintBitmapModifier::_prompt
 plugin/hoologic.h Hoologic::PrintBitmapModifier::linkInternalReferences
 plugin/hoologic.h Hoologic::PrintBitmapModifier::visitInternalReferences
+
+## Journal line access
+Store editable and expose linecount. Advance past each carriage return before reading or replacing the next one-based line. The flag alone does not implement native editing.
+Write two lines in Diary. Replace only line two and read both back.
+elements.cpp TextLabelElement::findLineRange
+elements.cpp TextLabelElement::readAttribute
+elements.cpp TextLabelElement::writeRefAttribute
+elements.h TextLabelElement::_editable
+
+## Keyboard control characters
+Supply Backspace, Return and Escape as single-byte characters. A scoped messenger policy pairs Backspace and Return for the Fairy Tale Windows journal.
+Type abc, Backspace, d, Return, ef. Check abd and ef on separate lines.
+hacks.h GameQuirks::pairedControlKeyMessenger
+modifiers.cpp KeyboardMessengerModifier::checkKeyEventTrigger
+modifiers.cpp KeyboardMessengerModifier::dispatchMessage
+
+## Project close notification
+On the first close command queue Project Ended on the root and drain messages before quitting.
+Quit through the game. Check 36140 saves the journal and a cold process restores both pages.
+runtime.cpp Runtime::closeProject
+
+## AlienWriter and ACod
+Decode the Windows revision-one envelope. Interpret the journal subset of ACod with bounded operands, local storage, execution and forward branches. Dispatch by descriptor name to engine objects, variable and indexed access, strings and author messages. The stop tag is parsed but synchronous execution leaves no pending task. See [AlienWriter](alienwriter.md).
+Open the journal, type, wrap a word, deactivate, change spreads and return. Confirm two saved entries survive a cold launch.
+plugin/ftts.cpp FTTS::AlienExecution
+plugin/ftts.cpp FTTS::AlienExecution::AlienExecution
+plugin/ftts.cpp FTTS::AlienExecution::Argument
+plugin/ftts.cpp FTTS::AlienExecution::_args
+plugin/ftts.cpp FTTS::AlienExecution::_locals
+plugin/ftts.cpp FTTS::AlienExecution::_owner
+plugin/ftts.cpp FTTS::AlienExecution::_runtime
+plugin/ftts.cpp FTTS::AlienExecution::_thread
+plugin/ftts.cpp FTTS::AlienExecution::access
+plugin/ftts.cpp FTTS::AlienExecution::access (declaration)
+plugin/ftts.cpp FTTS::AlienExecution::invoke
+plugin/ftts.cpp FTTS::AlienExecution::invoke (declaration)
+plugin/ftts.cpp FTTS::AlienExecution::run
+plugin/ftts.cpp FTTS::AlienExecution::run (declaration)
+plugin/ftts.cpp FTTS::AlienWriterModifier::consumeMessage
+plugin/ftts.cpp FTTS::AlienWriterModifier::load
+plugin/ftts.cpp FTTS::AlienWriterModifier::respondsToEvent
+plugin/ftts.cpp FTTS::AlienWriterModifier::shallowClone
+plugin/ftts.cpp FTTS::FTTSPlugIn::FTTSPlugIn
+plugin/ftts.cpp FTTS::FTTSPlugIn::registerModifiers
+plugin/ftts.h FTTS::AlienWriterModifier
+plugin/ftts.h FTTS::AlienWriterModifier::_execute
+plugin/ftts.h FTTS::AlienWriterModifier::_program
+plugin/ftts.h FTTS::AlienWriterModifier::consumeMessage
+plugin/ftts.h FTTS::AlienWriterModifier::debugGetTypeName
+plugin/ftts.h FTTS::AlienWriterModifier::debugInspect
+plugin/ftts.h FTTS::AlienWriterModifier::disable
+plugin/ftts.h FTTS::AlienWriterModifier::getDefaultName
+plugin/ftts.h FTTS::AlienWriterModifier::load
+plugin/ftts.h FTTS::AlienWriterModifier::respondsToEvent
+plugin/ftts.h FTTS::AlienWriterModifier::shallowClone
+plugin/ftts.h FTTS::FTTSPlugIn::_alienWriterFactory
+plugin/ftts_data.cpp Data::FTTS::AlienWriterModifier::load
+plugin/ftts_data.h Data::FTTS::AlienWriterModifier
+plugin/ftts_data.h Data::FTTS::AlienWriterModifier::load
+plugin/ftts_data.h Data::FTTS::AlienWriterModifier::program
+plugin/ftts_data.h Data::FTTS::AlienWriterModifier::stop
+runtime.cpp Project::findAuthorMessage
+runtime.h Project::findAuthorMessage

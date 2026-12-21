@@ -936,3 +936,15 @@ The first page matched the camera BMP down to the last pixel. So did a Fairy Tal
 Painting builds a page out of sight, slides it into place and moves it away again before the next redraw. I tried drawing the whole scene at every capture. The portrait came back, stripe and all. I narrowed that down to the instant an export needs pixels that haven't been drawn yet. Both versions produced identical pages. Painting's Save button had another surprise. It pointed to the picture itself for a filename. It now writes a numbered BMP, which gave me the same pixel check on the third page.
 
 The [print trace](zoom-print.md) has the clicks and comparisons. I automated the confirmation in the test player. The regular player asks before saving a printable PDF. It reached all six starts. The book in the Attic stopped me at a new plug-in, AlienWriter. Four of its programs deal with typing, leaving a text field and turning pages. We know where the journal sends its print request. We still have to get the book open.
+
+## The book that saved itself on the way out
+
+The first page opened with nine little envelopes and an empty sheet. Typing a letter sent it through three scripts. The middle one was written in a language I hadn't seen anywhere else in these games. Ghidra led from the AlienWriter plug-in to a bytecode interpreter. Even on the Windows disc the instructions carry their numbers in big-endian order.
+
+The game draws its own underscore. To add a letter, it reads a line, takes off the underscore, edits the string and puts the caret back. That exposed a bug in ScummVM. Its line reader kept searching from the beginning. Once I fixed that, I could type two lines, correct a letter and watch the game move a whole word onto the next line. Backspace and Return still need a workaround scoped to this keyboard messenger.
+
+I turned the page and came back. My words were there. I quit and checked the save folder. Just the picture and the PDF.
+
+The disc has a modifier called Save on PEnd. The engine had gone straight from Close Project to quitting, so that modifier never heard Project Ended. I queued the event before shutdown and tried again. This time a fresh player opened in the bedroom. The journal remembered the second spread, and turning back revealed “hello” and “again” on separate lines.
+
+I tried to lose the last word by writing past the 250-character split. After a second restart the [257-character entry](alienwriter.md) matched the earlier text area pixel for pixel. The last word was “tail”.

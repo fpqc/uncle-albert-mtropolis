@@ -38,6 +38,8 @@ Waiting for the next redraw worked in Architecture but Painting moved the page a
 
 ## Journal is a separate loader failure
 
+**Follow-up.** The [AlienWriter investigation](alienwriter.md) resolved this failure. The observations below describe the earlier player.
+
 From House enter Attic (344,77). Pan right until the brown book appears, then back left until it is clear of the edge hot zone. A click at (194,345) targeted 36616. Loading Journal stopped at AlienWriter before its snapshot 423b9 at 3f3405b (900/148) or Print 4053e at 3f342ef could use 41bb8.
 
 RESOURCE/ALIEN.R95 x86, entry be20, SHA-256 dd03685af012cac212bb1e33031a378bd44172e1d29654d625a486a157a06a5e. Ghidra shows AlienWriter 1000 registering initialization 13af and serialization routines 20ca and 25c3. XCodeLibraryStnd is exported at 358e. FT_2 has ten AlienWriter records. The first four have revision 1, a 02 00 prefix after the name, two tagged events and references to operations including ResolveSelf and GetAttribute.
