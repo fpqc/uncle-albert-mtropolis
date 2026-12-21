@@ -100,6 +100,9 @@ def key(name, prefix, sig):
         ident = sig.split()[1]
     else:
         ident = re.split(r"\(| = |\{| : |\[", sig)[0].split()[-1].lstrip("&*")
+    # Distinguish default construction from copy construction in the register.
+    if ident == "VisualElement::VisualElement":
+        ident += sig[sig.index("("):sig.index(")") + 1]
     return name + " " + prefix + ident
 
 

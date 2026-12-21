@@ -870,3 +870,11 @@ I had been following a failed property lookup into the player. The clue was one 
 The three games shipped the same BASIC library. I took a picture on the volcano page, another on the Voyage map and two in the Cabin. All four reached Save Bitmap without the old name and ID check.
 
 Then I disabled the Cabin type repair in a private build. Both prints appeared where I had left them. I had given one a weight of zero and the other a weight of one. After saving, they both weighed two. I repeated it with the source resolved before each write. The script error disappeared and the weights were still wrong. Bernie’s puzzle cares about exactly one. The [new regression check](variable-object.md#regression-results) reads the weights as well as checking the script trace. The build in the three playtests preserved both values. World Broke passed its cursor and Hall terminal controls too.
+
+## 20 December · Seven seconds between Show and Unpause
+
+The World Broke return ride gave me two plausible moments to show the red door. A script assigns a door animation it already has. Seven seconds later the player unpauses it. We used to wait for the second event. Ghidra showed that assigning the asset can itself clear the hidden flag, even if the name stays the same. Both directions of the ride worked when I removed the special case and let the setter show the door. The animation still waits for the click.
+
+Albert had the opposite problem. A big black frame followed a tiny photograph into the margin. I had been looking for a missing Hide. The useful instruction turned out to be the one that moves the picture from the page to the shared scene. The original player reads the children’s starting flags again. Frame, caption and thumbnail all start hidden. Albert then shows just the thumbnail.
+
+I tried the [new trace check](visibility-lifecycle.md#regression-results) against the earlier workaround. It caught the extra Hide even though the resulting picture looked right. The new build passed with scripted input in all three notebooks. The dragon reached its reward, the ball returned after a cold load and Istanbul scored three times. All three playtests now share that build. Six cases in the register still need an explanation.

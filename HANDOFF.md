@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Visibility lifecycle · 20 December
+
+[Evidence and replay checks](notes/visibility-lifecycle.md). Current public series matches .private/depart/src219. Use live219.sh with album-win64.AiNY1r9v, out219 (375e8613eae1), normal219 and diag219. All three playtests activated after clean startup. Trial 218 still has the old sibling Hide and serves as a negative control only.
+
+From .private/depart run both219.py rides219- border briefing with a fresh output prefix for repeats. See thumb219.py for the three notebook routes, frog219 and resave219 for the same ball profile and vo219 for Istanbul. Pass rides219-border/log, rides219-briefing/log and thumb2191 through thumb2193 startup.log to tools/check-visibility.py. Check frames 2 and 3 separately. The current player resets only visibility on main/shared transfers. Test stopped media and pause before extending this. Next unresolved target remains the two-value Cabin weight readback below. The previous thumbnail question is settled.
+
 ## Photo paths and weights · 20 December
 
 [Native path, controlled saves and test recipe](notes/variable-object.md). Build under .private/depart from src215 with live215.sh in album-win64.AiNY1r9v. All three previews activated. Use out215 (ebc92f61fe85), normal215 and diag215. The other build directory Q6EVliAA has stale headers. The public series matches src215. Never activate diagnostic trials 216 or 217.

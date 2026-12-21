@@ -66,3 +66,4 @@
 !/tools/check-scheduler.py
 !/tools/check-windows-streams.py
 !/tools/check-photo-variables.py
+!/tools/check-visibility.py

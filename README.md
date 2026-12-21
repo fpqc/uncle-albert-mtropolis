@@ -8,8 +8,8 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 
 | Game | Setup | Progress |
 | --- | --- | --- |
-| The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | [Cursor and engineers’ timer](notes/owner-and-cursor.md) now use shared Windows rules. [Logo, terminal and mask checks](notes/windows-streams.md#regression-results) passed. [Full 3× replay and 12 branch checks](notes/fresh-notebooks.md#world-broke-control) passed. |
-| Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | [Shared photo lookup](notes/variable-object.md) verified across the trilogy. [New notebook through treasure and cold reload](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook), assisted. |
+| The Day the World Broke | [Original files](memories.md#the-day-the-world-broke) | [Both red door routes](notes/visibility-lifecycle.md#reassigning-a-door) passed with shared Windows media handling. [Logo, terminal and mask checks](notes/windows-streams.md#regression-results) passed. [Full 3× replay and 12 branch checks](notes/fresh-notebooks.md#world-broke-control) passed. |
+| Uncle Albert’s Magical Album | [Album](memories.md#stage-magical-album) | [Photo lookup](notes/variable-object.md) and [thumbnail borders](notes/visibility-lifecycle.md#moving-a-print) verified across the trilogy. [New notebook through treasure and cold reload](notes/fresh-notebooks.md#seven-deliveries-from-the-same-notebook), assisted. |
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | [Fresh notebook through reel five](notes/fresh-notebooks.md#one-drop-of-oil), assisted with the known chest code. |
 | Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | [Fresh notebook through credits and automatic exit](notes/fresh-notebooks.md#the-last-specimen), assisted. |
 
