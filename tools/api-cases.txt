@@ -1,5 +1,5 @@
 ## Boot and project policy
-Install the edition suite at player startup. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
+Install the edition suite at player startup. Before project events, Windows 1.x indexed projects select boot asset 1 if it is a color table. Later color table messages still override it. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
 All four. Launch from separate cold directories, then try a mismatched project and verify no notebook remap.
 hacks.cpp HackSuites::addNotebookQuirks
 hacks.cpp HackSuites::addMagicalAlbumQuirks
@@ -311,7 +311,7 @@ plugin/hoologic.h Hoologic::BitmapVariableModifier::varGetValue
 plugin/hoologic.h Hoologic::BitmapVariableModifier::getBitmapSlot
 
 ## Bitmap capture and compositing
-Resolve the visual owner and allocate a shared result immediately. Queue a weak capture for drawing. Include pending owners even when hidden. After normal compositing copy the clipped bounds for a non-direct owner. Disable cancels pending work. The renderer also follows display replacements and draws overrides.
+Resolve the visual owner and allocate a shared result immediately. Queue a weak capture for drawing. Pass the runtime through the drawing helpers so a pending one-shot export sees the active palette after capture. Include pending owners even when hidden. After normal compositing copy the clipped bounds for a non-direct owner. Disable cancels pending work. The renderer also follows display replacements and draws overrides.
 Album camera. Capture near a screen edge, copy in the same message chain and verify both see the completed pixels on redraw.
 runtime.h VisualElement::pendingCapture
 plugin/hoologic.cpp Hoologic::getVisualOwner
@@ -327,6 +327,9 @@ plugin/hoologic.h Hoologic::CaptureBitmapModifier::_bitmap
 plugin/hoologic.h Hoologic::CaptureBitmapModifier::_applyWhen
 render.cpp Render::recursiveCollectDrawElementsAndUpdateOrigins
 render.cpp Render::renderNormalElement
+render.cpp Render::renderDirectElement
+render.cpp Render::renderProject
+runtime.h BitmapSlot::onCapture
 
 ## Bitmap files
 Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. Missing or malformed input returns without replacing pixels.
@@ -747,3 +750,16 @@ elements.h MToonElement::_mediaSize
 runtime.cpp VisualElement::asyncConsumeCommand
 runtime.cpp VisualElement::readAttribute
 runtime.h VisualElement::_scrollOffset
+
+## Hoo Logic modifier keys
+The stateless revision-zero KeyState modifier reads current input flags on demand. Its Windows aliases are shift, option or alt, and control or command. Return a Boolean and delegate unrelated names to Modifier. Macintosh key mappings are unverified.
+Architecture. Place a tile, drag it again and verify setOffVars gets past keys.option and leaves the original in the new location. Check held Alt duplication separately.
+plugin/hoologic.cpp Hoologic::KeyStateModifier::load
+plugin/hoologic.cpp Hoologic::KeyStateModifier::readAttribute
+plugin/hoologic.h Hoologic::KeyStateModifier::readAttribute
+
+## Hoo Logic picture export
+In SaveBitmap's prompted, no-path mode with no path writeback, select an unused target-image-NNNN.bmp through SaveFileManager. Write immediately if pixels exist or register a completion callback on the pending bitmap. A new capture discards an old callback. The upper bound is 9999. Named notebook paths keep their existing behavior.
+Architecture. Choose the camera, disk and OK twice with a changed design. Decode both BMPs, check the first remains intact and verify no tool palette is included. Cancel must create no file.
+plugin/hoologic.cpp Hoologic::exportBitmap
+plugin/hoologic.h Hoologic::SaveBitmapModifier::_exportImage

@@ -1,6 +1,6 @@
 # ScummVM mTropolis compatibility
 
-This experimental patch set lets one Windows x64 build of ScummVM run four English Windows games and adds experimental support for a fifth. You’ll need your own game files.
+This experimental patch set lets one Windows x64 build of ScummVM run six English Windows titles. You’ll need your own game files.
 
 **[Build the player](memories.md#build-the-windows-x64-player) · [Launch a game](memories.md#one-player-four-directories) · [Development diary](notes/dev-diary.md)**
 
@@ -13,6 +13,7 @@ This experimental patch set lets one Windows x64 build of ScummVM run four Engli
 | Uncle Albert’s Fabulous Voyage | [Voyage](memories.md#build-and-stage-fabulous-voyage) | [Fresh notebook through reel five](notes/fresh-notebooks.md#one-drop-of-oil), assisted with the known chest code. |
 | Uncle Albert’s Mysterious Island | [Island](memories.md#build-and-stage-mysterious-island) | [Fresh notebook through credits and automatic exit](notes/fresh-notebooks.md#the-last-specimen), assisted. |
 | Fairy Tale · A True Story Activity Center | [Windows v1.0c](notes/fairy-tale.md#build-and-play) | Jigsaw solved. Painting, Set Builder and Trivia tested. Great Escape opened. |
+| Fun with Architecture | [Windows 95 player](notes/architecture.md#build-and-play) | All 66 pages reached. All 45 shapes restored. BMP export tested. |
 
 [One Windows build launches all four games](notes/windows-streams.md#regression-results). The engine now handles [point lists, image restarts and movie palettes](notes/windows-streams.md) without game IDs. The [laboratory monitors](notes/native-lists.md) now read the shipped text in all three Albert games. [Retail timing traces](notes/scheduler.md#native-order) let us replace both scheduling workarounds. [Earlier playthroughs](notes/phase-5-regressions.md) used automation and some puzzle assistance. All three Albert stories reached their endings from fresh notebooks. Album switched builds at the Cave. [Validation continues](CHECKLIST.md).
 

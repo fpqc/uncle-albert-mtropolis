@@ -150,4 +150,5 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 - [x] [Fairy Tale](notes/fairy-tale.md) launch, butterfly motion, panning, stones mismatch, Jigsaw win, two-color painting and frame change, stage customization and Trivia question advance. Earlier four launch checks passed on the same binary.
 - [ ] Finish stones and Great Escape, exercise remaining activities, audit painting reset and printing, compare effects and audible playback against retail.
-- [ ] Fun with Architecture reaches TOC on input. Diagnose black output before claiming visible startup.
+- [x] [Fun with Architecture](notes/architecture.md) project palette, 66 book pages, nine Help screens, all 45 shape IDs through save, clear and restore, Alt duplication, BMP export and assisted editable save and restore across processes. All six titles reached startup on the same Windows build.
+- [ ] Compare Architecture intro zoom and sound against retail, check slot dialogs by hand and assess printing.

@@ -1211,12 +1211,18 @@
  				if (visualElement->isDirectToScreen())
  					directBucket.push_back(item);
  				else
-@@ -262,8 +262,39 @@
+@@ -261,13 +261,48 @@
+ 	return a.sceneStackDepth < b.sceneStackDepth;
  }
  
- static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
+-static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
 -	item.element->render(mainWindow);
 -	item.element->finalizeRender();
+-}
+-
+-static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
+-	renderNormalElement(item, mainWindow);	// Meh
++static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
 +	auto *element = item.element;
 +	auto display = element->displayedBitmap.lock();
 +	if (display && display->pixels && !display->pixels->empty()) {
@@ -1247,13 +1253,34 @@
 +		if (!bounds.isEmpty() && capture->pixels && capture->pixels->empty()) {
 +			capture->pixels->create(bounds.width(), bounds.height(), surface.format);
 +			capture->pixels->blitFrom(surface, bounds, Common::Point(0, 0));
++			if (auto complete = capture->onCapture) {
++				capture->onCapture = nullptr;
++				complete(runtime, *capture->pixels);
++			}
 +		}
 +	}
 +	element->finalizeRender();
++}
++
++static void renderDirectElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
++	renderNormalElement(runtime, item, mainWindow);	// Meh
  }
  
- static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
-@@ -430,6 +461,22 @@
+ void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
+@@ -311,10 +346,10 @@
+ 			*outSkipped = false;
+ 
+ 		for (Common::Array<RenderItem>::const_iterator it = normalBucket.begin(), itEnd = normalBucket.end(); it != itEnd; ++it)
+-			renderNormalElement(*it, mainWindow);
++			renderNormalElement(runtime, *it, mainWindow);
+ 
+ 		for (Common::Array<RenderItem>::const_iterator it = directBucket.begin(), itEnd = directBucket.end(); it != itEnd; ++it)
+-			renderDirectElement(*it, mainWindow);
++			renderDirectElement(runtime, *it, mainWindow);
+ 
+ 		for (const IPostEffect *postEffect : runtime->getPostEffects())
+ 			postEffect->renderPostEffect(*mainWindow->getSurface());
+@@ -430,6 +465,22 @@
  	}
  }
  
@@ -1276,7 +1303,7 @@
  static void safeCopyRectToSurface(Graphics::ManagedSurface &surface, const Graphics::ManagedSurface &srcSurface, int destX, int destY, const Common::Rect &subRect) {
  	if (subRect.width() == 0 || subRect.height() == 0)
  		return;
-@@ -457,10 +504,21 @@
+@@ -457,10 +508,21 @@
  	case SceneTransitionTypes::kRandomDissolve:
  		runDissolveTransition<DissolveOrderedDitherRandomGenerator>(surface, oldFrame, newFrame, (currentTime - startTime) * 255 / duration);
  		break;

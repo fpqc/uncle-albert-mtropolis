@@ -916,3 +916,13 @@ I could follow it through the forest once I held the mouse down at the edge. The
 My favorite test was crossing a red stroke with a blue one. You could still see the detail of the portrait through both colors. The brush picks up pixels from a colored version of the picture stored beside the original. I changed the frame and both strokes stayed put.
 
 The [activity trace](fairy-tale.md) records the assisted routes, how a stage built in Set Builder carried into Trivia and which effects still need comparison with the original player. The same Windows build launched our four earlier games. Fun with Architecture gave us a more puzzling result. I could click my way to the table of contents on a completely black screen.
+
+## A blue sun was the clue
+
+Fun with Architecture would turn the pages of a book I couldn’t see. The renderer was drawing pixels from 0 to 255. The display thought all 256 colors were black.
+
+I tried the player's built-in palette. I could finally see the menu, complete with a blue sun. Black squares followed the triangular roofs around the construction site. Ghidra showed that the Windows player asks for asset 1 at startup. The disc had a color table waiting there. Its last entry was white, exactly the color the roofs were supposed to let the sky show through.
+
+I followed both contents screens through all 66 pages and back. Then I put a roof on a house. To move an existing tile the game first asks whether Option is down, even on Windows. The original plug-in answers that question with the Alt key. Holding Alt during the same drag now leaves a second tile behind.
+
+The camera gave me a last surprise. It asked to save before the renderer had filled the picture. Waiting for that redraw produced a clean BMP without the tool palettes. I saved the editable house separately, opened it in a fresh process and moved just the roof. The scenery was gone. The save contained two records of six numbers, one per piece. I tried again with all 45 shapes, erased the board and restored it. The only pixels that changed were under the mouse pointer. The [activity trace](architecture.md) shows how to keep both versions and which checks used an automated save slot.

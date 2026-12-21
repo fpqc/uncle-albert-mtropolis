@@ -1,12 +1,18 @@
 # Handoff
 
-The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows Fairy Tale activity center. Keep the developer detectors separate from the engine patches.
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
-## Fairy Tale and Architecture
+## Fun with Architecture
+
+Read the [rendering, construction and save trace](notes/architecture.md). The default all build supports the existing unstable architecture target without a detector change. Local Architecture Playtest/Play.cmd uses the uninstrumented player. The Windows project starts with color table asset 1. A synthetic default palette makes drawing visible but gives incorrect colors and transparency. The editable design records pieces. Use the separate camera export to preserve scenery.
+
+Private work on Y under .private/fairy229/src and .private/depart/out245. Routes fwaPages, fwa245, fwa246, fwa247 and fwa248 cover reading, export, slot-assisted save, fresh restore, Alt input and the 45-shape round trip. The comparison of fwa248 frames 10 and 13 differed only at the cursor. Diagnostic builds automate input or slot choice. Do not distribute those builds. Next compare Zoom in the intro with retail, listen for missing audio and test the unmodified slot dialog. Printing remains outside the implemented bitmap path.
+
+## Fairy Tale
 
 Start with the [activity trace and build instructions](notes/fairy-tale.md). Private source snapshot .private/fairy229/src, staged player .private/depart/out239, input traces pt239 and tr239, earlier six-piece win ft234 and Great Escape entry th235. The standard player launched all five. The four-game check is still a four-game check. The local Fairy Tale Playtest/Play.cmd uses ftts and one retail EXE. Skip narration with Space and **hold** the edge.
 
-Next try Great Escape from the right side of the Theater, finish a stones round and test picture changes, erasure and printer behavior. Compare fast brush motion and particle timing against retail. For Fun with Architecture, fwa239 reached TOC with black frames. Compare a clean pin, indexed pixels and palette before blaming the viewport change. Do not use the generic boot fallback to test edition quirks.
+Next try Great Escape from the right side of the Theater, finish a stones round and test picture changes, erasure and printer behavior. Compare fast brush motion and particle timing against retail. Do not use the generic boot fallback to test edition quirks.
 
 ## Frog idle comparison · 20 December
 

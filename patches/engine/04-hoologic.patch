@@ -1,11 +1,12 @@
 --- a/engines/mtropolis/plugin/hoologic.cpp
 +++ b/engines/mtropolis/plugin/hoologic.cpp
-@@ -22,11 +22,80 @@
+@@ -22,11 +22,81 @@
  #include "mtropolis/plugin/hoologic.h"
  #include "mtropolis/plugins.h"
  
 +#include "graphics/managed_surface.h"
 +#include "common/config-manager.h"
++#include "common/events.h"
 +#include "common/savefile.h"
 +#include "common/system.h"
 +#include "common/util.h"
@@ -82,7 +83,7 @@
  }
  
  BitmapVariableModifier::~BitmapVariableModifier() {
-@@ -68,18 +137,44 @@
+@@ -68,18 +138,45 @@
  }
  
  bool CaptureBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::CaptureBitmapModifier &data) {
@@ -116,6 +117,7 @@
 +	if (owner && slot) {
 +		// A copy made in the same event chain must see the next redraw.
 +		// Allocate the shared result now and fill that surface in the compositor.
++		slot->onCapture = nullptr;
 +		slot->pixels.reset(new Graphics::ManagedSurface());
 +		owner->pendingCapture = slot;
 +		runtime->setSceneGraphDirty();
@@ -129,7 +131,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -102,15 +197,85 @@
+@@ -102,15 +199,85 @@
  ImportBitmapModifier::~ImportBitmapModifier() {
  }
  
@@ -216,7 +218,7 @@
  	return kVThreadReturn;
  }
  
-@@ -138,18 +303,68 @@
+@@ -138,18 +305,68 @@
  }
  
  bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
@@ -287,7 +289,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +388,70 @@
+@@ -173,14 +390,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
@@ -360,7 +362,7 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +478,45 @@
+@@ -207,15 +480,80 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  
@@ -379,9 +381,14 @@
 +		return false;
 +	const auto &path = data.unknown5VarRef;
 +	const auto &bitmap = data.unknown2VarRef;
-+	if (path.type == Data::PlugInTypeTaggedValue::kVariableReference && bitmap.type == Data::PlugInTypeTaggedValue::kVariableReference) {
-+		_path = VarReference(path.value.asVarRefGUID, "");
++	typedef Data::PlugInTypeTaggedValue Value;
++	if (bitmap.type == Value::kVariableReference) {
 +		_bitmap = VarReference(bitmap.value.asVarRefGUID, "");
++		if (path.type == Value::kVariableReference)
++			_path = VarReference(path.value.asVarRefGUID, "");
++		else if (path.type == Value::kNull && data.unknown3Bool.type == Value::kBoolean && data.unknown3Bool.value.asBoolean &&
++				data.unknown4Bool.type == Value::kBoolean && !data.unknown4Bool.value.asBoolean)
++			_exportImage = true;
 +	}
  	return true;
  }
@@ -389,11 +396,41 @@
  bool SaveBitmapModifier::respondsToEvent(const Event &evt) const {
 -	return false;
 +	return _applyWhen.respondsTo(evt);
++}
++
++// The no-path Save As mode exports a new file in the target's save
++// namespace. Never interpret project data as a native filesystem path.
++static void exportBitmap(Runtime *runtime, const Graphics::ManagedSurface &pixels) {
++	Common::SaveFileManager *manager = g_system->getSavefileManager();
++	for (uint i = 1; i <= 9999; ++i) {
++		Common::String name = Common::String::format("%s-image-%04u.bmp", ConfMan.getActiveDomainName().c_str(), i);
++		if (manager->exists(name))
++			continue;
++		Common::ScopedPtr<Common::OutSaveFile> out(manager->openForSaving(name, false));
++		if (out && Image::writeBMP(*out, pixels.rawSurface(), runtime->getGlobalPalette().getPalette())) {
++			out->finalize();
++			if (!out->err()) {
++				g_system->displayMessageOnOSD(Common::U32String(name));
++				return;
++			}
++		}
++		break;
++	}
++	warning("Failed to export mTropolis bitmap");
  }
  
  VThreadState SaveBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
 +	auto var = _bitmap.resolution.lock();
 +	auto slot = var ? var->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
++	if (_exportImage) {
++		if (slot && slot->pixels) {
++			if (slot->pixels->empty())
++				slot->onCapture = exportBitmap;
++			else
++				exportBitmap(runtime, *slot->pixels);
++		}
++		return kVThreadReturn;
++	}
 +	Common::String name = bitmapFileName(_path);
 +	if (!slot || name.empty())
 +		return kVThreadReturn;
@@ -407,7 +444,7 @@
  	return kVThreadReturn;
  }
  
-@@ -278,18 +579,80 @@
+@@ -278,18 +616,80 @@
  }
  
  bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
@@ -490,6 +527,29 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -313,6 +713,22 @@
+ }
+ 
+ bool KeyStateModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data) {
++	return true;
++}
++
++bool KeyStateModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	// The Windows plug-in accepts both Macintosh and Windows names.
++	int mask;
++	if (attrib == "shift")
++		mask = Common::KBD_SHIFT;
++	else if (attrib == "option" || attrib == "alt")
++		mask = Common::KBD_ALT;
++	else if (attrib == "control" || attrib == "command")
++		mask = Common::KBD_CTRL;
++	else
++		return Modifier::readAttribute(thread, result, attrib);
++
++	result.setBool((g_system->getEventManager()->getModifierState() & mask) != 0);
+ 	return true;
+ }
+ 
 --- a/engines/mtropolis/plugin/hoologic.h
 +++ b/engines/mtropolis/plugin/hoologic.h
 @@ -31,11 +31,15 @@
@@ -583,7 +643,7 @@
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
-@@ -158,7 +193,14 @@
+@@ -158,7 +193,15 @@
  	void debugInspect(IDebugInspectionReport *report) const override;
  #endif
  
@@ -595,11 +655,12 @@
 +	VarReference _bitmap;
 +	Event _applyWhen;
 +
++	bool _exportImage = false;
 +	VarReference _path;
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
-@@ -189,6 +231,8 @@
+@@ -189,6 +232,8 @@
  public:
  	PainterModifier();
  	~PainterModifier();
@@ -608,7 +669,7 @@
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data);
  
-@@ -203,6 +247,12 @@
+@@ -203,6 +248,12 @@
  #endif
  
  private:
@@ -621,6 +682,14 @@
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
+@@ -213,6 +264,7 @@
+ 	~KeyStateModifier();
+ 
+ 	bool load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data);
++	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
+ 
+ 	bool respondsToEvent(const Event &evt) const override;
+ 	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
 --- a/engines/mtropolis/plugin/hoologic_data.cpp
 +++ b/engines/mtropolis/plugin/hoologic_data.cpp
 @@ -60,7 +60,7 @@
