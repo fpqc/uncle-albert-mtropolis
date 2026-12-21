@@ -2,6 +2,12 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Cursor and message owner · 20 December
+
+[Native paths and regression results](notes/owner-and-cursor.md). Current private tree .private/depart/src214, out214 build d9b39acab20d. Use live214.sh, wb214.py, launch214.py with r214.py (bounded 46-input replay), driver214.py. Inspect timer214/startup.log, wb214-cursors, wb214-records-retry and wb214-ohm. Compare frog214 frames 1 and 2 with resave214 frame 0 and count vo214 IncScore. Keep the earlier 213 inputs for the wider controls.
+
+Next check the BASIC.X95 caller of failed property reads and compare status with the value left behind. Test a typo alongside .object. Keep Island's absent field separate from point conversion. Nine distinct [unresolved cases](notes/implementation-api.md#unresolved-cases) remain.
+
 ## Shared Windows operations · 20 December
 
 [Three replacements and regression inputs](notes/windows-streams.md) supersede the previous saved-list and Mask advice. Current private tree under .private/depart is src213. The four-game build is out213 (3780765b280f), with normal213 and diag213 for probes. All three previews activated. See live213.sh, wb213.py, driver213.py and twice-driver213.py. Use wb213-logo, wb213-wear and wb213-wear-small logs plus r118, frog213 and resave213 saves/albert1.sauve1 for tools/check-windows-streams.py. Verify twice213 visually. The earlier 212 candidate showed cached backgrounds too early. Keep its logs for the negative control.

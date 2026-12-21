@@ -854,3 +854,11 @@ The Windows point reader supplied the other half of last session's puzzle. The d
 Istanbul scored three times. Island played both ending movies, rolled the credits and closed itself.
 
 The logo lost its special case too. The engine matches identical colors across two palettes while keeping the decoder's original frame intact. [These assisted checks](windows-streams.md#regression-results) let me remove the last three entries under [Hacks](implementation-api.md#hacks). The unanswered cases are still listed, including the red door.
+
+## 20 December · What does true mean to a cursor?
+
+A World Broke script says “none” in its name and pushes true in its bytecode. I checked the Windows player to see which to believe. It tries to turn the value into an object. When that fails, it releases the cursor and reports success. A completely different invalid value would have done the same job.
+
+The engineers had a similar surprise. Their timer sends to “Element” from a subsection. The player follows the sender’s owner, even when that owner is a subsection. I watched the one-second timer fire once, reach its sibling scene changer and start the tune-up.
+
+[Both functions match in Voyage](owner-and-cursor.md). That let me drop two World Broke exceptions. Normal-speed hovers and records passed, and the assisted 3× replay covered the engineers through input 46. Album kept the ball on the left after a restart and Istanbul scored three times. All four games launched. The [next question](owner-and-cursor.md#notebook-variables) is whether a failed property read can still leave a useful string behind.

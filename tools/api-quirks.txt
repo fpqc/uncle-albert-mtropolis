@@ -6,12 +6,12 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World Broke | 0 | 2 | 5 | 0 | 1 | 8 |
+| World Broke | 0 | 2 | 3 | 0 | 1 | 6 |
 | Album | 2 | 0 | 4 | 0 | 1 | 7 |
 | Voyage | 3 | 0 | 2 | 0 | 1 | 6 |
 | Island | 3 | 0 | 4 | 0 | 2 | 9 |
 
-Five rules apply to each Albert title. Across all four games there are 20 distinct policies. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Five rules apply to each Albert title. Across all four games there are 18 distinct policies. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -37,7 +37,7 @@ ScummVM already opens files through its archive and save interfaces. The engine 
 
 ### Unresolved cases
 
-The symptoms are reproducible. An original-player control could still change the diagnosis. In particular, the [pause setter](inline-aliases.md#visibility) does not prove that resuming a hidden animation should show it.
+See the [native string and point checks](owner-and-cursor.md#notebook-variables) before expanding either type conversion. The symptoms are reproducible. An original-player control could still change the diagnosis. In particular, the [pause setter](inline-aliases.md#visibility) does not prove that resuming a hidden animation should show it.
 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
@@ -47,8 +47,6 @@ The symptoms are reproducible. An original-player control could still change the
 | Album | @repairLocal | [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
 | Island | @integerPointVariable | [Cabin photo_a_afficher.Poids](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) 1658b3 is declared as point (0,0) but receives a scalar weight. Construct an integer zero only for that declaration. | Compare retail assignment and readback into a zero and a nonzero point. Check two different weights after a page turn. |
 | Island | @readMissingField | [Margin record](phase-4-gameplay.md#recovering-the-shared-photo-weight) 1a4875 lacks poids. On a miss read indice and fetch the corresponding poids from shared 1a18f4, as the page loader does. | Test unequal weights, a present field and an absent index. A type conversion cannot supply a missing field. |
-| World Broke | @useParentDestination | CR01NN waitasec 53e8c5 lacks an element ancestor. If destination resolution fails, use structural parent dc3eaf. | Count exactly one delivery. Compare another orphan timer and a timer inside an element. |
-| World Broke | @clearCursorScript | ddbe0a requests cursor removal but supplies Boolean true. Clear the cursor element only for that combination. | Export None, true and false assignments separately and compare encoded types and live results. A shared encoding would point to a decoder issue. |
 | World Broke | @showOnResume | Hidden 11f59 reddoor(t)_mToon remains invisible on resume. Show when unpaused. | Pause and resume twice alongside an intentionally hidden animation. Trace whether retail sends Show or changes draw state only. |
 | World Broke | @fixMessage | VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | Listen at entry and revisit. Compare another ambient request and check for an authored alias before assuming a typo. |
 | World Broke | @extraMessage | BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). Disable only this reply and trace the control bar on two returns. Check a different scene using the same script. |

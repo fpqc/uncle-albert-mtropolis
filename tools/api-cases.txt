@@ -72,7 +72,7 @@ runtime.cpp Modifier::writeRefAttribute
 modifiers.h CompoundVariableModifier::getMessagePropagationContainer
 
 ## World manager and cursor
-Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement writes. Subtract the hotspot from the cached pointer position. Log missing cursor graphics. Only World Broke ddbe0a treats encoded true as a request to clear the element.
+Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement writes. Subtract the hotspot from the cached pointer position. Log missing cursor graphics. The [Windows 1.x setter](owner-and-cursor.md#cursor-element) releases the tracked element on failed conversion, empty references and unsuitable targets. A visual element still attaches. Elsewhere only null clears.
 World Broke cursor release and Album tools. Set a nonzero hotspot and verify the tip stays under the mouse through a scene change.
 runtime.cpp WorldManagerInterface::writeRefAttribute
 runtime.cpp WorldManagerInterface::setAutoSharedScene
@@ -83,7 +83,6 @@ runtime.h Runtime::setAutoSharedScene
 runtime.h WorldManagerInterface::getCursorHotspot
 runtime.h WorldManagerInterface::setAutoSharedScene
 runtime.h WorldManagerInterface::_cursorHotspot
-hacks.h GameQuirks::clearCursorScript
 
 ## Scene stack and return
 Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and coalesce adjacent plain same-page requests only in Album.
@@ -165,12 +164,11 @@ miniscript.cpp MiniscriptInstructions::OrderedCompareInstruction::execute
 hacks.h GameQuirks::adjustComparison
 
 ## Script sends and destination
-Use parent destination for one orphan waitasec timer. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. For immediate Messenger sends in Island Gallery D only, schedule the missing list replies 255 and 254 behind requests 65 and 58 on the virtual thread. The shared save still performs the writes.
+Resolve [Element destination 201](owner-and-cursor.md#element-destination) to the nearest structural owner of a Windows 1.x modifier. An owner can be a subsection. Other versions retain the element filter. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. For immediate Messenger sends in Island Gallery D only, schedule the missing list replies 255 and 254 behind requests 65 and 58 on the virtual thread. The shared save still performs the writes.
 World Broke CR01NN, PodRoom and BM03WWPush. Check one timer delivery, ambient playback and control recovery after return. In Island confirm both list completions, save and reopen D.
 runtime.cpp MessengerSendSpec::sendFromMessengerWithCustomData
 runtime.cpp MessengerSendSpec::resolveDestination
 miniscript.cpp MiniscriptInstructions::Send::execute
-hacks.h GameQuirks::useParentDestination
 hacks.h GameQuirks::fixMessage
 hacks.h GameQuirks::extraMessage
 
@@ -576,7 +574,7 @@ hacks.h GameQuirks::linearPresentation
 hacks.h GameQuirks::patternDissolveMS
 
 ## World Broke registration
-Register presentation, timer, door, cursor, Boolean and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
+Register presentation, door, Boolean and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
 World Broke original MPX. Run the 3x route, then Manny separately at normal speed. Verify notebook policies stay off.
 hacks.cpp HackSuites::addWorldBrokeQuirks
 hacks.h HackSuites::addWorldBrokeQuirks
