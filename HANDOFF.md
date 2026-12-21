@@ -2,11 +2,19 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
+## Find the Word
+
+Read [the two wins and the Beck investigation](notes/find-the-word.md). All ten AlienWriter records now have execution traces. The uninstrumented stage .private/depart/out263 passed six Windows startups. The five playtest folders are active on build 51a1b717ec57. The canonical source remains .private/fairy229/src. Private Ghidra analyses Alien251, Word260 and Rubber261 have text exports in .private/fairy229.
+
+Under .private/depart use wd261 for the first two wins, wd262 for miss, reverse and duplicate, list262 for diagnostic List Builder controls and repeat264 for the repeat and re-entry. With a fresh diagnostic player in the first grid, set STORY to its run folder and run python -B playft264.py 1 2 there from .private/depart. The script reads local endpoint pairs, alternates drag direction and retries shielded clicks. Diagnostic win264 entered the win scene directly for comparison. Never package the jump or the frame instrumentation.
+
+Next trace the Beck item selection in FT_1.MPL. The disc says more puzzles are hidden there. Confirm an ordinary unlock before playing grids 3–10. Keep the win-scene cel selection intact.
+
 ## AlienWriter journal
 
 Read the [execution and cold-restore trace](notes/alienwriter.md). Private source .private/fairy229/src, clean stage .private/depart/out259, instrumented diag259. On Y the folders jr257 (control keys and wrap), jr258a (authored Quit), jr259s (cold load, printable page, long entry) and jr259t (cold long entry) have the inputs and results. Use jr259.py with ALBUM_TEST_SAVES set to an isolated saves folder containing ftts.user.dat. A restored game returns directly to GirlsRoom after Intro. Skip narration and pan until the book is clear of the edge. The previous full Beck driver is wrong for a cold restore.
 
-Next tackle the FTW programs at 6ff617e and 6ff88f7. Inspect the ACod branches and library calls in ALIEN.R95.txt before extending the bounded interpreter. Test the control-key policy against Windows retail. Do not assume that a window close invokes the save script. The clean Windows launchers passed startup. Full regressions remain separate.
+Test the control-key policy against Windows retail. Do not assume that a window close invokes the save script. The clean Windows launchers passed startup. Full regressions remain separate.
 
 ## Zoom and printable pages
 

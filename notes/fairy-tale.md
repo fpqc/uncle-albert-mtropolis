@@ -66,3 +66,5 @@ Exact range lookup runs first. `HackSuites::addFairyTaleQuirks` handles five obs
 ### Separate disc · Fun with Architecture
 
 The supplied Voyager image has MTPLAY95 and MTPLAY31 directories. Only the Windows 95 variant was exercised. FWA1041.MPL is 50,695,771 bytes, SHA-256 68a9f8d8e839324541cbec438a1e0db3ea84cfe01b52c03adf5991e0b236c190. The existing unstable mtropolis:architecture target detected the MTPLAY95 directory. Input reached MainMenu 4ffad and clicking (220,160) reached TOC 122c6e, but the captured frames were black. The log also reports unsupported transitions. The [follow-up investigation](architecture.md) traced this to the initial project palette and verified the book and construction tools.
+
+See [Find the Word](find-the-word.md) for the route from Beck, how to drag across the tiles and how to check the two wins.

@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 606 mapped entries in 31 files across 62 cases. Engine digest `026e494d6895ec0c6bb6f6861ce6882b73a9b46566185d095a0f87ba3f60ffd9`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 631 mapped entries in 31 files across 63 cases. Engine digest `eaa87457fb0b84009c6d0756f80486a8dd7cc6a982a67e3c85b969309a15afce`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -74,6 +74,7 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Keyboard control characters](#keyboard-control-characters) | 3 |
 | [Project close notification](#project-close-notification) | 1 |
 | [AlienWriter and ACod](#alienwriter-and-acod) | 39 |
+| [Rubber band selection](#rubber-band-selection) | 25 |
 
 ## Events and numeric attributes
 
@@ -106,7 +107,8 @@ Direct EventIDs and AttributeIDs references in added lines, resolved against run
 | `kElementScrollRight` | 1005 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `kElementScrollLeft` | 1006 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `kProjectEnded` | 1803 | [Project close notification](#project-close-notification) |
-| `kParentEnabled` | 2001 | [Scene stack and return](#scene-stack-and-return) |
+| `kParentEnabled` | 2001 | [Rubber band selection](#rubber-band-selection), [Scene stack and return](#scene-stack-and-return) |
+| `kParentDisabled` | 2002 | [Rubber band selection](#rubber-band-selection) |
 
 Additional context includes Show 222, Hide 223 and Parent Changed 227. Movie Stop 202 replaces Pause 801 in the modified notification. Attribute 57 is loop. Other existing attribute codes include width 2, height 3, range 5, text 7 and visible 58. Get 1300 and Set 1200 are events. Script name lookup also works independently of numeric IDs. For Author Message 900, World Broke info 488 selects the ambient repair and 113 can enqueue 340. At Last Cel 805 uses info zero for Manny. See the [exact predicates](phase-2-audit.md#the-day-the-world-broke).
 
@@ -150,7 +152,7 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `size` | [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `sourcepane` | [Painter and writable cels](#painter-and-writable-cels) |
 | `steps` | [Motion destination and completion](#motion-destination-and-completion) |
-| `type` | [Motion destination and completion](#motion-destination-and-completion) |
+| `type` | [Motion destination and completion](#motion-destination-and-completion), [Rubber band selection](#rubber-band-selection) |
 | `width` | [Bitmap variable and storage](#bitmap-variable-and-storage), [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `x` | [Geometry and dragging](#geometry-and-dragging), [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `y` | [Geometry and dragging](#geometry-and-dragging), [Rotator fields and geometry](#rotator-fields-and-geometry) |
@@ -1013,61 +1015,61 @@ Load a point destination, steps, rate, frequency, mode and completion message. S
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/ftts.cpp:402](../patches/engine/09-fairy-tale.patch#L387) | `FTTS` | `VThreadState MotionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [plugin/ftts.cpp:454](../patches/engine/09-fairy-tale.patch#L439) | `FTTS` | `void MotionModifier::disable(Runtime *runtime)` |
-| Changed | [plugin/ftts.cpp:473](../patches/engine/09-fairy-tale.patch#L458) | `FTTS` | `const char *MotionModifier::getDefaultName() const` |
-| Added | [plugin/ftts.cpp:391](../patches/engine/09-fairy-tale.patch#L374) | `FTTS` | `VisualElement *MotionModifier::getVisual()` |
-| Added | [plugin/ftts.cpp:351](../patches/engine/09-fairy-tale.patch#L334) | `FTTS` | `void MotionModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
-| Changed | [plugin/ftts.cpp:332](../patches/engine/09-fairy-tale.patch#L316) | `FTTS` | `bool MotionModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::MotionModifier &data)` |
-| Added | [plugin/ftts.cpp:359](../patches/engine/09-fairy-tale.patch#L342) | `FTTS` | `bool MotionModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Changed | [plugin/ftts.cpp:398](../patches/engine/09-fairy-tale.patch#L383) | `FTTS` | `bool MotionModifier::respondsToEvent(const Event &evt) const` |
-| Changed | [plugin/ftts.cpp:467](../patches/engine/09-fairy-tale.patch#L451) | `FTTS` | `Common::SharedPtr<Modifier> MotionModifier::shallowClone() const` |
-| Added | [plugin/ftts.cpp:412](../patches/engine/09-fairy-tale.patch#L396) | `FTTS` | `void MotionModifier::tick(Runtime *runtime)` |
-| Added | [plugin/ftts.cpp:355](../patches/engine/09-fairy-tale.patch#L338) | `FTTS` | `void MotionModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
-| Added | [plugin/ftts.cpp:375](../patches/engine/09-fairy-tale.patch#L358) | `FTTS` | `MiniscriptInstructionOutcome MotionModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Changed | [plugin/ftts.cpp:328](../patches/engine/09-fairy-tale.patch#L312) | `FTTS` | `MotionModifier::~MotionModifier()` |
-| Added | [plugin/ftts.h:78](../patches/engine/09-fairy-tale.patch#L704) | `FTTS::MotionModifier` | `bool _bySteps = false` |
-| Added | [plugin/ftts.h:76](../patches/engine/09-fairy-tale.patch#L702) | `FTTS::MotionModifier` | `MessengerSendSpec _completion` |
-| Added | [plugin/ftts.h:77](../patches/engine/09-fairy-tale.patch#L703) | `FTTS::MotionModifier` | `Common::Point _dest` |
-| Added | [plugin/ftts.h:82](../patches/engine/09-fairy-tale.patch#L708) | `FTTS::MotionModifier` | `Common::Point _last` |
-| Added | [plugin/ftts.h:85](../patches/engine/09-fairy-tale.patch#L711) | `FTTS::MotionModifier` | `uint64 _next = 0` |
-| Added | [plugin/ftts.h:80](../patches/engine/09-fairy-tale.patch#L706) | `FTTS::MotionModifier` | `double _rate = 0` |
-| Added | [plugin/ftts.h:84](../patches/engine/09-fairy-tale.patch#L710) | `FTTS::MotionModifier` | `int32 _remaining = 0` |
-| Added | [plugin/ftts.h:79](../patches/engine/09-fairy-tale.patch#L705) | `FTTS::MotionModifier` | `int32 _steps = 0, _frequency = 0` |
-| Added | [plugin/ftts.h:75](../patches/engine/09-fairy-tale.patch#L701) | `FTTS::MotionModifier` | `Event _start, _stop` |
-| Added | [plugin/ftts.h:81](../patches/engine/09-fairy-tale.patch#L707) | `FTTS::MotionModifier` | `Common::SharedPtr<ScheduledEvent> _timer` |
-| Added | [plugin/ftts.h:83](../patches/engine/09-fairy-tale.patch#L709) | `FTTS::MotionModifier` | `double _x = 0, _y = 0` |
-| Added | [plugin/ftts.h:74](../patches/engine/09-fairy-tale.patch#L700) | `FTTS::MotionModifier` | `VisualElement *getVisual()` |
-| Added | [plugin/ftts.h:64](../patches/engine/09-fairy-tale.patch#L690) | `FTTS::MotionModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/ftts.h:62](../patches/engine/09-fairy-tale.patch#L688) | `FTTS::MotionModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/ftts.h:73](../patches/engine/09-fairy-tale.patch#L699) | `FTTS::MotionModifier` | `void tick(Runtime *runtime)` |
-| Added | [plugin/ftts.h:65](../patches/engine/09-fairy-tale.patch#L691) | `FTTS::MotionModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/ftts.h:63](../patches/engine/09-fairy-tale.patch#L689) | `FTTS::MotionModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
-| Changed | [plugin/ftts_data.cpp:49](../patches/engine/09-fairy-tale.patch#L790) | `Data::FTTS` | `DataReadErrorCode MotionModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Added | [plugin/ftts_data.h:55](../patches/engine/09-fairy-tale.patch#L852) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue arrived` |
-| Added | [plugin/ftts_data.h:50](../patches/engine/09-fairy-tale.patch#L847) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue bySteps` |
-| Added | [plugin/ftts_data.h:49](../patches/engine/09-fairy-tale.patch#L846) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue dest` |
-| Added | [plugin/ftts_data.h:58](../patches/engine/09-fairy-tale.patch#L855) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue flags` |
-| Added | [plugin/ftts_data.h:54](../patches/engine/09-fairy-tale.patch#L851) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue frequency` |
-| Added | [plugin/ftts_data.h:57](../patches/engine/09-fairy-tale.patch#L854) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue payload` |
-| Added | [plugin/ftts_data.h:53](../patches/engine/09-fairy-tale.patch#L850) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue rate` |
-| Added | [plugin/ftts_data.h:56](../patches/engine/09-fairy-tale.patch#L853) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue receiver` |
-| Added | [plugin/ftts_data.h:51](../patches/engine/09-fairy-tale.patch#L848) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue savedDelta` |
-| Added | [plugin/ftts_data.h:47](../patches/engine/09-fairy-tale.patch#L844) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue start` |
-| Added | [plugin/ftts_data.h:52](../patches/engine/09-fairy-tale.patch#L849) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue steps` |
-| Added | [plugin/ftts_data.h:48](../patches/engine/09-fairy-tale.patch#L845) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue stop` |
-| Removed | [plugin/ftts_data.h:48](../patches/engine/09-fairy-tale.patch#L841) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown10Label` |
-| Removed | [plugin/ftts_data.h:49](../patches/engine/09-fairy-tale.patch#L842) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown11Null` |
-| Removed | [plugin/ftts_data.h:50](../patches/engine/09-fairy-tale.patch#L843) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown12Int` |
-| Removed | [plugin/ftts_data.h:39](../patches/engine/09-fairy-tale.patch#L832) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown1Event` |
-| Removed | [plugin/ftts_data.h:40](../patches/engine/09-fairy-tale.patch#L833) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown2Event` |
-| Removed | [plugin/ftts_data.h:41](../patches/engine/09-fairy-tale.patch#L834) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown3Point` |
-| Removed | [plugin/ftts_data.h:42](../patches/engine/09-fairy-tale.patch#L835) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown4Bool` |
-| Removed | [plugin/ftts_data.h:43](../patches/engine/09-fairy-tale.patch#L836) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown5Point` |
-| Removed | [plugin/ftts_data.h:44](../patches/engine/09-fairy-tale.patch#L837) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown6Int` |
-| Removed | [plugin/ftts_data.h:45](../patches/engine/09-fairy-tale.patch#L838) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown7Float` |
-| Removed | [plugin/ftts_data.h:46](../patches/engine/09-fairy-tale.patch#L839) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown8Int` |
-| Removed | [plugin/ftts_data.h:47](../patches/engine/09-fairy-tale.patch#L840) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown9Event` |
+| Changed | [plugin/ftts.cpp:538](../patches/engine/09-fairy-tale.patch#L523) | `FTTS` | `VThreadState MotionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [plugin/ftts.cpp:590](../patches/engine/09-fairy-tale.patch#L575) | `FTTS` | `void MotionModifier::disable(Runtime *runtime)` |
+| Changed | [plugin/ftts.cpp:609](../patches/engine/09-fairy-tale.patch#L594) | `FTTS` | `const char *MotionModifier::getDefaultName() const` |
+| Added | [plugin/ftts.cpp:527](../patches/engine/09-fairy-tale.patch#L510) | `FTTS` | `VisualElement *MotionModifier::getVisual()` |
+| Added | [plugin/ftts.cpp:487](../patches/engine/09-fairy-tale.patch#L470) | `FTTS` | `void MotionModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
+| Changed | [plugin/ftts.cpp:468](../patches/engine/09-fairy-tale.patch#L452) | `FTTS` | `bool MotionModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::MotionModifier &data)` |
+| Added | [plugin/ftts.cpp:495](../patches/engine/09-fairy-tale.patch#L478) | `FTTS` | `bool MotionModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [plugin/ftts.cpp:534](../patches/engine/09-fairy-tale.patch#L519) | `FTTS` | `bool MotionModifier::respondsToEvent(const Event &evt) const` |
+| Changed | [plugin/ftts.cpp:603](../patches/engine/09-fairy-tale.patch#L587) | `FTTS` | `Common::SharedPtr<Modifier> MotionModifier::shallowClone() const` |
+| Added | [plugin/ftts.cpp:548](../patches/engine/09-fairy-tale.patch#L532) | `FTTS` | `void MotionModifier::tick(Runtime *runtime)` |
+| Added | [plugin/ftts.cpp:491](../patches/engine/09-fairy-tale.patch#L474) | `FTTS` | `void MotionModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
+| Added | [plugin/ftts.cpp:511](../patches/engine/09-fairy-tale.patch#L494) | `FTTS` | `MiniscriptInstructionOutcome MotionModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Changed | [plugin/ftts.cpp:464](../patches/engine/09-fairy-tale.patch#L448) | `FTTS` | `MotionModifier::~MotionModifier()` |
+| Added | [plugin/ftts.h:98](../patches/engine/09-fairy-tale.patch#L862) | `FTTS::MotionModifier` | `bool _bySteps = false` |
+| Added | [plugin/ftts.h:96](../patches/engine/09-fairy-tale.patch#L860) | `FTTS::MotionModifier` | `MessengerSendSpec _completion` |
+| Added | [plugin/ftts.h:97](../patches/engine/09-fairy-tale.patch#L861) | `FTTS::MotionModifier` | `Common::Point _dest` |
+| Added | [plugin/ftts.h:102](../patches/engine/09-fairy-tale.patch#L866) | `FTTS::MotionModifier` | `Common::Point _last` |
+| Added | [plugin/ftts.h:105](../patches/engine/09-fairy-tale.patch#L869) | `FTTS::MotionModifier` | `uint64 _next = 0` |
+| Added | [plugin/ftts.h:100](../patches/engine/09-fairy-tale.patch#L864) | `FTTS::MotionModifier` | `double _rate = 0` |
+| Added | [plugin/ftts.h:104](../patches/engine/09-fairy-tale.patch#L868) | `FTTS::MotionModifier` | `int32 _remaining = 0` |
+| Added | [plugin/ftts.h:99](../patches/engine/09-fairy-tale.patch#L863) | `FTTS::MotionModifier` | `int32 _steps = 0, _frequency = 0` |
+| Added | [plugin/ftts.h:95](../patches/engine/09-fairy-tale.patch#L859) | `FTTS::MotionModifier` | `Event _start, _stop` |
+| Added | [plugin/ftts.h:101](../patches/engine/09-fairy-tale.patch#L865) | `FTTS::MotionModifier` | `Common::SharedPtr<ScheduledEvent> _timer` |
+| Added | [plugin/ftts.h:103](../patches/engine/09-fairy-tale.patch#L867) | `FTTS::MotionModifier` | `double _x = 0, _y = 0` |
+| Added | [plugin/ftts.h:94](../patches/engine/09-fairy-tale.patch#L858) | `FTTS::MotionModifier` | `VisualElement *getVisual()` |
+| Added | [plugin/ftts.h:84](../patches/engine/09-fairy-tale.patch#L848) | `FTTS::MotionModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/ftts.h:82](../patches/engine/09-fairy-tale.patch#L846) | `FTTS::MotionModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/ftts.h:93](../patches/engine/09-fairy-tale.patch#L857) | `FTTS::MotionModifier` | `void tick(Runtime *runtime)` |
+| Added | [plugin/ftts.h:85](../patches/engine/09-fairy-tale.patch#L849) | `FTTS::MotionModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/ftts.h:83](../patches/engine/09-fairy-tale.patch#L847) | `FTTS::MotionModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Changed | [plugin/ftts_data.cpp:55](../patches/engine/09-fairy-tale.patch#L955) | `Data::FTTS` | `DataReadErrorCode MotionModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/ftts_data.h:61](../patches/engine/09-fairy-tale.patch#L1023) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue arrived` |
+| Added | [plugin/ftts_data.h:56](../patches/engine/09-fairy-tale.patch#L1018) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue bySteps` |
+| Added | [plugin/ftts_data.h:55](../patches/engine/09-fairy-tale.patch#L1017) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue dest` |
+| Added | [plugin/ftts_data.h:64](../patches/engine/09-fairy-tale.patch#L1026) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue flags` |
+| Added | [plugin/ftts_data.h:60](../patches/engine/09-fairy-tale.patch#L1022) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue frequency` |
+| Added | [plugin/ftts_data.h:63](../patches/engine/09-fairy-tale.patch#L1025) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue payload` |
+| Added | [plugin/ftts_data.h:59](../patches/engine/09-fairy-tale.patch#L1021) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue rate` |
+| Added | [plugin/ftts_data.h:62](../patches/engine/09-fairy-tale.patch#L1024) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue receiver` |
+| Added | [plugin/ftts_data.h:57](../patches/engine/09-fairy-tale.patch#L1019) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue savedDelta` |
+| Added | [plugin/ftts_data.h:53](../patches/engine/09-fairy-tale.patch#L1015) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue start` |
+| Added | [plugin/ftts_data.h:58](../patches/engine/09-fairy-tale.patch#L1020) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue steps` |
+| Added | [plugin/ftts_data.h:54](../patches/engine/09-fairy-tale.patch#L1016) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue stop` |
+| Removed | [plugin/ftts_data.h:48](../patches/engine/09-fairy-tale.patch#L1012) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown10Label` |
+| Removed | [plugin/ftts_data.h:49](../patches/engine/09-fairy-tale.patch#L1013) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown11Null` |
+| Removed | [plugin/ftts_data.h:50](../patches/engine/09-fairy-tale.patch#L1014) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown12Int` |
+| Removed | [plugin/ftts_data.h:39](../patches/engine/09-fairy-tale.patch#L1003) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown1Event` |
+| Removed | [plugin/ftts_data.h:40](../patches/engine/09-fairy-tale.patch#L1004) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown2Event` |
+| Removed | [plugin/ftts_data.h:41](../patches/engine/09-fairy-tale.patch#L1005) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown3Point` |
+| Removed | [plugin/ftts_data.h:42](../patches/engine/09-fairy-tale.patch#L1006) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown4Bool` |
+| Removed | [plugin/ftts_data.h:43](../patches/engine/09-fairy-tale.patch#L1007) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown5Point` |
+| Removed | [plugin/ftts_data.h:44](../patches/engine/09-fairy-tale.patch#L1008) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown6Int` |
+| Removed | [plugin/ftts_data.h:45](../patches/engine/09-fairy-tale.patch#L1009) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown7Float` |
+| Removed | [plugin/ftts_data.h:46](../patches/engine/09-fairy-tale.patch#L1010) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown8Int` |
+| Removed | [plugin/ftts_data.h:47](../patches/engine/09-fairy-tale.patch#L1011) | `Data::FTTS::MotionModifier` | `PlugInTypeTaggedValue unknown9Event` |
 
 ## Sparkle and image masks
 
@@ -1077,52 +1079,52 @@ The activation event installs an effect. Read or set rate, radiusmin, radiusmax,
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/ftts.cpp:551](../patches/engine/09-fairy-tale.patch#L537) | `FTTS` | `VThreadState SparkleModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [plugin/ftts.cpp:562](../patches/engine/09-fairy-tale.patch#L548) | `FTTS` | `void SparkleModifier::disable(Runtime *runtime)` |
-| Changed | [plugin/ftts.cpp:654](../patches/engine/09-fairy-tale.patch#L640) | `FTTS` | `const char *SparkleModifier::getDefaultName() const` |
-| Changed | [plugin/ftts.cpp:485](../patches/engine/09-fairy-tale.patch#L470) | `FTTS` | `bool SparkleModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data)` |
-| Added | [plugin/ftts.cpp:500](../patches/engine/09-fairy-tale.patch#L484) | `FTTS` | `int32 *SparkleModifier::property(const Common::String &attrib)` |
-| Added | [plugin/ftts.cpp:514](../patches/engine/09-fairy-tale.patch#L498) | `FTTS` | `bool SparkleModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [plugin/ftts.cpp:612](../patches/engine/09-fairy-tale.patch#L597) | `FTTS` | `void SparkleModifier::renderPostEffect(Graphics::ManagedSurface &surface) const` |
-| Changed | [plugin/ftts.cpp:547](../patches/engine/09-fairy-tale.patch#L533) | `FTTS` | `bool SparkleModifier::respondsToEvent(const Event &evt) const` |
-| Changed | [plugin/ftts.cpp:643](../patches/engine/09-fairy-tale.patch#L628) | `FTTS` | `Common::SharedPtr<Modifier> SparkleModifier::shallowClone() const` |
-| Added | [plugin/ftts.cpp:578](../patches/engine/09-fairy-tale.patch#L563) | `FTTS` | `void SparkleModifier::tick(Runtime *runtime)` |
-| Added | [plugin/ftts.cpp:530](../patches/engine/09-fairy-tale.patch#L514) | `FTTS` | `bool SparkleModifier::useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask)` |
-| Added | [plugin/ftts.cpp:522](../patches/engine/09-fairy-tale.patch#L506) | `FTTS` | `MiniscriptInstructionOutcome SparkleModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Changed | [plugin/ftts.cpp:480](../patches/engine/09-fairy-tale.patch#L465) | `FTTS` | `SparkleModifier::~SparkleModifier()` |
-| Changed | [plugin/ftts.h:91](../patches/engine/09-fairy-tale.patch#L718) | `FTTS` | `class SparkleModifier : public Modifier, public IPostEffect`<br>Previously `class SparkleModifier : public Modifier` |
-| Added | [plugin/ftts.h:118](../patches/engine/09-fairy-tale.patch#L736) | `FTTS::SparkleModifier` | `struct Particle { Common::Point point; int age = 0, radius = 0, hold = 0; }` |
-| Added | [plugin/ftts.h:125](../patches/engine/09-fairy-tale.patch#L743) | `FTTS::SparkleModifier` | `Common::Array<Common::Point> _maskPoints` |
-| Added | [plugin/ftts.h:126](../patches/engine/09-fairy-tale.patch#L744) | `FTTS::SparkleModifier` | `bool _maskReady = false` |
-| Added | [plugin/ftts.h:124](../patches/engine/09-fairy-tale.patch#L742) | `FTTS::SparkleModifier` | `int32 _mode = 0` |
-| Added | [plugin/ftts.h:123](../patches/engine/09-fairy-tale.patch#L741) | `FTTS::SparkleModifier` | `Particle _particles[5]` |
-| Added | [plugin/ftts.h:128](../patches/engine/09-fairy-tale.patch#L746) | `FTTS::SparkleModifier` | `int32 _rate = 0, _radiusMin = 0, _radiusMax = 0, _lifeMin = 0, _lifeMax = 0` |
-| Added | [plugin/ftts.h:129](../patches/engine/09-fairy-tale.patch#L747) | `FTTS::SparkleModifier` | `Runtime *_runtime = nullptr` |
-| Added | [plugin/ftts.h:127](../patches/engine/09-fairy-tale.patch#L745) | `FTTS::SparkleModifier` | `Event _start, _stop` |
-| Added | [plugin/ftts.h:130](../patches/engine/09-fairy-tale.patch#L748) | `FTTS::SparkleModifier` | `Common::SharedPtr<ScheduledEvent> _timer` |
-| Added | [plugin/ftts.h:122](../patches/engine/09-fairy-tale.patch#L740) | `FTTS::SparkleModifier` | `int32 *property(const Common::String &attrib)` |
-| Added | [plugin/ftts.h:97](../patches/engine/09-fairy-tale.patch#L724) | `FTTS::SparkleModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/ftts.h:99](../patches/engine/09-fairy-tale.patch#L726) | `FTTS::SparkleModifier` | `void renderPostEffect(Graphics::ManagedSurface &surface) const override` |
-| Added | [plugin/ftts.h:116](../patches/engine/09-fairy-tale.patch#L734) | `FTTS::SparkleModifier` | `void tick(Runtime *runtime)` |
-| Added | [plugin/ftts.h:96](../patches/engine/09-fairy-tale.patch#L723) | `FTTS::SparkleModifier` | `bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask) override` |
-| Added | [plugin/ftts.h:98](../patches/engine/09-fairy-tale.patch#L725) | `FTTS::SparkleModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
-| Changed | [plugin/ftts_data.cpp:65](../patches/engine/09-fairy-tale.patch#L807) | `Data::FTTS` | `DataReadErrorCode SparkleModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Added | [plugin/ftts_data.h:71](../patches/engine/09-fairy-tale.patch#L876) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue lifeMax` |
-| Added | [plugin/ftts_data.h:70](../patches/engine/09-fairy-tale.patch#L875) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue lifeMin` |
-| Added | [plugin/ftts_data.h:66](../patches/engine/09-fairy-tale.patch#L871) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue mode` |
-| Added | [plugin/ftts_data.h:69](../patches/engine/09-fairy-tale.patch#L874) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue radiusMax` |
-| Added | [plugin/ftts_data.h:68](../patches/engine/09-fairy-tale.patch#L873) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue radiusMin` |
-| Added | [plugin/ftts_data.h:67](../patches/engine/09-fairy-tale.patch#L872) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue rate` |
-| Added | [plugin/ftts_data.h:64](../patches/engine/09-fairy-tale.patch#L869) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue start` |
-| Added | [plugin/ftts_data.h:65](../patches/engine/09-fairy-tale.patch#L870) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue stop` |
-| Removed | [plugin/ftts_data.h:56](../patches/engine/09-fairy-tale.patch#L861) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown1Event` |
-| Removed | [plugin/ftts_data.h:57](../patches/engine/09-fairy-tale.patch#L862) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown2Event` |
-| Removed | [plugin/ftts_data.h:58](../patches/engine/09-fairy-tale.patch#L863) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown3Int` |
-| Removed | [plugin/ftts_data.h:59](../patches/engine/09-fairy-tale.patch#L864) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown4Int` |
-| Removed | [plugin/ftts_data.h:60](../patches/engine/09-fairy-tale.patch#L865) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown5Int` |
-| Removed | [plugin/ftts_data.h:61](../patches/engine/09-fairy-tale.patch#L866) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown6Int` |
-| Removed | [plugin/ftts_data.h:62](../patches/engine/09-fairy-tale.patch#L867) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown7Int` |
-| Removed | [plugin/ftts_data.h:63](../patches/engine/09-fairy-tale.patch#L868) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown8Int` |
+| Changed | [plugin/ftts.cpp:687](../patches/engine/09-fairy-tale.patch#L673) | `FTTS` | `VThreadState SparkleModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [plugin/ftts.cpp:698](../patches/engine/09-fairy-tale.patch#L684) | `FTTS` | `void SparkleModifier::disable(Runtime *runtime)` |
+| Changed | [plugin/ftts.cpp:790](../patches/engine/09-fairy-tale.patch#L776) | `FTTS` | `const char *SparkleModifier::getDefaultName() const` |
+| Changed | [plugin/ftts.cpp:621](../patches/engine/09-fairy-tale.patch#L606) | `FTTS` | `bool SparkleModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data)` |
+| Added | [plugin/ftts.cpp:636](../patches/engine/09-fairy-tale.patch#L620) | `FTTS` | `int32 *SparkleModifier::property(const Common::String &attrib)` |
+| Added | [plugin/ftts.cpp:650](../patches/engine/09-fairy-tale.patch#L634) | `FTTS` | `bool SparkleModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [plugin/ftts.cpp:748](../patches/engine/09-fairy-tale.patch#L733) | `FTTS` | `void SparkleModifier::renderPostEffect(Graphics::ManagedSurface &surface) const` |
+| Changed | [plugin/ftts.cpp:683](../patches/engine/09-fairy-tale.patch#L669) | `FTTS` | `bool SparkleModifier::respondsToEvent(const Event &evt) const` |
+| Changed | [plugin/ftts.cpp:779](../patches/engine/09-fairy-tale.patch#L764) | `FTTS` | `Common::SharedPtr<Modifier> SparkleModifier::shallowClone() const` |
+| Added | [plugin/ftts.cpp:714](../patches/engine/09-fairy-tale.patch#L699) | `FTTS` | `void SparkleModifier::tick(Runtime *runtime)` |
+| Added | [plugin/ftts.cpp:666](../patches/engine/09-fairy-tale.patch#L650) | `FTTS` | `bool SparkleModifier::useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask)` |
+| Added | [plugin/ftts.cpp:658](../patches/engine/09-fairy-tale.patch#L642) | `FTTS` | `MiniscriptInstructionOutcome SparkleModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Changed | [plugin/ftts.cpp:616](../patches/engine/09-fairy-tale.patch#L601) | `FTTS` | `SparkleModifier::~SparkleModifier()` |
+| Changed | [plugin/ftts.h:111](../patches/engine/09-fairy-tale.patch#L876) | `FTTS` | `class SparkleModifier : public Modifier, public IPostEffect`<br>Previously `class SparkleModifier : public Modifier` |
+| Added | [plugin/ftts.h:138](../patches/engine/09-fairy-tale.patch#L894) | `FTTS::SparkleModifier` | `struct Particle { Common::Point point; int age = 0, radius = 0, hold = 0; }` |
+| Added | [plugin/ftts.h:145](../patches/engine/09-fairy-tale.patch#L901) | `FTTS::SparkleModifier` | `Common::Array<Common::Point> _maskPoints` |
+| Added | [plugin/ftts.h:146](../patches/engine/09-fairy-tale.patch#L902) | `FTTS::SparkleModifier` | `bool _maskReady = false` |
+| Added | [plugin/ftts.h:144](../patches/engine/09-fairy-tale.patch#L900) | `FTTS::SparkleModifier` | `int32 _mode = 0` |
+| Added | [plugin/ftts.h:143](../patches/engine/09-fairy-tale.patch#L899) | `FTTS::SparkleModifier` | `Particle _particles[5]` |
+| Added | [plugin/ftts.h:148](../patches/engine/09-fairy-tale.patch#L904) | `FTTS::SparkleModifier` | `int32 _rate = 0, _radiusMin = 0, _radiusMax = 0, _lifeMin = 0, _lifeMax = 0` |
+| Added | [plugin/ftts.h:149](../patches/engine/09-fairy-tale.patch#L905) | `FTTS::SparkleModifier` | `Runtime *_runtime = nullptr` |
+| Added | [plugin/ftts.h:147](../patches/engine/09-fairy-tale.patch#L903) | `FTTS::SparkleModifier` | `Event _start, _stop` |
+| Added | [plugin/ftts.h:150](../patches/engine/09-fairy-tale.patch#L906) | `FTTS::SparkleModifier` | `Common::SharedPtr<ScheduledEvent> _timer` |
+| Added | [plugin/ftts.h:142](../patches/engine/09-fairy-tale.patch#L898) | `FTTS::SparkleModifier` | `int32 *property(const Common::String &attrib)` |
+| Added | [plugin/ftts.h:117](../patches/engine/09-fairy-tale.patch#L882) | `FTTS::SparkleModifier` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/ftts.h:119](../patches/engine/09-fairy-tale.patch#L884) | `FTTS::SparkleModifier` | `void renderPostEffect(Graphics::ManagedSurface &surface) const override` |
+| Added | [plugin/ftts.h:136](../patches/engine/09-fairy-tale.patch#L892) | `FTTS::SparkleModifier` | `void tick(Runtime *runtime)` |
+| Added | [plugin/ftts.h:116](../patches/engine/09-fairy-tale.patch#L881) | `FTTS::SparkleModifier` | `bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask) override` |
+| Added | [plugin/ftts.h:118](../patches/engine/09-fairy-tale.patch#L883) | `FTTS::SparkleModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Changed | [plugin/ftts_data.cpp:71](../patches/engine/09-fairy-tale.patch#L972) | `Data::FTTS` | `DataReadErrorCode SparkleModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/ftts_data.h:77](../patches/engine/09-fairy-tale.patch#L1047) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue lifeMax` |
+| Added | [plugin/ftts_data.h:76](../patches/engine/09-fairy-tale.patch#L1046) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue lifeMin` |
+| Added | [plugin/ftts_data.h:72](../patches/engine/09-fairy-tale.patch#L1042) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue mode` |
+| Added | [plugin/ftts_data.h:75](../patches/engine/09-fairy-tale.patch#L1045) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue radiusMax` |
+| Added | [plugin/ftts_data.h:74](../patches/engine/09-fairy-tale.patch#L1044) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue radiusMin` |
+| Added | [plugin/ftts_data.h:73](../patches/engine/09-fairy-tale.patch#L1043) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue rate` |
+| Added | [plugin/ftts_data.h:70](../patches/engine/09-fairy-tale.patch#L1040) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue start` |
+| Added | [plugin/ftts_data.h:71](../patches/engine/09-fairy-tale.patch#L1041) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue stop` |
+| Removed | [plugin/ftts_data.h:56](../patches/engine/09-fairy-tale.patch#L1032) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown1Event` |
+| Removed | [plugin/ftts_data.h:57](../patches/engine/09-fairy-tale.patch#L1033) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown2Event` |
+| Removed | [plugin/ftts_data.h:58](../patches/engine/09-fairy-tale.patch#L1034) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown3Int` |
+| Removed | [plugin/ftts_data.h:59](../patches/engine/09-fairy-tale.patch#L1035) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown4Int` |
+| Removed | [plugin/ftts_data.h:60](../patches/engine/09-fairy-tale.patch#L1036) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown5Int` |
+| Removed | [plugin/ftts_data.h:61](../patches/engine/09-fairy-tale.patch#L1037) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown6Int` |
+| Removed | [plugin/ftts_data.h:62](../patches/engine/09-fairy-tale.patch#L1038) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown7Int` |
+| Removed | [plugin/ftts_data.h:63](../patches/engine/09-fairy-tale.patch#L1039) | `Data::FTTS::SparkleModifier` | `PlugInTypeTaggedValue unknown8Int` |
 | Added | [runtime.h:2459](../patches/engine/01-runtime.patch#L1844) | `IPostEffect` | `virtual bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask)` |
 
 ## Painter and writable cels
@@ -1293,51 +1295,85 @@ On the first close command queue Project Ended on the root and drain messages be
 
 ## AlienWriter and ACod
 
-Decode the Windows revision-one envelope. Interpret the journal subset of ACod with bounded operands, local storage, execution and forward branches. Dispatch by descriptor name to engine objects, variable and indexed access, strings and author messages. The stop tag is parsed but synchronous execution leaves no pending task. See [AlienWriter](alienwriter.md).
+Decode the Windows revision-one envelope. Interpret ACod with bounded operands, local storage, an instruction limit and signed branches. Support assignment, AND, point fields, integer division, rounding and authored message flags for [Find the Word](find-the-word.md). Dispatch by descriptor name to engine objects, variable and indexed access, strings and author messages. The stop tag is parsed but synchronous execution leaves no pending task. See [AlienWriter](alienwriter.md).
 
 **Regression** - Open the journal, type, wrap a word, deactivate, change spreads and return. Confirm two saved entries survive a cold launch.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/ftts.cpp:48](../patches/engine/09-fairy-tale.patch#L31) | `FTTS` | `class AlienExecution` |
-| Added | [plugin/ftts.cpp:50](../patches/engine/09-fairy-tale.patch#L33) | `FTTS::AlienExecution` | `AlienExecution(Runtime *runtime, Modifier *owner, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [plugin/ftts.cpp:56](../patches/engine/09-fairy-tale.patch#L39) | `FTTS::AlienExecution` | `struct Argument { int slot = -1; DynamicValue literal; }` |
-| Added | [plugin/ftts.cpp:65](../patches/engine/09-fairy-tale.patch#L48) | `FTTS::AlienExecution` | `Common::Array<Argument> _args` |
-| Added | [plugin/ftts.cpp:64](../patches/engine/09-fairy-tale.patch#L47) | `FTTS::AlienExecution` | `Common::Array<DynamicValue> _locals` |
-| Added | [plugin/ftts.cpp:62](../patches/engine/09-fairy-tale.patch#L45) | `FTTS::AlienExecution` | `Modifier *_owner` |
-| Added | [plugin/ftts.cpp:61](../patches/engine/09-fairy-tale.patch#L44) | `FTTS::AlienExecution` | `Runtime *_runtime` |
-| Added | [plugin/ftts.cpp:63](../patches/engine/09-fairy-tale.patch#L46) | `FTTS::AlienExecution` | `MiniscriptThread _thread` |
-| Added | [plugin/ftts.cpp:173](../patches/engine/09-fairy-tale.patch#L156) | `FTTS` | `bool AlienExecution::access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing)` |
-| Added | [plugin/ftts.cpp:68](../patches/engine/09-fairy-tale.patch#L51) | `FTTS::AlienExecution` | `bool access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing)` |
-| Added | [plugin/ftts.cpp:191](../patches/engine/09-fairy-tale.patch#L174) | `FTTS` | `bool AlienExecution::invoke(const Common::String &name, uint count)` |
-| Added | [plugin/ftts.cpp:67](../patches/engine/09-fairy-tale.patch#L50) | `FTTS::AlienExecution` | `bool invoke(const Common::String &name, uint count)` |
-| Added | [plugin/ftts.cpp:71](../patches/engine/09-fairy-tale.patch#L54) | `FTTS` | `bool AlienExecution::run(const Common::Array<byte> &code)` |
-| Added | [plugin/ftts.cpp:53](../patches/engine/09-fairy-tale.patch#L36) | `FTTS::AlienExecution` | `bool run(const Common::Array<byte> &code)` |
-| Added | [plugin/ftts.cpp:318](../patches/engine/09-fairy-tale.patch#L301) | `FTTS` | `VThreadState AlienWriterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [plugin/ftts.cpp:33](../patches/engine/09-fairy-tale.patch#L16) | `FTTS` | `bool AlienWriterModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data)` |
-| Added | [plugin/ftts.cpp:38](../patches/engine/09-fairy-tale.patch#L21) | `FTTS` | `bool AlienWriterModifier::respondsToEvent(const Event &evt) const` |
-| Added | [plugin/ftts.cpp:42](../patches/engine/09-fairy-tale.patch#L25) | `FTTS` | `Common::SharedPtr<Modifier> AlienWriterModifier::shallowClone() const` |
-| Changed | [plugin/ftts.cpp:658](../patches/engine/09-fairy-tale.patch#L645) | `FTTS` | `FTTSPlugIn::FTTSPlugIn()` |
-| Changed | [plugin/ftts.cpp:667](../patches/engine/09-fairy-tale.patch#L654) | `FTTS` | `void FTTSPlugIn::registerModifiers(IPlugInModifierRegistrar *registrar) const` |
-| Added | [plugin/ftts.h:34](../patches/engine/09-fairy-tale.patch#L664) | `FTTS` | `class AlienWriterModifier : public Modifier` |
-| Added | [plugin/ftts.h:45](../patches/engine/09-fairy-tale.patch#L675) | `FTTS::AlienWriterModifier` | `Event _execute` |
-| Added | [plugin/ftts.h:46](../patches/engine/09-fairy-tale.patch#L676) | `FTTS::AlienWriterModifier` | `Common::Array<byte> _program` |
-| Added | [plugin/ftts.h:38](../patches/engine/09-fairy-tale.patch#L668) | `FTTS::AlienWriterModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [plugin/ftts.h:41](../patches/engine/09-fairy-tale.patch#L671) | `FTTS::AlienWriterModifier` | `const char *debugGetTypeName() const override` |
-| Added | [plugin/ftts.h:42](../patches/engine/09-fairy-tale.patch#L672) | `FTTS::AlienWriterModifier` | `void debugInspect(IDebugInspectionReport *report) const override` |
-| Added | [plugin/ftts.h:39](../patches/engine/09-fairy-tale.patch#L669) | `FTTS::AlienWriterModifier` | `void disable(Runtime *runtime) override` |
-| Added | [plugin/ftts.h:48](../patches/engine/09-fairy-tale.patch#L678) | `FTTS::AlienWriterModifier` | `const char *getDefaultName() const override` |
-| Added | [plugin/ftts.h:36](../patches/engine/09-fairy-tale.patch#L666) | `FTTS::AlienWriterModifier` | `bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data)` |
-| Added | [plugin/ftts.h:37](../patches/engine/09-fairy-tale.patch#L667) | `FTTS::AlienWriterModifier` | `bool respondsToEvent(const Event &evt) const override` |
-| Added | [plugin/ftts.h:47](../patches/engine/09-fairy-tale.patch#L677) | `FTTS::AlienWriterModifier` | `Common::SharedPtr<Modifier> shallowClone() const override` |
-| Added | [plugin/ftts.h:141](../patches/engine/09-fairy-tale.patch#L756) | `FTTS::FTTSPlugIn` | `PlugInModifierFactory<AlienWriterModifier, Data::FTTS::AlienWriterModifier> _alienWriterFactory` |
-| Added | [plugin/ftts_data.cpp:30](../patches/engine/09-fairy-tale.patch#L766) | `Data::FTTS` | `DataReadErrorCode AlienWriterModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Added | [plugin/ftts_data.h:38](../patches/engine/09-fairy-tale.patch#L823) | `Data::FTTS` | `struct AlienWriterModifier : public PlugInModifierData` |
-| Added | [plugin/ftts_data.h:42](../patches/engine/09-fairy-tale.patch#L827) | `Data::FTTS::AlienWriterModifier` | `DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override` |
-| Added | [plugin/ftts_data.h:40](../patches/engine/09-fairy-tale.patch#L825) | `Data::FTTS::AlienWriterModifier` | `Common::Array<byte> program` |
-| Added | [plugin/ftts_data.h:39](../patches/engine/09-fairy-tale.patch#L824) | `Data::FTTS::AlienWriterModifier` | `PlugInTypeTaggedValue execute, stop` |
+| Added | [plugin/ftts.cpp:113](../patches/engine/09-fairy-tale.patch#L96) | `FTTS` | `class AlienExecution` |
+| Added | [plugin/ftts.cpp:115](../patches/engine/09-fairy-tale.patch#L98) | `FTTS::AlienExecution` | `AlienExecution(Runtime *runtime, Modifier *owner, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [plugin/ftts.cpp:121](../patches/engine/09-fairy-tale.patch#L104) | `FTTS::AlienExecution` | `struct Argument { int slot = -1; DynamicValue literal; }` |
+| Added | [plugin/ftts.cpp:130](../patches/engine/09-fairy-tale.patch#L113) | `FTTS::AlienExecution` | `Common::Array<Argument> _args` |
+| Added | [plugin/ftts.cpp:129](../patches/engine/09-fairy-tale.patch#L112) | `FTTS::AlienExecution` | `Common::Array<DynamicValue> _locals` |
+| Added | [plugin/ftts.cpp:127](../patches/engine/09-fairy-tale.patch#L110) | `FTTS::AlienExecution` | `Modifier *_owner` |
+| Added | [plugin/ftts.cpp:126](../patches/engine/09-fairy-tale.patch#L109) | `FTTS::AlienExecution` | `Runtime *_runtime` |
+| Added | [plugin/ftts.cpp:128](../patches/engine/09-fairy-tale.patch#L111) | `FTTS::AlienExecution` | `MiniscriptThread _thread` |
+| Added | [plugin/ftts.cpp:256](../patches/engine/09-fairy-tale.patch#L239) | `FTTS` | `bool AlienExecution::access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing)` |
+| Added | [plugin/ftts.cpp:133](../patches/engine/09-fairy-tale.patch#L116) | `FTTS::AlienExecution` | `bool access(RuntimeObject *object, Common::String attr, const DynamicValue &index, DynamicValue &value, bool writing)` |
+| Added | [plugin/ftts.cpp:274](../patches/engine/09-fairy-tale.patch#L257) | `FTTS` | `bool AlienExecution::invoke(const Common::String &name, uint count)` |
+| Added | [plugin/ftts.cpp:132](../patches/engine/09-fairy-tale.patch#L115) | `FTTS::AlienExecution` | `bool invoke(const Common::String &name, uint count)` |
+| Added | [plugin/ftts.cpp:136](../patches/engine/09-fairy-tale.patch#L119) | `FTTS` | `bool AlienExecution::run(const Common::Array<byte> &code)` |
+| Added | [plugin/ftts.cpp:118](../patches/engine/09-fairy-tale.patch#L101) | `FTTS::AlienExecution` | `bool run(const Common::Array<byte> &code)` |
+| Added | [plugin/ftts.cpp:454](../patches/engine/09-fairy-tale.patch#L437) | `FTTS` | `VThreadState AlienWriterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [plugin/ftts.cpp:98](../patches/engine/09-fairy-tale.patch#L81) | `FTTS` | `bool AlienWriterModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data)` |
+| Added | [plugin/ftts.cpp:103](../patches/engine/09-fairy-tale.patch#L86) | `FTTS` | `bool AlienWriterModifier::respondsToEvent(const Event &evt) const` |
+| Added | [plugin/ftts.cpp:107](../patches/engine/09-fairy-tale.patch#L90) | `FTTS` | `Common::SharedPtr<Modifier> AlienWriterModifier::shallowClone() const` |
+| Changed | [plugin/ftts.cpp:794](../patches/engine/09-fairy-tale.patch#L781) | `FTTS` | `FTTSPlugIn::FTTSPlugIn()` |
+| Changed | [plugin/ftts.cpp:804](../patches/engine/09-fairy-tale.patch#L791) | `FTTS` | `void FTTSPlugIn::registerModifiers(IPlugInModifierRegistrar *registrar) const` |
+| Added | [plugin/ftts.h:54](../patches/engine/09-fairy-tale.patch#L822) | `FTTS` | `class AlienWriterModifier : public Modifier` |
+| Added | [plugin/ftts.h:65](../patches/engine/09-fairy-tale.patch#L833) | `FTTS::AlienWriterModifier` | `Event _execute` |
+| Added | [plugin/ftts.h:66](../patches/engine/09-fairy-tale.patch#L834) | `FTTS::AlienWriterModifier` | `Common::Array<byte> _program` |
+| Added | [plugin/ftts.h:58](../patches/engine/09-fairy-tale.patch#L826) | `FTTS::AlienWriterModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/ftts.h:61](../patches/engine/09-fairy-tale.patch#L829) | `FTTS::AlienWriterModifier` | `const char *debugGetTypeName() const override` |
+| Added | [plugin/ftts.h:62](../patches/engine/09-fairy-tale.patch#L830) | `FTTS::AlienWriterModifier` | `void debugInspect(IDebugInspectionReport *report) const override` |
+| Added | [plugin/ftts.h:59](../patches/engine/09-fairy-tale.patch#L827) | `FTTS::AlienWriterModifier` | `void disable(Runtime *runtime) override` |
+| Added | [plugin/ftts.h:68](../patches/engine/09-fairy-tale.patch#L836) | `FTTS::AlienWriterModifier` | `const char *getDefaultName() const override` |
+| Added | [plugin/ftts.h:56](../patches/engine/09-fairy-tale.patch#L824) | `FTTS::AlienWriterModifier` | `bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data)` |
+| Added | [plugin/ftts.h:57](../patches/engine/09-fairy-tale.patch#L825) | `FTTS::AlienWriterModifier` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/ftts.h:67](../patches/engine/09-fairy-tale.patch#L835) | `FTTS::AlienWriterModifier` | `Common::SharedPtr<Modifier> shallowClone() const override` |
+| Added | [plugin/ftts.h:162](../patches/engine/09-fairy-tale.patch#L915) | `FTTS::FTTSPlugIn` | `PlugInModifierFactory<AlienWriterModifier, Data::FTTS::AlienWriterModifier> _alienWriterFactory` |
+| Added | [plugin/ftts_data.cpp:36](../patches/engine/09-fairy-tale.patch#L931) | `Data::FTTS` | `DataReadErrorCode AlienWriterModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/ftts_data.h:44](../patches/engine/09-fairy-tale.patch#L994) | `Data::FTTS` | `struct AlienWriterModifier : public PlugInModifierData` |
+| Added | [plugin/ftts_data.h:48](../patches/engine/09-fairy-tale.patch#L998) | `Data::FTTS::AlienWriterModifier` | `DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override` |
+| Added | [plugin/ftts_data.h:46](../patches/engine/09-fairy-tale.patch#L996) | `Data::FTTS::AlienWriterModifier` | `Common::Array<byte> program` |
+| Added | [plugin/ftts_data.h:45](../patches/engine/09-fairy-tale.patch#L995) | `Data::FTTS::AlienWriterModifier` | `PlugInTypeTaggedValue execute, stop` |
 | Added | [runtime.cpp:8826](../patches/engine/01-runtime.patch#L1328) | - | `bool Project::findAuthorMessage(const Common::String &name, Event &event) const` |
 | Added | [runtime.h:2530](../patches/engine/01-runtime.patch#L1862) | `Project` | `bool findAuthorMessage(const Common::String &name, Event &event) const` |
+
+## Rubber band selection
+
+Read the empty revision-zero modifier. Parent enable registers a post-effect and disable removes it. A type write selects a rectangle or one of two diagonals inside the visible owner on an indexed surface.
+
+**Regression** - Hold a horizontal drag and a diagonal drag in [Find the Word](find-the-word.md). Check that release clears the outline and only a new match changes the tiles.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/ftts.cpp:47](../patches/engine/09-fairy-tale.patch#L30) | `FTTS` | `VThreadState RubberBandModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [plugin/ftts.cpp:57](../patches/engine/09-fairy-tale.patch#L40) | `FTTS` | `void RubberBandModifier::disable(Runtime *runtime)` |
+| Added | [plugin/ftts.cpp:75](../patches/engine/09-fairy-tale.patch#L58) | `FTTS` | `void RubberBandModifier::renderPostEffect(Graphics::ManagedSurface &surface) const` |
+| Added | [plugin/ftts.cpp:43](../patches/engine/09-fairy-tale.patch#L26) | `FTTS` | `bool RubberBandModifier::respondsToEvent(const Event &evt) const` |
+| Added | [plugin/ftts.cpp:37](../patches/engine/09-fairy-tale.patch#L20) | `FTTS` | `Common::SharedPtr<Modifier> RubberBandModifier::shallowClone() const` |
+| Added | [plugin/ftts.cpp:65](../patches/engine/09-fairy-tale.patch#L48) | `FTTS` | `MiniscriptInstructionOutcome RubberBandModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Added | [plugin/ftts.cpp:33](../patches/engine/09-fairy-tale.patch#L16) | `FTTS` | `RubberBandModifier::~RubberBandModifier()` |
+| Added | [plugin/ftts.h:161](../patches/engine/09-fairy-tale.patch#L914) | `FTTS::FTTSPlugIn` | `PlugInModifierFactory<RubberBandModifier, Data::FTTS::RubberBandModifier> _rubberBandFactory` |
+| Added | [plugin/ftts.h:34](../patches/engine/09-fairy-tale.patch#L802) | `FTTS` | `class RubberBandModifier : public Modifier, public IPostEffect` |
+| Added | [plugin/ftts.h:48](../patches/engine/09-fairy-tale.patch#L816) | `FTTS::RubberBandModifier` | `Runtime *_runtime = nullptr` |
+| Added | [plugin/ftts.h:49](../patches/engine/09-fairy-tale.patch#L817) | `FTTS::RubberBandModifier` | `int32 _type = 0` |
+| Added | [plugin/ftts.h:39](../patches/engine/09-fairy-tale.patch#L807) | `FTTS::RubberBandModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/ftts.h:44](../patches/engine/09-fairy-tale.patch#L812) | `FTTS::RubberBandModifier` | `const char *debugGetTypeName() const override` |
+| Added | [plugin/ftts.h:45](../patches/engine/09-fairy-tale.patch#L813) | `FTTS::RubberBandModifier` | `void debugInspect(IDebugInspectionReport *report) const override` |
+| Added | [plugin/ftts.h:40](../patches/engine/09-fairy-tale.patch#L808) | `FTTS::RubberBandModifier` | `void disable(Runtime *runtime) override` |
+| Added | [plugin/ftts.h:51](../patches/engine/09-fairy-tale.patch#L819) | `FTTS::RubberBandModifier` | `const char *getDefaultName() const override` |
+| Added | [plugin/ftts.h:37](../patches/engine/09-fairy-tale.patch#L805) | `FTTS::RubberBandModifier` | `bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::RubberBandModifier &data)` |
+| Added | [plugin/ftts.h:41](../patches/engine/09-fairy-tale.patch#L809) | `FTTS::RubberBandModifier` | `void renderPostEffect(Graphics::ManagedSurface &surface) const override` |
+| Added | [plugin/ftts.h:38](../patches/engine/09-fairy-tale.patch#L806) | `FTTS::RubberBandModifier` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/ftts.h:50](../patches/engine/09-fairy-tale.patch#L818) | `FTTS::RubberBandModifier` | `Common::SharedPtr<Modifier> shallowClone() const override` |
+| Added | [plugin/ftts.h:42](../patches/engine/09-fairy-tale.patch#L810) | `FTTS::RubberBandModifier` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Added | [plugin/ftts.h:36](../patches/engine/09-fairy-tale.patch#L804) | `FTTS::RubberBandModifier` | `~RubberBandModifier()` |
+| Added | [plugin/ftts_data.cpp:30](../patches/engine/09-fairy-tale.patch#L925) | `Data::FTTS` | `DataReadErrorCode RubberBandModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/ftts_data.h:39](../patches/engine/09-fairy-tale.patch#L989) | `Data::FTTS` | `struct RubberBandModifier : public PlugInModifierData` |
+| Added | [plugin/ftts_data.h:41](../patches/engine/09-fairy-tale.patch#L991) | `Data::FTTS::RubberBandModifier` | `DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override` |
 
 ## Regression evidence
 

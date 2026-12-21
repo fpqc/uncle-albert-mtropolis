@@ -1,6 +1,6 @@
 --- a/engines/mtropolis/plugin/ftts.cpp
 +++ b/engines/mtropolis/plugin/ftts.cpp
-@@ -21,30 +21,441 @@
+@@ -21,30 +21,577 @@
  
  #include "mtropolis/plugin/ftts.h"
  #include "mtropolis/plugins.h"
@@ -13,6 +13,71 @@
  
  namespace FTTS {
  
++RubberBandModifier::~RubberBandModifier() {
++	disable(_runtime);
++}
++
++Common::SharedPtr<Modifier> RubberBandModifier::shallowClone() const {
++	Common::SharedPtr<RubberBandModifier> copy(new RubberBandModifier(*this));
++	copy->_runtime = nullptr;
++	return copy;
++}
++
++bool RubberBandModifier::respondsToEvent(const Event &evt) const {
++	return evt.eventType == EventIDs::kParentEnabled || evt.eventType == EventIDs::kParentDisabled;
++}
++
++VThreadState RubberBandModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	if (msg->getEvent().eventType == EventIDs::kParentDisabled)
++		disable(runtime);
++	else if (!_runtime) {
++		_runtime = runtime;
++		runtime->addPostEffect(this);
++	}
++	return kVThreadReturn;
++}
++
++void RubberBandModifier::disable(Runtime *runtime) {
++	if (_runtime) {
++		_runtime->removePostEffect(this);
++		_runtime->setSceneGraphDirty();
++		_runtime = nullptr;
++	}
++}
++
++MiniscriptInstructionOutcome RubberBandModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "type") {
++		DynamicValueWriteIntegerHelper<int32>::create(&_type, result);
++		if (_runtime)
++			_runtime->setSceneGraphDirty();
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++	return Modifier::writeRefAttribute(thread, result, attrib);
++}
++
++void RubberBandModifier::renderPostEffect(Graphics::ManagedSurface &surface) const {
++	Structural *owner = findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual() || surface.format.bytesPerPixel != 1)
++		return;
++	const VisualElement *visual = static_cast<VisualElement *>(owner);
++	const Common::Rect rect = visual->getRelativeRect();
++	const int w = rect.width(), h = rect.height();
++	if (!visual->isVisible() || w <= 0 || h <= 0 || w % 28 || h % 28 || _type < 0 || _type > 2 || (_type && w != h))
++		return;
++
++	// The Windows kit outlines 28-pixel tiles with palette entry 6.
++	// The diagonal bands have flat caps and four-pixel sides.
++	const Common::Point origin = visual->getCachedAbsoluteOrigin();
++	for (int y = MAX(0, -origin.y); y < h && origin.y + y < surface.h; ++y) {
++		const int left = _type == 1 ? MAX(0, w - 20 - y) : _type == 2 ? MAX(0, y - 19) : 0;
++		const int right = _type == 1 ? MIN(w, w + 19 - y) : _type == 2 ? MIN(w, y + 20) : w;
++		for (int x = MAX(left, -origin.x); x < right && origin.x + x < surface.w; ++x) {
++			if (y < 4 || y >= h - 4 || x < left + 4 || x >= right - 4)
++				surface.setPixel(origin.x + x, origin.y + y, 6);
++		}
++	}
++}
++
 +bool AlienWriterModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data) {
 +	_program = data.program;
 +	return data.execute.type == Data::PlugInTypeTaggedValue::kEvent && _execute.load(data.execute.value.asEvent);
@@ -64,7 +129,7 @@
 +	uint pc = 28;
 +	int status = 0;
 +	bool equal = false;
-+	for (uint budget = 0; budget < 16384 && pc < end; ++budget) {
++	for (uint budget = 0; budget < 131072 && pc < end; ++budget) {
 +		const byte *op = &code[pc];
 +		if (*op == 6)
 +			return true;
@@ -112,11 +177,12 @@
 +			if (!memchr(desc, 0, 33) || !memchr(desc + 33, 0, 17))
 +				return false;
 +			const char *library = reinterpret_cast<const char *>(desc + 33);
-+			if (strcmp(library, "XCodeLibraryStnd") && strcmp(library, "AlienStringLib") && strcmp(library, "SLib"))
++			if (strcmp(library, "XCodeLibraryStnd") && strcmp(library, "AlienStringLib") && strcmp(library, "SLib") &&
++					strcmp(library, "AlienMiscLib") && strcmp(library, "AlienMathLib"))
 +				return false;
 +			const uint count = desc[58] + (desc[59] & 1);
 +			const char *name = reinterpret_cast<const char *>(desc);
-+			if (!count || count > 4 || count > _args.size())
++			if (!count || count > 6 || count > _args.size())
 +				return false;
 +			status = invoke(name, count) ? 0 : 1;
 +			if (status)
@@ -141,10 +207,27 @@
 +			_locals[offset / 2].setInt((*op == 30) == equal ? 1 : 0);
 +			pc += 4;
 +		} else if ((*op == 3 || *op == 12) && op[1] == 0xd8) {
-+			// The journal uses forward branches only.
-+			if (target <= pc || target >= end)
++			// Branch displacements are signed and relative to the opcode.
++			const int32 destination = int32(pc) + int16(offset);
++			if (destination < 28 || destination >= int32(end))
 +				return false;
-+			pc = (*op == 3 || !equal) ? target : pc + 4;
++			pc = (*op == 3 || !equal) ? uint(destination) : pc + 4;
++		} else if ((*op == 0x11 || *op == 0x26) && end - pc >= 7 && op[1] == 0xd6 && op[2] == 0xd6) {
++			const uint src = READ_BE_UINT16(op + 3);
++			const uint dst = READ_BE_UINT16(op + 5);
++			if ((src | dst) & 1 || src / 2 >= _locals.size() || dst / 2 >= _locals.size())
++				return false;
++			const DynamicValue &source = _locals[src / 2];
++			DynamicValue &dest = _locals[dst / 2];
++			if (source.getType() != DynamicValueTypes::kInteger)
++				return false;
++			if (*op == 0x11)
++				dest.setInt(source.getInt());
++			else if (dest.getType() == DynamicValueTypes::kInteger)
++				dest.setInt(dest.getInt() & source.getInt());
++			else
++				return false;
++			pc += 7;
 +		} else {
 +			warning("Alien opcode %x at %x", *op, pc);
 +			return false;
@@ -174,9 +257,9 @@
 +bool AlienExecution::invoke(const Common::String &name, uint count) {
 +	// Nested calls leave earlier arguments on the stack. Only the
 +	// descriptor's trailing arguments participate in the current call.
-+	DynamicValue scratch[4];
-+	DynamicValue *args[4];
-+	for (uint i = 0; i < 4; ++i) {
++	DynamicValue scratch[6];
++	DynamicValue *args[6];
++	for (uint i = 0; i < 6; ++i) {
 +		args[i] = &scratch[i];
 +		if (i < count) {
 +			Argument &arg = _args[_args.size() - count + i];
@@ -198,6 +281,10 @@
 +		return n;
 +	};
 +
++	auto real = [&](const DynamicValue &v) {
++		return v.getType() == DynamicValueTypes::kFloat ? v.getFloat() : double(number(v));
++	};
++
 +	if (name == "_ResolveSelf")
 +		b.setObject(_owner->getSelfReference());
 +	else if (name == "_ResolveObjectRef") {
@@ -209,7 +296,9 @@
 +		VarReference ref(0xffffffff, key);
 +		if (scope->isModifier()) {
 +			Modifier *mod = static_cast<Modifier *>(scope);
-+			if (key.equalsIgnoreCase("element") && mod->findStructuralOwner())
++			if (key.equalsIgnoreCase("scene") && _runtime->getActiveMainScene())
++				found = _runtime->getActiveMainScene()->getSelfReference();
++			else if (key.equalsIgnoreCase("element") && mod->findStructuralOwner())
 +				found = mod->findStructuralOwner()->getSelfReference();
 +			else {
 +				if (mod->getChildContainer()) {
@@ -242,7 +331,7 @@
 +		a.setBool(number(b) != 0);
 +	else if (name == "_CompareData") {
 +		const int cmp = a.getType() == DynamicValueTypes::kString ? strcmp(str(a).c_str(), str(b).c_str()) :
-+			(number(a) < number(b) ? -1 : number(a) > number(b) ? 1 : 0);
++			(real(a) < real(b) ? -1 : real(a) > real(b) ? 1 : 0);
 +		c.setInt(cmp < 0 ? -1 : cmp > 0 ? 1 : 0);
 +	} else if (name == "_AddData" && a.getType() == DynamicValueTypes::kString) {
 +		if (str(a).size() + str(b).size() > 65535)
@@ -252,6 +341,46 @@
 +		c.setInt(uint32(number(a)) + uint32(number(b)));
 +	else if (name == "_SubtractData")
 +		c.setInt(uint32(number(a)) - uint32(number(b)));
++	else if (name == "_MultiplyData")
++		c.setInt(uint32(number(a)) * uint32(number(b)));
++	else if (name == "_DivideData") {
++		// Integer division truncates. FTW uses i/2 == (i+1)/2 to
++		// decide which neighbor of an endpoint is its partner.
++		if (a.getType() == DynamicValueTypes::kInteger && b.getType() == DynamicValueTypes::kInteger) {
++			int32 divisor = b.getInt();
++			c.setInt(int32(int64(a.getInt()) / (divisor ? divisor : 1)));
++		} else if (real(b) != 0)
++			c.setFloat(real(a) / real(b));
++		else
++			return false;
++	} else if (name == "round")
++		b.setFloat(trunc(real(a) + 0.5));
++	else if (name == "_InitData")
++		a = DynamicValue();
++	else if (name == "_InitPoint")
++		a.setPoint(Common::Point(number(b), number(c)));
++	else if (name == "_GetMomData" || name == "_SetMomData") {
++		const bool reading = name == "_GetMomData";
++		const int field = number(reading ? c : d);
++		if (a.getType() != DynamicValueTypes::kPoint || number(reading ? b : c) != 10 || (field != 1 && field != 2))
++			return false;
++		Common::Point point = a.getPoint();
++		if (reading)
++			d.setInt(field == 1 ? point.x : point.y);
++		else {
++			(field == 1 ? point.x : point.y) = number(b);
++			a.setPoint(point);
++		}
++	} else if (name == "Char2Ascii") {
++		if (a.getType() == DynamicValueTypes::kString && str(a).size() == 1)
++			b.setInt(int8(str(a)[0]));
++	} else if (name == "Num2String") {
++		if (a.getType() == DynamicValueTypes::kInteger)
++			b.setString(Common::String::format("%d", a.getInt()));
++		else if (a.getType() == DynamicValueTypes::kFloat)
++			b.setString(Common::String::format("%f", a.getFloat()));
++	} else if (name == "Debug")
++		debug(3, "AlienWriter: %s", str(a).c_str());
 +	else if (name == "StringSize")
 +		b.setInt(str(a).size());
 +	else if (name == "Ascii")
@@ -284,15 +413,22 @@
 +		if (name != "ItemCount")
 +			return false;
 +		c.setInt(item - 1);
-+	} else if (name == "_SendMessage") {
++	} else if (name == "_SendMessage" || name == "SendMessage") {
++		const bool extended = name == "SendMessage";
 +		RuntimeObject *target = object(b);
 +		if (!target || !target->isStructural())
 +			return false;
 +		Event evt;
-+		if (!_runtime->getProject()->findAuthorMessage(str(c), evt))
++		if (!_runtime->getProject()->findAuthorMessage(str(extended ? a : c), evt))
 +			return false;
-+		Common::SharedPtr<MessageProperties> props(new MessageProperties(evt, DynamicValue(), _owner->getSelfReference()));
-+		_runtime->queueMessage(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, static_cast<Structural *>(target), true, true, false)));
++		Common::SharedPtr<MessageProperties> props(new MessageProperties(evt, extended ? c : DynamicValue(), _owner->getSelfReference()));
++		const bool relay = !extended || number(*args[4]);
++		const bool cascade = !extended || number(*args[5]);
++		Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(props, static_cast<Structural *>(target), cascade, relay, false));
++		if (extended && number(d))
++			_runtime->sendMessageOnVThread(dispatch);
++		else
++			_runtime->queueMessage(dispatch);
 +	} else if (name != "_PostDebugMessage")
 +		return false;
 +	return true;
@@ -443,7 +579,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -54,32 +465,173 @@
+@@ -54,32 +601,173 @@
  #endif
  
  Common::SharedPtr<Modifier> MotionModifier::shallowClone() const {
@@ -620,7 +756,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -89,15 +641,23 @@
+@@ -89,15 +777,24 @@
  #endif
  
  Common::SharedPtr<Modifier> SparkleModifier::shallowClone() const {
@@ -642,25 +778,47 @@
  
  FTTSPlugIn::FTTSPlugIn()
 -	: _motionModifierFactory(this)
-+	: _alienWriterFactory(this)
++	: _rubberBandFactory(this)
++	, _alienWriterFactory(this)
 +	, _motionModifierFactory(this)
  	, _sparkleModifierFactory(this) {
  }
  
-@@ -105,6 +665,7 @@
+@@ -105,6 +802,8 @@
  }
  
  void FTTSPlugIn::registerModifiers(IPlugInModifierRegistrar *registrar) const {
++	registrar->registerPlugInModifier("RubberBandMod", &_rubberBandFactory);
 +	registrar->registerPlugInModifier("AlienWriter", &_alienWriterFactory);
  	registrar->registerPlugInModifier("Motion", &_motionModifierFactory);
  	registrar->registerPlugInModifier("Sparkle", &_sparkleModifierFactory);
  }
 --- a/engines/mtropolis/plugin/ftts.h
 +++ b/engines/mtropolis/plugin/ftts.h
-@@ -31,6 +31,23 @@
+@@ -31,6 +31,43 @@
  
  namespace FTTS {
  
++class RubberBandModifier : public Modifier, public IPostEffect {
++public:
++	~RubberBandModifier();
++	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::RubberBandModifier &data) { return true; }
++	bool respondsToEvent(const Event &evt) const override;
++	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
++	void disable(Runtime *runtime) override;
++	void renderPostEffect(Graphics::ManagedSurface &surface) const override;
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++#ifdef MTROPOLIS_DEBUG_ENABLE
++	const char *debugGetTypeName() const override { return "Rubber Band"; }
++	void debugInspect(IDebugInspectionReport *report) const override { Modifier::debugInspect(report); }
++#endif
++private:
++	Runtime *_runtime = nullptr;
++	int32 _type = 0;
++	Common::SharedPtr<Modifier> shallowClone() const override;
++	const char *getDefaultName() const override { return "RubberBand"; }
++};
++
 +class AlienWriterModifier : public Modifier {
 +public:
 +	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::AlienWriterModifier &data);
@@ -681,7 +839,7 @@
  class MotionModifier : public Modifier {
  public:
  	MotionModifier();
-@@ -42,6 +59,10 @@
+@@ -42,6 +79,10 @@
  	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
  
  	void disable(Runtime *runtime) override;
@@ -692,7 +850,7 @@
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
  	const char *debugGetTypeName() const override { return "Motion Modifier"; }
-@@ -49,14 +70,33 @@
+@@ -49,14 +90,33 @@
  #endif
  
  private:
@@ -727,7 +885,7 @@
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data);
  
-@@ -73,6 +113,21 @@
+@@ -73,6 +133,21 @@
  private:
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
@@ -749,20 +907,27 @@
  };
  
  class FTTSPlugIn : public MTropolis::PlugIn {
-@@ -83,6 +138,7 @@
+@@ -83,6 +158,8 @@
  	void registerModifiers(IPlugInModifierRegistrar *registrar) const override;
  
  private:
++	PlugInModifierFactory<RubberBandModifier, Data::FTTS::RubberBandModifier> _rubberBandFactory;
 +	PlugInModifierFactory<AlienWriterModifier, Data::FTTS::AlienWriterModifier> _alienWriterFactory;
  	PlugInModifierFactory<MotionModifier, Data::FTTS::MotionModifier> _motionModifierFactory;
  	PlugInModifierFactory<SparkleModifier, Data::FTTS::SparkleModifier> _sparkleModifierFactory;
  };
 --- a/engines/mtropolis/plugin/ftts_data.cpp
 +++ b/engines/mtropolis/plugin/ftts_data.cpp
-@@ -27,17 +27,36 @@
+@@ -27,17 +27,42 @@
  
  namespace FTTS {
  
++DataReadErrorCode RubberBandModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
++	if (prefix.plugInRevision != 0 || prefix.subObjectSize != 0)
++		return kDataReadErrorUnsupportedRevision;
++	return kDataReadErrorNone;
++}
++
 +DataReadErrorCode AlienWriterModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
 +	if (prefix.plugInRevision != 1 || reader.getDataFormat() != kDataFormatWindows)
 +		return kDataReadErrorUnsupportedRevision;
@@ -799,7 +964,7 @@
  		return kDataReadErrorReadFailed;
  
  	return kDataReadErrorNone;
-@@ -47,10 +66,10 @@
+@@ -47,10 +72,10 @@
  	if (prefix.plugInRevision != 0)
  		return kDataReadErrorUnsupportedRevision;
  
@@ -814,11 +979,17 @@
  	return kDataReadErrorNone;
 --- a/engines/mtropolis/plugin/ftts_data.h
 +++ b/engines/mtropolis/plugin/ftts_data.h
-@@ -33,34 +33,42 @@
+@@ -33,34 +33,48 @@
  // Known Fairy Tale: A True Story - Activity Center custom modifiers:
  // - Motion
  // - Sparkle
 +// - AlienWriter
++// - RubberBandMod
++
++struct RubberBandModifier : public PlugInModifierData {
++protected:
++	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
++};
 +
 +struct AlienWriterModifier : public PlugInModifierData {
 +	PlugInTypeTaggedValue execute, stop;

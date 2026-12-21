@@ -948,3 +948,13 @@ I turned the page and came back. My words were there. I quit and checked the sav
 The disc has a modifier called Save on PEnd. The engine had gone straight from Close Project to quitting, so that modifier never heard Project Ended. I queued the event before shutdown and tried again. This time a fresh player opened in the bedroom. The journal remembered the second spread, and turning back revealed “hello” and “again” on separate lines.
 
 I tried to lose the last word by writing past the 250-character split. After a second restart the [257-character entry](alienwriter.md) matched the earlier text area pixel for pixel. The last word was “tail”.
+
+## The last six AlienWriter programs
+
+I expected six more pieces of the word game. Two actually play it. The other four live in a List Builder scene. I reached that scene with a private shortcut and tried all four buttons. Two different ways of parsing the same text agreed on all 256 letters, and each number matched its letter.
+
+The first short word gave me a much smaller test. The game stores the start and end of a word next to each other. It divides by two to decide which neighbor to check. Keeping integer division intact let the script find the pair, change three tiles and cross off one word. A separate plug-in draws the turquoise outline while you drag.
+
+I solved two boards with scripted mouse input and then replayed them with alternating drag directions using the project’s endpoint lists. Both times the reward for finding all 32 words looked like an empty sheet of paper. I suspected a rendering bug. The [frame trace](find-the-word.md#why-the-parchment-looks-empty) showed the game deliberately picking picture eleven. The first ten pictures contain grids. Opening the activity again played a recording named wordfind_prevent. The disc manual finally gave me the next lead. More puzzles are hidden in the Beck.
+
+The nine patches reproduced the build source, the regression instrumentation still applies and all six games passed Windows startup. The gameplay checks used private probes. The refreshed playtests omit them.

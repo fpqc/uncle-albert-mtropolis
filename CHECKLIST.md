@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 606 entries include fields, declarations and definitions across 62 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 631 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -154,4 +154,5 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Zoom and printing](notes/zoom-print.md). Trace three button reveals. Match the PDF image to the BMP for construction, Painting and Set Builder. Recheck all six startups.
 - [ ] Compare Architecture intro timing and sound against retail. Check slot selection and PDF confirmation by hand.
 - [x] [AlienWriter journal](notes/alienwriter.md). Test typing, corrections, word wrap, deactivation, page turns, PDF and BMP output, authored quit and two cold launches. Check an entry beyond the 250-character split.
-- [ ] Trace FTW and the six other AlienWriter programs. Compare the Windows control key pair with retail and check the journal limits.
+- [x] [Find the Word](notes/find-the-word.md). Solve two boards twice, check wrong and repeated guesses, reverse drags and exit. Exercise all four List Builder programs by diagnostic scene entry. Verify six Windows startups.
+- [ ] Check progression beyond board two and compare the win scene with retail. Compare the Windows control key pair with retail and check the journal limits.

@@ -810,7 +810,7 @@ Quit through the game. Check 36140 saves the journal and a cold process restores
 runtime.cpp Runtime::closeProject
 
 ## AlienWriter and ACod
-Decode the Windows revision-one envelope. Interpret the journal subset of ACod with bounded operands, local storage, execution and forward branches. Dispatch by descriptor name to engine objects, variable and indexed access, strings and author messages. The stop tag is parsed but synchronous execution leaves no pending task. See [AlienWriter](alienwriter.md).
+Decode the Windows revision-one envelope. Interpret ACod with bounded operands, local storage, an instruction limit and signed branches. Support assignment, AND, point fields, integer division, rounding and authored message flags for [Find the Word](find-the-word.md). Dispatch by descriptor name to engine objects, variable and indexed access, strings and author messages. The stop tag is parsed but synchronous execution leaves no pending task. See [AlienWriter](alienwriter.md).
 Open the journal, type, wrap a word, deactivate, change spreads and return. Confirm two saved entries survive a cold launch.
 plugin/ftts.cpp FTTS::AlienExecution
 plugin/ftts.cpp FTTS::AlienExecution::AlienExecution
@@ -851,3 +851,32 @@ plugin/ftts_data.h Data::FTTS::AlienWriterModifier::program
 plugin/ftts_data.h Data::FTTS::AlienWriterModifier::stop
 runtime.cpp Project::findAuthorMessage
 runtime.h Project::findAuthorMessage
+
+## Rubber band selection
+Read the empty revision-zero modifier. Parent enable registers a post-effect and disable removes it. A type write selects a rectangle or one of two diagonals inside the visible owner on an indexed surface.
+Hold a horizontal drag and a diagonal drag in [Find the Word](find-the-word.md). Check that release clears the outline and only a new match changes the tiles.
+plugin/ftts.cpp FTTS::RubberBandModifier::consumeMessage
+plugin/ftts.cpp FTTS::RubberBandModifier::disable
+plugin/ftts.cpp FTTS::RubberBandModifier::renderPostEffect
+plugin/ftts.cpp FTTS::RubberBandModifier::respondsToEvent
+plugin/ftts.cpp FTTS::RubberBandModifier::shallowClone
+plugin/ftts.cpp FTTS::RubberBandModifier::writeRefAttribute
+plugin/ftts.cpp FTTS::RubberBandModifier::~RubberBandModifier
+plugin/ftts.h FTTS::FTTSPlugIn::_rubberBandFactory
+plugin/ftts.h FTTS::RubberBandModifier
+plugin/ftts.h FTTS::RubberBandModifier::_runtime
+plugin/ftts.h FTTS::RubberBandModifier::_type
+plugin/ftts.h FTTS::RubberBandModifier::consumeMessage
+plugin/ftts.h FTTS::RubberBandModifier::debugGetTypeName
+plugin/ftts.h FTTS::RubberBandModifier::debugInspect
+plugin/ftts.h FTTS::RubberBandModifier::disable
+plugin/ftts.h FTTS::RubberBandModifier::getDefaultName
+plugin/ftts.h FTTS::RubberBandModifier::load
+plugin/ftts.h FTTS::RubberBandModifier::renderPostEffect
+plugin/ftts.h FTTS::RubberBandModifier::respondsToEvent
+plugin/ftts.h FTTS::RubberBandModifier::shallowClone
+plugin/ftts.h FTTS::RubberBandModifier::writeRefAttribute
+plugin/ftts.h FTTS::RubberBandModifier::~RubberBandModifier
+plugin/ftts_data.cpp Data::FTTS::RubberBandModifier::load
+plugin/ftts_data.h Data::FTTS::RubberBandModifier
+plugin/ftts_data.h Data::FTTS::RubberBandModifier::load
