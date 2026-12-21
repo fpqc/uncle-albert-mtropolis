@@ -900,3 +900,19 @@ We already had the explanation. The same scene change that clears the big frame 
 World Broke gave us the opposite answer. I loaded the magnetic gate in its original Windows player. The gear came up. I tried the keypad, backed out and tried to raise the bar again. Nothing. Clicking where the gear should have been turned me toward a stack of crates. I went back and did it again. Same crates.
 
 That reply stays. The [original player checks](retail-binding.md) leave us with 13 distinct policies and no unclassified entries in the register. The new player passed all four startup checks and the three Album-series previews are current.
+
+### Letting the beetles run
+
+I suspected the inventory I had translated for the ball test. So I took a notebook the original game had made, changed only its page number and kept my hands off the ball. On modern Windows the player died at the same instruction.
+
+I booted a private copy of Windows 95 in PCem and opened that same notebook. The woodlouse walked across the paper. More than a minute later the ladybug was still flying. That [one comparison](retail-binding.md#frog-on-windows-95) gives us a better place to test retail behavior and a reason to leave ScummVM alone for now.
+
+## A butterfly, six tiles and a paintbrush
+
+The first error in Fairy Tale was a butterfly that couldn't take a destination. Reading the Motion plug-in in Ghidra explained why a point alone wasn't enough. The butterfly had to tell its parent when it arrived so the next leg of the flight could start.
+
+I could follow it through the forest once I held the mouse down at the edge. The same scrolling problem showed up again in the Attic. Six puzzle pieces shared a much larger image. Giving each piece its own window onto that image let me finish the puzzle and see the next picture.
+
+My favorite test was crossing a red stroke with a blue one. You could still see the detail of the portrait through both colors. The brush picks up pixels from a colored version of the picture stored beside the original. I changed the frame and both strokes stayed put.
+
+The [activity trace](fairy-tale.md) records the assisted routes, how a stage built in Set Builder carried into Trivia and which effects still need comparison with the original player. The same Windows build launched our four earlier games. Fun with Architecture gave us a more puzzling result. I could click my way to the table of contents on a completely black screen.

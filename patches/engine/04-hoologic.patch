@@ -407,6 +407,89 @@
  	return kVThreadReturn;
  }
  
+@@ -278,18 +579,80 @@
+ }
+ 
+ bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
+-	return true;
++	typedef Data::PlugInTypeTaggedValue Value;
++	if (data.start.type != Value::kEvent || data.stop.type != Value::kEvent ||
++			data.tool.type != Value::kLabel || data.pane.type != Value::kInteger)
++		return false;
++	_brushes = data.brushes;
++	_pane = data.pane.value.asInt;
++	return _start.load(data.start.value.asEvent) && _stop.load(data.stop.value.asEvent);
++}
++
++MiniscriptInstructionOutcome PainterModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "paintbrush")
++		DynamicValueWriteFuncHelper<PainterModifier, &PainterModifier::setBrush, true>::create(this, result);
++	else if (attrib == "sourcepane")
++		DynamicValueWriteIntegerHelper<int32>::create(&_pane, result);
++	else
++		return Modifier::writeRefAttribute(thread, result, attrib);
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
++MiniscriptInstructionOutcome PainterModifier::setBrush(MiniscriptThread *thread, const DynamicValue &value) {
++	if (value.getType() == DynamicValueTypes::kString) {
++		for (uint i = 0; i < _brushes.size(); ++i) {
++			if (_brushes[i].name.equalsIgnoreCase(value.getString())) {
++				_brush = i + 1;
++				return kMiniscriptInstructionOutcomeContinue;
++			}
++		}
++	} else if (value.roundToInt(_brush)) {
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++	return kMiniscriptInstructionOutcomeFailed;
+ }
+ 
+ bool PainterModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _start.respondsTo(evt) || _stop.respondsTo(evt) || (_painting && evt.eventType == EventIDs::kMouseTracking);
+ }
+ 
+ VThreadState PainterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	if (_stop.respondsTo(msg->getEvent())) {
++		_painting = false;
++		return kVThreadReturn;
++	}
++	VisualElement *owner = getVisualOwner(this);
++	const Graphics::ManagedSurface *source = nullptr;
++	Graphics::ManagedSurface *canvas = owner ? owner->getPaintCanvas(source) : nullptr;
++	if (!canvas || !source || _pane < 1 || _pane > source->w / canvas->w || _brush < 1 || uint32(_brush) > _brushes.size())
++		return kVThreadReturn;
++	const Common::Point point = runtime->getCachedMousePosition() - owner->getCachedAbsoluteOrigin();
++	const auto &brush = _brushes[_brush - 1];
++	if (!_painting) {
++		_last = point;
++		_painting = true;
++	}
++	const int dx = point.x - _last.x, dy = point.y - _last.y;
++	const int steps = MAX(1, MAX(ABS(dx), ABS(dy)));
++	for (int i = 1; i <= steps; ++i) {
++		const int left = _last.x + int64(dx) * i / steps - brush.x;
++		const int top = _last.y + int64(dy) * i / steps - brush.y;
++		for (int y = 0; y < 16; ++y) {
++			if (top + y < 0 || top + y >= canvas->h)
++				continue;
++			for (int x = 0; x < 16; ++x) {
++				if (left + x >= 0 && left + x < canvas->w && (brush.rows[y] & (0x8000 >> x)))
++					canvas->setPixel(left + x, top + y, source->getPixel((_pane - 1) * canvas->w + left + x, top + y));
++			}
++		}
++	}
++	_last = point;
++	runtime->setSceneGraphDirty();
+ 	return kVThreadReturn;
+ }
+ 
+ void PainterModifier::disable(Runtime *runtime) {
++	_painting = false;
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
 --- a/engines/mtropolis/plugin/hoologic.h
 +++ b/engines/mtropolis/plugin/hoologic.h
 @@ -31,11 +31,15 @@
@@ -516,6 +599,28 @@
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
+@@ -189,6 +231,8 @@
+ public:
+ 	PainterModifier();
+ 	~PainterModifier();
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++	MiniscriptInstructionOutcome setBrush(MiniscriptThread *thread, const DynamicValue &value);
+ 
+ 	bool load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data);
+ 
+@@ -203,6 +247,12 @@
+ #endif
+ 
+ private:
++	Common::Array<Data::Hoologic::PainterModifier::Brush> _brushes;
++	Event _start, _stop;
++	int32 _brush = 1, _pane = 1;
++	bool _painting = false;
++	Common::Point _last;
++
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
 --- a/engines/mtropolis/plugin/hoologic_data.cpp
 +++ b/engines/mtropolis/plugin/hoologic_data.cpp
 @@ -60,7 +60,7 @@
@@ -527,6 +632,40 @@
  		return kDataReadErrorReadFailed;
  
  	return kDataReadErrorNone;
+@@ -100,10 +100,31 @@
+ }
+ 
+ DataReadErrorCode PainterModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 0)
++	if (prefix.plugInRevision != 1 || reader.getDataFormat() != kDataFormatWindows)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+-	error("Data structure loading for the Painter modifier is not implemented.");
++	if (!start.load(reader) || !stop.load(reader) || !tool.load(reader) || !pane.load(reader) ||
++			!skip.load(reader) || !drawFirst.load(reader) || !color.load(reader) || !enabled.load(reader))
++		return kDataReadErrorReadFailed;
++
++	uint8 header[6];
++	uint32 count;
++	if (!reader.readBytes(header) || !reader.readU32(count) || prefix.subObjectSize < 66 ||
++			(prefix.subObjectSize - 66) % 70 || count != (prefix.subObjectSize - 66) / 70 || count > 65535)
++		return kDataReadErrorReadFailed;
++	brushes.resize(count);
++	for (Brush &brush : brushes) {
++		if (!reader.readU16(brush.id) || !reader.readU16(brush.y) || !reader.readU16(brush.x))
++			return kDataReadErrorReadFailed;
++		for (uint16 &row : brush.rows) {
++			if (!reader.readU16(row))
++				return kDataReadErrorReadFailed;
++		}
++		char name[33] = {};
++		if (!reader.read(name, 32))
++			return kDataReadErrorReadFailed;
++		brush.name = name;
++	}
+ 
+ 	return kDataReadErrorNone;
+ }
 --- a/engines/mtropolis/plugin/hoologic_data.h
 +++ b/engines/mtropolis/plugin/hoologic_data.h
 @@ -74,7 +74,7 @@
@@ -538,3 +677,17 @@
  	PlugInTypeTaggedValue unknown3VarRef;
  protected:
  	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
+@@ -113,6 +113,13 @@
+ };
+ 
+ struct PainterModifier : public PlugInModifierData {
++	struct Brush {
++		uint16 id, y, x;
++		uint16 rows[16];
++		Common::String name;
++	};
++	PlugInTypeTaggedValue start, stop, tool, pane, skip, drawFirst, color, enabled;
++	Common::Array<Brush> brushes;
+ protected:
+ 	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
+ };

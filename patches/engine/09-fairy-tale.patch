@@ -1,0 +1,504 @@
+--- a/engines/mtropolis/plugin/ftts.cpp
++++ b/engines/mtropolis/plugin/ftts.cpp
+@@ -21,6 +21,9 @@
+ 
+ #include "mtropolis/plugin/ftts.h"
+ #include "mtropolis/plugins.h"
++#include "mtropolis/miniscript.h"
++#include "common/random.h"
++#include "graphics/managed_surface.h"
+ 
+ namespace MTropolis {
+ 
+@@ -30,21 +33,136 @@
+ }
+ 
+ MotionModifier::~MotionModifier() {
++	disable(nullptr);
+ }
+ 
+ bool MotionModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::MotionModifier &data) {
++	typedef Data::PlugInTypeTaggedValue Value;
++	if (data.start.type != Value::kEvent || data.stop.type != Value::kEvent || data.dest.type != Value::kPoint ||
++			data.bySteps.type != Value::kBoolean || data.steps.type != Value::kInteger || data.rate.type != Value::kFloat ||
++			data.frequency.type != Value::kInteger || data.receiver.type != Value::kLabel || data.flags.type != Value::kInteger)
++		return false;
++	_bySteps = data.bySteps.value.asBoolean != 0;
++	_steps = data.steps.value.asInt;
++	_rate = data.rate.value.asFloat.toXPFloat().toDouble();
++	_frequency = data.frequency.value.asInt;
++	MessageFlags &flags = _completion.messageFlags;
++	flags.immediate = (data.flags.value.asInt & 1) != 0;
++	flags.cascade = (data.flags.value.asInt & 2) != 0;
++	flags.relay = (data.flags.value.asInt & 4) != 0;
++	return _start.load(data.start.value.asEvent) && _stop.load(data.stop.value.asEvent) &&
++			data.dest.value.asPoint.toScummVMPoint(_dest) &&
++			_completion.load(data.arrived, flags, data.payload, data.receiver.value.asLabel.labelID);
++}
++
++void MotionModifier::linkInternalReferences(ObjectLinkingScope *scope) {
++	_completion.linkInternalReferences(scope);
++}
++
++void MotionModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	_completion.visitInternalReferences(visitor);
++}
++
++bool MotionModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "dest")
++		result.setPoint(_dest);
++	else if (attrib == "steps")
++		result.setInt(_steps);
++	else if (attrib == "frequency")
++		result.setInt(_frequency);
++	else if (attrib == "rate")
++		result.setFloat(_rate);
++	else if (attrib == "type")
++		result.setBool(_bySteps);
++	else
++		return Modifier::readAttribute(thread, result, attrib);
+ 	return true;
+ }
+ 
++MiniscriptInstructionOutcome MotionModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (attrib == "dest")
++		DynamicValueWritePointHelper::create(&_dest, result);
++	else if (attrib == "steps")
++		DynamicValueWriteIntegerHelper<int32>::create(&_steps, result);
++	else if (attrib == "frequency")
++		DynamicValueWriteIntegerHelper<int32>::create(&_frequency, result);
++	else if (attrib == "rate")
++		DynamicValueWriteFloatHelper<double>::create(&_rate, result);
++	else if (attrib == "type")
++		DynamicValueWriteBoolHelper::create(&_bySteps, result);
++	else
++		return Modifier::writeRefAttribute(thread, result, attrib);
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
++VisualElement *MotionModifier::getVisual() {
++	Structural *owner = findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual())
++		return nullptr;
++	return static_cast<VisualElement *>(owner);
++}
++
+ bool MotionModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _start.respondsTo(evt) || _stop.respondsTo(evt);
+ }
+ 
+ VThreadState MotionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	disable(runtime);
++	if (_start.respondsTo(msg->getEvent()) && getVisual()) {
++		_remaining = 0;
++		_next = runtime->getPlayTime() * 1000;
++		_timer = runtime->getScheduler().scheduleMethod<MotionModifier, &MotionModifier::tick>(runtime->getPlayTime() + 1, this);
++	}
+ 	return kVThreadReturn;
+ }
+ 
++void MotionModifier::tick(Runtime *runtime) {
++	_timer.reset();
++	VisualElement *visual = getVisual();
++	if (!visual)
++		return;
++
++	const Common::Rect &rect = visual->getRelativeRect();
++	const Common::Point pos(rect.left, rect.top);
++	// Restart interpolation when another script moves the element between ticks.
++	if (!_remaining || _last != pos) {
++		_x = pos.x;
++		_y = pos.y;
++		_remaining = MAX<int32>(1, _steps);
++	}
++	const int32 frequency = CLIP<int32>(_frequency, 1, 1000);
++	const double dx = _dest.x - _x;
++	const double dy = _dest.y - _y;
++	double fraction = 1.0;
++	if (_bySteps) {
++		fraction = 1.0 / _remaining--;
++	} else {
++		const double distance = sqrt(dx * dx + dy * dy);
++		if (distance > 0 && _rate > 0)
++			fraction = MIN<double>(1.0, _rate / frequency / distance);
++	}
++	_x += dx * fraction;
++	_y += dy * fraction;
++	_last = Common::Point(round(_x), round(_y));
++	VisualElement::OffsetTranslateTaskData delta;
++	delta.dx = _last.x - pos.x;
++	delta.dy = _last.y - pos.y;
++	visual->offsetTranslateTask(delta);
++
++	if (fraction == 1.0) {
++		if (_completion.send.eventType != 1)
++			_completion.sendFromMessenger(runtime, this, visual, DynamicValue(), nullptr);
++	} else {
++		_next += 1000000 / frequency;
++		_timer = runtime->getScheduler().scheduleMethod<MotionModifier, &MotionModifier::tick>((_next + 999) / 1000, this);
++	}
++}
++
+ void MotionModifier::disable(Runtime *runtime) {
++	if (_timer) {
++		_timer->cancel();
++		_timer.reset();
++	}
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -54,32 +172,173 @@
+ #endif
+ 
+ Common::SharedPtr<Modifier> MotionModifier::shallowClone() const {
+-	return Common::SharedPtr<Modifier>(new MotionModifier(*this));
++	Common::SharedPtr<MotionModifier> copy(new MotionModifier(*this));
++	copy->_timer.reset();
++	return copy;
+ }
+ 
+ const char *MotionModifier::getDefaultName() const {
+-	return "Motion Modifier"; // ???
++	return "Motion Modifier";
+ }
+ 
+ SparkleModifier::SparkleModifier() {
+ }
+ 
+ SparkleModifier::~SparkleModifier() {
++	if (_runtime)
++		disable(_runtime);
+ }
+ 
+ bool SparkleModifier::load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data) {
++	typedef Data::PlugInTypeTaggedValue Value;
++	if (data.start.type != Value::kEvent || data.stop.type != Value::kEvent || data.mode.type != Value::kInteger ||
++			data.rate.type != Value::kInteger || data.radiusMin.type != Value::kInteger || data.radiusMax.type != Value::kInteger ||
++			data.lifeMin.type != Value::kInteger || data.lifeMax.type != Value::kInteger)
++		return false;
++	_mode = data.mode.value.asInt;
++	_rate = CLIP<int32>(data.rate.value.asInt, 1, 1000);
++	_radiusMin = CLIP<int32>(data.radiusMin.value.asInt, 1, 64);
++	_radiusMax = CLIP<int32>(data.radiusMax.value.asInt, _radiusMin, 64);
++	_lifeMin = CLIP<int32>(data.lifeMin.value.asInt, 1, 255);
++	_lifeMax = CLIP<int32>(data.lifeMax.value.asInt, _lifeMin, 255);
++	return _start.load(data.start.value.asEvent) && _stop.load(data.stop.value.asEvent);
++}
++
++int32 *SparkleModifier::property(const Common::String &attrib) {
++	if (attrib == "rate")
++		return &_rate;
++	if (attrib == "radiusmin")
++		return &_radiusMin;
++	if (attrib == "radiusmax")
++		return &_radiusMax;
++	if (attrib == "lifemin")
++		return &_lifeMin;
++	if (attrib == "lifemax")
++		return &_lifeMax;
++	return nullptr;
++}
++
++bool SparkleModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (int32 *value = property(attrib)) {
++		result.setInt(*value);
++		return true;
++	}
++	return Modifier::readAttribute(thread, result, attrib);
++}
++
++MiniscriptInstructionOutcome SparkleModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
++	if (int32 *value = property(attrib)) {
++		DynamicValueWriteIntegerHelper<int32>::create(value, result);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++	return Modifier::writeRefAttribute(thread, result, attrib);
++}
++
++bool SparkleModifier::useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask) {
++	if (_mode != 1 || element != findStructuralOwner())
++		return false;
++	if (!_maskReady) {
++		const uint32 white = mask.format.bytesPerPixel == 1 ? 255 : mask.format.RGBToColor(255, 255, 255);
++		const Common::Rect &bounds = element->getRelativeRect();
++		for (int y = 0; y < mask.h; ++y) {
++			for (int x = 0; x < mask.w; ++x) {
++				if (mask.getPixel(x, y) == white)
++					_maskPoints.push_back(Common::Point(x * bounds.width() / mask.w, y * bounds.height() / mask.h));
++			}
++		}
++		_maskReady = true;
++	}
+ 	return true;
+ }
+ 
+ bool SparkleModifier::respondsToEvent(const Event &evt) const {
+-	return false;
++	return _start.respondsTo(evt) || _stop.respondsTo(evt);
+ }
+ 
+ VThreadState SparkleModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
++	if (_start.respondsTo(msg->getEvent()) && !_runtime) {
++		_runtime = runtime;
++		runtime->addPostEffect(this);
++		tick(runtime);
++	} else if (_stop.respondsTo(msg->getEvent())) {
++		disable(runtime);
++	}
+ 	return kVThreadReturn;
+ }
+ 
+ void SparkleModifier::disable(Runtime *runtime) {
++	if (_timer) {
++		_timer->cancel();
++		_timer.reset();
++	}
++	if (_runtime) {
++		_runtime->removePostEffect(this);
++		_runtime->setSceneGraphDirty();
++		_runtime = nullptr;
++	}
++	_maskPoints.clear();
++	_maskReady = false;
++	for (Particle &particle : _particles)
++		particle = Particle();
++}
++
++void SparkleModifier::tick(Runtime *runtime) {
++	_timer.reset();
++	Structural *owner = findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual()) {
++		disable(runtime);
++		return;
++	}
++	VisualElement *visual = static_cast<VisualElement *>(owner);
++	const Common::Rect &rect = visual->getRelativeRect();
++	for (Particle &particle : _particles) {
++		if (particle.hold && ++particle.age >= (2 * particle.radius + 1) * particle.hold)
++			particle.hold = 0;
++	}
++
++	// One slot is sampled per update. A busy slot skips this emission.
++	Common::RandomSource *random = runtime->getRandom();
++	Particle &particle = _particles[random->getRandomNumber(4)];
++	if (!particle.hold && !rect.isEmpty() && (_mode != 1 || !_maskPoints.empty())) {
++		const int32 radius = CLIP<int32>(_radiusMin, 1, 64);
++		const int32 hold = CLIP<int32>(_lifeMin, 1, 255);
++		particle.age = 0;
++		particle.radius = random->getRandomNumberRng(radius, CLIP<int32>(_radiusMax, radius, 64));
++		particle.hold = random->getRandomNumberRng(hold, CLIP<int32>(_lifeMax, hold, 255));
++		if (_mode == 1) {
++			particle.point = _maskPoints[random->getRandomNumber(_maskPoints.size() - 1)];
++		} else {
++			particle.point.x = random->getRandomNumber(rect.width() - 1);
++			particle.point.y = random->getRandomNumber(rect.height() - 1);
++		}
++	}
++	runtime->setSceneGraphDirty();
++	_timer = runtime->getScheduler().scheduleMethod<SparkleModifier, &SparkleModifier::tick>(runtime->getPlayTime() + 1000 / CLIP<int32>(_rate, 1, 1000), this);
++}
++
++void SparkleModifier::renderPostEffect(Graphics::ManagedSurface &surface) const {
++	Structural *owner = findStructuralOwner();
++	if (!owner || !owner->isElement() || !static_cast<Element *>(owner)->isVisual())
++		return;
++	VisualElement *visual = static_cast<VisualElement *>(owner);
++	if (!visual->isVisible())
++		return;
++	const Common::Point origin = visual->getCachedAbsoluteOrigin();
++	const uint32 white = surface.format.bytesPerPixel == 1 ? 255 : surface.format.RGBToColor(255, 255, 255);
++	for (const Particle &particle : _particles) {
++		if (!particle.hold)
++			continue;
++		const int phase = particle.age / particle.hold;
++		const int radius = MIN(phase, 2 * particle.radius - phase);
++		const int x = origin.x + particle.point.x, y = origin.y + particle.point.y;
++		// Approximate the kit's expanding and contracting glint without copying its masks.
++		for (int i = -radius; i <= radius; ++i) {
++			if (y >= 0 && y < surface.h && x + i >= 0 && x + i < surface.w)
++				surface.setPixel(x + i, y, white);
++			if (x >= 0 && x < surface.w && y + i >= 0 && y + i < surface.h)
++				surface.setPixel(x, y + i, white);
++		}
++	}
+ }
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -89,11 +348,18 @@
+ #endif
+ 
+ Common::SharedPtr<Modifier> SparkleModifier::shallowClone() const {
+-	return Common::SharedPtr<Modifier>(new SparkleModifier(*this));
++	Common::SharedPtr<SparkleModifier> copy(new SparkleModifier(*this));
++	copy->_timer.reset();
++	copy->_runtime = nullptr;
++	copy->_maskReady = false;
++	copy->_maskPoints.clear();
++	for (Particle &particle : copy->_particles)
++		particle = Particle();
++	return copy;
+ }
+ 
+ const char *SparkleModifier::getDefaultName() const {
+-	return "Sparkle Modifier"; // ???
++	return "Sparkle Modifier";
+ }
+ 
+ FTTSPlugIn::FTTSPlugIn()
+--- a/engines/mtropolis/plugin/ftts.h
++++ b/engines/mtropolis/plugin/ftts.h
+@@ -42,6 +42,10 @@
+ 	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
+ 
+ 	void disable(Runtime *runtime) override;
++	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++	void linkInternalReferences(ObjectLinkingScope *scope) override;
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
+ 
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+ 	const char *debugGetTypeName() const override { return "Motion Modifier"; }
+@@ -49,14 +53,33 @@
+ #endif
+ 
+ private:
++	void tick(Runtime *runtime);
++	VisualElement *getVisual();
++	Event _start, _stop;
++	MessengerSendSpec _completion;
++	Common::Point _dest;
++	bool _bySteps = false;
++	int32 _steps = 0, _frequency = 0;
++	double _rate = 0;
++	Common::SharedPtr<ScheduledEvent> _timer;
++	Common::Point _last;
++	double _x = 0, _y = 0;
++	int32 _remaining = 0;
++	uint64 _next = 0;
++
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
+ };
+ 
+-class SparkleModifier : public Modifier {
++class SparkleModifier : public Modifier, public IPostEffect {
+ public:
+ 	SparkleModifier();
+ 	~SparkleModifier();
++
++	bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask) override;
++	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++	void renderPostEffect(Graphics::ManagedSurface &surface) const override;
+ 
+ 	bool load(const PlugInModifierLoaderContext &context, const Data::FTTS::SparkleModifier &data);
+ 
+@@ -73,6 +96,21 @@
+ private:
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
+ 	const char *getDefaultName() const override;
++	void tick(Runtime *runtime);
++
++	struct Particle {
++		Common::Point point;
++		int age = 0, radius = 0, hold = 0;
++	};
++	int32 *property(const Common::String &attrib);
++	Particle _particles[5];
++	int32 _mode = 0;
++	Common::Array<Common::Point> _maskPoints;
++	bool _maskReady = false;
++	Event _start, _stop;
++	int32 _rate = 0, _radiusMin = 0, _radiusMax = 0, _lifeMin = 0, _lifeMax = 0;
++	Runtime *_runtime = nullptr;
++	Common::SharedPtr<ScheduledEvent> _timer;
+ };
+ 
+ class FTTSPlugIn : public MTropolis::PlugIn {
+--- a/engines/mtropolis/plugin/ftts_data.cpp
++++ b/engines/mtropolis/plugin/ftts_data.cpp
+@@ -31,13 +31,13 @@
+ 	if (prefix.plugInRevision != 0)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+-	if (!unknown1Event.load(reader) || !unknown2Event.load(reader) || !unknown3Point.load(reader) || !unknown4Bool.load(reader) || !unknown5Point.load(reader))
++	if (!start.load(reader) || !stop.load(reader) || !dest.load(reader) || !bySteps.load(reader) || !savedDelta.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+-	if (!unknown6Int.load(reader) || !unknown7Float.load(reader) || !unknown8Int.load(reader) || !unknown9Event.load(reader) || !unknown10Label.load(reader))
++	if (!steps.load(reader) || !rate.load(reader) || !frequency.load(reader) || !arrived.load(reader) || !receiver.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+-	if (!unknown11Null.load(reader) || !unknown12Int.load(reader))
++	if (!payload.load(reader) || !flags.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+ 	return kDataReadErrorNone;
+@@ -47,10 +47,10 @@
+ 	if (prefix.plugInRevision != 0)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+-	if (!unknown1Event.load(reader) || !unknown2Event.load(reader) || !unknown3Int.load(reader) || !unknown4Int.load(reader) || !unknown5Int.load(reader))
++	if (!start.load(reader) || !stop.load(reader) || !mode.load(reader) || !rate.load(reader) || !radiusMin.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+-	if (!unknown6Int.load(reader) || !unknown7Int.load(reader) || !unknown8Int.load(reader))
++	if (!radiusMax.load(reader) || !lifeMin.load(reader) || !lifeMax.load(reader))
+ 		return kDataReadErrorReadFailed;
+ 
+ 	return kDataReadErrorNone;
+--- a/engines/mtropolis/plugin/ftts_data.h
++++ b/engines/mtropolis/plugin/ftts_data.h
+@@ -36,31 +36,31 @@
+ 
+ 
+ struct MotionModifier : public PlugInModifierData {
+-	PlugInTypeTaggedValue unknown1Event;
+-	PlugInTypeTaggedValue unknown2Event;
+-	PlugInTypeTaggedValue unknown3Point;
+-	PlugInTypeTaggedValue unknown4Bool;
+-	PlugInTypeTaggedValue unknown5Point;
+-	PlugInTypeTaggedValue unknown6Int;
+-	PlugInTypeTaggedValue unknown7Float;
+-	PlugInTypeTaggedValue unknown8Int;
+-	PlugInTypeTaggedValue unknown9Event;
+-	PlugInTypeTaggedValue unknown10Label;
+-	PlugInTypeTaggedValue unknown11Null;
+-	PlugInTypeTaggedValue unknown12Int;
++	PlugInTypeTaggedValue start;
++	PlugInTypeTaggedValue stop;
++	PlugInTypeTaggedValue dest;
++	PlugInTypeTaggedValue bySteps;
++	PlugInTypeTaggedValue savedDelta;
++	PlugInTypeTaggedValue steps;
++	PlugInTypeTaggedValue rate;
++	PlugInTypeTaggedValue frequency;
++	PlugInTypeTaggedValue arrived;
++	PlugInTypeTaggedValue receiver;
++	PlugInTypeTaggedValue payload;
++	PlugInTypeTaggedValue flags;
+ protected:
+ 	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
+ };
+ 
+ struct SparkleModifier : public PlugInModifierData {
+-	PlugInTypeTaggedValue unknown1Event;
+-	PlugInTypeTaggedValue unknown2Event;
+-	PlugInTypeTaggedValue unknown3Int;
+-	PlugInTypeTaggedValue unknown4Int;
+-	PlugInTypeTaggedValue unknown5Int;
+-	PlugInTypeTaggedValue unknown6Int;
+-	PlugInTypeTaggedValue unknown7Int;
+-	PlugInTypeTaggedValue unknown8Int;
++	PlugInTypeTaggedValue start;
++	PlugInTypeTaggedValue stop;
++	PlugInTypeTaggedValue mode;
++	PlugInTypeTaggedValue rate;
++	PlugInTypeTaggedValue radiusMin;
++	PlugInTypeTaggedValue radiusMax;
++	PlugInTypeTaggedValue lifeMin;
++	PlugInTypeTaggedValue lifeMax;
+ protected:
+ 	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
+ };

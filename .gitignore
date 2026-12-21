@@ -69,3 +69,4 @@
 !/tools/check-visibility.py
 !/tools/check-pending-scene.py
 !/tools/check-retail-binding.py
+!/patches/dev/fairytale-win-en-detector.patch

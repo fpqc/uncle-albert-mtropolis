@@ -269,7 +269,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteStringHelper::create(&_text, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1256,6 +1425,84 @@
+@@ -1256,6 +1425,105 @@
  	_name = project->getAssetNameByID(_assetID);
  }
  
@@ -351,10 +351,31 @@
 +	return _imageClip.isEmpty() || _imageClip.contains(relativeX, relativeY);
 +}
 +
++// The media moves within the authored viewport. Map the clipped destination
++// back to source pixels before narrowing the translated screen coordinates.
++static bool clipScrolledMedia(Common::Rect &src, Common::Rect &dst, Common::Point offset, Common::Rect clip,
++		const Common::Rect &canvas, Common::Point origin) {
++	if (clip.isEmpty()) {
++		if (!offset.x && !offset.y)
++			return true;
++		clip = Common::Rect(canvas.width(), canvas.height());
++	}
++	const int32 left = int32(dst.left) + offset.x, top = int32(dst.top) + offset.y;
++	const int32 width = dst.width(), height = dst.height();
++	const int32 x1 = MAX<int32>(origin.x + clip.left, left), y1 = MAX<int32>(origin.y + clip.top, top);
++	const int32 x2 = MIN<int32>(origin.x + clip.right, left + width), y2 = MIN<int32>(origin.y + clip.bottom, top + height);
++	if (x1 >= x2 || y1 >= y2 || x2 > 32767 || y2 > 32767)
++		return false;
++	src = Common::Rect(src.left + (x1 - left) * src.width() / width, src.top + (y1 - top) * src.height() / height,
++			src.left + (x2 - left) * src.width() / width, src.top + (y2 - top) * src.height() / height);
++	dst = Common::Rect(x1, y1, x2, y2);
++	return !src.isEmpty();
++}
++
  void ImageElement::render(Window *window) {
  	if (_cachedImage) {
  		VisualElementRenderProperties::InkMode inkMode = _renderProps.getInkMode();
-@@ -1263,9 +1510,33 @@
+@@ -1263,9 +1531,37 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -366,6 +387,10 @@
 +			return;
 +
  		Common::SharedPtr<Graphics::ManagedSurface> optimized = _cachedImage->optimize(getRuntime());
++		for (IPostEffect *effect : getRuntime()->getPostEffects()) {
++			if (effect->useImageMask(this, *optimized))
++				return;
++		}
  		Common::Rect srcRect(optimized->w, optimized->h);
 -		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
 +		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, right, bottom);
@@ -389,7 +414,7 @@
  
  		if (optimized->format.bytesPerPixel == 1) {
  			// FIXME: Pass palette to blit functions instead
-@@ -1284,6 +1555,29 @@
+@@ -1284,6 +1580,19 @@
  			}
  		}
  
@@ -403,23 +428,13 @@
 +				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect, getRuntime()->getGlobalPalette()))
 +			return;
 +
-+		if (!_imageClip.isEmpty()) {
-+			Common::Rect clip = _imageClip;
-+			clip.clip(Common::Rect(destRect.width(), destRect.height()));
-+			if (clip.isEmpty())
-+				return;
-+			srcRect = Common::Rect(clip.left * optimized->w / destRect.width(), clip.top * optimized->h / destRect.height(),
-+					clip.right * optimized->w / destRect.width(), clip.bottom * optimized->h / destRect.height());
-+			if (srcRect.isEmpty())
-+				return;
-+			clip.translate(destRect.left, destRect.top);
-+			destRect = clip;
-+		}
++		if (!clipScrolledMedia(srcRect, destRect, _scrollOffset, _imageClip, _rect, _cachedAbsoluteOrigin))
++			return;
 +
  		uint8 alpha = _transitionProps.getAlpha();
  
  		Graphics::Surface *postShadingSource = optimized->surfacePtr();
-@@ -1298,20 +1592,77 @@
+@@ -1298,20 +1607,77 @@
  
  		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
@@ -507,7 +522,32 @@
  		} else {
  			warning("Unimplemented image ink mode");
  		}
-@@ -1373,6 +1724,10 @@
+@@ -1349,7 +1715,7 @@
+ 	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _maintainRate(other._maintainRate), _assetID(other._assetID)
+ 	, _rateTimes100000(other._rateTimes100000), _flushPriority(other._flushPriority), _celStartTimeMSec(other._celStartTimeMSec)
+ 	, _isPlaying(other._isPlaying), _isStopped(other._isStopped), _renderSurface(nullptr), _renderedFrame(0), _metadata(other._metadata)
+-	, _cachedMToon(other._cachedMToon), _playMediaSignaller(nullptr), _playRange(other._playRange), _cel(other._cel), _hasIssuedRenderWarning(false) {
++	, _mediaSize(other._mediaSize), _cachedMToon(other._cachedMToon), _playMediaSignaller(nullptr), _playRange(other._playRange), _cel(other._cel), _hasIssuedRenderWarning(false) {
+ 	_playMediaSignaller = other.getRuntime()->getProject()->notifyOnPlayMedia(this);
+ }
+ 
+@@ -1364,6 +1730,15 @@
+ 
+ 	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
+ 	_paused = ((data.elementFlags & Data::ElementFlags::kPaused) != 0);
++	Common::Rect clip;
++	if (data.rect2.toScummVMRect(clip) && !clip.isEmpty() && clip != _rect && _rect.contains(clip)) {
++		clip.translate(-_rect.left, -_rect.top);
++		// rect1 describes the complete media, rect2 the draggable viewport.
++		// Keep these dimensions separate even when the scroll offset is zero.
++		_mediaSize = Common::Rect(_rect.width(), _rect.height());
++		_scrollOffset = Common::Point(-clip.left, -clip.top);
++		_rect = Common::Rect(_rect.left + clip.left, _rect.top + clip.top, _rect.left + clip.right, _rect.top + clip.bottom);
++	}
+ 	_loop = ((data.animationFlags & Data::AnimationFlags::kLoop) != 0);
+ 	_maintainRate = ((data.elementFlags & Data::AnimationFlags::kPlayEveryFrame) == 0);	// NOTE: Inverted intentionally
+ 	_assetID = data.assetID;
+@@ -1373,6 +1748,10 @@
  }
  
  bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -518,7 +558,7 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1754,57 @@
+@@ -1399,7 +1778,57 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -576,7 +616,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1515,6 +1920,35 @@
+@@ -1515,6 +1944,46 @@
  	return _visible && !_paused;
  }
  
@@ -609,10 +649,41 @@
 +	return index;
 +}
 +
++Graphics::ManagedSurface *MToonElement::getPaintCanvas(const Graphics::ManagedSurface *&source) {
++	if (!_renderSurface || _rect.isEmpty() || _renderSurface->w < _rect.width() || _renderSurface->h < _rect.height())
++		return nullptr;
++	source = _renderSurface.get();
++	if (!_paintCanvas) {
++		_paintCanvas.reset(new Graphics::ManagedSurface(_rect.width(), _rect.height(), source->format));
++		_paintCanvas->blitFrom(*source, Common::Rect(_rect.width(), _rect.height()), Common::Point());
++	}
++	return _paintCanvas.get();
++}
++
  void MToonElement::render(Window *window) {
  	// Stopped mToons are not supposed to render
  	// FIXME: Should this also disable mouse collision?  Should we detect ths somewhere else?
-@@ -1562,7 +1996,19 @@
+@@ -1527,6 +1996,8 @@
+ 		uint32 frame = _cel - 1;
+ 		assert(frame < _metadata->frames.size());
+ 
++		if (frame != _renderedFrame)
++			_paintCanvas.reset();
+ 		_cachedMToon->getOrRenderFrame(_renderedFrame, frame, _renderSurface);
+ 
+ 		const Palette *palette = nullptr;
+@@ -1549,6 +2020,10 @@
+ 		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
+ 			return;
+ 
++		if (_paintCanvas) {
++			window->getSurface()->blitFrom(*_paintCanvas, _cachedAbsoluteOrigin);
++			return;
++		}
+ 		if (_renderSurface) {
+ 			Common::Rect srcRect;
+ 			Common::Rect destRect;
+@@ -1562,7 +2037,21 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -626,14 +697,16 @@
 +					&& renderRotatedCel(this, *window->getSurface(), *_renderSurface, srcRect, *palette))
 +				return;
 +
-+			destRect = scaleMToonFrame(frameRect, _metadata->rect, _rect);
++			destRect = scaleMToonFrame(frameRect, _metadata->rect, _mediaSize.isEmpty() ? _rect : _mediaSize);
 +			if (destRect.isEmpty() || _rect.isEmpty())
 +				return;
 +			destRect.translate(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y);
++			if (!clipScrolledMedia(srcRect, destRect, _scrollOffset, _mediaSize.isEmpty() ? Common::Rect() : Common::Rect(_rect.width(), _rect.height()), _rect, _cachedAbsoluteOrigin))
++				return;
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2017,7 @@
+@@ -1571,23 +2060,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -658,8 +731,14 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1606,15 +2036,31 @@
+@@ -1604,17 +2077,37 @@
+ bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
+ 	relativeX -= _rect.left;
  	relativeY -= _rect.top;
++	if (!_mediaSize.isEmpty() && !Common::Rect(_rect.width(), _rect.height()).contains(relativeX, relativeY))
++		return false;
++	relativeX -= _scrollOffset.x;
++	relativeY -= _scrollOffset.y;
  
  	if (_renderSurface) {
 +		// Exclude unused canvas outside the rotated sprite. Default ink still
@@ -674,7 +753,7 @@
  		Common::Rect frameRect = _metadata->frames[_renderedFrame].rect;
  
 -		if (relativeX < frameRect.left || relativeY < frameRect.top || relativeX >= frameRect.right || relativeY >= frameRect.bottom)
-+		Common::Rect scaled = scaleMToonFrame(frameRect, _metadata->rect, _rect);
++		Common::Rect scaled = scaleMToonFrame(frameRect, _metadata->rect, _mediaSize.isEmpty() ? _rect : _mediaSize);
 +		if (!scaled.contains(relativeX, relativeY))
  			return false;
  
@@ -693,7 +772,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2085,7 @@
+@@ -1639,7 +2132,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -702,7 +781,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2163,21 @@
+@@ -1717,6 +2210,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -724,7 +803,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2200,8 @@
+@@ -1739,6 +2247,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -733,7 +812,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2248,8 @@
+@@ -1785,6 +2295,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -742,7 +821,22 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1995,6 +2460,7 @@
+@@ -1957,6 +2469,14 @@
+ 		if (caseInsensitiveEqual(frameRange.name, *nameStrPtr)) {
+ 			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
+ 			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
++		}
++	}
++
++	const auto alias = getRuntime()->getHacks().game.rangeAlias;
++	if (const char *replacement = alias ? alias(getStaticGUID(), *nameStrPtr) : nullptr) {
++		for (const auto &range : _metadata->frameRanges) {
++			if (range.name.equalsIgnoreCase(replacement))
++				return scriptSetRangeTyped(thread, IntRange(range.startFrame + 1, range.endFrame + 1));
+ 		}
+ 	}
+ 
+@@ -1995,6 +2515,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -750,7 +844,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2470,7 @@
+@@ -2004,6 +2525,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -758,7 +852,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2092,6 +2559,7 @@
+@@ -2092,6 +2614,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -766,7 +860,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2570,113 @@
+@@ -2102,10 +2625,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -881,7 +975,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2700,23 @@
+@@ -2129,9 +2755,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -905,7 +999,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2769,29 @@
+@@ -2184,28 +2824,29 @@
  			break;
  		}
  
@@ -942,7 +1036,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2842,19 @@
+@@ -2256,6 +2897,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -962,7 +1056,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +2923,7 @@
+@@ -2324,6 +2978,7 @@
  	}
  
  	_text = value.getString();
@@ -970,7 +1064,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +2954,7 @@
+@@ -2354,6 +3009,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -978,7 +1072,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2434,6 +3035,10 @@
+@@ -2434,6 +3090,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -989,6 +1083,20 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
+@@ -2725,10 +3385,9 @@
+ 	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
+ 
+ 	if (!asset) {
+-		if (thread->getRuntime()->getHacks().allowAssetsFromOtherScenes) {
+-			project->forceLoadAsset(assetID, forceLoadedAssets);
+-			asset = project->getAssetByID(assetID).lock();
+-		}
++		// A script may name a catalogued sound whose defining scene isn't active.
++		project->forceLoadAsset(assetID, forceLoadedAssets);
++		asset = project->getAssetByID(assetID).lock();
+ 	}
+ 
+ 	if (!asset) {
 --- a/engines/mtropolis/elements.h
 +++ b/engines/mtropolis/elements.h
 @@ -142,6 +142,7 @@
@@ -1035,15 +1143,16 @@
  
  	Common::String _text;	// ...???
  };
-@@ -230,6 +240,7 @@
+@@ -230,6 +240,8 @@
  public:
  	MToonElement();
  	~MToonElement();
++	Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) override;
 +	bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override;
  
  	bool load(ElementLoaderContext &context, const Data::MToonElement &data);
  
-@@ -285,7 +296,10 @@
+@@ -285,7 +297,10 @@
  
  	void playMedia(Runtime *runtime, Project *project) override;
  	MiniscriptInstructionOutcome scriptSetRate(MiniscriptThread *thread, const DynamicValue &value);
@@ -1054,7 +1163,16 @@
  	MiniscriptInstructionOutcome scriptSetRange(MiniscriptThread *thread, const DynamicValue &value);
  	MiniscriptInstructionOutcome scriptSetRangeStart(MiniscriptThread *thread, const DynamicValue &value);
  	MiniscriptInstructionOutcome scriptSetRangeEnd(MiniscriptThread *thread, const DynamicValue &value);
-@@ -331,10 +345,13 @@
+@@ -321,6 +336,8 @@
+ 	uint32 _renderedFrame;
+ 
+ 	Common::SharedPtr<MToonMetadata> _metadata;
++	Common::SharedPtr<Graphics::ManagedSurface> _paintCanvas;
++	Common::Rect _mediaSize;
+ 	Common::SharedPtr<CachedMToon> _cachedMToon;
+ 	Common::SharedPtr<PlayMediaSignaller> _playMediaSignaller;
+ 
+@@ -331,10 +348,13 @@
  	bool _hasIssuedRenderWarning;
  };
  
@@ -1069,7 +1187,7 @@
  
  	bool isTextLabel() const override;
  
-@@ -382,6 +399,12 @@
+@@ -382,6 +402,12 @@
  	bool _needsRender;
  
  	bool _isBitmap;

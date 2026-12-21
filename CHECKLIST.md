@@ -145,3 +145,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 - [ ] Freeze the release candidate, rerun the matrix, resolve blockers and publish limitations. Keep retail status experimental until acceptance.
 - [ ] Audit source and history for proprietary material. Publish source, binaries, checksums, changelog and tag. Prepare an upstream review guide.
+
+## Additional Windows targets
+
+- [x] [Fairy Tale](notes/fairy-tale.md) launch, butterfly motion, panning, stones mismatch, Jigsaw win, two-color painting and frame change, stage customization and Trivia question advance. Earlier four launch checks passed on the same binary.
+- [ ] Finish stones and Great Escape, exercise remaining activities, audit painting reset and printing, compare effects and audible playback against retail.
+- [ ] Fun with Architecture reaches TOC on input. Diagnose black output before claiming visible startup.

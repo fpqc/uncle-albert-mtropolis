@@ -1,6 +1,16 @@
 # Handoff
 
-The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows Fairy Tale activity center. Keep the developer detectors separate from the engine patches.
+
+## Fairy Tale and Architecture
+
+Start with the [activity trace and build instructions](notes/fairy-tale.md). Private source snapshot .private/fairy229/src, staged player .private/depart/out239, input traces pt239 and tr239, earlier six-piece win ft234 and Great Escape entry th235. The standard player launched all five. The four-game check is still a four-game check. The local Fairy Tale Playtest/Play.cmd uses ftts and one retail EXE. Skip narration with Space and **hold** the edge.
+
+Next try Great Escape from the right side of the Theater, finish a stones round and test picture changes, erasure and printer behavior. Compare fast brush motion and particle timing against retail. For Fun with Architecture, fwa239 reached TOC with black frames. Compare a clean pin, indexed pixels and palette before blaming the viewport change. Do not use the generic boot fallback to test edition quirks.
+
+## Frog idle comparison · 20 December
+
+[Original Album on Windows 95](notes/retail-binding.md#frog-on-windows-95). The modern fault also occurs with a retail-created slot redirected to page 6. One PCem run stayed animated for 97 seconds. No ScummVM change indicated. Keep the other playtests paused pending discussion. Local launchers and evidence are under ignored `.private/pcem-album/`.
 
 ## Retail binding and bar · 20 December
 

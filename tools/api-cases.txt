@@ -587,3 +587,163 @@ hacks.cpp HackSuites::IslandFixedPropHooks
 hacks.cpp HackSuites::IslandFixedPropHooks::IslandFixedPropHooks
 hacks.cpp HackSuites::IslandFixedPropHooks::onSetPosition
 hacks.cpp HackSuites::IslandFixedPropHooks::_position
+
+## Motion destination and completion
+Load a point destination, steps, rate, frequency, mode and completion message. Start schedules movement of the owning visual. Each tick advances by a fraction of the remaining steps or by rate divided by frequency. Stop cancels pending work. Arrival sends the linked notification.
+Watch the butterfly chain in Beck and check that changing dest succeeds. Compare interrupted motion against retail.
+plugin/ftts.cpp FTTS::MotionModifier::consumeMessage
+plugin/ftts.cpp FTTS::MotionModifier::disable
+plugin/ftts.cpp FTTS::MotionModifier::getDefaultName
+plugin/ftts.cpp FTTS::MotionModifier::getVisual
+plugin/ftts.cpp FTTS::MotionModifier::linkInternalReferences
+plugin/ftts.cpp FTTS::MotionModifier::load
+plugin/ftts.cpp FTTS::MotionModifier::readAttribute
+plugin/ftts.cpp FTTS::MotionModifier::respondsToEvent
+plugin/ftts.cpp FTTS::MotionModifier::shallowClone
+plugin/ftts.cpp FTTS::MotionModifier::tick
+plugin/ftts.cpp FTTS::MotionModifier::visitInternalReferences
+plugin/ftts.cpp FTTS::MotionModifier::writeRefAttribute
+plugin/ftts.cpp FTTS::MotionModifier::~MotionModifier
+plugin/ftts.h FTTS::MotionModifier::_bySteps
+plugin/ftts.h FTTS::MotionModifier::_completion
+plugin/ftts.h FTTS::MotionModifier::_dest
+plugin/ftts.h FTTS::MotionModifier::_last
+plugin/ftts.h FTTS::MotionModifier::_next
+plugin/ftts.h FTTS::MotionModifier::_rate
+plugin/ftts.h FTTS::MotionModifier::_remaining
+plugin/ftts.h FTTS::MotionModifier::_steps
+plugin/ftts.h FTTS::MotionModifier::_stop
+plugin/ftts.h FTTS::MotionModifier::_timer
+plugin/ftts.h FTTS::MotionModifier::_x
+plugin/ftts.h FTTS::MotionModifier::getVisual
+plugin/ftts.h FTTS::MotionModifier::linkInternalReferences
+plugin/ftts.h FTTS::MotionModifier::readAttribute
+plugin/ftts.h FTTS::MotionModifier::tick
+plugin/ftts.h FTTS::MotionModifier::visitInternalReferences
+plugin/ftts.h FTTS::MotionModifier::writeRefAttribute
+plugin/ftts_data.cpp Data::FTTS::MotionModifier::load
+plugin/ftts_data.h Data::FTTS::MotionModifier::arrived
+plugin/ftts_data.h Data::FTTS::MotionModifier::bySteps
+plugin/ftts_data.h Data::FTTS::MotionModifier::dest
+plugin/ftts_data.h Data::FTTS::MotionModifier::flags
+plugin/ftts_data.h Data::FTTS::MotionModifier::frequency
+plugin/ftts_data.h Data::FTTS::MotionModifier::payload
+plugin/ftts_data.h Data::FTTS::MotionModifier::rate
+plugin/ftts_data.h Data::FTTS::MotionModifier::receiver
+plugin/ftts_data.h Data::FTTS::MotionModifier::savedDelta
+plugin/ftts_data.h Data::FTTS::MotionModifier::start
+plugin/ftts_data.h Data::FTTS::MotionModifier::steps
+plugin/ftts_data.h Data::FTTS::MotionModifier::stop
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown10Label
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown11Null
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown12Int
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown1Event
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown2Event
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown3Point
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown4Bool
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown5Point
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown6Int
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown7Float
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown8Int
+plugin/ftts_data.h Data::FTTS::MotionModifier::unknown9Event
+
+## Sparkle and image masks
+The activation event installs an effect. Read or set rate, radiusmin, radiusmax, lifemin and lifemax. Sample the rectangle or eligible white mask points and animate up to five glints. Disable releases the effect. Shape and sampling are approximate.
+Open Trivia. The silhouette should leave glints over the background without an opaque rectangle.
+plugin/ftts.cpp FTTS::SparkleModifier::consumeMessage
+plugin/ftts.cpp FTTS::SparkleModifier::disable
+plugin/ftts.cpp FTTS::SparkleModifier::getDefaultName
+plugin/ftts.cpp FTTS::SparkleModifier::load
+plugin/ftts.cpp FTTS::SparkleModifier::property
+plugin/ftts.cpp FTTS::SparkleModifier::readAttribute
+plugin/ftts.cpp FTTS::SparkleModifier::renderPostEffect
+plugin/ftts.cpp FTTS::SparkleModifier::respondsToEvent
+plugin/ftts.cpp FTTS::SparkleModifier::shallowClone
+plugin/ftts.cpp FTTS::SparkleModifier::tick
+plugin/ftts.cpp FTTS::SparkleModifier::useImageMask
+plugin/ftts.cpp FTTS::SparkleModifier::writeRefAttribute
+plugin/ftts.cpp FTTS::SparkleModifier::~SparkleModifier
+plugin/ftts.h FTTS::SparkleModifier
+plugin/ftts.h FTTS::SparkleModifier::Particle
+plugin/ftts.h FTTS::SparkleModifier::_maskPoints
+plugin/ftts.h FTTS::SparkleModifier::_maskReady
+plugin/ftts.h FTTS::SparkleModifier::_mode
+plugin/ftts.h FTTS::SparkleModifier::_particles
+plugin/ftts.h FTTS::SparkleModifier::_rate
+plugin/ftts.h FTTS::SparkleModifier::_runtime
+plugin/ftts.h FTTS::SparkleModifier::_stop
+plugin/ftts.h FTTS::SparkleModifier::_timer
+plugin/ftts.h FTTS::SparkleModifier::property
+plugin/ftts.h FTTS::SparkleModifier::readAttribute
+plugin/ftts.h FTTS::SparkleModifier::renderPostEffect
+plugin/ftts.h FTTS::SparkleModifier::tick
+plugin/ftts.h FTTS::SparkleModifier::useImageMask
+plugin/ftts.h FTTS::SparkleModifier::writeRefAttribute
+plugin/ftts_data.cpp Data::FTTS::SparkleModifier::load
+plugin/ftts_data.h Data::FTTS::SparkleModifier::lifeMax
+plugin/ftts_data.h Data::FTTS::SparkleModifier::lifeMin
+plugin/ftts_data.h Data::FTTS::SparkleModifier::mode
+plugin/ftts_data.h Data::FTTS::SparkleModifier::radiusMax
+plugin/ftts_data.h Data::FTTS::SparkleModifier::radiusMin
+plugin/ftts_data.h Data::FTTS::SparkleModifier::rate
+plugin/ftts_data.h Data::FTTS::SparkleModifier::start
+plugin/ftts_data.h Data::FTTS::SparkleModifier::stop
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown1Event
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown2Event
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown3Int
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown4Int
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown5Int
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown6Int
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown7Int
+plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown8Int
+runtime.h IPostEffect::useImageMask
+
+## Painter and writable cels
+Read the Windows revision 1 brush table. Select paintbrush by name or index and sourcepane by one-based number. During a drag copy masked pixels from a horizontal color pane into the element’s private canvas.
+Choose red in Painting and drag over the portrait. Look for shaded red under the brush and intact source pixels.
+elements.cpp MToonElement::getPaintCanvas
+elements.h MToonElement::_paintCanvas
+elements.h MToonElement::getPaintCanvas
+plugin/hoologic.cpp Hoologic::PainterModifier::consumeMessage
+plugin/hoologic.cpp Hoologic::PainterModifier::disable
+plugin/hoologic.cpp Hoologic::PainterModifier::load
+plugin/hoologic.cpp Hoologic::PainterModifier::respondsToEvent
+plugin/hoologic.cpp Hoologic::PainterModifier::setBrush
+plugin/hoologic.cpp Hoologic::PainterModifier::writeRefAttribute
+plugin/hoologic.h Hoologic::PainterModifier::_brush
+plugin/hoologic.h Hoologic::PainterModifier::_brushes
+plugin/hoologic.h Hoologic::PainterModifier::_last
+plugin/hoologic.h Hoologic::PainterModifier::_painting
+plugin/hoologic.h Hoologic::PainterModifier::_stop
+plugin/hoologic.h Hoologic::PainterModifier::setBrush
+plugin/hoologic.h Hoologic::PainterModifier::writeRefAttribute
+plugin/hoologic_data.cpp Data::Hoologic::PainterModifier::load
+plugin/hoologic_data.h Data::Hoologic::PainterModifier::Brush
+plugin/hoologic_data.h Data::Hoologic::PainterModifier::brushes
+plugin/hoologic_data.h Data::Hoologic::PainterModifier::enabled
+runtime.h VisualElement::getPaintCanvas
+
+## On-demand sound selection
+Resolve a catalogued sound on assignment even if its stream has yet to load. Reject a missing or mistyped asset.
+Start Trivia and verify the question sound loads before the answers.
+elements.cpp SoundElement::scriptSetAsset
+runtime.cpp Project::forceLoadAsset
+
+## Missing host animation range
+Install the Windows Fairy Tale range lookup on that boot ID only. Prefer real labels. On a miss, consult the scoped alias before failing.
+Open Set Builder and check the host requests chesttap. Leave unrelated unknown ranges unresolved.
+elements.cpp MToonElement::scriptSetRangeTyped
+hacks.cpp HackSuites::addFairyTaleQuirks
+hacks.h GameQuirks::rangeAlias
+hacks.h HackSuites::addFairyTaleQuirks
+
+## Scrolled media and viewport geometry
+Keep scrolloffset separate from position. Apply directional commands with a default distance of 20. Intersect the shifted media with its authored viewport and the visible area. A large cel can supply several tiles.
+Hold the forest edge to reach the house. In Jigsaw check six distinct cropped tiles and drag them to completion.
+elements.cpp MToonElement::MToonElement
+elements.cpp MToonElement::load
+elements.cpp clipScrolledMedia
+elements.h MToonElement::_mediaSize
+runtime.cpp VisualElement::asyncConsumeCommand
+runtime.cpp VisualElement::readAttribute
+runtime.h VisualElement::_scrollOffset

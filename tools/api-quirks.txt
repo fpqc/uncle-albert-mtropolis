@@ -10,8 +10,9 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 | Album | 2 | 0 | 0 | 0 | 1 | 3 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
 | Island | 3 | 0 | 0 | 0 | 4 | 7 |
+| Fairy Tale | 0 | 0 | 0 | 0 | 1 | 1 |
 
-Three rules apply to each Albert title. Across all four games there are 13 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across five games there are 14 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -64,6 +65,12 @@ A hack is a title-specific substitute for a known gap in the engine. No confirme
 ### Quirks
 
 A quirk corrects a specific mistake in the shipped game. The controls below distinguish direct evidence from a matching script in another edition.
+
+#### Fairy Tale
+
+| Scope | Policy | Evidence and effect | Control or limit |
+| --- | --- | --- | --- |
+| English Windows | @rangeAlias | [Host spelling](fairy-tale.md) resolves chesttap to cheattap on the Set Builder host. Painting maps handflick to handfick on its host and Enabled to enable on three buttons. | Only after real label lookup fails. |
 
 #### Island
 

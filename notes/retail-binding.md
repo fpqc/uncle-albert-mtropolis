@@ -6,7 +6,7 @@ The original players answered the two remaining policy questions. Album can use 
 
 ## Method
 
-I ran unmodified original Windows players with read-only disc images and local QuickTime support on isolated Windows desktops. The test used disposable installations, translated saves and scripted mouse inputs. This is a compatibility test on a modern host. No period Windows guest or full retail route was involved. The images were detached and the test players closed. No original binaries, data, saves or screen captures accompany this note.
+I ran unmodified original Windows players with read-only disc images and local QuickTime support on isolated Windows desktops. The test used disposable installations, translated saves and scripted mouse inputs. This is a compatibility test on a modern host. The initial comparison did not include a period Windows guest or full retail route. See the [Windows 95 follow-up](#frog-on-windows-95) below. The images were detached and the test players closed. No original binaries, data, saves or screen captures accompany this note.
 
 Fresh Ghidra 12.2 analysis of Album compared with the earlier World Broke exports. Both are x86 PE32, image base 400000, entry RVA 67d40. Addresses and IDs below are hexadecimal. Events, coordinates and one-based streams are decimal.
 
@@ -53,3 +53,9 @@ Build 1cb9ae2aa8d2, scummvm.exe SHA-256 76510e0ff07fb7d984c6f3705019eb515aa1c8e3
 * Istanbul scored three times. The Cabin save preserved weights 6=0 and 7=1. The weight checker reused the earlier capture logs. The existing plan2 and chemin warnings remain in the sequel traces.
 
 Run `python tools/check-retail-binding.py BALL_LOG RESTART_LOG BORDER_BACK_LOG` on the ScummVM diagnostic logs. The test rejected the previous Album build's extra Hide and the disabled World Broke reply. Check rendered frames separately. This pass did not repeat the full playthroughs.
+
+## Frog on Windows 95
+
+English Windows ALBUM.EXE, x86, SHA-256 `713826a1b03ea42df2181ac2ab137d5f2f8512b72123e6c5eeeb4b349d4b1ce8`. Leave page 6 idle after selecting the first notebook. No ball drag. On modern Windows both the translated notebook and a retail-created slot with just its final four page bytes set to 6 (little endian) failed at RVA 0x3628e. The debugger runs ended about 20 and 12 seconds after the last startup click respectively. Both failed reads were 52 bytes below a page boundary. The translated inventory is unnecessary for this failure.
+
+Repeat with the latter slot (SHA-256 `72647f89e9b41e194a59d76c795aaebfa6be0353b003eb78760d3f1ed9eea852`) in PCem v16, Windows 95, Pentium 150, 64 MB, 640 × 480. A guest helper posted startup clicks and then exited. The woodlouse crossed the page and the ladybug was still moving 97 wall-clock seconds after the first fully drawn sample. We stopped the test. One surviving run supports an environment-sensitive failure. It cannot distinguish memory layout, timing or multimedia components, or establish that every read was valid. No ScummVM failure was observed in this experiment because it exercised only the original player.
