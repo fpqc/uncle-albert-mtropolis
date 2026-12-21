@@ -6,12 +6,12 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World Broke | 0 | 2 | 2 | 0 | 1 | 5 |
-| Album | 2 | 0 | 2 | 0 | 1 | 5 |
+| World Broke | 0 | 2 | 1 | 0 | 2 | 5 |
+| Album | 2 | 0 | 1 | 0 | 1 | 4 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
-| Island | 3 | 0 | 2 | 0 | 2 | 7 |
+| Island | 3 | 0 | 0 | 0 | 4 | 7 |
 
-Three rules apply to each Albert title. Across all four games there are 15 distinct policies. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across all four games there are 14 distinct policies. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -37,16 +37,12 @@ ScummVM already opens files through its archive and save interfaces. The engine 
 
 ### Unresolved cases
 
-The [BASIC property trace](variable-object.md) distinguishes ordinary failed reads from .object. See the [point conversion checks](owner-and-cursor.md#notebook-variables) before widening assignment. The symptoms are reproducible. An original-player control could still change the diagnosis. In particular, the [pause setter](inline-aliases.md#visibility) does not prove that resuming a hidden animation should show it.
+The [six-case investigation](six-cases.md) leaves two questions about native behavior. In both cases a narrow workaround remains. A general change to name lookup or control activation would need a matching original-player trace.
 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
-| Album | @mergePageRequests | Rapid clicks during a fade can queue two adjacent plain requests for the same page and repeat entry work. Coalesce only matching plain transitions. This applies throughout Album. | Count starts in a project requesting one page twice. Include a return-list entry, a destination addition and an intervening request. |
-| Album | @repairLocal | [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. Retail fallback precedence is open. |
-| Island | @integerPointVariable | [Cabin photo_a_afficher.Poids](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) 1658b3 is declared as point (0,0) but receives a scalar weight. Construct an integer zero only for that declaration. | The [two-weight test](variable-object.md#two-different-island-weight-problems) caught data loss despite both prints appearing. Check retail readback after a save before changing this repair. |
-| Island | @readMissingField | [Margin record](phase-4-gameplay.md#recovering-the-shared-photo-weight) 1a4875 lacks poids. On a miss read indice and fetch the corresponding poids from shared 1a18f4, as the page loader does. | An [ordinary failed lookup](variable-object.md#native-read-path) cannot supply the indexed weight. Retest a present field and an absent index separately. |
-| World Broke | @fixMessage | VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | Listen at entry and revisit. Compare another ambient request and check for an authored alias before assuming a typo. |
-| World Broke | @extraMessage | BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). Disable only this reply and trace the control bar on two returns. Check a different scene using the same script. |
+| Album | @repairLocal | [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. The [native list walk](six-cases.md#which-card) visits modifier links. Check whether the visual child participates in that list in retail. |
+| World Broke | @extraMessage | BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). The [disabled control](six-cases.md#the-control-bar) misses the menu. Check retail reactivation and avoid a redundant enable on restore. |
 
 #### Control bar message order
 
@@ -78,12 +74,15 @@ A quirk corrects a specific mistake in the shipped game. The controls below dist
 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
+| Island | @integerPointVariable | [Cabin photo_a_afficher.Poids](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) 1658b3 is declared as point (0,0) but receives a scalar weight. Construct an integer zero only for that declaration. | The [two-weight test](variable-object.md#two-different-island-weight-problems) caught data loss despite both prints appearing. [No inline alias](six-cases.md#two-weights) connects the two types. Retail loss remains unverified. |
+| Island | @readMissingField | [Margin record](phase-4-gameplay.md#recovering-the-shared-photo-weight) 1a4875 lacks poids. On a miss read indice and fetch the corresponding poids from shared 1a18f4, as the page loader does. | An [ordinary failed lookup](variable-object.md#native-read-path) cannot supply the indexed weight. Retest a present field and an absent index separately. |
 | Island | @extraMessage | [Retail C saves and D silently fails](phase-4-gameplay.md#retail-gallery-c-to-d). D lacks C's two loop completions. For active scene and target a4653, supply 255 for 165dd4 sending 65 and 254 for 15fc7c sending 58. The immediate Messenger path runs the original first. | [254 alone failed](phase-4-gameplay.md#gallery-d-test). Require 2103 and 2102 on 19f692 and writer 1a15d4 receiving 8 once. Check C unchanged. [Mid-D reload](phase-5-regressions.md#gallery-routes) resets stones. Saving after the win retains the fragment. |
 
 #### World Broke
 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
+| World Broke | @fixMessage | VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | [Catalogue search](six-cases.md#the-missing-sound) found no such asset. Listen on entry and revisit. |
 | World Broke | @clearBoolean | MN15 10c09d explicitly sets EkitDisabled 12e8b7 true at PC 56/57. On At Last Cel 805/0 clear that write so Manny's kit opens. Preserve PC 61's shared-scene assignment. | [Original MPX before and after](quirks.md#world-broke-on-original-data). Run shop and natural-busy at normal speed. The full route skips MN15. |
 
 #### Forty photo slots

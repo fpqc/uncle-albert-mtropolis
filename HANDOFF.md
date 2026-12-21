@@ -2,6 +2,14 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Pending scenes and six policies · 20 December
+
+[Investigation and controls](notes/six-cases.md). Current series matches .private/depart/src220. Use live220.sh in album-win64.AiNY1r9v. All three previews activated from out220 (db004048aeb8). Use normal220 and diag220 for replays. Never distribute normal221, which deliberately omits the World Broke bar reply.
+
+Private Ghidra exports cases220 (Island) and cases221 (World Broke). Use pair220.py with pair215 for weights220. The ball test uses balltest220.py 1 ball220 a120/saves and creates resave220. Use fresh output names before repeating, including the hard-coded restart. Pond frog opens 19ea29, not the ball test. For check-visibility.py pass rides220-border/log, rides220-briefing/log and thumb2201 through thumb2203 startup.log. See vo220 for Istanbul. Use positive220-border-back and neg221-border-back for single returns. tworeturn.py and tworeturn220/221 are the corrected double controls. Discard the first bar220.py attempt (output name collision and wrong checkpoint). For the Hall use positive220-records-retry.
+
+The pending queue test compiles the actual method with stand-ins. Next compare native shared-scene interleaving, Album local caching and bar reactivation. The Cabin type, margin record and ambient payload have identified data errors. Retail readback and mix are still open. See the [register](notes/implementation-api.md#game-policies) before revisiting them.
+
 ## Visibility lifecycle · 20 December
 
 [Evidence and replay checks](notes/visibility-lifecycle.md). Current public series matches .private/depart/src219. Use live219.sh with album-win64.AiNY1r9v, out219 (375e8613eae1), normal219 and diag219. All three playtests activated after clean startup. Trial 218 still has the old sibling Hide and serves as a negative control only.

@@ -85,15 +85,14 @@ runtime.h WorldManagerInterface::setAutoSharedScene
 runtime.h WorldManagerInterface::_cursorHotspot
 
 ## Scene stack and return
-Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and coalesce adjacent plain same-page requests only in Album.
-Album laboratory and World Broke room return. Count starts, no-next and no-previous notifications. Return from a replaced overlay to the original caller.
+Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and [use the last pending Windows 1.x main-scene request](six-cases.md#one-pending-destination). Replace the destination and both list flags together if the queue tail is another main-scene change. Other transition types remain barriers. An already dispatched request can still be followed by a fresh visit to the same page.
+Album laboratory and World Broke room return. Count starts, no-next and no-previous notifications. Return from a replaced overlay to the original caller. Run [the isolated queue test](../tools/check-pending-scene.py) on the patched source.
 runtime.cpp Runtime::executeCompleteTransitionToScene
 runtime.cpp Runtime::executeHighLevelSceneTransition
 runtime.cpp Runtime::executeSharedScenePostSceneChangeActions
 runtime.cpp Runtime::getScenesInRenderOrder
 runtime.cpp Runtime::addSceneStateTransition
 runtime.cpp Runtime::getSceneStack
-hacks.h GameQuirks::mergePageRequests
 
 ## Visibility and mouse routing
 Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibility marks its transition sends in MessageProperties. The flag defaults to false for existing callers. A transition Hide still changes current visibility and sends notifications, preserving the default for re-entry. An explicit Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.

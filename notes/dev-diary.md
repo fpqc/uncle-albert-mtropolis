@@ -878,3 +878,13 @@ The World Broke return ride gave me two plausible moments to show the red door. 
 Albert had the opposite problem. A big black frame followed a tiny photograph into the margin. I had been looking for a missing Hide. The useful instruction turned out to be the one that moves the picture from the page to the shared scene. The original player reads the children’s starting flags again. Frame, caption and thumbnail all start hidden. Albert then shows just the thumbnail.
 
 I tried the [new trace check](visibility-lifecycle.md#regression-results) against the earlier workaround. It caught the extra Hide even though the resulting picture looked right. The new build passed with scripted input in all three notebooks. The dragon reached its reward, the ball returned after a cold load and Istanbul scored three times. All three playtests now share that build. Six cases in the register still need an explanation.
+
+## 20 December · One slot for a page turn
+
+I started with two Cabin pictures. One weighed zero, the other one. I wanted to know if the temporary point in the page script could secretly share storage with an integer, the way the World Broke terminal shares its variables. The Windows code has a path for that. Both records have empty link fields. The prints kept their weights on the new build with the two Island repairs in place.
+
+Album gave us a piece of the engine back. We had been ignoring repeated requests for the same page during a fade. In Ghidra I could see the player writing the destination into one slot. It also writes two bits for the destination and return lists. Ask for another page before that slot is picked up and the second request wins, flags included. The new shared code passed a test with three different destinations.
+
+Then I took the same walk twice in World Broke. I went into the puzzle, backed out, went in again and backed out again. In one build I had removed a single message. At the end I clicked where the menu button should be. The working build opened the menu. The other one took me into another room.
+
+The [six-case report](six-cases.md) separates the one policy we could delete from three data corrections we kept. Two questions still need a look inside the original running player. Which card does Album bind, and does the World Broke control bar wake up on its own? All four games launched and the three Albert previews are current.

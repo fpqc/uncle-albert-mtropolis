@@ -67,3 +67,4 @@
 !/tools/check-windows-streams.py
 !/tools/check-photo-variables.py
 !/tools/check-visibility.py
+!/tools/check-pending-scene.py

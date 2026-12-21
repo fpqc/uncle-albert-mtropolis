@@ -13,7 +13,7 @@ Fresh Ghidra 12.2 static analysis of x86 PE32 players. Image base 400000, entry 
 | TDTWB.EXE | c5d694b8f1f187db256235623d522fecdf37ba669de519c3585f96f4afea7f91 |
 | VOYAGE.EXE | 2fd16dd167c64138fa6b59d9707391b2e99729bd4b3a4d725f36234a7fffe254 |
 
-The decompilations at bdd0, be50, 5d9b0, 5da80 and 60cb0 matched across these two players. The other two Albert games are behavioral checks. Segment offsets are absolute. Stream numbers for these records remain unverified.
+The decompilations at bdd0, be50, 5d9b0, 5da80 and 60cb0 matched across these two players. The other two Albert games are behavioral checks. Segment offsets are absolute. The [catalogue check](six-cases.md#reproducing-the-analysis) places the door in stream 173 (9721cc9) and the Island print in stream 6 (start zero).
 
 ## Reassigning a door
 
@@ -29,7 +29,7 @@ Attachment plus cached media approximates restart eligibility. To test the limit
 
 ## Moving a print
 
-Island ile_myst2.MPX (SHA-256 33c5e9d530ce67c8f37d23785b048fbf3893353304be1ab9d9eebbb33fe9b137). Follow photo1 1a2424 at 14fed. Draguer 1a353c sends 900/115 at 18543. The key step precedes [the thumbnail Show](phase-4-gameplay.md#retiring-the-full-print). Script 1a11a9 at 18dee compares the parent with global 8 (SharedScene in miniscript.h) and writes parent at 18fae (834) if different.
+Island ile_myst2.MPX (SHA-256 33c5e9d530ce67c8f37d23785b048fbf3893353304be1ab9d9eebbb33fe9b137). Follow photo1 1a2424 at GUID offset 14fed (record 14fdf). Draguer 1a353c sends 900/115 at 18543. The key step precedes [the thumbnail Show](phase-4-gameplay.md#retiring-the-full-print). Script 1a11a9 at 18dee compares the parent with global 8 (SharedScene in miniscript.h) and writes parent at 18fae (834) if different.
 
 | Child | Record | Flags |
 | --- | --- | --- |
