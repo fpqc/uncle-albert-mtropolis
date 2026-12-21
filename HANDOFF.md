@@ -2,11 +2,17 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Photo paths and weights · 20 December
+
+[Native path, controlled saves and test recipe](notes/variable-object.md). Build under .private/depart from src215 with live215.sh in album-win64.AiNY1r9v. All three previews activated. Use out215 (ebc92f61fe85), normal215 and diag215. The other build directory Q6EVliAA has stale headers. The public series matches src215. Never activate diagnostic trials 216 or 217.
+
+Private runs cam2151, map215 and cam2153 use camera215.py and map215.py. Follow map215/actions.txt for the extra viewfinder moves. Use pair215 for the synthetic two-weight input. Compare weights215 and weights216/217 under saves/albert3.photos1.dat. The latter two disable the point repair and test ignored writes. Use wb215.py and prefix wb215- with cursors, records-retry and ohm. Keep the controls in the [register](notes/implementation-api.md#unresolved-cases) separate. Next resolve the original Cabin weight readback with two distinguishable values or trace the thumbnail Hide targets. No need to revisit the string GUID.
+
 ## Cursor and message owner · 20 December
 
 [Native paths and regression results](notes/owner-and-cursor.md). Current private tree .private/depart/src214, out214 build d9b39acab20d. Use live214.sh, wb214.py, launch214.py with r214.py (bounded 46-input replay), driver214.py. Inspect timer214/startup.log, wb214-cursors, wb214-records-retry and wb214-ohm. Compare frog214 frames 1 and 2 with resave214 frame 0 and count vo214 IncScore. Keep the earlier 213 inputs for the wider controls.
 
-Next check the BASIC.X95 caller of failed property reads and compare status with the value left behind. Test a typo alongside .object. Keep Island's absent field separate from point conversion. Nine distinct [unresolved cases](notes/implementation-api.md#unresolved-cases) remain.
+The [follow-up](notes/variable-object.md) covers the BASIC caller and two separate weight issues.
 
 ## Shared Windows operations · 20 December
 

@@ -23,7 +23,7 @@ For a deeper control, put a timer inside a behavior on a subsection and another 
 
 ## Notebook variables
 
-Two plausible generalizations still lack evidence.
+The [later BASIC caller and Cabin comparison](variable-object.md) resolve the string question below and test the point assignment hypothesis.
 
 * [Album camera](album-camera.md#camera), script 19f3cc at 28f1a, accesses string v_self (1a2677) around 29390–293c6. In Voyage, 595c0 tries virtual getter +80 before generic attributes. Its variable path (+22 mask 80) requests 17 from 11de0. It accepts value and otherwise tries 59c30, which handles point components, range endpoints and vector angle/magnitude. I found no string .object case there. Caller 14890 can record failure (+c becomes ffff) separately from the fetched value. Trace BASIC.X95 and the getter next. Compare .object and a misspelled property on a path string, plain text and ObjRefP. Capture status **and** result before later resolution.
 * [Island cabin](phase-4-gameplay.md#the-weight-of-a-cabin-photograph) declares Poids 1658b3 as a point among 36 integer declarations. Voyage converter 56940 for destination 10 decimal dispatches to 56e60. It accepts tags 0a and 0b or forwarded objects 69 and 73. Integer 01 fails there and at 586e0. No basis yet for global scalar-to-point conversion. Compare retail assignment and readback for two weights on a zero and a nonzero point. Record whether the variable changes type or the write fails. Margin record 1a4875 lacks the field altogether and needs a separate lookup test.

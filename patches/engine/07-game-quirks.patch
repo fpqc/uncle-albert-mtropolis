@@ -8,16 +8,12 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,190 @@
+@@ -75,7 +76,185 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
 +bool GameQuirks::isFactorySave(uint32 guid) const {
 +	return nativeStartupFiles && guid == 0x19fbbe;
-+}
-+
-+bool GameQuirks::isPhotoPath(const Modifier &variable) const {
-+	return photoPathVariable && variable.getStaticGUID() == 0x1a2677 && variable.getName() == "v_self";
 +}
 +
  namespace HackSuites {
@@ -52,7 +48,6 @@
 +static void addNotebookQuirks(GameQuirks &q) {
 +	q.nativeStartupFiles = true;
 +	q.useMonoStrikes = true;
-+	q.photoPathVariable = true;
 +	// All three notebooks persist 40 occupancy flags. Album's nominal limit
 +	// is 51. The search stops *before* testing the slot equal to the limit.
 +	q.adjustComparison = [](MiniscriptThread *thread, double &left, double &right) {
@@ -209,7 +204,7 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,42 @@
+@@ -36,6 +37,40 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
@@ -230,7 +225,6 @@
 +	const char *(*startupFileAlias)(const Common::String &) = nullptr;
 +	bool mergePageRequests = false;
 +	bool useMonoStrikes = false;
-+	bool photoPathVariable = false;
 +
 +	bool linearPresentation = false;
 +	uint32 patternDissolveMS = 0;
@@ -247,12 +241,11 @@
 +	uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr;
 +
 +	bool isFactorySave(uint32 guid) const;
-+	bool isPhotoPath(const Modifier &variable) const;
 +};
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +98,7 @@
+@@ -61,6 +96,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -260,7 +253,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +114,11 @@
+@@ -76,6 +112,11 @@
  
  namespace HackSuites {
  

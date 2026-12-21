@@ -1475,10 +1475,12 @@
  }
  
  bool VariableModifier::isVariable() const {
-@@ -10336,11 +11081,31 @@
- 	return _storage;
- }
+@@ -10334,6 +11079,21 @@
  
+ const Common::SharedPtr<VariableStorage> &VariableModifier::getStorage() const {
+ 	return _storage;
++}
++
 +void VariableModifier::linkSharedStorage(Project *project) {
 +	if (!_aliasSlot || !_aliasKey || project->getPlatform() != kProjectPlatformWindows)
 +		return;
@@ -1492,21 +1494,9 @@
 +	if (source->_aliasSlot == _aliasSlot && source->_aliasKey == _aliasKey &&
 +		source->isListVariable() == isListVariable() && source->getName() == getName())
 +		setStorage(source->getStorage());
-+}
-+
- void VariableModifier::setStorage(const Common::SharedPtr<VariableStorage> &storage) {
- 	_storage = storage;
  }
  
- bool VariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
-+	// Album and Voyage's placer_photo0 reads .object on a string containing an absolute project path.
-+	if (attrib == "object" && thread->getRuntime()->getHacks().game.isPhotoPath(*this)) {
-+		varGetValue(result);
-+		return result.getType() == DynamicValueTypes::kString;
-+	}
- 	if (attrib == "value") {
- 		varGetValue(result);
- 		return true;
+ void VariableModifier::setStorage(const Common::SharedPtr<VariableStorage> &storage) {
 --- a/engines/mtropolis/runtime.h
 +++ b/engines/mtropolis/runtime.h
 @@ -1137,7 +1137,6 @@

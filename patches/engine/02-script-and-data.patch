@@ -161,6 +161,22 @@
  MiniscriptInstructionOutcome RangeCreate::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
+@@ -1581,6 +1648,15 @@
+ 				thread->error("Unable to read object attribute '" + attrib + "' from invalid object");
+ 				return kMiniscriptInstructionOutcomeFailed;
+ 			} else if (!obj->readAttribute(thread, valueSrcDest, attrib)) {
++				// Windows BASIC reads a variable's value for .object. Keep the
++				// specialized getters above for references and plug-in variables.
++				if (attrib == "object" && obj->isModifier() && static_cast<Modifier *>(obj.get())->isVariable()) {
++					const Project *project = thread->getRuntime()->getProject();
++					if (project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() < kRuntimeVersion200) {
++						static_cast<VariableModifier *>(obj.get())->varGetValue(valueSrcDest);
++						return kMiniscriptInstructionOutcomeContinue;
++					}
++				}
+ 				thread->error("Unable to read object attribute '" + attrib + "'");
+ 				return kMiniscriptInstructionOutcomeFailed;
+ 			}
 --- a/engines/mtropolis/miniscript.h
 +++ b/engines/mtropolis/miniscript.h
 @@ -301,7 +301,9 @@

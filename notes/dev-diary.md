@@ -862,3 +862,11 @@ A World Broke script says “none” in its name and pushes true in its bytecode
 The engineers had a similar surprise. Their timer sends to “Element” from a subsection. The player follows the sender’s owner, even when that owner is a subsection. I watched the one-second timer fire once, reach its sibling scene changer and start the tune-up.
 
 [Both functions match in Voyage](owner-and-cursor.md). That let me drop two World Broke exceptions. Normal-speed hovers and records passed, and the assisted 3× replay covered the engineers through input 46. Album kept the ball on the left after a restart and Istanbul scored three times. All four games launched. The [next question](owner-and-cursor.md#notebook-variables) is whether a failed property read can still leave a useful string behind.
+
+## 20 December · A photograph can look right and weigh the wrong amount
+
+I had been following a failed property lookup into the player. The clue was one call earlier. BASIC checks the six letters of object and asks a variable for its value. That explains why a script can read v_self.object and get a string back. An unnamed variable holding plain text worked too. Changing one letter made the probe fail.
+
+The three games shipped the same BASIC library. I took a picture on the volcano page, another on the Voyage map and two in the Cabin. All four reached Save Bitmap without the old name and ID check.
+
+Then I disabled the Cabin type repair in a private build. Both prints appeared where I had left them. I had given one a weight of zero and the other a weight of one. After saving, they both weighed two. I repeated it with the source resolved before each write. The script error disappeared and the weights were still wrong. Bernie’s puzzle cares about exactly one. The [new regression check](variable-object.md#regression-results) reads the weights as well as checking the script trace. The build in the three playtests preserved both values. World Broke passed its cursor and Hall terminal controls too.

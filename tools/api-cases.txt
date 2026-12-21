@@ -280,13 +280,10 @@ World Broke original data. Verify the kit before and after MN15 on both branches
 modifiers.cpp BooleanVariableModifier::varSetValue
 hacks.h GameQuirks::clearBoolean
 
-## Photo path lookup
-On the notebook variable v_self 1a2677 only, reading object returns the stored project path as a string. This getter does not resolve the target. Keep ordinary string variables unchanged.
-Album and Voyage placer_photo0. Place a print and try the same path in an unrelated string.
-runtime.cpp VariableModifier::readAttribute
-hacks.cpp GameQuirks::isPhotoPath
-hacks.h GameQuirks::photoPathVariable
-hacks.h GameQuirks::isPhotoPath
+## Reading a variable through .object
+For non-indexed MiniScript rvalues, preserve specialized object readers (including ObjRefP and Bitmap). If the object has no such getter, Windows 1.x variables supply their typed value for the exact attribute object. A path remains a string. See the [BASIC dispatch](variable-object.md). Other failed names still stop the instruction.
+Album and Voyage placer_photo0. Verify fresh prints and check plain text, a misspelled attribute and a reference separately.
+miniscript.cpp MiniscriptInstructions::GetChild::readRValueAttrib
 
 ## Bitmap variable and storage
 Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct slot initially sharing pixels. Assign a bitmap object to share its surface or null to clear it. Return self for a populated slot and null otherwise. Width and height read zero without pixels. No inline image save handler.
