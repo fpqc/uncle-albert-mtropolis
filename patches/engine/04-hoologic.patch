@@ -1,6 +1,6 @@
 --- a/engines/mtropolis/plugin/hoologic.cpp
 +++ b/engines/mtropolis/plugin/hoologic.cpp
-@@ -21,12 +21,84 @@
+@@ -21,12 +21,98 @@
  
  #include "mtropolis/plugin/hoologic.h"
  #include "mtropolis/plugins.h"
@@ -17,6 +17,20 @@
 +#include "gui/message.h"
  namespace MTropolis {
  
++void BitmapSlot::saveBMP(Runtime *runtime, const Common::String &name) const {
++	if (!pixels || pixels->empty())
++		return;
++	Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(name, false));
++	if (out && Image::writeBMP(*out, pixels->rawSurface(), runtime->getGlobalPalette().getPalette()))
++		out->finalize();
++	else {
++		warning("Failed to write mTropolis bitmap");
++		return;
++	}
++	if (out->err())
++		warning("Failed to save mTropolis bitmap");
++}
++
  namespace Hoologic {
  
 -BitmapVariableModifier::BitmapVariableModifier() {
@@ -87,7 +101,7 @@
  }
  
  BitmapVariableModifier::~BitmapVariableModifier() {
-@@ -68,18 +140,44 @@
+@@ -68,18 +154,50 @@
  }
  
  bool CaptureBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::CaptureBitmapModifier &data) {
@@ -121,6 +135,9 @@
 +		// A copy made in the same event chain must see the next redraw.
 +		// Allocate the shared result now and fill that surface in the compositor.
 +		slot->pixels.reset(new Graphics::ManagedSurface());
++		if (auto old = owner->pendingCapture.lock())
++			old->captureSaves.clear();
++		slot->captureSaves.clear();
 +		owner->pendingCapture = slot;
 +		runtime->setSceneGraphDirty();
 +	}
@@ -128,12 +145,15 @@
  }
  
  void CaptureBitmapModifier::disable(Runtime *runtime) {
-+	if (auto *owner = getVisualOwner(this))
++	if (auto *owner = getVisualOwner(this)) {
++		if (auto cancelled = owner->pendingCapture.lock())
++			cancelled->captureSaves.clear();
 +		owner->pendingCapture.reset();
++	}
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -102,15 +200,85 @@
+@@ -102,15 +220,85 @@
  ImportBitmapModifier::~ImportBitmapModifier() {
  }
  
@@ -220,7 +240,7 @@
  	return kVThreadReturn;
  }
  
-@@ -138,18 +306,68 @@
+@@ -138,18 +326,68 @@
  }
  
  bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
@@ -290,7 +310,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +391,70 @@
+@@ -173,14 +411,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
@@ -362,13 +382,31 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +481,153 @@
+@@ -207,15 +501,172 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  
 +void SaveBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
 +	_bitmap.linkInternalReferences(scope);
 +	_path.linkInternalReferences(scope);
++
++	// A copied modifier can share its GUID with its path variable. A
++	// self-reference cannot supply a string. Only accept a unique sibling.
++	if (_path.resolution.lock().get() == this) {
++		Structural *owner = findStructuralOwner();
++		if (!owner)
++			return;
++		Common::SharedPtr<Modifier> candidate;
++		for (const auto &mod : owner->getModifiers()) {
++			if (mod->getStaticGUID() == _path.guid && mod->isVariable() && mod->getParent().lock() == getParent().lock()) {
++				if (candidate)
++					return;
++				candidate = mod;
++			}
++		}
++		if (candidate)
++			_path.resolution = candidate;
++	}
 +}
 +
 +void SaveBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
@@ -507,17 +545,18 @@
 +	Common::String name = bitmapFileName(_path);
 +	if (!slot || name.empty())
 +		return kVThreadReturn;
-+	if (slot->pixels && !slot->pixels->empty()) {
-+		Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(name, false));
-+		if (out && Image::writeBMP(*out, slot->pixels->rawSurface(), runtime->getGlobalPalette().getPalette()))
-+			out->finalize();
-+		if (!out || out->err())
-+			warning("Failed to save mTropolis bitmap");
-+	}
++	// Capture fills its surface during composition. Snapshot the logical
++	// filename now, before another script can change the path variable.
++	if (slot->pixels && slot->pixels->empty()) {
++		VisualElement *owner = getVisualOwner(this);
++		if (owner && owner->pendingCapture.lock() == slot)
++			slot->captureSaves.push_back(name);
++	} else
++		slot->saveBMP(runtime, name);
  	return kVThreadReturn;
  }
  
-@@ -242,15 +654,45 @@
+@@ -242,15 +693,45 @@
  PrintBitmapModifier::~PrintBitmapModifier() {
  }
  
@@ -564,7 +603,7 @@
  	return kVThreadReturn;
  }
  
-@@ -278,18 +720,80 @@
+@@ -278,18 +759,80 @@
  }
  
  bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
@@ -647,7 +686,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -313,6 +817,22 @@
+@@ -313,6 +856,22 @@
  }
  
  bool KeyStateModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data) {

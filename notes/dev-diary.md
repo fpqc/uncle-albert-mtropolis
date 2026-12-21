@@ -958,3 +958,21 @@ The first short word gave me a much smaller test. The game stores the start and 
 I solved two boards with scripted mouse input and then replayed them with alternating drag directions using the project’s endpoint lists. Both times the reward for finding all 32 words looked like an empty sheet of paper. I suspected a rendering bug. The [frame trace](find-the-word.md#why-the-parchment-looks-empty) showed the game deliberately picking picture eleven. The first ten pictures contain grids. Opening the activity again played a recording named wordfind_prevent. The disc manual finally gave me the next lead. More puzzles are hidden in the Beck.
 
 The nine patches reproduced the build source, the regression instrumentation still applies and all six games passed Windows startup. The gameplay checks used private probes. The refreshed playtests omit them.
+
+## The flower that gave us eight puzzles
+
+The missing boards were [rewards in the Beck](find-the-word.md#unlock-all-ten-boards). Joseph’s Room had to be on the list of visited rooms before its rewards could appear. Then the same patch of flowers could give me smoke, fairy dust, a book or a tiny wooden A. I had to click the A as well. Each time I did, the game raised its limit by one.
+
+I kept a copy of the game’s own save with ten boards open and zero solved. A scripted mouse replay of the project’s endpoint pairs produced 160 hits. At win ten the counter went straight back to zero. I played one more board and quit. On the next launch the game gave me board two. The [save checker](../tools/check-find-the-word.py) can now pair the counter with the actual win events.
+
+## When the click went through the wrong lock
+
+After matching the Attic stones on all three settings with help from the face trace, I tried both [Houdini challenges](find-the-word.md#houdinis-locks). In the chain act I clicked the padlock on the right and heard the answer for the one on the left. Their images overlapped. One invisible corner was catching clicks.
+
+The Windows player passes a color key into its hit test when a particular ink bit is set. I shared ScummVM’s image color mapping between picking and drawing. The same click then reached the right lock. With the order learned from retries, both acts sent win events at four, six and ten locks.
+
+## The photograph that came out black
+
+The three [Darkroom trays](find-the-word.md#darkroom-trays) have sloping sides. Their bounding boxes overlap, so a print sitting still in one bath could trigger its neighbor. Testing the polygon edges let the game count the three baths in order. Then I got a perfectly black page.
+
+The [capture trace](find-the-word.md#capturing-a-photograph) showed that Save had found itself when looking up the filename. Even with the right name it ran before the picture existed. Waiting for the captured pixels gave me the waterfall. I filed it in pocket one, quit, and reopened the journal with just the notebook and the numbered picture. The displayed image matched pixel for pixel. Empty pocket two still shows the same waterfall. That’s the next comparison to make with the original player.

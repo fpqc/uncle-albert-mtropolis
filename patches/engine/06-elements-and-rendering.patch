@@ -269,7 +269,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteStringHelper::create(&_text, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1256,6 +1425,105 @@
+@@ -1256,6 +1425,155 @@
  	_name = project->getAssetNameByID(_assetID);
  }
  
@@ -347,10 +347,6 @@
 +			ink == VisualElementRenderProperties::kInkModeBackgroundMatte;
 +}
 +
-+bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
-+	return _imageClip.isEmpty() || _imageClip.contains(relativeX, relativeY);
-+}
-+
 +// The media moves within the authored viewport. Map the clipped destination
 +// back to source pixels before narrowing the translated screen coordinates.
 +static bool clipScrolledMedia(Common::Rect &src, Common::Rect &dst, Common::Point offset, Common::Rect clip,
@@ -372,10 +368,64 @@
 +	return !src.isEmpty();
 +}
 +
++// Indexed blits test one index. A Windows palette may have several
++// entries with the same background RGB. Use the same remap for picking.
++static uint32 imageColorKey(const Graphics::PixelFormat &format, const Palette &palette, bool monochrome,
++		const ColorRGB8 &color, byte *map, bool &remap) {
++	remap = false;
++	if (format.bytesPerPixel != 1) {
++		uint32 key = format.ARGBToColor(0, color.r, color.g, color.b);
++		return key ? key : format.ARGBToColor(255, color.r, color.g, color.b);
++	}
++	if (monochrome)
++		return color == ColorRGB8(0, 0, 0) ? 1 : 0;
++
++	const byte *rgb = palette.getPalette();
++	uint matches = 0;
++	byte key = 0;
++	for (uint i = 0; i < Palette::kNumColors; ++i, rgb += 3) {
++		map[i] = i;
++		if (color == ColorRGB8(rgb[0], rgb[1], rgb[2])) {
++			if (!matches++)
++				key = i;
++			map[i] = key;
++		}
++	}
++	remap = matches > 1;
++	return key;
++}
++
++bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
++	// The caller supplies coordinates in the parent's space.
++	const int32 x = relativeX - _rect.left;
++	const int32 y = relativeY - _rect.top;
++	if (!_imageClip.isEmpty() && !_imageClip.contains(x, y))
++		return false;
++	if (_renderProps.getInkMode() != VisualElementRenderProperties::kInkModeBackgroundMatte || !_cachedImage)
++		return true;
++
++	Common::SharedPtr<Graphics::ManagedSurface> image = _cachedImage->optimize(getRuntime());
++	Common::Rect src(image->w, image->h);
++	Common::Rect dst(_rect.width(), _rect.height());
++	_transitionProps.applyZoom(dst);
++	if (dst.isEmpty() || !clipScrolledMedia(src, dst, _scrollOffset, _imageClip, _rect, Common::Point(0, 0)) || !dst.contains(x, y))
++		return false;
++
++	const int sx = src.left + (x - dst.left) * src.width() / dst.width();
++	const int sy = src.top + (y - dst.top) * src.height() / dst.height();
++	const uint32 pixel = image->getPixel(sx, sy);
++	const Palette *palette = getPalette().get();
++	byte map[Palette::kNumColors];
++	bool remap;
++	const uint32 key = imageColorKey(image->format, palette ? *palette : getRuntime()->getGlobalPalette(),
++			_cachedImage->getOriginalColorDepth() == kColorDepthMode1Bit, _renderProps.getBackColor(), map, remap);
++	return (remap ? map[pixel] : pixel) != key;
++}
++
  void ImageElement::render(Window *window) {
  	if (_cachedImage) {
  		VisualElementRenderProperties::InkMode inkMode = _renderProps.getInkMode();
-@@ -1263,9 +1531,37 @@
+@@ -1263,9 +1581,37 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -414,7 +464,7 @@
  
  		if (optimized->format.bytesPerPixel == 1) {
  			// FIXME: Pass palette to blit functions instead
-@@ -1284,6 +1580,22 @@
+@@ -1284,6 +1630,22 @@
  			}
  		}
  
@@ -437,7 +487,7 @@
  		uint8 alpha = _transitionProps.getAlpha();
  
  		Graphics::Surface *postShadingSource = optimized->surfacePtr();
-@@ -1298,20 +1610,77 @@
+@@ -1298,20 +1660,54 @@
  
  		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
@@ -450,42 +500,19 @@
 -			window->getSurface()->transBlitFrom(*optimized, srcRect, destRect, transColor, false, alpha);
 +			Graphics::ManagedSurface keyed;
 +			const Graphics::ManagedSurface *source = optimized.get();
-+			uint32 transColor = 0;
-+			if (optimized->format.bytesPerPixel == 1) {
-+				// Indexed blits compare source indices, not packed RGB.
-+				if (_cachedImage->getOriginalColorDepth() == kColorDepthMode1Bit) {
-+					transColor = transColorRGB8 == ColorRGB8(0, 0, 0) ? 1 : 0;
-+				} else {
-+					const Palette *palette = getPalette().get();
-+					if (!palette)
-+						palette = &getRuntime()->getGlobalPalette();
-+					const byte *rgb = palette->getPalette();
-+					// A Windows palette can contain duplicate colors. The blitter
-+					// compares one index, while the project specifies an RGB key.
-+					byte map[Palette::kNumColors];
-+					uint matches = 0;
-+					for (uint i = 0; i < Palette::kNumColors; ++i, rgb += 3) {
-+						map[i] = i;
-+						if (transColorRGB8 == ColorRGB8(rgb[0], rgb[1], rgb[2])) {
-+							if (!matches++)
-+								transColor = i;
-+							map[i] = transColor;
-+						}
-+					}
-+					if (matches > 1) {
-+						keyed.copyFrom(*optimized);
-+						for (int y = 0; y < keyed.h; ++y) {
-+							byte *row = static_cast<byte *>(keyed.getBasePtr(0, y));
-+							for (int x = 0; x < keyed.w; ++x)
-+								row[x] = map[row[x]];
-+						}
-+						source = &keyed;
-+					}
++			const Palette *palette = getPalette().get();
++			byte map[Palette::kNumColors];
++			bool remap;
++			const uint32 transColor = imageColorKey(optimized->format, palette ? *palette : getRuntime()->getGlobalPalette(),
++					_cachedImage->getOriginalColorDepth() == kColorDepthMode1Bit, transColorRGB8, map, remap);
++			if (remap) {
++				keyed.copyFrom(*optimized);
++				for (int y = 0; y < keyed.h; ++y) {
++					byte *row = static_cast<byte *>(keyed.getBasePtr(0, y));
++					for (int x = 0; x < keyed.w; ++x)
++						row[x] = map[row[x]];
 +				}
-+			} else {
-+				transColor = optimized->format.ARGBToColor(0, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
-+				if (transColor == 0)
-+					transColor = optimized->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
++				source = &keyed;
 +			}
 +
 +			window->getSurface()->transBlitFrom(*source, srcRect, destRect, transColor, false, alpha);
@@ -525,7 +552,7 @@
  		} else {
  			warning("Unimplemented image ink mode");
  		}
-@@ -1349,7 +1718,7 @@
+@@ -1349,7 +1745,7 @@
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _maintainRate(other._maintainRate), _assetID(other._assetID)
  	, _rateTimes100000(other._rateTimes100000), _flushPriority(other._flushPriority), _celStartTimeMSec(other._celStartTimeMSec)
  	, _isPlaying(other._isPlaying), _isStopped(other._isStopped), _renderSurface(nullptr), _renderedFrame(0), _metadata(other._metadata)
@@ -534,7 +561,7 @@
  	_playMediaSignaller = other.getRuntime()->getProject()->notifyOnPlayMedia(this);
  }
  
-@@ -1364,6 +1733,15 @@
+@@ -1364,6 +1760,15 @@
  
  	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
  	_paused = ((data.elementFlags & Data::ElementFlags::kPaused) != 0);
@@ -550,7 +577,7 @@
  	_loop = ((data.animationFlags & Data::AnimationFlags::kLoop) != 0);
  	_maintainRate = ((data.elementFlags & Data::AnimationFlags::kPlayEveryFrame) == 0);	// NOTE: Inverted intentionally
  	_assetID = data.assetID;
-@@ -1373,6 +1751,10 @@
+@@ -1373,6 +1778,10 @@
  }
  
  bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -561,7 +588,7 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1781,57 @@
+@@ -1399,7 +1808,57 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -619,7 +646,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1515,6 +1947,46 @@
+@@ -1515,6 +1974,46 @@
  	return _visible && !_paused;
  }
  
@@ -666,7 +693,7 @@
  void MToonElement::render(Window *window) {
  	// Stopped mToons are not supposed to render
  	// FIXME: Should this also disable mouse collision?  Should we detect ths somewhere else?
-@@ -1527,6 +1999,8 @@
+@@ -1527,6 +2026,8 @@
  		uint32 frame = _cel - 1;
  		assert(frame < _metadata->frames.size());
  
@@ -675,7 +702,7 @@
  		_cachedMToon->getOrRenderFrame(_renderedFrame, frame, _renderSurface);
  
  		const Palette *palette = nullptr;
-@@ -1549,6 +2023,10 @@
+@@ -1549,6 +2050,10 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -686,7 +713,7 @@
  		if (_renderSurface) {
  			Common::Rect srcRect;
  			Common::Rect destRect;
-@@ -1562,7 +2040,24 @@
+@@ -1562,7 +2067,24 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -712,7 +739,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2066,7 @@
+@@ -1571,23 +2093,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -737,7 +764,7 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1604,17 +2083,37 @@
+@@ -1604,17 +2110,37 @@
  bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
  	relativeX -= _rect.left;
  	relativeY -= _rect.top;
@@ -778,7 +805,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2138,7 @@
+@@ -1639,7 +2165,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -787,7 +814,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2216,21 @@
+@@ -1717,6 +2243,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -809,7 +836,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2253,8 @@
+@@ -1739,6 +2280,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -818,7 +845,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2301,8 @@
+@@ -1785,6 +2328,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -827,7 +854,7 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1957,6 +2475,14 @@
+@@ -1957,6 +2502,14 @@
  		if (caseInsensitiveEqual(frameRange.name, *nameStrPtr)) {
  			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
  			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
@@ -842,7 +869,7 @@
  		}
  	}
  
-@@ -1995,6 +2521,7 @@
+@@ -1995,6 +2548,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -850,7 +877,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2531,7 @@
+@@ -2004,6 +2558,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -858,7 +885,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2549,14 @@
+@@ -2021,6 +2576,14 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -873,7 +900,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2588,10 @@
+@@ -2052,6 +2615,10 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -884,7 +911,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2632,7 @@
+@@ -2092,6 +2659,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -892,7 +919,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2643,113 @@
+@@ -2102,10 +2670,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1007,7 +1034,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2773,23 @@
+@@ -2129,9 +2800,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1031,7 +1058,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2842,29 @@
+@@ -2184,28 +2869,29 @@
  			break;
  		}
  
@@ -1068,7 +1095,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2915,19 @@
+@@ -2256,6 +2942,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1088,7 +1115,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +2996,7 @@
+@@ -2324,6 +3023,7 @@
  	}
  
  	_text = value.getString();
@@ -1096,7 +1123,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3027,7 @@
+@@ -2354,6 +3054,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1104,7 +1131,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3037,16 @@
+@@ -2363,26 +3064,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1141,7 +1168,7 @@
  	return true;
  }
  
-@@ -2434,6 +3098,10 @@
+@@ -2434,6 +3125,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1152,7 +1179,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2725,10 +3393,9 @@
+@@ -2725,10 +3420,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {
@@ -1281,12 +1308,18 @@
  				if (visualElement->isDirectToScreen())
  					directBucket.push_back(item);
  				else
-@@ -262,8 +262,39 @@
+@@ -261,13 +261,47 @@
+ 	return a.sceneStackDepth < b.sceneStackDepth;
  }
  
- static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
+-static void renderNormalElement(const RenderItem &item, Window *mainWindow) {
 -	item.element->render(mainWindow);
 -	item.element->finalizeRender();
+-}
+-
+-static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
+-	renderNormalElement(item, mainWindow);	// Meh
++static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
 +	auto *element = item.element;
 +	auto display = element->displayedBitmap.lock();
 +	if (display && display->pixels && !display->pixels->empty()) {
@@ -1317,13 +1350,33 @@
 +		if (!bounds.isEmpty() && capture->pixels && capture->pixels->empty()) {
 +			capture->pixels->create(bounds.width(), bounds.height(), surface.format);
 +			capture->pixels->blitFrom(surface, bounds, Common::Point(0, 0));
++			for (const Common::String &name : capture->captureSaves)
++				capture->saveBMP(runtime, name);
 +		}
++		capture->captureSaves.clear();
 +	}
 +	element->finalizeRender();
++}
++
++static void renderDirectElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
++	renderNormalElement(runtime, item, mainWindow);	// Meh
  }
  
- static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
-@@ -430,6 +461,22 @@
+ void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
+@@ -311,10 +345,10 @@
+ 			*outSkipped = false;
+ 
+ 		for (Common::Array<RenderItem>::const_iterator it = normalBucket.begin(), itEnd = normalBucket.end(); it != itEnd; ++it)
+-			renderNormalElement(*it, mainWindow);
++			renderNormalElement(runtime, *it, mainWindow);
+ 
+ 		for (Common::Array<RenderItem>::const_iterator it = directBucket.begin(), itEnd = directBucket.end(); it != itEnd; ++it)
+-			renderDirectElement(*it, mainWindow);
++			renderDirectElement(runtime, *it, mainWindow);
+ 
+ 		for (const IPostEffect *postEffect : runtime->getPostEffects())
+ 			postEffect->renderPostEffect(*mainWindow->getSurface());
+@@ -430,6 +464,22 @@
  	}
  }
  
@@ -1346,7 +1399,7 @@
  static void safeCopyRectToSurface(Graphics::ManagedSurface &surface, const Graphics::ManagedSurface &srcSurface, int destX, int destY, const Common::Rect &subRect) {
  	if (subRect.width() == 0 || subRect.height() == 0)
  		return;
-@@ -457,10 +504,21 @@
+@@ -457,10 +507,21 @@
  	case SceneTransitionTypes::kRandomDissolve:
  		runDissolveTransition<DissolveOrderedDitherRandomGenerator>(surface, oldFrame, newFrame, (currentTime - startTime) * 255 / duration);
  		break;

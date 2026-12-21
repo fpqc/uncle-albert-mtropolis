@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 631 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 638 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -155,4 +155,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] Compare Architecture intro timing and sound against retail. Check slot selection and PDF confirmation by hand.
 - [x] [AlienWriter journal](notes/alienwriter.md). Test typing, corrections, word wrap, deactivation, page turns, PDF and BMP output, authored quit and two cold launches. Check an entry beyond the 250-character split.
 - [x] [Find the Word](notes/find-the-word.md). Solve two boards twice, check wrong and repeated guesses, reverse drags and exit. Exercise all four List Builder programs by diagnostic scene entry. Verify six Windows startups.
-- [ ] Check progression beyond board two and compare the win scene with retail. Compare the Windows control key pair with retail and check the journal limits.
+- [x] [Beck rewards and all ten boards](notes/find-the-word.md#unlock-all-ten-boards). Verify the unlock cap, 160 accepted words, rollover and a cold resume on board two. Add a local save and trace checker.
+- [x] [Concentration and Houdini](notes/find-the-word.md#attic-concentration). Clear 20, 30 and 42 stones. Verify the matte hit fix, win both acts on all three difficulties and launch all six titles.
+- [ ] Compare the word-game limit scene and matte behavior with retail. Compare the Windows control key pair with retail and check the journal limits.
+- [x] [Darkroom and journal](notes/find-the-word.md#capturing-a-photograph). Develop a print, file it and reopen it with only the named picture and notebook. Compare displayed pixels.
+- [ ] Check empty pocket two retaining pocket one's picture, independent thumbnails, replacement and deletion.

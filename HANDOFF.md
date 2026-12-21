@@ -2,13 +2,13 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
-## Find the Word
+## Fairy Tale activities and Darkroom
 
-Read [the two wins and the Beck investigation](notes/find-the-word.md). All ten AlienWriter records now have execution traces. The uninstrumented stage .private/depart/out263 passed six Windows startups. The five playtest folders are active on build 51a1b717ec57. The canonical source remains .private/fairy229/src. Private Ghidra analyses Alien251, Word260 and Rubber261 have text exports in .private/fairy229.
+Read [the Beck, Houdini and photo trace](notes/find-the-word.md). The canonical source is .private/fairy229/src. Build 278 in .private/depart/out278 passed all six Windows startup checks. Diagnostics are separate. Ghidra exports Hit272, Alien251, Word260 and Rubber261 remain private.
 
-Under .private/depart use wd261 for the first two wins, wd262 for miss, reverse and duplicate, list262 for diagnostic List Builder controls and repeat264 for the repeat and re-entry. With a fresh diagnostic player in the first grid, set STORY to its run folder and run python -B playft264.py 1 2 there from .private/depart. The script reads local endpoint pairs, alternates drag direction and retries shielded clicks. Diagnostic win264 entered the win scene directly for comparison. Never package the jump or the frame instrumentation.
+Under .private/depart the beck266 save has all ten puzzles available and none solved. With STORY pointing to an isolated diagnostic run in the first grid, use playft269.py and check the results with tools/check-find-the-word.py as described in the trace. all273 covers all ten, all269 wraps and wins one more, word278 resumed and advanced to three wins. beck273 covers the matching levels and key273 the six lock wins. The extra local Fairy Tale launcher starts a separate copy of the unlocked notebook in the Beck.
 
-Next trace the Beck item selection in FT_1.MPL. The disc says more puzzles are hidden there. Confirm an ordinary unlock before playing grids 3–10. Keep the win-scene cel selection intact.
+For photography use tray274 for the premature collision, tray275 for the corrected tray route, tray276 and tray277 for the two failed writes and pic278 for the actual capture, pocket and journal. Replay the actions with play188.py. Use pic279.py with ALBUM_TEST_SAVES for cold loads including BMPs. cold279 and cold280 reopened the photo with and without the temporary image. In cold279 selecting empty pocket two retained picture one. Look into the missing 3ad75 reference on 5963b, compare two distinct pictures and test replacement and deletion. Keep all notebooks, photos, diagnostic builds and inputs private.
 
 ## AlienWriter journal
 

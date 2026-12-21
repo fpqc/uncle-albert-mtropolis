@@ -70,3 +70,4 @@
 !/tools/check-pending-scene.py
 !/tools/check-retail-binding.py
 !/patches/dev/fairytale-win-en-detector.patch
+!/tools/check-find-the-word.py

@@ -15,15 +15,40 @@ Offsets and GUIDs below are hexadecimal in [FT_2.MPX](alienwriter.md#windows-evi
 3. FTW_Hilite (900/190) carries 7 to Grid Parent (4570d) and Word Parent (41742). Proc FTW_Hilite (47a7f, 6ff88f7) addresses the grid by (row − 1) × 16 + column. Cells 81–83 changed to cels 39, 27 and 28. The script adds 26 only to a letter that still needs highlighting. The sound parent 46cb1 receives FTW_MUSound (900/193) with true.
 4. In a separate fresh run, (33,33) to (89,33) returned false. Dragging backwards on a diagonal from (313,313) to (61,61) returned true once and false on repeat. This checks that the game cannot count the same word twice.
 
-The input run solved both 16-word boards. After each last word 47a7f sent FTW_WonPuzzle (900/186). The shared handler 477f0 sent Host_PlayState (900/46) first with 3, then with 7. The first win replaced the grid. The second loaded FTW Win Scene (45209). The red X at (525,432) returned to JosephsRoom (39798). An unresolved Change Scene warning on exit deserves a separate trace if navigation fails.
+The input run solved both 16-word boards. After each last word 47a7f sent FTW_WonPuzzle (900/186). The shared handler 477f0 sent Host_PlayState (900/46) first with 3, then with 7. The first win replaced the grid. The second loaded FTW Win Scene (45209). The red X at (525,432) returned to JosephsRoom (39798). The exit warning is reproducible. FT_2 at 6c8ed91 (42189) requests 3ffe9 / 43299 / 427d7. That last GUID occurs only in the request across the two segments. The next handler at 6c8eddc (4113f) sends NAV_ChangeScene to 366fe, and 35db3 takes the player back to the room. Leave the diagnostic intact.
+
+## Unlock all ten boards
+
+Visit Joseph’s Room first. Use the flower button at (291,438) to return to the Beck. Move over plants at the bottom of the forest view. Look for the hand cursor and sparkles. The game enables a different selection on each visit. Try another plant or re-enter the Beck if one is inactive.
+
+In both successful runs the flowers left of the waterfall responded at (107,328), beckfgss06lev02.pct (38338, FT_2 record at 47c55b). Wait for the raised item, then click **the item itself**. The little letter A appeared at (107,251). Clicking its transparent top margin or pressing the plant again while the icon is up can hit MouseShield. Smoke means try again. Collect other rewards too and let speech finish or use Space. The same plant can give multiple rewards. Visiting other rooms can make other categories eligible.
+
+### Why it works
+
+- FT_1.MPL SHA-256 5c04f6b896d6274eea209720e7d0b23d98a307af18e7e0cd4cc778eb130b5e98. The midground behaviors have Beck_ChooseItem2 and 3 handlers at name offsets 8e17 / a154 (39fd4 / 37a99) and d763 / eaa0 (40766 / 40cd4). In the latter pair, Mouse Up Inside on the plant leads through 402b7, 3dc92, 40766 and 40cd4. Watch 900/23, 25 and 26.
+- The second handler’s comparison against three is part of an aggregate check. The third handler selects a category and reads lbVisited. For category four the Joseph’s Room branch can select a book or, for draws 5 through 7 while iFTW is below ten, cel 12. GEN_Move raises beckicons5.mToon (38313).
+- The icon’s Proc MUI (3bc55 at FT_2 47ce97) checks cel 12 and the ten-board cap, sends a notification with payload 13 and increments JosephsRoom.iFTW. With input assistance we observed 38196 changing from 2 through 10. No RNG override, scene jump, save edit or injected reward. A fresh run on the matte fix repeated the first unlock.
+
+### What survives a restart
+
+Exit using Quit (17,462) and Yes (120,234), then let the presentation close. A new process with only the resulting ftts.user.dat opened the Beck. Click the house button (384,442), then the upstairs window (332,164) and pan left in Joseph’s Room. This time board two advanced to three. We used a private mouse driver reading the project’s endpoint lists. Ten boards gave 160 accepted selections and ten 900/186 posts from 47a7f. A second full run on the matte fix gave the same counts.
+
+The number of wins is a **cursor within the current cycle**. Proc FTW_WonPuzzle (477f0, FT_2 record at 6c8e471) resets FTW.iNumWins to zero at kiMaxPuzzles before comparing against iFTW. On win ten the first board reappeared. Solving it once more, quitting and restarting gave board two, which also accepted all sixteen drags.
+
+Run the [read-only checker](../tools/check-find-the-word.py) on local copies. The trace is a ScummVM debug level 3 log covering whole boards. Omit the trace arguments to check just the save.
+
+```text
+python tools/check-find-the-word.py unlocked/ftts.user.dat --expect 10 0
+python tools/check-find-the-word.py after/ftts.user.dat --expect 10 0 --before unlocked/ftts.user.dat --trace run.log --wins 10
+```
+
+The mTSV v2 fields have a big-endian GUID, two-byte name length, name and four-byte integer. Match 38196 / iFTW and 3c307 / iNumWins. A second iNumWins belongs to a different activity. Offsets vary with other saved values. The checker counts only the originating win, excluding the shared handler’s forwarded copy. A 10/0 save alone cannot distinguish first entry from a finished cycle.
 
 ## Why the parchment looks empty
 
 The repeat run used the first two lpWinList arrays to drive ordinary mouse presses and releases, alternating direction across the 32 selections. A private frame probe showed 20643 (FTW Boards03.mToon) drawing cel 11 at (0,0), 480×480, with playback stopped flag false. The decoded cel has 19 distinct indices versus 63 for each of cels 1–10. A separate diagnostic jump from a fresh game drew cel 1 with the grid visible. Proc PE (41d96, name at 706c801) pauses the owner, compares FTW.iNumWins with JosephsRoom.iFTW and selects 11 or iNumWins + 1. The X and fairy remain visible on the parchment without pressing Space.
 
 After exiting and re-entering, 45e3e in FTW Start Scene (45114) sent Host_PlayState 7 again. Handler 3cf76 played 412c1 (wordfind_prevent.aiff). The disc README.TXT section “Find the Word Game” puts further puzzles in the Beck. This looks like the authored unlock limit. Do not force the next cel.
-
-Next trace the midground picture behavior in FT_1.MPL (SHA-256 5c04f6b896d6274eea209720e7d0b23d98a307af18e7e0cd4cc778eb130b5e98). Beck_ChooseItem2 and 3 handlers at name offsets 8e17 / a154 (39fd4 / 37a99) and d763 / eaa0 (40766 / 40cd4) reference iFTW at a110 / c95e and ea5c / 112aa. Log the target under the cursor, the chosen item, lbVisited and iFTW before and after a discovery. Return to the game and check for board three, then quit normally and verify the unlock persists. Clicking the waterfall and trees after returning to the Beck did not establish an unlock. Retail comparison and the remaining eight grids are open.
 
 ## What the libraries supply
 
@@ -56,4 +81,57 @@ A private scene jump opened List Builder (41d32, stream 51, scene name at 71e801
 
 Compare the text writes. Both letter sequences matched and every numeric item equalled the lowercase character code minus 96. STRNGLIB dispatch 1558 slots 3, 6 and 7 reach Num2String (1bf1, integer and floating formats at f080 and f084), ItemCount (1e8d) and GetItem (1fad). SLIB slot 0 at 110c writes Char2Ascii only for a single byte. The controls were tested before tightening the one-byte check and adding floating formatting. The data used single letters and integers. Monaco fell back to another font here.
 
-Together with the journal, this exercises all ten shipped program records. It does not cover every branch, arbitrary ACod programs or every board. Ten grid and endpoint list pairs are present. To extend the test, inspect liGridN and lpWinListN from 6ff0000. Each list holds six-byte tagged values. Check 256 integer tiles and 32 pairs of signed 16-bit coordinates. For each endpoint use x = 5 + 28 × column and y = 5 + 28 × row. Wait for praise to finish before pressing again.
+Together with the journal, this exercises all ten shipped program records. It does not cover every branch, arbitrary ACod programs or every flag combination. Ten grid and endpoint list pairs are present. To extend the test, inspect liGridN and lpWinListN from 6ff0000. Each list holds six-byte tagged values. Check 256 integer tiles and 32 pairs of signed 16-bit coordinates. For each endpoint use x = 5 + 28 × column and y = 5 + 28 × row. Wait for praise to finish before pressing again.
+
+## Attic Concentration
+
+Click the Attic window (344,77) at the House and the stones (69,315). The controls on the right choose 20, 30 or 42 stones. A fresh puzzle changes the pairs. In the initial 20-stone layout the top-left two backs looked identical but produced Conc_PlayBadFlip (900/160). The backs do not identify matches.
+
+In private probes read the iFace assignments (420af) in Proc Conc_StartPuzzle, then click the visible Stone centers in row-major order paired by face. Wait for the shield between flips. All three sizes took iFacesLeft (4435b) down to zero and 41fca posted Conc_WonPuzzle (900/156) to 446c0. The 42-stone run visited Mush and returned to Concentration. This verifies the game’s matching and win logic with knowledge of the hidden faces.
+
+## Houdini's locks
+
+From the Beck pan left, enter the Theater (203,76), pan right and click the poster at (519,300). Wait for the introduction or use Space. Act I uses the water tank. The lower-right painting switches to Act II, the chains. The three difficulty buttons are around (286,416), (320,416) and (354,419). Wait until the button darkens before starting the next sequence. An early press can go to MouseShield and leave the previous difficulty active.
+
+A wrong lock resets the sequence. In Act I, FT_1 Proc MUI (c30c, GUID at 4a378) compares iID with liRandOrder indexed by iCurrLock. A wrong guess resets 4322c to one. In Act II, FT_1 4eef9 (46cd3) uses iLocksOpened (4515c), which resets to zero. The private driver learned the order by trial clicks, retaining the successful prefix and retrying after a reset. No order was patched. On the corrected player both acts passed with 4, 6 and 10 locks. Look for 6933 sending GrEs_WonPuzzle (900/212) to 46ede and 46cd3 sending GE2_WonPuzzle (900/227) to 400c0. Win presentation can include a trip to Mush. Allow it to return.
+
+### A transparent corner that intercepted clicks
+
+On the old player, clicking (491,110) on the upper-right padlock selected the upper-left act2lock01.pct (47883). Only clicking outside its bounds at (507,110) reached act2lock03.pct (4100d). FT_2 image records at 8b40e21 and 8b40eeb overlap. The GE2_lock_b behavior at FT_1 name offset 4e9ec contains a graphic modifier at 4ea6a with ink 0224. The underlying shapes are rectangles. The bitmap supplies the holes.
+
+Ghidra on FAIRIES.EXE (Windows x86, entry RVA 67d40, SHA-256 a3909edb9aa42840faaa4402fbc0f2bc1baef9f45f07fbc95da9ab01de6731af) shows RVAs 3dfc0 and 46a50 checking the region through 1ae70, translating the point and conditionally passing an extra pointer at virtual offset 1fc when ink is not ffff and bit 0200 is set. The latter path also passes a frame number. The color-key interpretation agrees with the engine’s existing matte flag and mToon frame test. This is static evidence, with no side-by-side retail run.
+
+In engines/mtropolis/elements.cpp, ImageElement::isMouseCollisionAtPoint now converts parent coordinates to local coordinates before checking the image clip. For background matte it maps the point to the source using the render viewport, scroll and zoom. The new imageColorKey shares the monochrome, indexed and packed-key rules with drawing. Duplicate palette entries matching the background all pass clicks through. Ordinary background-transparent ink (0024) retains its rectangular hit area. The observed case is an indexed, unrotated image. Other depths, rotations and transition-time clicks need separate coverage.
+
+On the fixed player (491,110) reached 4100d. The other three centers (451,110), (444,192) and (495,193) continued reaching their own locks. No scene names, coordinates or game IDs enter the engine change.
+
+## Darkroom trays
+
+Use a profile with dust. In House click (257,265), then take the camera at (282,375). Exit at (619,456), return to the Beck and click the camera at (586,436). Drag the beaker from (58,425) to (318,195), release, then immediately click the lever at (476,443). Our runs used the waterfall view and consumed one unit of dust. When the lamp turns red, click (65,86).
+
+In DarkRoom (397ce), drag 36b91 from (147,221) to (146,373), then to (309,373), then (494,371). Pause between trays. Before the fix, iMode stuck at one. A private collision trace showed Developer hitting Stop Bath and Stop Bath hitting Fixer even before the first drag. Each tray ran the same Dark_Tray_b code, including 36520 at FT_1 24c45 and 3cc14 at 24d41. Repeated Dkrm_Contact messages (900/88) overwrote iContact. The release handler 3a677 at FT_2 1035067 advances only if contact is true and iMode equals iContact.
+
+| FT_2 element | GUID | Layer | Bounds | Four-point graphic modifier |
+|---|---|---|---|---|
+| Developer | 3878c | 12 | (20,352)–(246,403) | 1036ba7 |
+| Stop Bath | 3996a | 13 | (225,348)–(409,404) | 1036c95 |
+| Fixer | 3a357 | 14 | (380,344)–(619,404) | 1036d7f |
+
+The bounds overlap by 21 and 29 pixels horizontally. The trapezoids leave real gaps. Runtime::checkCollisions now rejects polygon pairs separated on any edge normal after the rectangle test. The rule covers convex pairs. Concave outlines can still yield false positives, and a rectangle against a polygon still uses bounds. This follows from the level geometry and observed event sequence. Exact retail edge inclusion is unverified.
+
+On the corrected player the three releases set 37097 to 1, 2 and 3. After the print reaches the line, click (37,58) to open Save Picture (3952f). The drag to file the picture goes from the large right-hand page (477,212) to the first pocket (78,91).
+
+## Capturing a photograph
+
+In Windows FT_2.MPX the BM_CaptureBitmap event (900/60) runs script 19f99 (0xa90626), queues Capture 3b106 (GUID at 0xa9075b, slot 36d93) and runs Save 1753b (0xa907a9). Two failures produced the same black page.
+
+1. The sPath variable at 0xa9057d and Save both have GUID 1753b. The path resolved to Save itself. Keeping the first variable globally recovered `<player>/data/pic` in a diagnostic trial, but the slot still had zero width. We dropped that global change. SaveBitmapModifier::linkInternalReferences checks for a unique sibling variable of the same ID only on self-resolution.
+2. The frame capture at (194,20) measured 252 × 364 and arrived after Save. Remember the validated filename on the pending slot for that owner. Render::renderNormalElement drains the writes after capture. Replacement or cancellation discards them. Ordinary saves remain immediate.
+
+Import 32bc7 at 0x124a254 and Display at 0x124a4ef now show the waterfall. Filing it sends GEN_Selected to 3aa83 and BM_SaveBitmap to 383d5. In FT_1.MPL Save 5963b at 0x27109 references 3ad75 at 0x2716a with no matching definition found. The later Save 59ec3 works. The two 92,806-byte BMPs pic and pic001 matched byte for byte.
+
+Click the green book tab at (311,312), then click pocket one without dragging. In Journal 43284, 5b2da sends Jrn_ShowFull to 44e8b. Script 430b4 sends Jrn_ShowPict to Big Pict 45abf and iPictID becomes 1. The waterfall fills the left page. Quit through the game and reopen the journal from GirlsRoom.
+
+Both cold launches reproduced the same 252 × 364 RGB crop at (36,30), SHA-256 `65ef3564cf7ff7893eaa9378a43a4ad548dff55995fd14068c2e9267c96eb21c`. The second had only ftts.user.dat and ftts.bitmap-data-pic001.bmp. The transient pic file was unnecessary.
+
+**Open issue.** All nine pocket tops looked alike. In the first cold launch click the green selector, then empty pocket two (161,88). iPictID changes to 2 but the waterfall remains. Import currently leaves old pixels on a missing file. Trace the resolved filenames and the empty-folder cel with two different pictures before changing this shared behavior. Check against retail whether the project expects an empty import to clear the slot or a script to hide it.

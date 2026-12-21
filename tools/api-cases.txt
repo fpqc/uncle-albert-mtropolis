@@ -130,8 +130,9 @@ runtime.h VisualElement::scriptSetGlobalPositionY
 runtime.h VisualElement::scriptWriteRefGlobalPositionAttribute
 
 ## Contacts and boundaries
-Skip null scenes, maintain the old collision list, and include an exact edge for complete departure. Boundary bit 0x0080 selects newly detected edges. When clear, allow repeated reports. Clear history in clones. Suppress same-target recursive first contact at one play time, except explicit enable-equals-disable queries.
-Voyage toucan, Nile and Album moving targets. Check one departure starts one timeout. Rearm while touching, try two targets in a tick and leave then re-enter. Compare the MTI one-shot case.
+After the bounds test reject pairs of polygons separated along an edge normal of either outline. This is exact for convex shapes and conservative for concave ones. Skip null scenes, maintain the old collision list, and include an exact edge for complete departure. Boundary bit 0x0080 selects newly detected edges. When clear, allow repeated reports. Clear history in clones. Suppress same-target recursive first contact at one play time, except explicit enable-equals-disable queries.
+Voyage toucan, Nile and Album moving targets. Check one departure starts one timeout. Rearm while touching, try two targets in a tick and leave then re-enter. Compare the MTI one-shot case. In the [Darkroom](find-the-word.md#darkroom-trays), check idle and occupied trays.
+runtime.cpp hasSeparatingEdge
 runtime.cpp Runtime::checkCollisions
 runtime.cpp Runtime::checkBoundaries
 modifiers.cpp BoundaryDetectionMessengerModifier::load
@@ -290,10 +291,13 @@ Album and Voyage placer_photo0. Verify fresh prints and check plain text, a miss
 miniscript.cpp MiniscriptInstructions::GetChild::readRValueAttrib
 
 ## Bitmap variable and storage
-Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct slot initially sharing pixels. Assign a bitmap object to share its surface or null to clear it. Return self for a populated slot and null otherwise. Width and height read zero without pixels. No inline image save handler.
+Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct slot initially sharing pixels. Assign a bitmap object to share its surface or null to clear it. Return self for a populated slot and null otherwise. Width and height read zero without pixels. No inline image save handler. Keep named saves on an outstanding capture until the compositor has pixels. On a self-referencing save path, accept a unique sibling variable with the same ID. See the [Darkroom trace](find-the-word.md#darkroom-trays).
 Album dragon. Copy a pending photo, clear one variable and check the other. Cold load requires the companion print.
 runtime.h BitmapSlot
 runtime.h BitmapSlot::pixels
+runtime.h BitmapSlot::captureSaves
+runtime.h BitmapSlot::saveBMP
+plugin/hoologic.cpp BitmapSlot::saveBMP
 runtime.h Modifier::getBitmapSlot
 plugin/hoologic.cpp Hoologic::BitmapStorage
 plugin/hoologic.cpp Hoologic::BitmapStorage::slot
@@ -327,6 +331,8 @@ plugin/hoologic.h Hoologic::CaptureBitmapModifier::_bitmap
 plugin/hoologic.h Hoologic::CaptureBitmapModifier::_applyWhen
 render.cpp Render::recursiveCollectDrawElementsAndUpdateOrigins
 render.cpp Render::renderNormalElement
+render.cpp Render::renderDirectElement
+render.cpp Render::renderProject
 
 ## Bitmap files
 Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. Missing or malformed input returns without replacing pixels.
@@ -488,9 +494,10 @@ elements.h MToonElement::scriptSetPreload
 elements.h MToonElement::scriptSetAsset
 
 ## Image clipping and conversion
-Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
-Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Also check an image moving beyond the positive coordinate range and ordinary partial clipping. See the [3x observation](scheduler.md#image-destination-assertion).
+Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. For matte ink map the pointer back to the source and ignore pixels matching the render key, including duplicate palette entries. Transparent ink remains interactive. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
+Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Also check an image moving beyond the positive coordinate range and ordinary partial clipping. See the [3x observation](scheduler.md#image-destination-assertion). Click the overlapping [Houdini locks](find-the-word.md#houdinis-locks).
 elements.cpp ImageElement::load
+elements.cpp imageColorKey
 elements.cpp ImageElement::isMouseCollisionAtPoint
 elements.cpp ImageElement::render
 elements.h ImageElement::isMouseCollisionAtPoint
