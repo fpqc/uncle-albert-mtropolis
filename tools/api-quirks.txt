@@ -6,12 +6,12 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World Broke | 0 | 2 | 1 | 0 | 2 | 5 |
-| Album | 2 | 0 | 1 | 0 | 1 | 4 |
+| World Broke | 0 | 2 | 0 | 0 | 3 | 5 |
+| Album | 2 | 0 | 0 | 0 | 1 | 3 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
 | Island | 3 | 0 | 0 | 0 | 4 | 7 |
 
-Three rules apply to each Albert title. Across all four games there are 14 distinct policies. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across all four games there are 13 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -37,25 +37,20 @@ ScummVM already opens files through its archive and save interfaces. The engine 
 
 ### Unresolved cases
 
-The [six-case investigation](six-cases.md) leaves two questions about native behavior. In both cases a narrow workaround remains. A general change to name lookup or control activation would need a matching original-player trace.
-
-| Scope | Policy | Evidence and effect | Control or limit |
-| --- | --- | --- | --- |
-| Album | @repairLocal | [Ball expansion](phase-4-gameplay.md#which-card-did-the-ball-hide) uses cardass 128b4c but reaches behavior adc13. Walk out of modifiers to the enclosing structural owner and select its direct cardass child so the card hides. | Test Frog in both directions and a second owner with the same child name. The stale reference is observable. The [native list walk](six-cases.md#which-card) visits modifier links. Check whether the visual child participates in that list in retail. |
-| World Broke | @extraMessage | BM03WWPush returns with controls disabled. In dbd7d6, dbf01a sending author 113 to eebdf also queues 340. | [The shipped send is immediate](#control-bar-message-order). The [disabled control](six-cases.md#the-control-bar) misses the menu. Check retail reactivation and avoid a redundant enable on restore. |
+No remaining title policies await classification. The [two retail controls](retail-binding.md) close the last cases from the [six-case audit](six-cases.md). This count covers the policies in this table only. General engine behavior still has the limits described below.
 
 #### Control bar message order
 
 English Windows TDTWB1.MPL, SHA-256 `f68ac3bd4662f5ef98f014224e95523d06a1077a578be38b4a6d9812b106b2bd`. In the bootStream starting at 0x9d4a, the GUID at absolute 0x8150d is dbf01a. Decode the instruction at 0x81612 as three little-endian 16-bit words and two 32-bit words. Opcode 0x898, flags zero, size 14, event 900/113. The Send loader in miniscript.cpp treats clear bit 0x04 as immediate. The next eight sends carry 171, 173, 172, 50, 5, 7, 6 and 526.
 
-In the [3x replay](phase-5-regressions.md#full-replay) at 05:05:11, Back Behavior de054b consumed 113. Scene dbd7d6 then received Scene Started. Only afterwards did 3cde50 and 3cef25 consume 340 to enable and show the bar. Send::execute queues the extra before dispatching the original, but the immediate send runs on the virtual thread ahead of the FIFO queue. A queued original would reverse the order. Gallery D instead schedules its replies under the immediate Messenger dispatch. Sharing the callback does not give the two sites identical timing. This trace verifies order with the repair enabled. It leaves open whether an earlier scene should have restored the bar.
+In the [3x replay](phase-5-regressions.md#full-replay) at 05:05:11, Back Behavior de054b consumed 113. Scene dbd7d6 then received Scene Started. Only afterwards did 3cde50 and 3cef25 consume 340 to enable and show the bar. Send::execute queues the extra before dispatching the original, but the immediate send runs on the virtual thread ahead of the FIFO queue. A queued original would reverse the order. Gallery D instead schedules its replies under the immediate Messenger dispatch. Sharing the callback does not give the two sites identical timing. The [original runtime](retail-binding.md#the-bar) reproduced the lost bar twice. The [disabled control](six-cases.md#the-control-bar) took the same wrong turn.
 
 ### Shared engine tests
 
 Run each probe against the original Windows player and the patched engine with just the relevant predicate disabled. Use small independently authored scenes where possible. Capture the first differing event, target, value type and visible state. Promote a rule only when it explains the positive cases and preserves the controls. These are proposed experiments.
 
 1. **Activation order.** Check PD03EE and the three startup warnings with the common Hide rule. Verify a redundant Hide produces no duplicate event, a visible peer appears, and a later Show works. Distinguish command Hides from silent teardown during a parent change.
-2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. The remaining Album repair crosses from a behavior to a structural child. The [terminal variables](inline-aliases.md) now use the serialized project slots.
+2. **Local resolution.** Run [binding controls](player-binding.md) on duplicate names, missing names and aliases. Check the Album sound-effect modifier and visual child independently across scene moves. The [terminal variables](inline-aliases.md) now use the serialized project slots.
 3. **Scheduler and initialization.** See [native order and remaining differences](scheduler.md), [frame order](#command-queue-and-frame-order) and [timer fairness](#timer-fairness). Still compare removing one active timer during another callback, a mixed queue of moves with Kill and the separate null ObjRefP assignment in Album.
 4. **Visual lifecycle.** Compare [asset reassignment](visibility-lifecycle.md#reassigning-a-door) with an ordinary unpause, a stopped element and an inactive scene. Asset geometry and Rotator ink now use the [shared implementations](generic-operations.md).
 5. **Native serialization and value types.** Startup readers already share typed list decoding. Compare the bytes and script-visible values of a point list and an ordinary scalar list in native and ScummVM restores. Check point assignment independently of the .object read. Neither the absent margin field nor the legacy fixed positions follow from a generic coercion rule.
@@ -64,7 +59,7 @@ Run each probe against the original Windows player and the patched engine with j
 
 ### Hacks
 
-A hack is a title-specific substitute for a known gap in the engine. No confirmed cases remain in this register. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. The [unresolved cases](#unresolved-cases) may still hide missing engine behavior. Review them before inferring that a game is at fault.
+A hack is a title-specific substitute for a known gap in the engine. No confirmed cases remain in this register. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. See [shared engine tests](#shared-engine-tests) for limits on generalization.
 
 ### Quirks
 
@@ -82,6 +77,7 @@ A quirk corrects a specific mistake in the shipped game. The controls below dist
 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
+| World Broke | @extraMessage | [Retail loses the control bar](retail-binding.md#the-bar) after leaving the keypad. In dbd7d6 only, dbf01a sending 900/113 to eebdf also queues 900/340. | [Keep the immediate send first](#control-bar-message-order). After returning, require 3cde50, 3cef25 and menu 378ed0. The extra enable duplicates a restore-time send on initial entry. |
 | World Broke | @fixMessage | VPVC01 sends the placeholder ambient to PodRoom. On 10cbc9 to d84434, author 488, replace that exact string with Pod Room Amb Final.aiff so lookup succeeds. | [Catalogue search](six-cases.md#the-missing-sound) found no such asset. Listen on entry and revisit. |
 | World Broke | @clearBoolean | MN15 10c09d explicitly sets EkitDisabled 12e8b7 true at PC 56/57. On At Last Cel 805/0 clear that write so Manny's kit opens. Preserve PC 61's shared-scene assignment. | [Original MPX before and after](quirks.md#world-broke-on-original-data). Run shop and natural-busy at normal speed. The full route skips MN15. |
 

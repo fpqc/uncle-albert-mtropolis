@@ -1,10 +1,6 @@
 ## Boot and project policy
-Install the edition suite at player startup. Inherit its pointer down linking scopes. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
+Install the edition suite at player startup. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
 All four. Launch from separate cold directories, then try a mismatched project and verify no notebook remap.
-runtime.cpp ObjectLinkingScope::setParent
-runtime.h ObjectLinkingScope::setQuirks
-runtime.h ObjectLinkingScope::getQuirks
-runtime.h ObjectLinkingScope::_quirks
 hacks.cpp HackSuites::addNotebookQuirks
 hacks.cpp HackSuites::addMagicalAlbumQuirks
 hacks.cpp HackSuites::addFabulousVoyageQuirks
@@ -19,12 +15,11 @@ hacks.h HackSuites::addMysteriousIslandQuirks
 mtropolis.cpp MTropolisEngine::run
 
 ## Binding copied locals
-For MiniScript locals, keep an ID match with the expected name. For a mismatched modifier, look up a named modifier from the nearest scope outwards, keeping the ID if no candidate exists. Preserve the existing fallback on missing IDs. Global references and structural matches keep their old path. The remaining Album cardass callback handles a structural child outside modifier lookup. See the [original player trace](player-binding.md).
-Album ball expansion after restoring Frog, Voyage frog restart and World Broke garden. Repeat on a clone with a different sibling name and check the stale-ID repair stays off.
+For MiniScript locals, keep an ID match with the expected name. For a mismatched modifier, look up a named modifier from the nearest scope outwards, keeping the ID if no candidate exists. Preserve the existing fallback on missing IDs. Global references and structural matches keep their old path. Album retains the same-name sound-effect modifier. [The card returns to its initial hidden state](retail-binding.md#the-ball) on the scene move. No title policy participates in binding. See the [original player trace](player-binding.md).
+Album ball expansion after restoring Frog, Voyage frog restart and World Broke garden. On expansion require Parent Changed and no extra Hide from the local. Return the ball to the margin and reload.
 runtime.cpp ObjectLinkingScope::resolveLocal
 runtime.h ObjectLinkingScope::resolveLocal
 miniscript.cpp MiniscriptReferences::linkInternalReferences
-hacks.h GameQuirks::repairLocal
 
 ## Aliases and clone ownership
 Walk structural and modifier children during remapping. Visit the Messenger with-value rather than relying on a cached source. Register instantiated aliases under the authored ID. When instantiating a Windows alias, let nested string and list copies share storage only with a project variable matching the header key, one-based slot, kind and name. Copy the header fields with the variable. A missing or stale slot keeps the clone private.

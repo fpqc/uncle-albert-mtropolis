@@ -619,7 +619,7 @@ One last check on the frog page. We pulled the recovered ball onto the paper, pu
 
 [The ball and the ladybug](phase-4-gameplay.md#two-replies-on-frog) both came back when we opened the notebook. Then we pulled the ball onto the frog page. A little wooden square came with it, sticking out behind the top left of the ball. The ladybug walked away from a clean margin.
 
-The game already had a line telling the square to disappear. The reference number on that line led nowhere, so ScummVM looked up the name instead. There were two things called cardass. One was a behavior. The other was the square. [Tracing the actual recipient](phase-4-gameplay.md#which-card-did-the-ball-hide) showed the behavior got the assignment.
+The game already had a line telling the square to disappear. The reference number on that line led nowhere, so ScummVM looked up the name instead. There were two things called cardass. One was a modifier, later identified as a sound effect. The other was the square. [Tracing the actual recipient](phase-4-gameplay.md#which-card-did-the-ball-hide) showed the modifier got the assignment.
 
 We corrected that one reference in Album. Pull the ball out and the wood disappears. Put it back and the wood returns. Pull it out again and it disappears again.
 
@@ -888,3 +888,15 @@ Album gave us a piece of the engine back. We had been ignoring repeated requests
 Then I took the same walk twice in World Broke. I went into the puzzle, backed out, went in again and backed out again. In one build I had removed a single message. At the end I clicked where the menu button should be. The working build opened the menu. The other one took me into another room.
 
 The [six-case report](six-cases.md) separates the one policy we could delete from three data corrections we kept. Two questions still need a look inside the original running player. Which card does Album bind, and does the World Broke control bar wake up on its own? All four games launched and the three Albert previews are current.
+
+## 20 December · The square disappeared anyway
+
+I watched the original Album player change the number beside cardass. That was the clue I had wanted. The pointer I expected to find was empty, but the number now belonged to a modifier. I checked the project record again. I had called it a behavior earlier. It was a sound effect.
+
+Getting that far took a detour. On the frog page the original player crashed reading pixels for a mask. In a disposable save I kept both objects and moved the bookmark to the volcano. I pulled the ball out, put it back and pulled it out again. Both times the little square disappeared.
+
+We already had the explanation. The same scene change that clears the big frame around a tiny photograph resets the ball’s card. I deleted our special lookup and compared the two ScummVM screenshots. Every pixel of the expanded frame matched. One extra Hide disappeared from the log.
+
+World Broke gave us the opposite answer. I loaded the magnetic gate in its original Windows player. The gear came up. I tried the keypad, backed out and tried to raise the bar again. Nothing. Clicking where the gear should have been turned me toward a stack of crates. I went back and did it again. Same crates.
+
+That reply stays. The [original player checks](retail-binding.md) leave us with 13 distinct policies and no unclassified entries in the register. The new player passed all four startup checks and the three Album-series previews are current.

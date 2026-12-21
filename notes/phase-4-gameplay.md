@@ -366,6 +366,8 @@ English Windows Island, ile_myst2.MPX (SHA-256 `33c5e9d530ce67c8f37d23785b048fbf
 
 ## Which card did the ball hide?
 
+The [later retail trace](retail-binding.md#the-ball) supersedes the binding correction below. The target was a sound-effect modifier, and shared scene activation now hides the square.
+
 English Windows Album, album411.MPL SHA-256 `fd4b9a00230fe5a3521ffbdb5bc75d9cbf4512d7af7c5d8a619c7e743c80c671`. On 900/119, b0707 init_tr_objet (0x1769c) writes false to local cardass.visible at 0x176f4–0x1776a. The only little-endian occurrence of 128b4c in the two segments is the reference at 0x17770. The ball's actual child is 1309f4 (record 0x62d015), within 12e457. The complementary show uses element.cardass at 0x19f85.
 
 A first diagnostic with an extra visibility trace stopped at the page transition following Attrib Set. Discard that run. With just a probe at the local push in miniscript.cpp, slot zero in b0707 resolved to modifier adc13 (GUID at 0x18cf2), including instance f80 on the ball drag. ObjectLinkingScope::resolve falls back to the name. At modifier materialization the child elements are outside that lookup scope. The expanded ball left a visible 41 × 41 square centered at 191,243.

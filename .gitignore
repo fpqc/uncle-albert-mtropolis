@@ -68,3 +68,4 @@
 !/tools/check-photo-variables.py
 !/tools/check-visibility.py
 !/tools/check-pending-scene.py
+!/tools/check-retail-binding.py

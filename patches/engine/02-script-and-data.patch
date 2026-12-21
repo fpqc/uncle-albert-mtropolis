@@ -41,22 +41,16 @@
  	TypicalModifierHeader modHeader;
 --- a/engines/mtropolis/miniscript.cpp
 +++ b/engines/mtropolis/miniscript.cpp
-@@ -93,8 +93,12 @@
- void MiniscriptReferences::linkInternalReferences(ObjectLinkingScope *scope) {
+@@ -94,7 +94,7 @@
  	// Resolve using name lookups since there are some known cases where the GUID is broken
  	// e.g. "bArriveFromCutScene" in "Set bArriveFromCutScene on PE" in Obsidian
--	for (Common::Array<LocalRef>::iterator it = _localRefs.begin(), itEnd = _localRefs.end(); it != itEnd; ++it)
+ 	for (Common::Array<LocalRef>::iterator it = _localRefs.begin(), itEnd = _localRefs.end(); it != itEnd; ++it)
 -		it->resolution = scope->resolve(it->guid, it->name, false);
-+	for (Common::Array<LocalRef>::iterator it = _localRefs.begin(), itEnd = _localRefs.end(); it != itEnd; ++it) {
 +		it->resolution = scope->resolveLocal(it->guid, it->name);
-+		const GameQuirks *quirks = scope->getQuirks();
-+		if (quirks && quirks->repairLocal)
-+			quirks->repairLocal(*scope, it->guid, it->name, it->resolution);
-+	}
  
  	for (Common::Array<GlobalRef>::iterator it = _globalRefs.begin(), itEnd = _globalRefs.end(); it != itEnd; ++it)
  		it->resolution = scope->resolve(it->guid, "", true);
-@@ -616,6 +620,10 @@
+@@ -616,6 +616,10 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -67,7 +61,7 @@
  	Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(_evt, payloadValue, thread->getModifier()->getSelfReference()));
  	Common::SharedPtr<MessageDispatch> dispatch;
  	if (obj->isModifier())
-@@ -629,6 +637,15 @@
+@@ -629,6 +633,15 @@
  
  	thread->popValues(2);
  
@@ -83,7 +77,7 @@
  	if (_messageFlags.immediate) {
  		thread->getRuntime()->sendMessageOnVThread(dispatch);
  		return kMiniscriptInstructionOutcomeYieldToVThread;
-@@ -779,6 +796,23 @@
+@@ -779,6 +792,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -107,7 +101,7 @@
  MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -795,6 +829,9 @@
+@@ -795,6 +825,9 @@
  
  	DynamicValue &rs = thread->getStackValueFromTop(0).value;
  	DynamicValue &lsDest = thread->getStackValueFromTop(1).value;
@@ -117,7 +111,7 @@
  
  	bool isEqual = false;
  	bool isUndefined = false;
-@@ -1016,6 +1053,9 @@
+@@ -1016,6 +1049,9 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -127,7 +121,7 @@
  	lsDest.setBool(this->compareFloat(leftValue, rightValue));
  	thread->popValues(1);
  
-@@ -1374,6 +1414,33 @@
+@@ -1374,6 +1410,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -161,7 +155,7 @@
  MiniscriptInstructionOutcome RangeCreate::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -1581,6 +1648,15 @@
+@@ -1581,6 +1644,15 @@
  				thread->error("Unable to read object attribute '" + attrib + "' from invalid object");
  				return kMiniscriptInstructionOutcomeFailed;
  			} else if (!obj->readAttribute(thread, valueSrcDest, attrib)) {

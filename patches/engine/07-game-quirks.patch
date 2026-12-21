@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,174 @@
+@@ -75,7 +76,154 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -86,26 +86,6 @@
 +	GameQuirks &q = hacks.game;
 +	q.expectedProject = "album41";
 +	addNotebookQuirks(q);
-+	// init_tr_objet writes cardass.visible through a stale local. Name
-+	// lookup finds the drag behavior instead of the object's card.
-+	q.repairLocal = [](const ObjectLinkingScope &, uint32 guid, const Common::String &name,
-+			Common::WeakPtr<RuntimeObject> &resolution) {
-+		if (guid != 0x128b4c || name != "cardass")
-+			return;
-+		Common::SharedPtr<RuntimeObject> owner = resolution.lock();
-+		if (!owner || owner->getStaticGUID() != 0xadc13 || !owner->isModifier())
-+			return;
-+		while (owner && owner->isModifier())
-+			owner = static_cast<Modifier *>(owner.get())->getParent().lock();
-+		if (!owner || !owner->isStructural())
-+			return;
-+		for (const auto &child : static_cast<Structural *>(owner.get())->getChildren()) {
-+			if (child->getName() == name) {
-+				resolution = child;
-+				return;
-+			}
-+		}
-+	};
 +}
 +
 +void addFabulousVoyageQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
@@ -193,13 +173,12 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,37 @@
+@@ -36,6 +37,35 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
 +
 +class MiniscriptThread;
-+class ObjectLinkingScope;
 +class RuntimeObject;
 +class Structural;
 +class Project;
@@ -221,7 +200,6 @@
 +	bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr;
 +	bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr;
 +
-+	void (*repairLocal)(const ObjectLinkingScope &, uint32, const Common::String &, Common::WeakPtr<RuntimeObject> &) = nullptr;
 +	void (*fixMessage)(uint32 sender, uint32 target, const Event &, DynamicValue &) = nullptr;
 +	void (*adjustComparison)(MiniscriptThread *, double &, double &) = nullptr;
 +	uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr;
@@ -231,7 +209,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +93,7 @@
+@@ -61,6 +91,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -239,7 +217,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +109,11 @@
+@@ -76,6 +107,11 @@
  
  namespace HackSuites {
  

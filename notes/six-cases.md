@@ -2,7 +2,7 @@
 
 20 December · [API register](implementation-api.md#game-policies) · [Regression results](#regression-results)
 
-One engine change removes one policy. Three remaining repairs address identifiable inconsistencies in the shipped projects. The other two still need native observations to distinguish a project error from a different runtime rule. Reclassification changes no behavior.
+One engine change removes one policy. Three remaining repairs address identifiable inconsistencies in the shipped projects. The [subsequent original-player checks](retail-binding.md) resolved the other two. Reclassification changes no behavior.
 
 ## Reproducing the analysis
 
@@ -40,9 +40,9 @@ In engines/mtropolis/runtime.cpp Runtime::addSceneStateTransition replaces the l
 
 ## Which card
 
-Album album411.MPL boot stream 3 (136c) has local 128b4c at 17770 in b0707. The same-name behavior adc13 is at 18ce4. The ball’s actual card 1309f4 is in scene stream 111 (6281f7) at 62d015. [Earlier binding probe](phase-4-gameplay.md#which-card-did-the-ball-hide).
+Album album411.MPL boot stream 3 (136c) has local 128b4c at 17770 in b0707. The same-name sound-effect modifier adc13 is at 18ce4. The ball’s actual card 1309f4 is in scene stream 111 (6281f7) at 62d015. [Earlier binding probe](phase-4-gameplay.md#which-card-did-the-ball-hide).
 
-Follow 13840 through 13750 and 137a0. For a visual owner, table 8cd70 slot +118 leads to d770 (parent +6e). Slot +130 leads to d7f0, which calls aa80 for the list at +58 and skips flagged entries via +46. Check EAX at return because Ghidra inferred void. The name walk follows +46. The separate child chain starts via +120 at d790 (+72). There is no demonstrated general priority for a structural child over a matching behavior. Keep repairLocal. In a retail project with a stale ID and identically named behavior and child, inspect the cached pointer at +2 after 13e10. Repeat with a valid ID and with two cloned owners.
+Follow 13840 through 13750 and 137a0. For a visual owner, table 8cd70 slot +118 leads to d770 (parent +6e). Slot +130 leads to d7f0, which calls aa80 for the list at +58 and skips flagged entries via +46. Check EAX at return because Ghidra inferred void. The name walk follows +46. The separate child chain starts via +120 at d790 (+72). There is no demonstrated general priority for a structural child over a matching behavior. The [retail check](retail-binding.md#the-ball) later retired repairLocal. In a retail project with a stale ID and identically named behavior and child, inspect the cached pointer at +2 after 13e10. Repeat with a valid ID and with two cloned owners.
 
 ## The missing sound
 
@@ -58,7 +58,7 @@ Use the [boot script and immediate send order](implementation-api.md#control-bar
 
 From border2 saves run reference/border-back.ini once with the normal patches and once suppressing only the World Broke 340 reply. Both runs accepted the same 14 inputs. In the second experiment, before the last two clicks repeat (270,200) at 63 seconds in dbd7d6, then (98,255), (257,304), (268,350) at 68, 70 and 73.5 seconds in 1995e9. Move the last two clicks to 79 and 83.5 seconds. Run for 96 seconds.
 
-Both variants returned to dbd7d6 twice. Each return with the reply reached 3cde50 once. Neither control return did. After (282,403) and (524,363) the normal build entered menu 378ed0. Both negative runs entered room 19d692. Keep extraMessage pending retail observation. Watch 3cf8b5 across room reactivation to distinguish an implicit state reset from a missing send. The extra enable on initial restore overlaps 44997. Avoid narrowing to a particular prior room until a second entrance is checked.
+Both variants returned to dbd7d6 twice. Each return with the reply reached 3cde50 once. Neither control return did. After (282,403) and (524,363) the normal build entered menu 378ed0. Both negative runs entered room 19d692. Keep extraMessage following [retail confirmation](retail-binding.md#the-bar). Watch 3cf8b5 across room reactivation to distinguish an implicit state reset from a missing send. The extra enable on initial restore overlaps 44997. Avoid narrowing to a particular prior room until a second entrance is checked.
 
 ## Regression results
 

@@ -2,6 +2,14 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The current focus is four-game validation on English Windows. Keep the developer detectors separate from the engine patches.
 
+## Retail binding and bar · 20 December
+
+[Native evidence and regression recipe](notes/retail-binding.md). The public series matches .private/depart/src226. Use live226.sh in album-win64.AiNY1r9v, out226 (1cb9ae2aa8d2), normal226 and diag226. All three playtests activated. The 13 remaining distinct policies are classified. No need to reinstate the Album callback or remove the World Broke reply.
+
+Private runs ball226, resave226 and pos226-border-back feed tools/check-retail-binding.py (startup.log, startup.log, log). Earlier ball220 and neg221-border-back are negative controls. Use rides226-border, rides226-briefing and thumb2261 through thumb2263 for check-visibility.py. See weights226, vo226 and pos226-records-retry. The player files are in .private/a225/DATA and .private/wb223/DATA. Native drivers under .private/depart are a225.py and wbdesk223.py. Create fresh copies and fresh handles. Never overwrite the native saves. Both images detached and the players closed.
+
+Use bind222 for Album Ghidra output, cases221 for World Broke. a222.log was reused for several trials. The page 6 fault was in the mask reader, not established as a script failure. Use a period guest for that comparison if available. The page 21 control established local ID selection and the visibility result. Next engineering checks are the remaining shared-engine controls in CHECKLIST.md, especially interleaved scene changes and paused versus stopped replacement.
+
 ## Pending scenes and six policies · 20 December
 
 [Investigation and controls](notes/six-cases.md). Current series matches .private/depart/src220. Use live220.sh in album-win64.AiNY1r9v. All three previews activated from out220 (db004048aeb8). Use normal220 and diag220 for replays. Never distribute normal221, which deliberately omits the World Broke bar reply.
