@@ -992,3 +992,15 @@ The manual says you can rearrange the pictures. I [tried it in the original play
 Dropping a new print onto the waterfall did make it disappear. On this Windows machine the player had overwritten the file and left out the palette. Its own reader couldn't load the result. I used a pair of homemade indexed pictures to separate that problem from the controls.
 
 The original also answered a question I hadn't thought to ask. Why did I have a waterfall to replace before taking a picture? It came on the CD. ScummVM now reads that sample until a local save takes its place. I checked all three cases with the sample, a red replacement and an empty override. The CD stayed read-only.
+
+## Two men waiting for an answer
+
+A player remembered [the two engineers in World Works](owner-and-cursor.md#world-works-engineers-on-windows-95) looking broken. I left them waiting while I watched the console in Windows 95 and ScummVM. Both men moved in both versions. They do repeat a very short piece of film. Pick the first answer and the man on the right turns to talk while his colleague keeps working.
+
+The trace looked alarming. I counted 51 pairs of warnings. The waiting movie keeps asking where to go before the answer has supplied a destination. Once the answer finished, the scene advanced. I left the movie code alone. This was the first exchange on our original disc data, and I don't know which exchange or pressing the player remembers.
+
+## The missing 1,024 bytes
+
+The [Windows 95 darkroom](find-the-word.md#photographs-on-windows-95) gave me back exactly one palette. The first print had yellow flowers in the corner because I'd panned the camera. I filed it in two and left the sample in one. For the second shot I kept my hands off the pan control. All 91,728 pixels matched ScummVM. Even the two files differed by just one byte in a header field.
+
+Then I took the notebook to a fresh installation without its second picture. Windows 95 offered me the remaining pocket. ScummVM showed a black page until I clicked the green tab. Both notebooks still said two, then one. Putting the print back brought the waterfall back on both players. That gives us a [small repeatable restore problem](find-the-word.md#reopening-without-the-selected-print) without another trip through the developing baths.

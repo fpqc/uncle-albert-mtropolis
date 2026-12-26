@@ -161,4 +161,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Darkroom and journal](notes/find-the-word.md#capturing-a-photograph). Develop a print, file it and reopen it with only the named picture and notebook. Compare displayed pixels.
 - [x] [Empty pockets](notes/find-the-word.md#empty-journal-pockets), 24-bit colors, independent selections, replacement, cold restore and missing-file recovery. Delete left the file intact.
 - [x] [Retail folder comparison](notes/find-the-word.md#retail-photo-comparison). Test pocket drags, Delete, replacement, restart, decorative tops and the supplied picture. Verify archive fallback, blank override and replacement precedence.
-- [ ] Check whether a period indexed display changes retail photo output. A distinct rearrangement gesture and the retail response to losing an already selected file remain unverified.
+- [x] Compare [World Works engineers](notes/owner-and-cursor.md#world-works-engineers-on-windows-95) through the first answer at normal speed. Both moved in both players.
+- [x] Check [256-color retail photography](notes/find-the-word.md#photographs-on-windows-95). Complete BMPs, identical unpanned pixels, replacement and independent page selections. No rearrangement or deletion with tested gestures.
+- [ ] Explain [cold restore with a missing print](notes/find-the-word.md#reopening-without-the-selected-print). Green tab then pocket one recovers the waterfall in ScummVM.

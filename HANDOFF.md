@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
+## Windows 95 comparisons
+
+Read [World Works](notes/owner-and-cursor.md#world-works-engineers-on-windows-95) and [the journal pair](notes/find-the-word.md#reopening-without-the-selected-print). Build 285 remains current. The installed Fairy Tale and Architecture files matched out285 and passed fresh startup checks. No engine change. Under .private/pcem-album/test see 34952 and compare.py for the engineers, 14672 for the two prints, 27568 for the missing print and 21276 for the intact control. Native notebook retail287.dat. Use disposable copies only. Under .private/depart see ww286, pan287, orphan289 and pair290 (valid) vs pair291 (missing). For ScummVM use the two local Play - Journal and Play - Missing photo shortcuts, pan to the stool to the right of the beds and open the book. The green tab then pocket one recovers from black. Trace the journal startup handlers next. Keep installed saves and the two checkpoints separate.
+
 ## Fairy Tale activities and Darkroom
 
 Read [the Beck, Houdini and photo trace](notes/find-the-word.md). The canonical source is .private/fairy229/src. Build 285 (f002980f4ab7) in .private/depart/out285 passed all six Windows startup checks. Diagnostics are separate. Ghidra exports Hit272, Alien251, Word260 and Rubber261 remain private.
@@ -12,7 +16,7 @@ For photography use tray274 for the premature collision, tray275 for the correct
 
 Use diag284 and pic279.py for the following runs. full283 and drop283 pair the generator's pictures with a copy of pic278's notebook. mix284 switched red to blue and back. missing284 omitted picture one and wrapped the four selectors. replace284 used red282 (the same pictures plus beck266's notebook) to develop a waterfall over red and check blue. cold284 loaded overwrite283 after an authored quit and checked the replacement, empty pocket and Delete key. Delete did nothing. These are historical checks. [Retail photo comparison](notes/find-the-word.md#retail-photo-comparison) supersedes the missing-file assumption for pocket one.
 
-Under .private/fairy229 the native285 copy, nat285.log and reload285.log document the isolated original Windows player. The helper .private/depart/ft285.py posts mouse inputs on a separate desktop. Use a new disposable copy for future runs. Under .private/depart, fallback285 loaded the supplied sample, blank285 masked it with a zero-length file, red285 overrode it with red, save285 replayed the drag, replacement and Delete checks and cold285 tested reopening. Use diag285 and pic279.py. The uninstrumented player passed all six startups. Prioritize a period 8-bit guest only if investigating the palette-less retail output. Avoid adding a delete command on current evidence.
+Under .private/fairy229 the native285 copy, nat285.log and reload285.log document the isolated original Windows player. The helper .private/depart/ft285.py posts mouse inputs on a separate desktop. Use a new disposable copy for future runs. Under .private/depart, fallback285 loaded the supplied sample, blank285 masked it with a zero-length file, red285 overrode it with red, save285 replayed the drag, replacement and Delete checks and cold285 tested reopening. Use diag285 and pic279.py. The uninstrumented player passed all six startups. The period guest produced complete indexed BMPs. Avoid adding a delete command on current evidence.
 
 ## AlienWriter journal
 

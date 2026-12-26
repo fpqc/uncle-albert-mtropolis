@@ -1,6 +1,6 @@
 # Who owns a timer, and what clears a cursor?
 
-20 December · English Windows. See the [API register](implementation-api.md#game-policies). I compared the Ghidra 12.2 exports for [TDTWB.EXE](inline-aliases.md) and [VOYAGE.EXE](generic-operations.md) using the linked SHA-256 identities. Both are x86 PE32, base 400000, entry RVA 67d40. Addresses below are hexadecimal RVAs unless marked as file offsets. The decompiled functions at 9550, 586a0, 1dbb0 and 1d900 match across the two players. This is static evidence plus ScummVM replay. I did not run new retail guest experiments.
+20 December · English Windows. See the [API register](implementation-api.md#game-policies). I compared the Ghidra 12.2 exports for [TDTWB.EXE](inline-aliases.md) and [VOYAGE.EXE](generic-operations.md) using the linked SHA-256 identities. Both are x86 PE32, base 400000, entry RVA 67d40. Addresses below are hexadecimal RVAs unless marked as file offsets. The decompiled functions at 9550, 586a0, 1dbb0 and 1d900 match across the two players. The original owner investigation used static evidence and ScummVM replay. The [engineer comparison](#world-works-engineers-on-windows-95) adds a Windows 95 guest.
 
 ## Cursor element
 
@@ -34,3 +34,25 @@ The [later BASIC caller and Cabin comparison](variable-object.md) resolve the st
 * Original World Broke data, assisted normal speed. Cursor checker passed forward, left, right, background, hand and repeated turns. Records checker passed M, Clear, A, AMP, OHM card, zoom and return.
 * Assisted 3× replay from elevator.ini through the first 46 full journal inputs. Verify exactly one schedule (1000 ms), trigger and post by 53e8c5 to dc3eaf (CR01NN), consumption by sibling 53b074 and Scene Started for 4f351c (tuneupstart), in order. All passed. This bounded run stops short of a full replay.
 * Assisted Album drag from the right margin onto the page and into the left slot, save, exit and cold reload. The ball stayed left. Voyage Istanbul registered three IncScore messages (900/1079) and opened the center. Island received startup coverage only this time.
+
+## World Works engineers on Windows 95
+
+I checked the two men at the control console in the first briefing. The reported release and exact point of failure are unknown. This is the original English Windows data available here. The PCem v16 guest ran Windows 95 on a Pentium 150 configuration at 640 × 480 and 8 bits per pixel. The other run used the current patch series (build f002980f4ab7) with private input, trace and screenshot instrumentation. Both used normal speed settings and assisted mouse input from a new game. No repaired project or save was loaded.
+
+| File | SHA-256 |
+|---|---|
+| TDTWB.EXE | `c5d694b8f1f187db256235623d522fecdf37ba669de519c3585f96f4afea7f91` |
+| TDTWB1.MPL | `f68ac3bd4662f5ef98f014224e95523d06a1077a578be38b4a6d9812b106b2bd` |
+| TDTWB2.MPX | `7ecf629540a95a97000d44fa6aca991ab605ea2e317d046e4dcc7c1a797842ef` |
+
+The EXE and MPL in the guest matched the comparison folder. The MPX on CD starts at ISO sector 93 and spans 663,745,644 bytes. Its hash matches the original project.
+
+1. Descend to World Works and enter the control room. Take the stairs. In 544 × 408 game coordinates click (308,245) at 6207e and (309,229) at b5808. Watch the two men turn and work the controls. Allow the introduction to finish and leave the two answers up for at least ten seconds.
+2. Pick the first answer at (46,326) in bb700. Check for the right engineer gesturing and turning back and the left man continuing to work. Both players reached the next wait after the reply. The ScummVM trace goes through c194d to c03f8. A screenshot request at the scene boundary timed out. I resumed sampling on the question screen before choosing an answer.
+3. Compare the lower part of the actors, excluding the animated monitors, cursor and screenshot notification. I cropped [175,425) × [220,285), offset by (48,34) on the guest, and reduced to 50 × 13 luminance samples. Over 30 consecutive samples in the first wait there were 14 distinct crops in PCem and 12 in ScummVM. Both sides changed. Matching 55 guest samples against the ScummVM sequence gave a median nearest mean absolute difference of 4.1 on a 0–255 scale. This is a pose comparison. Host capture cadence and emulator speed varied. I could not reproduce a stuck actor, missing movie or persistent stripes. I did not check frame-perfect timing, lip sync or every later conversation.
+
+### Why the warning repeats
+
+In TDTWB2.MPX the MovieElement records are stream 132 at 0x2f5b9a3 (bbe32), 133 at 0x3049f84 (b5d5c) and 134 at 0x34b244c (bede0). The last is the short waiting movie postJB01S01. Its first frame is followed by Unpause from 50f00b. In TDTWB1.MPL stream 3 the clicked Boolean at 0xa0753 (50eb20) starts true. The reset at 0xa07d2 (50f039) expects Played. At Last Cel, 50cd3a at 0xa09dd sends 900/130 to the movie. Script 509fd1 at 0xa0b09 tries to set the scene via a pointer that is not ready yet. Its label about postponing redraws is misleading.
+
+I counted 51 pairs of scene-reference and assignment warnings over the waiting periods. Once the answer sound completed, stopambient supplied the destination and the transition worked. This is ScummVM trace evidence. I cannot see the original player's internal error handling from guest video. No new exception or change to movie playback is justified by the observed animation.
