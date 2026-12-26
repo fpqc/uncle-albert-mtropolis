@@ -134,4 +134,35 @@ Click the green book tab at (311,312), then click pocket one without dragging. I
 
 Both cold launches reproduced the same 252 × 364 RGB crop at (36,30), SHA-256 `65ef3564cf7ff7893eaa9378a43a4ad548dff55995fd14068c2e9267c96eb21c`. The second had only ftts.user.dat and ftts.bitmap-data-pic001.bmp. The transient pic file was unnecessary.
 
-**Open issue.** All nine pocket tops looked alike. In the first cold launch click the green selector, then empty pocket two (161,88). iPictID changes to 2 but the waterfall remains. Import currently leaves old pixels on a missing file. Trace the resolved filenames and the empty-folder cel with two different pictures before changing this shared behavior. Check against retail whether the project expects an empty import to clear the slot or a script to hide it.
+## Empty journal pockets
+
+Windows v1.0c, same FT_1.MPL as the Beck. FT_2.MPX SHA-256 `e7aa2d5a59d6a0404136f1056a23a859b46c6479cb5fe4eadffd406c96a7aa87`. In DATA the 36 numbered PIC files consist of one 92,806-byte picture and 35 zero-length placeholders. ScummVM uses a separate target save namespace.
+
+All three handlers listen to Jrn_ShowPict (900/93) with flags 0,1. These are absolute plug-in record starts, 14 bytes before the name.
+
+| View | File and offset | Import GUID | Path | Bitmap |
+|---|---|---|---|---|
+| Save Picture | FT_1.MPL 0x2625e | 5af06 | 5b3c7 | 556e2 |
+| Journal selector | FT_1.MPL 0x2f3c0 | 58290 | 55444 | 552ff |
+| Journal page | FT_2.MPX 0x3f319e5 | 4752c | 465df | 42af7 |
+
+A diagnostic run on the old code showed nine **distinct** destination slots and paths pic001 through pic009. Even a failed import led 5acf0 to show the folder. A click on empty pocket two reached 44e62 and displayed the previous photograph. The problem was already present before the full-page bitmap was reused.
+
+The Ghidra export of Windows x86 RESOURCE/BITMAP.R95 (SHA-256 `16295d3c8ac51c93cf9555b434f6f9f96cb370e3bf82904fcd9a5953a2278132`) gives the missing result. From hlImportBitmap RVA 7563 inspect 80b4, file reader 85bb and successful path conversion 2965. With path handling enabled, the failure branch supplies an empty string to the path's value setter. Only a successful read reaches the bitmap setter. This is static evidence. No retail execution is implied.
+
+In plugin/hoologic.cpp importBitmap now reports success. ImportBitmapModifier::consumeMessage clears the path string after a failed named read and keeps existing pixels. With the change, 5acf0 takes its empty branch, writes 552ff and leaves the pocket unavailable. The same click no longer sends Jrn_ShowFull. The green strip on an occupied folder does not show the individual photo's colors. The 5963b warning above concerns its **bitmap** reference, 3ad75. Its path is valid and resolves to thmb001. No thumbnail was written. Avoid inventing one.
+
+### Reproduction with local pictures
+
+Use [the picture generator](../tools/journal-test-pictures.py) with a new directory and a copy of a test notebook that has selected pocket one on the first spread. Run `python -B tools/journal-test-pictures.py TEST`, then copy only ftts.user.dat into TEST and point the player save path there. The helper refuses an existing directory. Slots 1 and 3 are solid red and blue 24-bit BMPs, 2 is empty, 4 has a truncated header, the rest are absent. Use `--omit-first` in a second new directory for a deleted-file simulation.
+
+1. In the Attic open the journal. Click the green selector, try (161,88), then (241,87). Only pockets one and three should accept selection. The selector crop before and after the empty click matched. Red, blue, red returned the expected exact RGB values at (143,125). Both occupied pockets use the same decorative green top.
+2. In a separate copy use a Beck notebook, develop the waterfall and drag the print to occupied pocket one. Verify pic001 matches pic byte for byte, pic003 is unchanged and both open correctly. Quit with pocket one selected, wait for Project Ended and reopen in a fresh process. The waterfall matched the earlier crop digest and pocket three stayed blue.
+3. Test deletion separately. In Journal with three selected, pressing Delete (127) left its file and crop intact. Dragging one onto two produced Mouse Up Outside with no save. In Save Picture, the pocket-to-pocket drag produced no mouse-down target. The disc README describes rearrangement in the Darkroom but gives no single-picture delete command. Neither Windows project segment has an hlDeleteFile record. This does not exclude a different gesture. No custom delete command was added.
+4. With the first file omitted but its selection retained in the notebook, the full-size area opens black. Use the selector to recover. The omitted pocket is inactive and three can still be opened. Four clicks on the right arrow at (230,366) took iPictID through 36 and back to 1–9. The three empty spreads matched, then the first selector crop returned exactly. This simulates external file loss. Compare retail before deciding whether to redirect a dangling selection automatically.
+
+### Why the solid colors mattered
+
+The disc sample and the new capture have different file hashes but looked identical on the page. The two independently authored BMPs revealed stripes on the old packed RGB to indexed blit. A trial using Surface::convertTo with kDitherNaive shifted red to green and blue to red. In the pin's graphics/surface.cpp, Surface::ditherFloyd reads four bytes and shifts by eight for a three-byte source. On little-endian Windows that includes a byte from the next pixel. Import now uses Surface::getPixel, colorToRGB and Graphics::PaletteLookup with the project palette. The indexed waterfall uses the existing blit. No graphics core changes.
+
+These are assisted ScummVM tests. The local fixtures are synthetic. Only the scripted inputs, scalar observations and fixture generator are described here.

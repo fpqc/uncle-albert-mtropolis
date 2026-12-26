@@ -976,3 +976,11 @@ The Windows player passes a color key into its hit test when a particular ink bi
 The three [Darkroom trays](find-the-word.md#darkroom-trays) have sloping sides. Their bounding boxes overlap, so a print sitting still in one bath could trigger its neighbor. Testing the polygon edges let the game count the three baths in order. Then I got a perfectly black page.
 
 The [capture trace](find-the-word.md#capturing-a-photograph) showed that Save had found itself when looking up the filename. Even with the right name it ran before the picture existed. Waiting for the captured pixels gave me the waterfall. I filed it in pocket one, quit, and reopened the journal with just the notebook and the numbered picture. The displayed image matched pixel for pixel. Empty pocket two still shows the same waterfall. That’s the next comparison to make with the original player.
+
+## What an empty pocket tells the journal
+
+The [nine folders](find-the-word.md#empty-journal-pockets) had nine independent bitmap variables. I was looking for shared pixels when the missing result was a string. In the Windows plug-in a failed named import writes an empty path. Once ScummVM did that, the journal's own script stopped offering empty pockets.
+
+I tried two waterfall pictures with different file hashes. They looked identical, so I made red and blue test pictures. Blue came out striped. The first palette conversion turned it red. Reading one three-byte pixel at a time fixed the color. In a mouse-assisted test I replaced red with the waterfall, quit and reopened the book. The waterfall matched the capture and blue stayed blue.
+
+Delete left the picture in place. I also opened a copy of the notebook without its selected file. It opened to a black page, but I could still pick another picture. The disc describes rearranging photos. I haven't reproduced that gesture or found a command for deleting one picture.

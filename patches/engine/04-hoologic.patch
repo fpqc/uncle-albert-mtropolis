@@ -1,6 +1,6 @@
 --- a/engines/mtropolis/plugin/hoologic.cpp
 +++ b/engines/mtropolis/plugin/hoologic.cpp
-@@ -21,12 +21,98 @@
+@@ -21,12 +21,99 @@
  
  #include "mtropolis/plugin/hoologic.h"
  #include "mtropolis/plugins.h"
@@ -8,6 +8,7 @@
 +#include "mtropolis/render.h"
 +
 +#include "graphics/managed_surface.h"
++#include "graphics/palette.h"
 +#include "common/config-manager.h"
 +#include "common/savefile.h"
 +#include "common/system.h"
@@ -101,27 +102,28 @@
  }
  
  BitmapVariableModifier::~BitmapVariableModifier() {
-@@ -68,18 +154,50 @@
+@@ -68,18 +155,50 @@
  }
  
  bool CaptureBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::CaptureBitmapModifier &data) {
+-	return true;
 +	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
 +		return false;
 +	const auto &ref = data.unknown2VarRef;
 +	if (ref.type != Data::PlugInTypeTaggedValue::kVariableReference)
 +		return false;
 +	_bitmap = VarReference(ref.value.asVarRefGUID, "");
- 	return true;
- }
- 
++	return true;
++}
++
 +void CaptureBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
 +	_bitmap.linkInternalReferences(scope);
 +}
 +
 +void CaptureBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
 +	_bitmap.visitInternalReferences(visitor);
-+}
-+
+ }
+ 
  bool CaptureBitmapModifier::respondsToEvent(const Event &evt) const {
 -	return false;
 +	return _applyWhen.respondsTo(evt);
@@ -153,7 +155,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -102,15 +220,85 @@
+@@ -102,15 +221,110 @@
  ImportBitmapModifier::~ImportBitmapModifier() {
  }
  
@@ -181,26 +183,42 @@
 +	return ConfMan.getActiveDomainName() + ".bitmap-" + name + ".bmp";
 +}
 +
-+static void importBitmap(Runtime *runtime, const Common::String &name, BitmapSlot &slot) {
++static bool importBitmap(Runtime *runtime, const Common::String &name, BitmapSlot &slot) {
 +	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(name));
 +	if (!in)
-+		return;
++		return false;
 +	// Only read the bounded, uncompressed BMPs written by this plug-in.
 +	if (in->readUint16BE() != 0x424d || !in->seek(14) || in->readUint32LE() != 40)
-+		return;
++		return false;
 +	uint32 w = in->readUint32LE(), h = in->readUint32LE();
 +	if (!w || !h || w > 4096 || h > 4096 || in->readUint16LE() != 1)
-+		return;
++		return false;
 +	uint16 depth = in->readUint16LE();
 +	if ((depth != 8 && depth != 24) || in->readUint32LE() != 0 || !in->seek(0))
-+		return;
++		return false;
 +	Image::BitmapDecoder decoder;
 +	if (!decoder.loadStream(*in) || !decoder.getSurface())
-+		return;
++		return false;
++	const Graphics::Surface &source = *decoder.getSurface();
 +	Common::SharedPtr<Graphics::ManagedSurface> pixels(new Graphics::ManagedSurface(w, h, runtime->getRenderPixelFormat()));
-+	pixels->blitFrom(*decoder.getSurface(), &decoder.getPalette());
++	if (source.format.bytesPerPixel > 1 && pixels->format.bytesPerPixel == 1) {
++		// Read exactly one packed pixel at a time, including the last BGR24
++		// pixel of each row. Map its RGB value into the project palette.
++		Graphics::PaletteLookup lookup(runtime->getGlobalPalette().getPalette(), Palette::kNumColors);
++		for (int y = 0; y < source.h; ++y) {
++			byte *row = static_cast<byte *>(pixels->getBasePtr(0, y));
++			for (int x = 0; x < source.w; ++x) {
++				byte r, g, b;
++				source.format.colorToRGB(source.getPixel(x, y), r, g, b);
++				row[x] = lookup.findBestColor(r, g, b);
++			}
++		}
++	} else {
++		pixels->blitFrom(source, &decoder.getPalette());
++	}
 +	slot.pixels = pixels;
 +	runtime->setSceneGraphDirty();
++	return true;
 +}
 +
 +void ImportBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
@@ -236,14 +254,24 @@
 +	Common::String name = bitmapFileName(_path);
 +	if (!slot || name.empty())
 +		return kVThreadReturn;
-+	importBitmap(runtime, name, *slot);
++	// Named import reports failure through the path variable. The project
++	// can then hide the old image without destroying the bitmap.
++	if (!importBitmap(runtime, name, *slot)) {
++		auto path = _path.resolution.lock();
++		if (path && path->isVariable()) {
++			DynamicValue empty;
++			empty.setString(Common::String());
++			static_cast<VariableModifier *>(path.get())->varSetValue(nullptr, empty);
++		}
++	}
  	return kVThreadReturn;
  }
  
-@@ -138,18 +326,68 @@
+@@ -138,18 +352,68 @@
  }
  
  bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
+-	return true;
 +	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
 +		return false;
 +	if (data.removeWhen.type != Data::PlugInTypeTaggedValue::kEvent || !_removeWhen.load(data.removeWhen.value.asEvent))
@@ -252,17 +280,17 @@
 +	if (ref.type != Data::PlugInTypeTaggedValue::kVariableReference)
 +		return false;
 +	_bitmap = VarReference(ref.value.asVarRefGUID, "");
- 	return true;
- }
- 
++	return true;
++}
++
 +void DisplayBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
 +	_bitmap.linkInternalReferences(scope);
 +}
 +
 +void DisplayBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
 +	_bitmap.visitInternalReferences(visitor);
-+}
-+
+ }
+ 
  bool DisplayBitmapModifier::respondsToEvent(const Event &evt) const {
 -	return false;
 +	return _applyWhen.respondsTo(evt) || _removeWhen.respondsTo(evt);
@@ -310,10 +338,11 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +411,70 @@
+@@ -173,14 +437,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
+-	return true;
 +	if (data.unknown1Event.type != Data::PlugInTypeTaggedValue::kEvent || !_applyWhen.load(data.unknown1Event.value.asEvent))
 +		return false;
 +	const auto &ref = data.unknown2VarRef;
@@ -323,17 +352,17 @@
 +	if (data.unknown4Int.type != Data::PlugInTypeTaggedValue::kInteger)
 +		return false;
 +	_mode = data.unknown4Int.value.asInt;
- 	return true;
- }
- 
++	return true;
++}
++
 +void ScaleBitmapModifier::linkInternalReferences(ObjectLinkingScope *scope) {
 +	_bitmap.linkInternalReferences(scope);
 +}
 +
 +void ScaleBitmapModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
 +	_bitmap.visitInternalReferences(visitor);
-+}
-+
+ }
+ 
  bool ScaleBitmapModifier::respondsToEvent(const Event &evt) const {
 -	return false;
 +	return _applyWhen.respondsTo(evt);
@@ -382,7 +411,7 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +501,172 @@
+@@ -207,15 +527,172 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  
@@ -556,7 +585,7 @@
  	return kVThreadReturn;
  }
  
-@@ -242,15 +693,45 @@
+@@ -242,15 +719,45 @@
  PrintBitmapModifier::~PrintBitmapModifier() {
  }
  
@@ -603,7 +632,7 @@
  	return kVThreadReturn;
  }
  
-@@ -278,18 +759,80 @@
+@@ -278,18 +785,80 @@
  }
  
  bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
@@ -686,7 +715,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -313,6 +856,22 @@
+@@ -313,6 +882,22 @@
  }
  
  bool KeyStateModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data) {

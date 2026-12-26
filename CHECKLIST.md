@@ -159,4 +159,5 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Concentration and Houdini](notes/find-the-word.md#attic-concentration). Clear 20, 30 and 42 stones. Verify the matte hit fix, win both acts on all three difficulties and launch all six titles.
 - [ ] Compare the word-game limit scene and matte behavior with retail. Compare the Windows control key pair with retail and check the journal limits.
 - [x] [Darkroom and journal](notes/find-the-word.md#capturing-a-photograph). Develop a print, file it and reopen it with only the named picture and notebook. Compare displayed pixels.
-- [ ] Check empty pocket two retaining pocket one's picture, independent thumbnails, replacement and deletion.
+- [x] [Empty pockets](notes/find-the-word.md#empty-journal-pockets), 24-bit colors, independent selections, replacement, cold restore and missing-file recovery. Delete left the file intact.
+- [ ] Compare retail Darkroom rearrangement, any delete gesture, decorative folder tops and the black page after losing the selected file.
