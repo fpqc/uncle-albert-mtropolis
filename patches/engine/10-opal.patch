@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,2223 @@
+@@ -0,0 +1,2406 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -370,6 +370,9 @@
 +	int picker = 1;
 +	int limit = 0;
 +	int escortBonus = 0;
++	int ritualBonus = 0;
++	bool inspired = false;
++	int lore[16] = {};
 +	int32 foot = 0;
 +	int32 mounted = 0;
 +	int farmers = 0;
@@ -566,6 +569,7 @@
 +		if (size > 2000 || size > (words.size() - ref) * 2)
 +			return false;
 +		Common::String parsed;
++		int gender = 0;
 +		for (uint i = 0; i < size; ++i) {
 +			byte ch = words[ref + i / 2] >> (i & 1 ? 0 : 8);
 +			if (ch == 1 && i + 2 < size) {
@@ -578,14 +582,22 @@
 +					parsed += selectedClan()->name;
 +				else if (writes.contains(key)) {
 +					const int v = writes[key];
-+					if ((v & 0xffff0000) == 0x7ff20000 && council && (v & 0xffff) > 0 && (uint)(v & 0xffff) <= council->members.size())
-+						parsed += council->members[(v & 0xffff) - 1].name;
-+					else if (v >= -32768 && v <= 32767)
++					if ((v & 0xffff0000) == 0x7ff20000 && council && (v & 0xffff) > 0 && (uint)(v & 0xffff) <= council->members.size()) {
++						const Person &person = council->members[(v & 0xffff) - 1];
++						parsed += person.name;
++						gender = person.gender;
++					} else if (v >= -32768 && v <= 32767)
 +						parsed += Common::String::format("%d", v);
 +					else
 +						return false;
 +				} else
 +					return false;
++				continue;
++			}
++			if (ch == 4 || ch == 6) {
++				if (gender != 1 && gender != 2)
++					return false;
++				parsed += ch == 4 ? (gender == 1 ? "his" : "her") : (gender == 1 ? "he" : "she");
 +				continue;
 +			}
 +			if (ch == 1 || ch == 2 || !ch)
@@ -644,6 +656,91 @@
 +		return true;
 +	}
 +
++	// 42f61 uses a ring specialist for the player clan, with a Custom
++	// fallback. Only the separate non-player branch creates a new person.
++	int lawSpeaker(Common::RandomSource &random) const {
++		Common::Array<int> eligible;
++		for (int index : council->ring) {
++			if (index > 0 && (uint)index <= council->members.size()) {
++				const Person &p = council->members[index - 1];
++				if (!p.status && (p.deities & 0x800))
++					eligible.push_back(index);
++			}
++		}
++		if (!eligible.empty())
++			return eligible[random.getRandomNumber(eligible.size() - 1)];
++
++		int chosen = 0;
++		int best = 0;
++		for (int pass = 0; pass < 2; ++pass) {
++			int rank = 0;
++			int candidate = 0;
++			for (uint i = 0; i < (pass ? council->members.size() : 7u); ++i) {
++				int index = pass ? int(i + 1) : council->ring[i];
++				if (index < 1 || (uint)index > council->members.size())
++					continue;
++				const Person &p = council->members[index - 1];
++				int skill = (p.skills[3] + ((p.deities & 0x8000) && inspired ? 25 : 0)) / 100;
++				int adjusted = skill + ((p.deities & 0x800) != 0);
++				if (!p.status && adjusted > rank) {
++					candidate = index;
++					rank = adjusted;
++				}
++			}
++			if (candidate) {
++				const Person &p = council->members[candidate - 1];
++				int skill = rank - ((p.deities & 0x800) != 0);
++				if (!chosen || skill > best) {
++					chosen = candidate;
++					best = skill;
++				}
++			}
++		}
++		return chosen;
++	}
++
++	// 78215 compares against the truncated best-so-far. First prefer
++	// matching worshippers, then allow other active ring members.
++	int ringExpert(uint32 mask, int skill) const {
++		for (int pass = 0; pass < 2; ++pass) {
++			int chosen = 0;
++			int best = 0;
++			for (int index : council->ring) {
++				if (index < 1 || (uint)index > council->members.size())
++					continue;
++				const Person &p = council->members[index - 1];
++				if (!p.status && (pass || (p.deities & mask)) && p.skills[skill - 1] > best * 100) {
++					chosen = index;
++					best = p.skills[skill - 1] / 100;
++				}
++			}
++			if (chosen)
++				return chosen;
++		}
++		return 0;
++	}
++
++	// 68099: addition binds more tightly than the score modifier.
++	// Thus a gift can modify either side of an opposed test.
++	bool ritualTest(uint &pc, Common::RandomSource &random) {
++		int person, difficulty, modifier;
++		if (!council || pc + 12 > words.size() || words[pc++] != 0x647 || words[pc++] != 0x480 ||
++				!scalar(words[pc++], person) || words[pc++] != 0x481 || words[pc++] != 0x801 ||
++				words[pc++] != 0x65b || !number(pc, difficulty) || pc >= words.size() ||
++				words[pc++] != 0x836 || !number(pc, modifier) || pc + 3 > words.size() || words[pc++] != 0x404)
++			return false;
++		uint index = person & 0xffff;
++		if ((person & 0xffff0000) != 0x7ff20000 || !index || index > council->members.size() ||
++				difficulty < 1 || difficulty > 32767 || modifier < -32768 || modifier > 32767)
++			return false;
++		const Person &p = council->members[index - 1];
++		int skill = (p.skills[5] + ((p.deities & 0x8000) && inspired ? 25 : 0)) / 100;
++		const bool won = contest(random, skill + ritualBonus + modifier, difficulty);
++		uint dest = words[pc + (won ? 0 : 1)];
++		pc = dest == 0xffff ? pc + 2 : dest;
++		return true;
++	}
++
 +	bool run(uint pc, Common::RandomSource *random = nullptr) {
 +		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
 +			uint op = words[pc++];
@@ -655,6 +752,26 @@
 +				return true;
 +			if (pc >= words.size())
 +				return false;
++			if (random && op == 0x440 && words[pc] == 0x647) {
++				if (!ritualTest(pc, *random))
++					return false;
++				continue;
++			}
++			if (random && op == 0x735 && pc + 7 <= words.size() && words[pc] == 0x480 &&
++					words[pc + 1] == 0x608 && !words[pc + 2] && words[pc + 3] == 0x8000 &&
++					!words[pc + 4] && words[pc + 5] == 0x1001 && words[pc + 6] == 0x481) {
++				// Player clan virtual +34 (85bd7), one Orlanth myth.
++				if (lore[9] < 2 && (lore[5] >= 2 || random->getRandomBit()))
++					lore[9] = 2;
++				else if (lore[5] < 2)
++					lore[5] = 2;
++				pc += 7;
++				continue;
++			}
++			// The gift path discards a return address before jumping.
++			// This interpreter only executes the flat form, without calls.
++			if (random && op == 0x405 && words[pc] == 0x402)
++				continue;
 +			if (news && op == 0x204 && pc + 5 <= words.size() && words[pc] == 0x721 &&
 +					words[pc + 1] == 0x480 && words[pc + 2] == 0x713 && words[pc + 4] == 0x481) {
 +				int skill;
@@ -794,7 +911,27 @@
 +				int number;
 +				uint target = words[pc];
 +				pc += 2;
-+				if (!this->number(pc, number))
++				if (random && words[pc] == 0x6f2) {
++					++pc;
++					number = magic >= 5 ? 2 : magic > 0 ? 1 : magic < -4 ? -2 : magic < 0 ? -1 : 0;
++					magic -= MAX(0, number);
++				} else if (random && council && words[pc] == 0xb100) {
++					++pc;
++					int index = lawSpeaker(*random);
++					if (!index)
++						return false;
++					number = 0x7ff20000 | index;
++				} else if (random && council && words[pc] == 0x70e && pc + 8 <= words.size() &&
++						words[pc + 1] == 0x480 && words[pc + 2] == 0x608 && !words[pc + 5] && words[pc + 7] == 0x481) {
++					int skill;
++					if (!scalar(words[pc + 6], skill) || skill < 1 || skill > 7)
++						return false;
++					int index = ringExpert((uint32(words[pc + 3]) << 16) | words[pc + 4], skill);
++					if (!index)
++						return false;
++					number = 0x7ff20000 | index;
++					pc += 8;
++				} else if (!this->number(pc, number))
 +					return false;
 +				writes[target] = number;
 +			} else if (op == 0x205 && random && pc + 2 <= words.size()) {
@@ -945,15 +1082,15 @@
 +				answers += height(choice.label, 194) + 3;
 +			int body = height(caption, 210);
 +			int total = 20 + body + answers;
-+			int limit = 325;
++			int panelLimit = 325;
 +			if (attrib == "backgroundhght")
-+				limit = index == 1000 ? 350 : index == 2 ? 475 : MAX(325, index);
++				panelLimit = index == 1000 ? 350 : index == 2 ? 475 : MAX(325, index);
 +			if (attrib == "textscrolls")
-+				result.setInt(total > limit ? height(caption, 180) : 0);
++				result.setInt(total > panelLimit ? height(caption, 180) : 0);
 +			else if (attrib == "textheight")
-+				result.setInt(total > limit ? MAX(15, (limit - answers - 27) / 15 * 15) : body);
++				result.setInt(total > panelLimit ? MAX(15, (panelLimit - answers - 27) / 15 * 15) : body);
 +			else
-+				result.setInt(CLIP((total + 24) / 25 * 25, 225, limit));
++				result.setInt(CLIP((total + 24) / 25 * 25, 225, panelLimit));
 +		} else if (attrib == "picture")
 +			result.setString(picture);
 +		else if (attrib == "music")
@@ -1047,6 +1184,7 @@
 +	}
 +	Common::Array<Encounter::Trigger> scheduled;
 +	int treasure[121] = {};
++	int lore[16] = {};
 +	Common::String treasureName[121], treasureDescription[121];
 +
 +	Common::String treasureList(int &count, int row = 0) const {
@@ -1143,6 +1281,31 @@
 +	byte buildings[21][21] = {};
 +	Common::String name;
 +	Common::String recap;
++	Common::String recapWords[9];
++	int lastPopulation = 0;
++	int lastCattle = 0;
++	int lastHorses = 0;
++	int lastSheep = 0;
++
++	void recordHoldings() {
++		lastPopulation = population;
++		lastCattle = cattle;
++		lastHorses = horses;
++		lastSheep = sheep;
++	}
++
++	// 86b5c, the population and livestock paragraph. Leave the birth,
++	// initiation and food paragraphs out until their counters exist.
++	void summarizeHoldings() {
++		auto change = [&](int delta) {
++			return Common::String::format("%d", ABS(delta)) + recapWords[delta < 0 ? 0 : 1];
++		};
++		int people = population - lastPopulation;
++		int mounts = horses - lastHorses;
++		recap = recapWords[2] + change(people) + recapWords[ABS(people) == 1 ? 3 : 4] +
++				change(cattle - lastCattle) + recapWords[5] + change(mounts) +
++				recapWords[ABS(mounts) == 1 ? 6 : 7] + change(sheep - lastSheep) + recapWords[8];
++	}
 +	// default.Opal.txt begins with Ancient Lore, then 1329.
 +	static const int kFirstYear = 1328;
 +	Common::Array<Common::String> saga;
@@ -1275,6 +1438,10 @@
 +			f.skip(2);
 +		}
 +		lateStart = f.readSint16BE() > 0;
++		// Player-specific tail in 85eeb, after the counted list in 92648.
++		f.seek(20708);
++		for (int i = 1; i <= 15; ++i)
++			lore[i] = f.readSint16BE();
 +		f.seek(18065);
 +		magic = f.readUint16BE();
 +		if (f.err() || f.eos())
@@ -1361,12 +1528,16 @@
 +			table.seek(rva + 4 * index - 0x2400);
 +			return stringAt(table.readUint32LE() - 0x10000000);
 +		};
-+		// Starting harvest quality is seven. The secondary omen is
-+		// unassigned in the template, so only display the harvest outlook.
++		// The first two strings start with a printf conversion. Use only
++		// the suffix, and drop the paragraph break before the first line.
++		const uint32 recapOffsets[] = {0xf0a1b, 0xf0a27, 0xf3902, 0xf3910, 0xf391c, 0xf3928, 0xf393c, 0xf394c, 0xf395c};
++		for (uint i = 0; i < ARRAYSIZE(recapOffsets); ++i)
++			recapWords[i] = stringAt(recapOffsets[i]);
 +		for (int n = 1; n <= 120; ++n) {
 +			treasureName[n] = indexed(0x100d64, n);
 +			treasureDescription[n] = indexed(0x100f44, n);
 +		}
++		// Only the initial harvest outlook is modeled.
 +		forecast = stringAt(0xf30ac);
 +		for (int i = 0; i < 3; ++i)
 +			typeNames[i] = stringAt(0xc0748) + indexed(0xbf570, i);
@@ -1967,6 +2138,7 @@
 +		_game->nobles = _game->households[4][0] = nobles;
 +		_game->pending = false;
 +		_game->preview = ConfMan.getInt("boot_param");
++		_game->recordHoldings();
 +		_game->ready = true;
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -1985,6 +2157,11 @@
 +		trial.magic = _game->magic;
 +		trial.lateCampaign = _game->lateStart || _game->tick / 11 >= 1361;
 +		trial.hunt = _game->huntScore();
++		trial.inspired = _game->hasBlessing(20, 3, 3);
++		trial.ritualBonus = (_game->treasure[108] > 0) + 2 * _game->hasBlessing(11, 1, 1) +
++				_game->variables[0x4fd] + _game->variables[0xec] + _game->variables[0x89] + _game->variables[0x135];
++		for (int i = 1; i <= 15; ++i)
++			trial.lore[i] = _game->lore[i];
 +		trial.goods = _game->goods;
 +		trial.cattle = _game->cattle;
 +		trial.thanes = _game->warriors;
@@ -2090,6 +2267,8 @@
 +		_game->cattle = trial.cattle;
 +		_game->food = trial.food;
 +		_game->magic = trial.magic;
++		for (int i = 1; i <= 15; ++i)
++			_game->lore[i] = trial.lore[i];
 +		if (trial.margin)
 +			_game->variables[0x11] = trial.margin;
 +		trial.margin = 0;
@@ -2160,6 +2339,10 @@
 +		if (next > 0)
 +			prepareEncounter(next);
 +		++_game->tick;
++		if (_game->tick % 11 == 10)
++			_game->summarizeHoldings();
++		else if (_game->tick % 11 == 0)
++			_game->recordHoldings();
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +

@@ -1148,3 +1148,21 @@ Once that worked, I gave the test clock a private fourteen-tick shove. The messe
 We were down eight people and up four magic. I went to Trade to see whether we still had the jewelry. We did.
 
 All seven opening choices now have a test behind them. One leads straight into another five choices. So far I can decline that ceremony. The Windows build passed seven startup checks and leaves the clock alone.
+
+## The price of asking for jewelry
+
+I sent the same clan through [four divinations](king-of-dragon-pass.md#divination). Randella spent the night under a leather sheet and learned nothing. I rewound to the same seed, asked the visitors for jewelry first, and suddenly she knew where the hill was.
+
+I thought I had the gift bonus figured out. Then I read the other priest’s instructions.
+
+There are two numbers in this contest, the officiant’s score and the difficulty. The little addition sign binds more tightly than the instruction that separates them. The gift adds two to Randella’s side of the roll. In the other ceremony it adds two to the opposition. Harmast still found the hill both times. I closed each story and checked Trade. The jewelry was there on precisely the two runs where I’d asked for it.
+
+Then I went back for the volunteer. This time the clock had to get to [Earth 1331](king-of-dragon-pass.md#a-year-on-the-clock) under its own steam. We met Leika and the baby, went through Sacred Time and eventually heard from the escort. Same news. Same four points of magic. Same empty seat in the population count.
+
+Along the way, the game proudly told us for the second time that we had just arrived in Dragon Pass. The original keeps last year’s livestock totals for this occasion. After I hooked up that comparison, the report said we had 488 fewer cattle.
+
+I had been using the slaughter button to pass the seasons. Fair enough.
+
+I kept going to the next Sacred Time. The report counted one fewer person. The seven had gone the previous year. This was our volunteer. In Sea 1332 I could still turn back to his name in the Saga.
+
+The travelers arrived early by explicit preview. The two years after that used ordinary turns in a diagnostic build. The [test route](king-of-dragon-pass.md#a-year-on-the-clock) records what the annual simulation still leaves out. Seven fresh-profile Windows starts passed.

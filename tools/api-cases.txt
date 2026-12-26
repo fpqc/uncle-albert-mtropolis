@@ -1215,3 +1215,25 @@ plugin/opal.cpp Opal::Encounter::people
 plugin/opal.cpp Opal::Encounter::picker
 plugin/opal.cpp Opal::Person::skillText
 plugin/opal.cpp Opal::Person::status
+
+## Opal Sacred Time comparison
+Record the four household and livestock totals at founding and on entry to Sea. On entry to Sacred Time, replace the founding text with signed changes from that baseline, using the matched plug-in strings. Births, initiations and food accounting remain open.
+King of Dragon Pass. Complete ten actions, compare the report with the actual losses and proceed into Sea 1331.
+plugin/opal.cpp Opal::Campaign::lastCattle
+plugin/opal.cpp Opal::Campaign::lastHorses
+plugin/opal.cpp Opal::Campaign::lastPopulation
+plugin/opal.cpp Opal::Campaign::lastSheep
+plugin/opal.cpp Opal::Campaign::recapWords
+plugin/opal.cpp Opal::Campaign::recordHoldings
+plugin/opal.cpp Opal::Campaign::summarizeHoldings
+
+## Opal divination
+Select a ring specialist or rank candidates by Custom for the law god. For a deity mask and skill, search active worshippers on the ring before the rest of the ring. Spend available magic in tiers, evaluate the opposed roll with addition binding before the score modifier and stage myth knowledge with other response effects. Resolve subject and possessive pronouns from a named person.
+King of Dragon Pass. Preview 476, answer five and try [all four rituals](king-of-dragon-pass.md#divination). Check the name, magic after closing and jewelry in Trade.
+plugin/opal.cpp Opal::Campaign::lore
+plugin/opal.cpp Opal::Encounter::inspired
+plugin/opal.cpp Opal::Encounter::lawSpeaker
+plugin/opal.cpp Opal::Encounter::lore
+plugin/opal.cpp Opal::Encounter::ringExpert
+plugin/opal.cpp Opal::Encounter::ritualBonus
+plugin/opal.cpp Opal::Encounter::ritualTest

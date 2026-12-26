@@ -184,5 +184,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Two seeded random encounters](notes/king-of-dragon-pass.md#random-encounters) via ordinary transactions. Check the boar compensation cost and both history entries. Recheck seven production startups.
 - [x] [Hunt the boar](notes/king-of-dragon-pass.md#hunting-and-injuries) with wins and a loss. Verify the two wounded on Population. Check two responses to 476 by explicit preview and fix stale resources. Seven clean starts passed.
 - [x] [Exercise all seven opening answers to 476](notes/king-of-dragon-pass.md#travelers-and-news), inspect treasure detail, send escorts with and without a noble, decline 477 and check 478 with a private clock advance. Recheck hunt, referral, patch series and seven clean starts.
-- [ ] Finish the four ritual paths in 477. Verify 478 over normal turns, special delays, priority, richer expressions, treasure effects and remaining eligibility checks against retail.
+- [x] [All four divinations in 477](notes/king-of-dragon-pass.md#divination) via 476. Compare officiants, magic costs, jewelry and outcome text on the same seed.
+- [x] Verify [478 through ordinary seasonal progression](notes/king-of-dragon-pass.md#a-year-on-the-clock) with intervening 646 and Sacred Time. Check the year-end comparison and the new baseline at the next Sacred Time. Confirm Population and Saga in Sea 1332. Seven clean Windows starts and engine comparison passed.
+- [ ] Compare divination against retail including myth gains, rare officiant fallbacks and pronouns. Check special delays, priority, richer expressions, treasure effects and remaining eligibility checks.
+- [ ] Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
 - [ ] Finish encounter coverage, food consumption, annual changes, neighbors, map overlays and remaining kit behavior. Verify later seasons and a save round trip.

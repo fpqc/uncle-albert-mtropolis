@@ -177,7 +177,7 @@ In the corrected preview, asking for myths kept 681 cattle and 669 food with zer
 
 ## Travelers and news
 
-All seven opening answers of 476 have now been exercised across the previews. Four answers to **another** event, 477, still need work. These are ScummVM input tests and static Ghidra findings for the Windows original identified above. Addresses below are Opal.r32 x86 RVAs, project positions are file bytes and scene program positions are zero-based words. No retail comparison here.
+All seven opening answers of 476 have now been exercised across the previews. The four ritual answers to 477 are covered below in [Divination](#divination). These are ScummVM input tests and static Ghidra findings for the Windows original identified above. Addresses below are Opal.r32 x86 RVAs, project positions are file bytes and scene program positions are zero-based words. No retail comparison here.
 
 To reproduce, add `--boot-param=476` to a fresh start. Skip setup, use the default clan, finish the opening allocations and commit one cattle slaughter on Food. This bypasses date eligibility. The preview is useful precisely because the normal selector should reject these visitors in 1330. Long panels now estimate wrapped line heights separately for the introduction and answers, leaving room for the last row. Compare the sizing routine at 9030c. All seven fit in the tested English panel.
 
@@ -195,7 +195,7 @@ The snapshot has a count at decimal 20125 followed at 20127 by 120 pairs (94a01,
 
 Answer five starts at 103. `440 4132 800 601` assigns true (6311b and 67ca4). Then `205 1dd 1ff6` schedules 477 with signed twelve-bit delay −10. 661ff and 8e438 preserve the sign. 68ff0 receives result 2. See 8eff3 field +8, 8bbfb for smallest delay and 8e266 for due at or below zero. The player queues absolute deadlines, processing the earliest due entry first via SceneDone and checkOtherScenes. Positive season counts use eleven ticks per five seasons, two per remainder season and one extra when the remainder crosses position 11 (37500). Special delay sentinels and wider queue priorities remain open.
 
-477 at 0xdb302 (fffe) opened immediately with five choices. Declining returned to Sea with 669 cattle from 681. **Next** trace the other four paths from 6f2 (721ca), b100 (42f61), 70e (78215), 647 (7de8c) or 65b (7976f), 836 and 735 (750ab, virtual +34). Test each on a copy before committing resources. In particular check whether b100 creates a person.
+477 at 0xdb302 (fffe) opened immediately with five choices. Declining returned to Sea with 669 cattle from 681. The investigation continued on the other four paths from 6f2 (721ca), b100 (42f61), 70e (78215), 647 (7de8c) or 65b (7976f), 836 and 735 (750ab, virtual +34). The initial question was whether b100 creates a person. The answer depends on the clan.
 
 ### Seven warriors and a volunteer
 
@@ -204,8 +204,45 @@ Answer six reaches 670 at 119. 73dd8 requests picker 28 via 7348b. See 2f678 for
 * No companion. Saga recorded seven warriors and the reward was ID 82.
 * Yes. Word 143 reaches 66a (73a10). Follow 71f (775a0), 4326a and 7e561 to picker 7. Script 53a738 at 0x37f832a sets sort order 3. In opal.mfx 138cad at 0x14bd94 reads sortedleaders (4441a and 4472f). Select the first portrait. Script 542708 at 0x37f9bf2 reads alltext. Skill tiers follow 7a5c9, 7d56f and 7e68a. Advanced traits are incomplete. The tested leader was ID 8. 75930 tags a person with 7ff20000 and E810 via 67ca4, 70d3d and 7e455 marks them away.
 
-Word 171, `205 1de 1007`, scheduled 478 at tick 14645 from 14630. **Assisted test** advanced 14 ticks privately and committed the next livestock action. No time skip ships. 478 at 0xdc086 has marker fff0. 8e792 maps it to −2, handled by 6cc0a7 at 0x477b1. 721 via 7779c selects a magic speaker. See 524cf, 671a5 and 670f2 for division and bounds. Seven warriors yielded four magic, raising five to nine. 719 through 771e6, 7d169 and 426fb removes the absent companion. Population reached 765 with seven active weaponthanes. Closing news and returning to Trade still showed Ralian Jewelry. This verifies delivery and effects under acceleration. Fractional arithmetic, succession and a normal intervening year remain unverified.
+Word 171, `205 1de 1007`, scheduled 478 at tick 14645 from 14630. **Assisted test** advanced 14 ticks privately and committed the next livestock action. No time skip ships. 478 at 0xdc086 has marker fff0. 8e792 maps it to −2, handled by 6cc0a7 at 0x477b1. 721 via 7779c selects a magic speaker. See 524cf, 671a5 and 670f2 for division and bounds. Seven warriors yielded four magic, raising five to nine. 719 through 771e6, 7d169 and 426fb removes the absent companion. Population reached 765 with seven active weaponthanes. Closing news and returning to Trade still showed Ralian Jewelry. This verifies delivery and effects under acceleration. Fractional arithmetic and succession remain open. See the subsequent [ordinary turn test](#a-year-on-the-clock).
 
 Two v2 engine failures were visible along the way. Returning from the leader picker left the encounter on the return stack. Closing the result reopened it. Runtime::executeHighLevelSceneReturn now consumes the copied destination in v2, letting the next return reach Food. Separately 745553 at 0x2cebf39 needed mediasize for newsScrSm (744fd1). ImageElement::readAttribute now supplies cached image dimensions in v2. The news panel moved from the left edge to the center. Earlier players keep their previous behavior.
 
 Regression checks in the diagnostic player included a natural seed 839 hunt (eight active, two wounded, 773 total), Greenwing in Saga via explicit 646 and the bottom answer on 476. The production build passed seven isolated Windows startup checks.
+
+## Divination
+
+Use the same GOG original and hashes as above. Set `--boot-param=476 --random-seed=93`, skip setup, allocate one point each to Crops and Herds and commit the first cattle slaughter (drag 344,154 to 354,154 in 640×480). Choose answer five. It leads directly into 477, scenes.dat 0xdb302. This is a forced early visit with ordinary mouse input in the diagnostic player. The following observations are from four independent starts. Close the result before checking magic and open Trade to check ownership.
+
+| 477 answer | Entry word | Officiant and result | Magic from 5 | Ralian Jewelry |
+|---|---:|---|---:|---|
+| 2, Lhankor Mhy | 29 | Randella, failure | 3 | No |
+| 3, request gift first | 82 | Randella, success | 4 | Yes |
+| 4, Orlanth | 103 | Harmast, success | 4 | No |
+| 5, request gift first | 163 | Harmast, success | 4 | Yes |
+
+All four returned to management with 681 cattle. Answer one, previously checked, declines for twelve cattle. The gift paths stage item 82 and set a variable to two, then 405 discards a return address and 402 jumps into the corresponding ungifted path. Only the flat form is handled. General subroutine stacks are still open.
+
+### Reading the roll
+
+Static x86 Ghidra findings, Opal.r32 RVAs. The following distinctions matter for implementing another encounter.
+
+* 6f2 at 721ca spends two magic at five or more, one at one through four, otherwise none. At zero the modifier is zero. Negative reserves give −1 down to −4, then −2. Success adds one magic back through the scene program.
+* b100 goes through 6e8c0 case 31 hex to 42f61. For the player, 439f5 chooses a random available ring specialist with deity bit 0800. Fallback 40852 and 457b0 compare Custom specialists on the ring and in the clan, preferring the ring on ties. The apparent person constructor belongs to another clan branch. For 70e at 78215, search the ring for an active worshipper matching 8000 with skill six, then relax the mask. The original compares to the truncated previous best. The exceptional empty-ring fallback to 78025 remains unsupported.
+* 647 via 789a0 and 7de8c gives the officiant's Magic skill. 65b via 7976f adds divination effects. 68099 recursively groups higher operator nibbles first. At word 44 the form is `6 836 bonus 840 gift`, so gift increases the acting score. At 125 it is `4 840 gift 836 bonus`, so gift increases the opposing die. 836 sets the modifier and preserves its left operand. 801 calls 62546. This is the starting inventory subset. Bound treasure 22 and later campaign modifiers are unverified.
+* 735 at 750ab calls virtual slot +34. The base table at b8200 leads to a zero return. The player constructor 7ecd0 installs b8928, dispatching to 85bd7. Mask 8000 and count one raise myth 9 or 5 to level two, choosing randomly if both are eligible. 85eeb reads fifteen signed shorts at default.Opal byte 20708 after the counted list at 20615 (92648) and the player fields. Both myths already have level two here. The outcome is consistent with no new myth. The lower-level branches have only static evidence.
+* Story substitutions use 01 40 03 or 01 40 0f to name the selected person. The tested English text uses 04 for the possessive and 06 for the subject. At reference 296 hex the first possessive is literal English, followed by dynamic 06. That explains the mixed pronouns on the successful Randella path. Preserve the data. Retail wording and exact random parity remain unverified.
+
+## A year on the clock
+
+Start the same preview, choose answer six, send three mounted and four on foot, choose Yes and select the first candidate. After the story, commit another slaughter, turn away the visitors in 646 and continue one livestock transaction per action. From the third action onward drag the cattle slider from 344,154 to 349,154. At Sacred Time press Proceed on both screens without spending more magic, then return to Food.
+
+Fifteen livestock actions total plus the Sacred Time transition reached Earth 1331. The initial preview bypassed 476 eligibility. **No clock or queue edits** were used. News 478 arrived with 765 people, seven active weaponthanes and nine magic. Trade still listed Ralian Jewelry. This reproduces the earlier accelerated result through a real year boundary. It tests the scheduling path in a partial simulation. The long adoption delay, competing deadlines and the full annual economy still need tests.
+
+### The annual report
+
+The first run showed the founding account again after ten actions. ClanServer.recap in 4999a calls 86b5c. The original distinguishes founding from the annual report via +5ed. In 7f11c it stores prior cattle at +d32, horses at +d38, population at +d3c and sheep at +d3e. 7a03c formats negative differences as fewer and zero or positive differences as more. Use the matched text fragments at f0a18, f0a24 and f3900 through f395c, with singular person and horse for an absolute difference of one. The preview records the founding totals and snapshots the new baseline on entry to Sea. It updates the report on entry to Sacred Time.
+
+In the repeat the panel showed seven fewer people, 488 fewer cattle, three fewer horses and zero more sheep. The noble was still away. The later news reduced population by one more. The annual paragraph deliberately omits unmodeled births, initiations and food totals. Two nonblocking music failures remain in KODP5182.mxx. At 0x74d24, 1285fee assigns incoming data to the sound asset and receives a non-string. At 0x704b1, 59fb76 cannot resolve SeaSeason03 on the following Sea turn. Check the senders and the catalog before changing sound assignment.
+
+After closing 478, commit five more transactions with the same short drag. Sacred Time 1331 now reports one fewer person, 157 fewer cattle and no change in horses or sheep. That is 312 to 155 cattle in the second year alone. Continue without spending magic. Sea 1332 Population showed 411 farmers, seven weaponthanes, 29 nobles and 765 total. Saga still showed the escort and Leika in 1330. The first 50 words of 478 contain 211 for the news and no 212 or 213 to append a history entry. Annual filler remains unimplemented. This is a calendar and state check in one session, not a save round trip.
