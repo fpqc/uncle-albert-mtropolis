@@ -182,5 +182,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Opt-in encounter 646](notes/king-of-dragon-pass.md#encounter-playtest). Display story, advice and choices. Verify a question, both adoptions and decline. Return to Fire with different population totals.
 - [x] Correct the [player snapshot](notes/king-of-dragon-pass.md#the-player-record). Scroll past the first five clans, refer to Greenwing and verify its name in Saga.
 - [x] [Two seeded random encounters](notes/king-of-dragon-pass.md#random-encounters) via ordinary transactions. Check the boar compensation cost and both history entries. Recheck seven production startups.
-- [ ] Complete the boar hunt, 476, typed expressions, remaining eligibility checks, queue priorities and follow-up scheduling. Compare with retail.
+- [x] [Hunt the boar](notes/king-of-dragon-pass.md#hunting-and-injuries) with wins and a loss. Verify the two wounded on Population. Check two responses to 476 by explicit preview and fix stale resources. Seven clean starts passed.
+- [ ] Complete the remaining travelers choices, typed expressions, remaining eligibility checks, queue priorities and follow-up scheduling. Compare with retail.
 - [ ] Finish encounter coverage, food consumption, annual changes, neighbors, map overlays and remaining kit behavior. Verify later seasons and a save round trip.

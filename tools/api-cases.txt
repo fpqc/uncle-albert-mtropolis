@@ -1161,3 +1161,17 @@ plugin/opal.cpp Opal::Encounter::selected
 plugin/opal.cpp Opal::Encounter::selectedClan
 plugin/opal.cpp Opal::Encounter::thanes
 plugin/opal.cpp Opal::Encounter::variables
+
+## Opal hunting and clan state
+Read current resources again at response time. Derive the best ring hunt score, resolve an ordinary opposed test, commit its margin and transfer injuries separately from population loss. See [tested limits](king-of-dragon-pass.md#hunting-and-injuries).
+King of Dragon Pass. Compare seeds 839 and 5719 after hunting. Verify eight plus two versus ten plus zero. Preview 476 after slaughter and check that asking for myths preserves cattle and food.
+plugin/opal.cpp Opal::Campaign::huntScore
+plugin/opal.cpp Opal::Campaign::lateStart
+plugin/opal.cpp Opal::Component::readClanState
+plugin/opal.cpp Opal::Encounter::contest
+plugin/opal.cpp Opal::Encounter::food
+plugin/opal.cpp Opal::Encounter::hunt
+plugin/opal.cpp Opal::Encounter::injured
+plugin/opal.cpp Opal::Encounter::lateCampaign
+plugin/opal.cpp Opal::Encounter::magic
+plugin/opal.cpp Opal::Encounter::margin

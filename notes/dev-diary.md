@@ -1118,3 +1118,19 @@ That gave us our next test. The original plug-in keeps a year index and writes t
 I also let the [random selector](king-of-dragon-pass.md#random-encounters) choose the story. I fixed the seed and used automated mouse input. One run brought Leika. Another brought a boar to the pig pens. We paid the farmers, goods dropped from 140 to 138 and the payment made the history book.
 
 A sobering number to end on. I tried all 1,579 programs against a copy of that starting state. Four reached choices with at least one direct way out. Only two of those were ordinary random candidates. There is a lot of language left to learn. The seven clean Windows startup checks passed. The next question is what happens if we hunt the boar.
+
+## The boar won one
+
+The pig farmers have a third option now. We went hunting.
+
+I expected to check the food supply. The [original plug-in](king-of-dragon-pass.md#hunting-and-injuries) sent me to the Population screen instead. Our hunters brought home two food, but the boar gored two men. Eight weaponthanes were fit for duty. Two more appeared in the wounded column. The total stayed at 773.
+
+I tried three seeds with automated clicks. The best hunting score of the three lost. The game rolls a die for each side and rerolls ties. A better hunter gets a bigger die. The boar got away with all ten men still fit for duty.
+
+Then I asked some visitors from Ralios to tell us their myths and 119 cattle came back from the dead.
+
+That one was my fault. I had queued the visitors early for a test, slaughtered the cattle and then answered the visitors. The answer wrote back the state from when they got in line. The clan now checks its stores again when you answer. The myths cost five magic and the cattle stayed slaughtered.
+
+I sent the visitors packing on a separate run. That cost six cattle and one warrior. Population dropped to 772. Now we have two different ways to lose a fighting man and a screen that tells us which one happened.
+
+The visitors were an explicit preview. Their ordinary eligibility check fails in this starting year. The boar came through the random selector. All seven Windows startup checks passed. Gifts, further responses and campaign saves are still ahead.

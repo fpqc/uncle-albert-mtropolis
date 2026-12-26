@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,1719 @@
+@@ -0,0 +1,1831 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -410,6 +410,12 @@
 +		}
 +	}
 +
++	int food = 0;
++	int magic = 0;
++	int hunt = 0;
++	int margin = 0;
++	int injured = 0;
++	bool lateCampaign = false;
 +	int goods = 0;
 +	int thanes = 0;
 +	int cattle = 0;
@@ -421,6 +427,12 @@
 +			number = int(token ^ 0x800) - 0x1800;
 +		else if (token == 0x8521 && selectedClan())
 +			number = selectedClan()->attitude;
++		else if (token == 0x685)
++			number = lateCampaign;
++		else if (token == 0xc700)
++			number = magic;
++		else if (token == 0x9b00)
++			number = food;
 +		else if (token == 0x9e00)
 +			number = goods;
 +		else if (token == 0x8a00)
@@ -534,6 +546,23 @@
 +		return true;
 +	}
 +
++	// 62546, normal opposed test. Equal dice reroll, except two
++	// one-sided dice. The caller commits the margin with the response.
++	bool contest(Common::RandomSource &random, int score, int difficulty) {
++		if (score == 1 && difficulty == 1) {
++			margin = 1;
++			return random.getRandomBit() != 0;
++		}
++		int difference;
++		do {
++			int left = score > 0 ? random.getRandomNumberRng(1, score) : 0;
++			int right = random.getRandomNumberRng(1, difficulty);
++			difference = left - right;
++		} while (!difference);
++		margin = ABS(difference);
++		return difference > 0;
++	}
++
 +	bool run(uint pc, Common::RandomSource *random = nullptr) {
 +		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
 +			uint op = words[pc++];
@@ -555,7 +584,25 @@
 +				selected = 0;
 +				return true;
 +			}
-+			if (op == 0x205 && random && pc + 6 <= words.size() && words[pc + 2] == 0x860 && words[pc + 4] == 0x840) {
++			if (op == 0x707 && random && pc + 4 <= words.size() && words[pc] == 0x480 &&
++					words[pc + 3] == 0x481) {
++				int clan, amount;
++				if (!scalar(words[pc + 1], clan) || clan != 0x7ff30001 ||
++						!scalar(words[pc + 2], amount) || amount < 0)
++					return false;
++				amount = MIN(amount, thanes);
++				injured += amount;
++				thanes -= amount;
++				pc += 4;
++			} else if (op == 0x440 && random && pc + 7 <= words.size() && words[pc] == 0x645 &&
++					words[pc + 1] == 0x801 && words[pc + 2] == 0x656 && words[pc + 4] == 0x404) {
++				int difficulty;
++				if (!scalar(words[pc + 3], difficulty) || difficulty <= 0 || difficulty > 32767)
++					return false;
++				const bool won = contest(*random, hunt, difficulty);
++				const uint target = words[pc + (won ? 5 : 6)];
++				pc = target == 0xffff ? pc + 7 : target;
++			} else if (op == 0x205 && random && pc + 6 <= words.size() && words[pc + 2] == 0x860 && words[pc + 4] == 0x840) {
 +				// Trigger with a random positive season delay plus an offset.
 +				int low = words[pc + 1] - 0x1000;
 +				int high = words[pc + 3] - 0x1000;
@@ -574,13 +621,23 @@
 +				if (dest != 0xffff)
 +					pc = dest;
 +			} else if (op == 0x440 && pc + 3 <= words.size() && random &&
-+					(words[pc + 1] == 0x803 || words[pc + 1] == 0x802) && (words[pc + 2] >> 12) == 1) {
++					(words[pc + 1] == 0x803 || words[pc + 1] == 0x802)) {
 +				uint var = words[pc++];
 +				bool add = words[pc++] == 0x803;
-+				int delta = int(words[pc++] ^ 0x800) - 0x1800;
++				int delta;
++				if (!scalar(words[pc++], delta) || delta < -32768 || delta > 32767)
++					return false;
 +				if (!add)
 +					delta = -delta;
-+				if (var == 0x9e00)
++				if (var == 0x8a00)
++					cattle = (int16)(cattle + delta);
++				else if (var == 0xa400)
++					thanes = MAX(0, thanes + delta);
++				else if (var == 0x9b00)
++					food = (int16)(food + delta);
++				else if (var == 0xc700)
++					magic = (int16)(magic + delta);
++				else if (var == 0x9e00)
 +					goods = MAX(0, goods + delta);
 +				else if (var == 0x8521 && selectedClan())
 +					selectedClan()->attitude = CLIP(selectedClan()->attitude + delta, -75, 75);
@@ -712,6 +769,7 @@
 +// variable-length sections before the player clan and need a full reader.
 +struct Campaign {
 +	int tick = 0;
++	bool lateStart = false;
 +	int32 prefs[2] = {0, 3};
 +	Council council;
 +	Encounter encounter;
@@ -937,6 +995,8 @@
 +		wildland = f.readUint16BE();
 +		wheat = f.readUint16BE();
 +		wildlandFloor = f.readUint16BE() * 8 + variables[92];
++		f.seek(20607);
++		lateStart = f.readSint16BE() > 0;
 +		f.seek(18065);
 +		magic = f.readUint16BE();
 +		if (f.err() || f.eos())
@@ -957,6 +1017,25 @@
 +			f.close();
 +		}
 +		return loadSettlement();
++	}
++
++	// 40e75 selects the best active ring member. 7d9b4 uses
++	// the mean of three skills, or their maximum for deity bit 14.
++	int huntScore() const {
++		int best = 0;
++		for (int id : council.ring) {
++			if (id <= 0 || (uint)id > council.members.size())
++				continue;
++			const Person &p = council.members[id - 1];
++			int a = p.skills[0], b = p.skills[2], c = p.skills[6];
++			int score = (p.deities & 0x4000) ? MAX(a, MAX(b, c)) : (a + b + c) / 3;
++			if ((p.deities & 0x8000) && hasBlessing(20, 3, 3))
++				score += 25;
++			best = MAX(best, score);
++		}
++		// Starting snapshot has no hunting treasures or temporary effects.
++		return best / 100 + allocated[5] + (hunters > 12) + (hunters > 25) +
++				hasBlessing(14, 1, 1) + variables[0xec] + variables[0x89] + variables[0x135];
 +	}
 +
 +	bool hasBlessing(int god, int spell, int benefit) const {
@@ -1564,6 +1643,21 @@
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
++	// A queued program can be prepared before management changes have
++	// finished. Read live values again when beginning each answer.
++	void readClanState(Encounter &trial) const {
++		trial.food = _game->food;
++		trial.magic = _game->magic;
++		trial.lateCampaign = _game->lateStart || _game->tick / 11 >= 1361;
++		trial.hunt = _game->huntScore();
++		trial.goods = _game->goods;
++		trial.cattle = _game->cattle;
++		trial.thanes = _game->warriors;
++		trial.variables = _game->variables;
++		for (int i = 0; i < 3; ++i)
++			trial.morale[i] = _game->encounter.morale[i];
++	}
++
 +	MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value) {
 +		int32 slot;
 +		Encounter &enc = _game->encounter;
@@ -1574,14 +1668,18 @@
 +			return kMiniscriptInstructionOutcomeFailed;
 +		if (slot <= 0 || (uint)slot > enc.choices.size())
 +			return kMiniscriptInstructionOutcomeFailed;
++		readClanState(enc);
 +		Encounter trial = enc;
 +		trial.response = slot;
 +		trial.outcome.clear();
 +		trial.resultCode = 0;
-+		if (!trial.run(resume ? enc.resumePC : enc.choices[slot - 1].target, thread->getRuntime()->getRandom())) {
++		Common::RandomSource *random = thread->getRuntime()->getRandom();
++		Common::RandomSource probe = *random;
++		if (!trial.run(resume ? enc.resumePC : enc.choices[slot - 1].target, &probe)) {
 +			warning("Opal: unsupported response %d in scene %d", slot, enc.id);
 +			// Keep the preview interactive. Discard the entire failed transaction.
 +			trial = enc;
++			probe = *random;
 +			trial.outcome = "ScummVM: This choice is not implemented yet. Please choose another.";
 +			trial.resultCode = 3;
 +		} else if (trial.resultCode == 3)
@@ -1593,6 +1691,25 @@
 +		Event event;
 +		if (!runtime->getProject()->findAuthorMessage(name, event) || !runtime->getActiveMainScene())
 +			return kMiniscriptInstructionOutcomeFailed;
++		*random = probe;
++		_game->population += trial.thanes + trial.injured - _game->warriors;
++		_game->wounded += trial.injured;
++		_game->households[2][3] += trial.injured;
++		trial.injured = 0;
++		_game->households[2][0] = _game->warriors = trial.thanes;
++		int &inner = _game->innerPatrol;
++		int &outer = _game->outerPatrol;
++		if (inner + outer > trial.thanes) {
++			inner = MAX(0, inner - (inner + outer - trial.thanes) / 2);
++			outer = MAX(0, trial.thanes - inner);
++			inner = trial.thanes - outer;
++		}
++		_game->cattle = trial.cattle;
++		_game->food = trial.food;
++		_game->magic = trial.magic;
++		if (trial.margin)
++			_game->variables[0x11] = trial.margin;
++		trial.margin = 0;
 +		_game->goods = trial.goods;
 +		_game->children += trial.childDelta;
 +		_game->farmers += trial.farmerDelta;
@@ -1619,12 +1736,7 @@
 +	void prepareEncounter(int next) {
 +		Encounter trial;
 +		trial.neighbors = _game->encounter.neighbors;
-+		trial.goods = _game->goods;
-+		trial.cattle = _game->cattle;
-+		trial.thanes = _game->warriors;
-+		trial.variables = _game->variables;
-+		for (int i = 0; i < 3; ++i)
-+			trial.morale[i] = _game->encounter.morale[i];
++		readClanState(trial);
 +		if (next <= 0)
 +			next = _game->chooseRandom(trial);
 +		if (next > 0 && trial.load(next) && trial.hasExit(_game->sceneRandom)) {

@@ -135,13 +135,13 @@ Use the [first season route](#repeat-the-input-test) with **no boot parameter**.
 | Flag | After the second slaughter | Check after closing the result |
 | --- | --- | --- |
 | --random-seed=93 | 646 on first draw. Choose the referral, click the down arrow six times, select the second visible row and Proceed. | Greenwing in the details and in Saga for 1330. Return to Food in Fire. |
-| --random-seed=839 | 429 on first draw. Compensate the pig farmers. | Goods 140 to 138, Fire 1330. The Saga records payment. Hunting is still unsupported. |
+| --random-seed=839 | 429 on first draw. Compensate the pig farmers. | Goods 140 to 138, Fire 1330. The Saga records payment. For the alternative hunt outcome see below. |
 
 These are diagnostic input runs. The starting state is approximate. No retail RNG sequence is claimed. Try the book at (463,84) for Saga. Select Lore to check the supplied opening text. The history is held in memory.
 
 In the original x86 Opal image, 5f6e6 requests an event before turn commit on odd ticks outside year end. 8bbfb and 8e266 consume the queue. 8d6ee proposes across all 1,579 programs, filtering on repeat history, cooldowns (30510) and conditions (8ba7c). 8db0f starts a used program at 0x7fff, opcode 207 via 69030 changes this to nine years, 5f413 and 8b49c decrement it. The preview resolves one request directly, with a 10,000 attempt limit, a last-ID exclusion and a four-visit check during the first 20 attempts. It skips undecodable predicates. An eligible proposal whose setup or all exits fail is skipped without drawing a replacement. The priority queue, special proposals and full follow-up timing remain open.
 
-A private diagnostic tried every program on a copy of the same starting state, bypassing eligibility. Twelve reached a choice list. Only **429, 546, 646 and 1374** had a response that ran directly to completion. 546 and 1374 have directory marker fffe and were not ordinary random candidates. This measures a narrow path through the interpreter. It does not certify all branches of those four programs. For 429 the second response uses 9e00 (goods, getter 0e8d0 and setter 08bf0), subtracts two and changes farmer opinion. Next trace the third response at word 68, particularly 645, 656 and 707. Also investigate 476, predicate 685 and field c700 via 27850 and 30ec0.
+Before implementing the hunt, a private diagnostic tried every program on a copy of the same starting state, bypassing eligibility. Twelve reached a choice list. Only **429, 546, 646 and 1374** had a response that ran directly to completion. 546 and 1374 have directory marker fffe and were not ordinary random candidates. This measures a narrow path through the interpreter. It does not certify all branches of those four programs. For 429 the second response uses 9e00 (goods, getter 0e8d0 and setter 08bf0), subtracts two and changes farmer opinion. The next pass traced those branches below.
 
 ### From a word in the file to a name on screen
 
@@ -150,3 +150,27 @@ A private diagnostic tried every program on a copy of the same starting state, b
 3. The arrow changed the selected clan before the displayed names moved. The scroll goes directly to the modifier. The Mercury Repeater at opal.mfx 0xeb70e and KODP5182.mxx 0x68b1c uses events (900,139), (900,140), (900,141), element destination 201 and times 500 and 70 on a 1000 base. Timing is inferred from the 80-byte record and tested clicks. Mercury Kit.r32 SHA-256 27b56312d67734063ecbfd457a9d3f7c6d00f017193f602d13aa5ed582c8710d. Other variants remain unverified.
 4. 751aff at 0x32d57bd uses midinfo. 74fd7b at 0x32d737a writes the ID to SceneServer.value. Compare 91a2d, 8ea3a, 758d1 and 8e5da. Resume at word 86. The preview retains the selected ID locally for substitution 01 40 21 and field 8521. 6e8c0 and 70413 case 5 read and write opinion, clamped to -75 through 75. General typed variable assignment remains open.
 5. 8b584 sends text to 8a4fe, which inserts a space unless the previous fragment ended in a space or carriage return. 55a7f builds the index and 8a972 looks up a year. Project scripts 1ed354 at 0x2c2391f and 747a96 at 0x2c268d5 read sagaindex, sagafirst, sagalast, saga and sagaheight. Height uses an approximate 378-pixel wrap. Persisting history, missing-year filler and exact typography still need work.
+
+## Hunting and injuries
+
+The same Windows files and hashes apply. These are Ghidra findings tested in the patched player, with automated mouse input. For the natural 429 route, repeat the two Food actions with no boot parameter and choose the third answer at (92,232). Close at (214,253), then use the top center of the arch at (321,20).
+
+| ScummVM seed | Roll outcome | Fire 1330 |
+| --- | --- | --- |
+| 839 | Hunt 4 vs 3, won by 1 | 773 food, eight active weaponthanes, two wounded, 773 people |
+| 1373 | Hunt 4 vs 3, won by 3 | Response trace gave eight active and 773 food |
+| 5719 | Hunt 5 vs 3, lost by 1 | 771 food, ten active weaponthanes, 773 people |
+
+- scenes.dat at 0xbde0e, program 429 word 68. In hex, 440 645 801 656 1003 404 4e 63 branches on a contest. Dispatch 6311b calls 789a0 and 7976f. With no person operand, 79429 and 40e75 take the strongest eligible ring member. 7d9b4 averages doubles at +30, +40 and +60 or uses the maximum for deity bit 14. The preview uses generated skills 0, 2 and 6 in hundredths. Include the quarter point via 27500 and 27660, hunting magic via 27760, hunter thresholds above 12 and 25 and the hunting blessing.
+- 68099 case 801 adds modifiers. 62546 adds OSL 135 hex and rolls against difficulty three via 5fca4. Reroll equal results, except two one-sided dice use a coin. Store the positive difference at OSL 11 hex. The preview models the regular contest with ScummVM randomness. It omits forced results, treasures, temporary effects and person selection side effects. The only active treasure in this snapshot is 13. Random state is copied with the response and committed only after validation.
+- On success 707 480 4022 1002 481 calls 72f9f. Variable 22 hex contains tagged clan 7ff30001. 44c3b transfers up to two active warriors to wounded, with 43e01 limiting patrols. This changes availability without changing population. 9b00 via 27640 and 30dd0 adds variable 60 hex (two) to the food supply. Failure jumps to word 99 without either change.
+
+### Visitors from Ralios
+
+476 at 0xda0d2 has directory predicate 685 at word 0x6ce. 78809 and 0ef20 require a positive signed short at clan +4ce (snapshot byte 20607, zero) or year 1361 and later. Use --boot-param=476 for an explicit early test. Do not count this as a random encounter in 1330.
+
+The first answer asks for myths. c700 via 27850 and 30ec0 changes magic by minus five. Driving the visitors away instead subtracts an active warrior and six cattle via a400 and 8a00. Unlike wounding, losing a warrior reduces total population. Hospitality subtracts three cattle. Gifts still need treasure 61f via 74d09 and 028b1. Later choices need typed assignments and other functions. The bottom of long choice lists can clip.
+
+This preview exposed a stale state bug. Preparation happened before the first livestock action. On the initial trial, asking for myths rolled 681 cattle and 669 food back to 800 and 550. Re-read the live clan fields when answering, preserving the program, remaining choices and any suspended picker.
+
+In the corrected preview, asking for myths kept 681 cattle and 669 food with zero magic. Driving them off in a separate run left 675 cattle, 669 food, nine active warriors, five magic and 772 people.
