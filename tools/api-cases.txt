@@ -1110,7 +1110,7 @@ plugin/opal.cpp Opal::Campaign::kFirstYear
 plugin/opal.cpp Opal::Campaign::saga
 
 ## Graphic overlays and Mercury timers
-Let a modifier paint inside an empty graphic. TransMod clips and scrolls rows. Repeater schedules the serialized messenger with an initial delay, interval and cancellation event. See [the arrows](king-of-dragon-pass.md#from-a-word-in-the-file-to-a-name-on-screen).
+Let a modifier paint inside an empty graphic or over a scrolled image after the blit. TransMod clips and scrolls rows. Repeater schedules the serialized messenger with an initial delay, interval and cancellation event. See [the arrows](king-of-dragon-pass.md#from-a-word-in-the-file-to-a-name-on-screen).
 King of Dragon Pass. Scroll six rows, release and verify Greenwing stays in row two and matches the selected details.
 elements.cpp GraphicElement::render
 plugin/opal.cpp Opal::Component::_color
@@ -1281,3 +1281,42 @@ plugin/opal.cpp Opal::Campaign::quality
 plugin/opal.cpp Opal::Campaign::seasonRandom
 plugin/opal.cpp Opal::Campaign::spoilFood
 plugin/opal.cpp Opal::Campaign::spoiled
+
+## Cropped scrolling images
+Expose cropSize as a writable point separate from size and scrollOffset. A positive size limits the local display rectangle to the element extent. Use it for image rendering, image hit testing and the graphic drawing callback. Unset crop size preserves the existing clip.
+King of Dragon Pass. Compare the [two synchronized map layers](king-of-dragon-pass.md#putting-trade-on-the-map) after changing partners.
+runtime.h VisualElement::_cropSize
+runtime.h VisualElement::cropBounds
+
+## Opal map and mission controls
+Average local region anchors translated to map coordinates by owner. Read clanCenter with optional clan ID. Draw enabled trade lines from home to partner centers with the scrolled image. Store tribe label visibility pending text rendering. Sort contacted clans by name for one-based mission selection. Report empty caravan status until sending is supported.
+King of Dragon Pass. [Switch partners, toggle Routes and open Mission](king-of-dragon-pass.md#putting-trade-on-the-map).
+plugin/opal.cpp Opal::Campaign::centers
+plugin/opal.cpp Opal::Campaign::knownClans
+plugin/opal.cpp Opal::Campaign::noCaravans
+plugin/opal.cpp Opal::Campaign::loadCenters
+plugin/opal.cpp Opal::Component::_trade
+plugin/opal.cpp Opal::Component::_tribeNames
+
+## Opal fractional news effects
+Keep a fractional word alongside the floored campaign variable. Stage a fractional subtraction with borrow in the news evaluation and commit the remainder with its whole part. The kingship field accepts only the floored result.
+King of Dragon Pass. Check the [starvation report](king-of-dragon-pass.md#when-the-grain-runs-out) and the stockpile after dismissal.
+plugin/opal.cpp Opal::Campaign::fractions
+plugin/opal.cpp Opal::Encounter::fractions
+plugin/opal.cpp Opal::Encounter::kingship
+plugin/opal.cpp Opal::Encounter::remainders
+
+## Opal health changes
+Apply recovery before feeding. On a short main ration distribute deaths across age cohorts, sick adults, wounded adults and finally healthy households. Transfer survivors affected by shortage to sickness, trim patrols and request news. Count all four temple sources for production and three for healing.
+King of Dragon Pass. Compare the [four controlled meals](king-of-dragon-pass.md#controlled-replay), including the singular report and recovery.
+plugin/opal.cpp Opal::Campaign::adjustPatrols
+plugin/opal.cpp Opal::Campaign::changeHealth
+plugin/opal.cpp Opal::Campaign::productionMask
+plugin/opal.cpp Opal::Campaign::recoverHealth
+plugin/opal.cpp Opal::Campaign::shortRation
+
+## Opal script variables
+Convert the incoming value to an integer, tag slots 33, 99 and 100 as clan references, clear the fractional remainder and store in the checked campaign slot. The open escort picker keeps its pending guard counts until confirmation.
+King of Dragon Pass. [Mission setup](king-of-dragon-pass.md#the-mission-button) writes through SceneServer.oslVariable. Dispatch and returning caravans remain open.
+plugin/opal.cpp Opal::VariableWrite
+plugin/opal.cpp Opal::VariableWrite::write

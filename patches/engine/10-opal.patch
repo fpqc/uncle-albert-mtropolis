@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,2733 @@
+@@ -0,0 +1,3068 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -357,8 +357,10 @@
 +		int id;
 +		int attitude;
 +		int tribute;
++		int favors;
 +		bool allied;
 +		bool feuding;
++		bool trading;
 +		bool marked;
 +		Common::String name;
 +	};
@@ -379,6 +381,7 @@
 +	int lore[16] = {};
 +	int32 foot = 0;
 +	int32 mounted = 0;
++	int kingship = 0;
 +	int farmers = 0;
 +	int horses = 0;
 +	int32 selected = 0;
@@ -464,6 +467,8 @@
 +	int cattle = 0;
 +	int cooldown = 0x7fff;
 +	const int32 *variables = nullptr;
++	const uint16 *fractions = nullptr;
++	Common::HashMap<uint, uint16> remainders;
 +
 +	bool scalar(uint token, int &number) {
 +		if (token == 0x600 || token == 0x601)
@@ -594,7 +599,9 @@
 +						parsed += Common::String::format("%d", v);
 +					else
 +						return false;
-+				} else
++				} else if (variables && key >= 0x4000 && key < 0x4583)
++					parsed += Common::String::format("%d", variables[key - 0x4000]);
++				else
 +					return false;
 +				continue;
 +			}
@@ -777,19 +784,55 @@
 +			if (random && op == 0x405 && words[pc] == 0x402)
 +				continue;
 +			if (news && op == 0x204 && pc + 5 <= words.size() && words[pc] == 0x721 &&
-+					words[pc + 1] == 0x480 && words[pc + 2] == 0x713 && words[pc + 4] == 0x481) {
++					words[pc + 1] == 0x480 && (words[pc + 2] == 0x713 || words[pc + 2] == 0x71d) && words[pc + 4] == 0x481) {
 +				int skill;
 +				if (!council || !scalar(words[pc + 3], skill) || skill < 1 || skill > 7)
 +					return false;
 +				int best = 0;
++				bool ringOnly = false;
++				if (words[pc + 2] == 0x71d)
++					for (int seat : council->ring)
++						if (seat > 0 && (uint)seat <= council->members.size() && !council->members[seat - 1].status)
++							ringOnly = true;
 +				for (uint i = 0; i < council->members.size(); ++i) {
 +					const Person &p = council->members[i];
++					if (ringOnly && !p.position)
++						continue;
 +					if (!p.status && p.skills[skill - 1] > best) {
 +						best = p.skills[skill - 1];
 +						speaker = i + 1;
 +					}
 +				}
 +				pc += 5;
++				continue;
++			}
++			if (news && op == 0x440 && pc + 5 <= words.size() && words[pc] == 0xb500 && words[pc + 1] == 0x800 &&
++					words[pc + 2] == 0xb500 && words[pc + 3] == 0x851) {
++				int divisor;
++				if (!scalar(words[pc + 4], divisor) || divisor < 1)
++					return false;
++				morale[0] = int(floor(double(morale[0]) / divisor));
++				pc += 5;
++				continue;
++			}
++			// 66090 reads a long and a fractional word. 53621 floors
++			// the result when writing an integer clan field.
++			if (news && op == 0x440 && pc + 6 <= words.size() && words[pc + 1] == 0x802 &&
++					words[pc + 2] == 0x608 && !words[pc + 3] && !words[pc + 4]) {
++				uint target = words[pc];
++				if (target == 0xad00)
++					kingship -= words[pc + 5] != 0;
++				else if (variables && fractions && target >= 0x4000 && target < 0x4583) {
++					int whole;
++					if (!scalar(target, whole))
++						return false;
++					int fraction = remainders.contains(target) ? remainders[target] : fractions[target - 0x4000];
++					fraction -= words[pc + 5];
++					writes[target] = whole - (fraction < 0);
++					remainders[target] = uint16(fraction);
++				} else
++					return false;
++				pc += 6;
 +				continue;
 +			}
 +			if (news && op == 0x719 && pc + 4 <= words.size() && words[pc] == 0x480 &&
@@ -1243,6 +1286,7 @@
 +	byte spellMap[100] = {};
 +	int wildlandFloor = 0;
 +	uint32 templeMask = 0;
++	uint32 productionMask = 0;
 +	byte blessings[100] = {};
 +	byte active[100] = {};
 +	Common::String typeNames[3];
@@ -1252,6 +1296,7 @@
 +	int sick = 0;
 +	int wounded = 0;
 +	int32 variables[1411] = {};
++	uint16 fractions[1411] = {};
 +	int32 cropland = 0;
 +	int32 pastures = 0;
 +	int32 wildland = 0;
@@ -1287,7 +1332,8 @@
 +	Common::String recap;
 +	Common::String recapWords[25];
 +	Common::String marketNames[3];
-+	Common::String relationPhrases[4];
++	Common::String noCaravans;
++	Common::String relationPhrases[6];
 +	Common::Array<Encounter::Neighbor> partners;
 +	int spoiled = 0;
 +	int crafted = 0;
@@ -1356,6 +1402,46 @@
 +			saga.push_back(Common::String());
 +		saga[year - kFirstYear] += paragraph + "\r\r";
 +	}
++	Common::Array<Encounter::Neighbor> knownClans;
++	Common::Point centers[45];
++
++	// 5dc70 reads little-endian regions. Their owners are big-endian
++	// in the clan kit (5dbe0). 5d4a0 weights every region equally.
++	void loadCenters(Common::File &kit) {
++		Common::File map;
++		if (!map.open("map.opm") || map.size() != 95369 ||
++				Common::computeStreamMD5AsString(map) != "8ab63302266d5f38829313c4abe8f6f2")
++			return;
++		map.seek(0);
++		kit.seek(76094);
++		int count = kit.readUint16BE();
++		if (map.readUint16LE() != count)
++			return;
++		int x[ARRAYSIZE(centers)] = {}, y[ARRAYSIZE(centers)] = {}, regions[ARRAYSIZE(centers)] = {};
++		for (int j = 0; j < count; ++j) {
++			uint owner = kit.readUint16BE();
++			int width = map.readUint16LE();
++			int height = map.readUint16LE();
++			int left = map.readUint16LE();
++			int top = map.readUint16LE();
++			int cx = left + map.readUint16LE();
++			int cy = top + map.readUint16LE();
++			map.skip(map.readByte() + 4);
++			int neighbors = map.readUint16LE();
++			map.skip(2 * neighbors + (width + 15) / 16 * 2 * height);
++			if (owner && owner < ARRAYSIZE(centers)) {
++				x[owner] += cx;
++				y[owner] += cy;
++				++regions[owner];
++			}
++		}
++		if (map.err() || map.eos() || map.pos() != map.size())
++			return;
++		for (uint id = 1; id < ARRAYSIZE(centers); ++id)
++			if (regions[id])
++				centers[id] = Common::Point(x[id] / regions[id], y[id] / regions[id]);
++	}
++
 +	bool ready = false;
 +
 +	bool load() {
@@ -1364,6 +1450,7 @@
 +				Common::computeStreamMD5AsString(f) != "9d607d0591dd734c510676bb5e554515")
 +			return false;
 +
++		loadCenters(f);
 +		loadDirectory();
 +		f.seek(18);
 +		tick = f.readUint16BE();
@@ -1374,8 +1461,11 @@
 +			number = f.readSint32BE();
 +			uint fraction = f.readUint16BE();
 +			bool negative = f.readByte() != 0;
-+			if (fraction && (number < 0 || negative))
++			if (fraction && (number < 0 || negative)) {
 +				--number;
++				fraction = 65536 - fraction;
++			}
++			fractions[&number - variables] = fraction;
 +			uint size = f.readUint16BE();
 +			f.skip(size);
 +		}
@@ -1392,10 +1482,11 @@
 +			clan.attitude = f.readSint16BE();
 +			// The map iterator points at the key, two bytes before
 +			// CRelation. Trade and the name marker are at +12 and +13.
-+			f.skip(4);
++			f.skip(2);
++			clan.favors = f.readSint16BE();
 +			clan.allied = f.readSint16BE() > 0;
 +			clan.feuding = f.readSint16BE() > 0;
-+			bool trade = f.readByte() != 0;
++			clan.trading = f.readByte() != 0;
 +			clan.marked = f.readByte() != 0;
 +			f.skip(13);
 +			int outgoing = f.readSint16BE();
@@ -1415,8 +1506,12 @@
 +			uint length = f.readUint16BE();
 +			clan.name = f.readString(0, length);
 +			encounter.neighbors.push_back(clan);
-+			if (trade) {
-+				uint row = 0;
++			uint row = 0;
++			while (row < knownClans.size() && knownClans[row].name < clan.name)
++				++row;
++			knownClans.insert_at(row, clan);
++			if (clan.trading) {
++				row = 0;
 +				while (row < partners.size() && partners[row].name < clan.name)
 +					++row;
 +				partners.insert_at(row, clan);
@@ -1481,7 +1576,15 @@
 +		f.read(blessings, sizeof(blessings));
 +		f.seek(20012);
 +		f.read(active, sizeof(active));
++		// 0e980 tests three temple levels. 3be4f also counts
++		// the fourth level for production.
 +		templeMask = f.readUint32BE();
++		f.seek(15403);
++		templeMask |= f.readUint32BE();
++		f.seek(20004);
++		templeMask |= f.readUint32BE();
++		f.seek(18074);
++		productionMask = templeMask | f.readUint32BE();
 +		f.seek(19780);
 +		rye = f.readUint16BE();
 +		f.seek(20002);
@@ -1565,15 +1668,15 @@
 +	}
 +
 +	int expectedHerds() const {
-+		double milk = cattle * 0.1 * ((templeMask & (1 << 17)) ? 1.0 : 0.8);
-+		double meat = pigs * 0.044 * ((templeMask & (1 << 6)) ? 1.0 : 0.8);
++		double milk = cattle * 0.1 * ((productionMask & (1 << 17)) ? 1.0 : 0.8);
++		double meat = pigs * 0.044 * ((productionMask & (1 << 6)) ? 1.0 : 0.8);
 +		double total = (milk + meat + sheep * 0.011) * (1.0 + allocated[4] * 0.05);
 +		return int(total + (hasBlessing(17, 3, 1) ? milk * 0.2 : 0.0));
 +	}
 +
 +	int expectedHunting() const {
 +		double game = (MIN<int>(hunters, wildland / 4) + allocated[5]) * 2.5;
-+		if (!(templeMask & (1 << 14)))
++		if (!(productionMask & (1 << 14)))
 +			game *= 0.8;
 +		return int(game * (hasBlessing(14, 1, 1) ? 1.1 : 1.0) + 0.5);
 +	}
@@ -1649,13 +1752,116 @@
 +		food -= taken;
 +	}
 +
-+	// 31e25 charges the main ration first. A shortage prevents the
-+	// ordinary birth roll. Starvation deaths and sickness are still open.
++	void adjustPatrols() {
++		int &inner = innerPatrol;
++		int &outer = outerPatrol;
++		if (inner + outer > warriors) {
++			inner = MAX(0, inner - (inner + outer - warriors) / 2);
++			outer = MAX(0, warriors - inner);
++			inner = warriors - outer;
++		}
++	}
++
++	// 41c02 samples the initial occupation ranges for the whole batch.
++	// Named candidates are separate from the ordinary noble households.
++	int changeHealth(int count, int from, int to) {
++		const int order[] = {1, 2, 4, 0, 3, 5};
++		int weights[6];
++		int total = 0;
++		for (int group : order) {
++			weights[group] = households[group][from];
++			if (group == 4 && from == 0)
++				for (const Person &person : council.members)
++					if (person.status != 17 && weights[group] > 0)
++						--weights[group];
++			total += weights[group];
++		}
++		int moved = CLIP(count, 0, total);
++		int remaining[6];
++		for (int group : order)
++			remaining[group] = weights[group];
++		for (int n = 0; n < moved; ++n) {
++			int roll = seasonRandom.getRandomNumberRng(1, total);
++			int selected = 1;
++			for (int group : order) {
++				roll -= weights[group];
++				if (roll <= 0) {
++					if (remaining[group])
++						selected = group;
++					break;
++				}
++			}
++			// Retail retries when the fallback farmer pool is empty.
++			if (!remaining[selected]) {
++				for (int group : order)
++					if (remaining[group]) {
++						selected = group;
++						break;
++					}
++			}
++			--remaining[selected];
++			--households[selected][from];
++			if (to >= 0)
++				++households[selected][to];
++			else
++				--population;
++		}
++		sick += ((to == 2) - (from == 2)) * moved;
++		wounded += ((to == 3) - (from == 3)) * moved;
++		craftsmen = households[0][0];
++		farmers = households[1][0];
++		warriors = households[2][0];
++		hunters = households[3][0];
++		nobles = households[4][0];
++		return moved;
++	}
++
++	void recoverHealth() {
++		int bonus = (templeMask & 0x10) ? 2 : 0;
++		int healing = 4 + bonus;
++		if (variables[0xbd])
++			healing *= 2;
++		if (variables[0xbe] > 0)
++			healing *= 2;
++		changeHealth(3 + bonus + allocated[3] + (hasBlessing(4, 1, 0) || hasBlessing(12, 1, 0) ? 3 : 0), 2, 0);
++		changeHealth(healing + allocated[3] + (hasBlessing(4, 2, 1) ? 3 : 0), 3, 0);
++	}
++
++	// 335ba and 43b63. Remove one child per occupied age band per pass.
++	void shortRation(int shortage) {
++		int deaths = MAX(0, shortage / 2 - 1);
++		int young = MIN(children, deaths / 2);
++		children -= young;
++		population -= young;
++		int adults = deaths - young;
++		while (young > 0) {
++			int before = young;
++			for (int &age : ages)
++				if (age && young) {
++					--age;
++					--young;
++				}
++			if (young == before)
++				break;
++		}
++		adults -= changeHealth(adults, 2, -1);
++		adults -= changeHealth(adults, 3, -1);
++		changeHealth(adults, 0, -1);
++		changeHealth(shortage - deaths, 0, 2);
++		adjustPatrols();
++		variables[0xef] = deaths;
++		variables[0xf0] = shortage - deaths;
++		encounter.morale[0] -= deaths;
++		schedule(Encounter::Trigger{0x47, -1});
++	}
++
 +	void feedClan() {
 +		int ration = (population + 5) / 11;
-+		bool fed = food >= ration;
++		int shortage = ration - food;
 +		eatFood(ration);
-+		if (fed && variables[0xd0] < 1) {
++		if (shortage > 0)
++			shortRation(shortage);
++		else if (variables[0xd0] < 1) {
 +			double rate = 0.07 / 11 + allocated[0] * 0.0015;
 +			if (hasBlessing(6, 1, 0))
 +				rate += 0.002;
@@ -1768,6 +1974,7 @@
 +			initiate();
 +			planting = 0;
 +		}
++		recoverHealth();
 +		harvestFood(expectedHerds() / 11);
 +		int hunt = expectedHunting();
 +		if (hunt >= 11)
@@ -1817,7 +2024,8 @@
 +			treasureName[n] = indexed(0x100d64, n);
 +			treasureDescription[n] = indexed(0x100f44, n);
 +		}
-+		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0};
++		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0, 0xc06f8, 0xc0710};
++		noCaravans = stringAt(0xf2e90);
 +		for (uint i = 0; i < ARRAYSIZE(phrases); ++i) {
 +			relationPhrases[i] = stringAt(phrases[i]);
 +			for (char &c : relationPhrases[i])
@@ -1876,9 +2084,9 @@
 +		place(hunters, 25, cottages, 2);
 +		place(farmers / 3, 25, farms, 2);
 +		// The template starts with the main temple (15) and a second temple (6).
-+		if (templeMask & (1 << 6))
++		if (productionMask & (1 << 6))
 +			buildings[7][7] = 18;
-+		if (templeMask & (1 << 15)) {
++		if (productionMask & (1 << 15)) {
 +			buildings[7][13] = 39;
 +			buildings[6][14] = 28;
 +		}
@@ -1968,6 +2176,22 @@
 +	}
 +};
 +
++// 91a2d uses the normal integer setter except for three clan slots.
++struct VariableWrite : DynamicValueWriteIntegerHelper<int32> {
++	static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr slot) {
++		Campaign &game = *static_cast<Campaign *>(objectRef);
++		DynamicValue converted;
++		if (!value.convertToType(DynamicValueTypes::kInteger, converted))
++			return kMiniscriptInstructionOutcomeFailed;
++		int32 number = converted.getInt();
++		if (slot == 33 || slot == 99 || slot == 100)
++			number = number > 0 && number < int(ARRAYSIZE(game.centers)) ? 0x7ff30000 | number : 0;
++		game.variables[slot] = number;
++		game.fractions[slot] = 0;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++};
++
 +class Component : public Modifier {
 +public:
 +	bool load(const PlugInModifierLoaderContext &context, const ComponentData &data) {
@@ -2046,6 +2270,21 @@
 +	}
 +
 +	bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override {
++		if (_type == "MapFunks" && _trade) {
++			Common::Rect clip = bounds.findIntersectingRect(Common::Rect(window->getWidth(), window->getHeight()));
++			if (clip.isEmpty())
++				return true;
++			Graphics::ManagedSurface surface(*window->getSurface(), clip);
++			const Common::Point origin(bounds.left - clip.left + offset.x, bounds.top - clip.top + offset.y);
++			const Common::Point home = origin + _game->centers[1];
++			for (const Encounter::Neighbor &clan : _game->partners) {
++				if (clan.id < 1 || clan.id >= int(ARRAYSIZE(_game->centers)) || _game->centers[clan.id] == Common::Point())
++					continue;
++				const Common::Point dest = origin + _game->centers[clan.id];
++				surface.drawLine(home.x, home.y, dest.x, dest.y, window->getPixelFormat().RGBToColor(0, 0, 0));
++			}
++			return true;
++		}
 +		if (_type != "TransMod" || _text.empty())
 +			return false;
 +		Common::Rect clip = bounds.findIntersectingRect(Common::Rect(window->getWidth(), window->getHeight()));
@@ -2110,6 +2349,25 @@
 +
 +	bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index) {
 +		const char *const groups[] = {"craftsmen", "farmers", "housecarls", "hunters", "nobles", "thralls"};
++		// Indexed values in the tens select mission limits (26d75, 26e49).
++		if (index >= 10 && (attrib == "housecarls" || attrib == "muster")) {
++			int mounted, foot;
++			switch (index / 10) {
++			case 5: mounted = 3; foot = 5; break;
++			case 6: mounted = 2; foot = 9; break;
++			case 8: mounted = 1; foot = 10; break;
++			default: return false;
++			}
++			result.setInt(attrib == "housecarls" ? MIN(mounted, _game->warriors) : MIN(foot, _game->farmers / 2));
++			return true;
++		}
++		if (attrib == "housecarls" && index == 5) {
++			int total = 0;
++			for (int count : _game->households[2])
++				total += count;
++			result.setInt(total);
++			return true;
++		}
 +		if (attrib == "thralls" && index == 10)
 +			index = 0;
 +		if (index < 0 || index > 3)
@@ -2124,6 +2382,14 @@
 +	}
 +
 +	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override {
++		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames")) {
++			result.setBool(attrib == "trade" ? _trade : _tribeNames);
++			return true;
++		}
++		if (_type == "MapFunks" && attrib == "clancenter") {
++			result.setPoint(_game->centers[1]);
++			return true;
++		}
 +		if (_type == "EnviroServer" && attrib == "modifier") {
 +			result.setBool((g_system->getEventManager()->getModifierState() & (Common::KBD_ALT | Common::KBD_SHIFT | Common::KBD_CTRL)) != 0);
 +			return true;
@@ -2171,9 +2437,18 @@
 +				result.setString(_game->marketNames[MAX(1, _game->marketSize()) - 1]);
 +				return true;
 +			}
-+			if (attrib == "trademarkettext") {
++			if (attrib == "caravans") {
++				// 80e6f. No outgoing missions until SendMission is implemented.
++				result.setString(_game->noCaravans);
++				return true;
++			}
++			if (attrib == "clancount") {
++				result.setInt(_game->knownClans.size());
++				return true;
++			}
++			if (attrib == "trademarkettext" || attrib == "clansknowntext") {
 +				Common::String names;
-+				for (const Encounter::Neighbor &clan : _game->partners) {
++				for (const Encounter::Neighbor &clan : (attrib == "trademarkettext" ? _game->partners : _game->knownClans)) {
 +					if (!names.empty())
 +						names += '\r';
 +					names += clan.name;
@@ -2242,8 +2517,34 @@
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
++			if (_type == "MapFunks" && attrib == "clancenter" && i < int(ARRAYSIZE(_game->centers))) {
++				result.setPoint(_game->centers[i < 1 ? 1 : i]);
++				return true;
++			}
 +			if (_type == "SceneServer" && _game->encounter.read(result, attrib, i))
 +				return true;
++			// 40f91 selector 22 calls 448e7 for the default trader.
++			if (_type == "ClanServer" && attrib == "leader" && i == 22) {
++				int best = -2000, leader = -1;
++				for (uint row = 0; row < _game->council.members.size(); ++row) {
++					const Person &person = _game->council.members[row];
++					if (person.status)
++						continue;
++					int score = person.skills[1];
++					if ((person.deities & 0x8000) && _game->hasBlessing(20, 3, 3))
++						score += 25;
++					if (person.deities & 0x200)
++						score += 1000;
++					if (int(row + 1) == (_game->variables[0x450] & 0xffff))
++						score -= 2000;
++					if (score > best) {
++						best = score;
++						leader = row + 1;
++					}
++				}
++				result.setInt(leader);
++				return true;
++			}
 +			if (_type == "ClanServer" && attrib == "midinfo") {
 +				for (const Encounter::Neighbor &clan : _game->encounter.neighbors) {
 +					if (clan.id == i) {
@@ -2313,21 +2614,30 @@
 +			}
 +			// 03c69 mode zero omits the name and biography. An ordinary
 +			// trading partner can legitimately have an empty description.
-+			if (_type == "ClanServer" && attrib == "shortinfo") {
++			if (_type == "ClanServer" && (attrib == "shortinfo" || attrib == "claninfo" || attrib == "feudok" || attrib == "tradeok")) {
 +				for (const Encounter::Neighbor &clan : _game->encounter.neighbors) {
 +					if (clan.id != i)
 +						continue;
++					if (attrib == "feudok" || attrib == "tradeok") {
++						result.setInt(attrib == "feudok" ? clan.feuding : !clan.trading);
++						return true;
++					}
 +					Common::String summary;
++					if (attrib == "claninfo")
++						summary = clan.name + "\r";
 +					if (clan.tribute)
 +						summary += _game->relationPhrases[clan.tribute < 0 ? 0 : 1];
 +					if (clan.feuding || clan.allied)
 +						summary += _game->relationPhrases[clan.feuding ? 2 : 3];
++					else if (attrib == "claninfo" && clan.favors)
++						summary += _game->relationPhrases[clan.favors < 0 ? 4 : 5];
 +					result.setString(summary);
 +					return true;
 +				}
 +			}
-+			if (_type == "ClanServer" && attrib == "tradeclan" && i > 0 && uint(i) <= _game->partners.size()) {
-+				result.setInt(_game->partners[i - 1].id);
++			if (_type == "ClanServer" && (attrib == "tradeclan" || attrib == "knownclan")) {
++				const auto &clans = attrib == "tradeclan" ? _game->partners : _game->knownClans;
++				result.setInt(i > 0 && uint(i) <= clans.size() ? clans[i - 1].id : 0);
 +				return true;
 +			}
 +			if (_type == "ClanServer" && attrib == "treasureexplain" && i > 0) {
@@ -2474,6 +2784,7 @@
 +	// finished. Read live values again when beginning each answer.
 +	void readClanState(Encounter &trial) const {
 +		trial.council = &_game->council;
++		trial.kingship = _game->kingship;
 +		trial.farmers = _game->farmers;
 +		trial.horses = _game->horses;
 +		trial.escortBonus = _game->hasBlessing(5, 2, 1) + _game->hasBlessing(5, 3, 2) +
@@ -2493,6 +2804,7 @@
 +		trial.cattle = _game->cattle;
 +		trial.thanes = _game->warriors;
 +		trial.variables = _game->variables;
++		trial.fractions = _game->fractions;
 +		for (int i = 0; i < 3; ++i)
 +			trial.morale[i] = _game->encounter.morale[i];
 +	}
@@ -2584,13 +2896,7 @@
 +		_game->households[2][3] += trial.injured;
 +		trial.injured = 0;
 +		_game->households[2][0] = _game->warriors = trial.thanes;
-+		int &inner = _game->innerPatrol;
-+		int &outer = _game->outerPatrol;
-+		if (inner + outer > trial.thanes) {
-+			inner = MAX(0, inner - (inner + outer - trial.thanes) / 2);
-+			outer = MAX(0, trial.thanes - inner);
-+			inner = trial.thanes - outer;
-+		}
++		_game->adjustPatrols();
 +		_game->cattle = trial.cattle;
 +		_game->food = trial.food;
 +		_game->magic = trial.magic;
@@ -2599,6 +2905,7 @@
 +		if (trial.margin)
 +			_game->variables[0x11] = trial.margin;
 +		trial.margin = 0;
++		_game->kingship = trial.kingship;
 +		_game->goods = trial.goods;
 +		_game->ages[0] += trial.childDelta;
 +		_game->children += trial.childDelta;
@@ -2606,8 +2913,11 @@
 +		_game->households[1][0] += trial.farmerDelta;
 +		_game->population += trial.childDelta + trial.farmerDelta;
 +		trial.childDelta = trial.farmerDelta = 0;
-+		for (const auto &entry : trial.writes)
++		for (const auto &entry : trial.writes) {
 +			_game->variables[entry._key - 0x4000] = entry._value;
++			_game->fractions[entry._key - 0x4000] = trial.remainders.contains(entry._key) ? trial.remainders[entry._key] : 0;
++		}
++		trial.remainders.clear();
 +		trial.writes.clear();
 +		for (int id : trial.grants)
 +			++_game->treasure[id];
@@ -2667,6 +2977,8 @@
 +		if (next > 0)
 +			prepareEncounter(next);
 +		_game->advanceEconomy();
++		if (!_game->pending && (next = _game->due(_game->tick)) > 0)
++			prepareEncounter(next);
 +		++_game->tick;
 +		if (_game->tick % 11 == 10)
 +			_game->summarizeHoldings();
@@ -2674,6 +2986,11 @@
 +	}
 +
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
++		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames")) {
++			DynamicValueWriteBoolHelper::create(attrib == "trade" ? &_trade : &_tribeNames, result);
++			thread->getRuntime()->setSceneGraphDirty();
++			return kMiniscriptInstructionOutcomeContinue;
++		}
 +		if (_type == "TransMod" && (attrib == "text" || attrib == "wrap" || attrib == "color")) {
 +			if (attrib == "text") {
 +				_scroll = 0;
@@ -2716,7 +3033,16 @@
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "SceneServer" && attrib == "initialize" && _game->pending && _game->encounter.news) {
-+			commitResponse(_game->encounter);
++			// The management action between queuing and presentation can
++			// change stock and patrols. Evaluate news against live resources.
++			Encounter news;
++			news.news = true;
++			news.neighbors = _game->encounter.neighbors;
++			readClanState(news);
++			if (news.load(_game->encounter.id) && news.choices.empty()) {
++				_game->encounter = news;
++				commitResponse(_game->encounter);
++			}
 +			_game->pending = false;
 +		}
 +		if (_type == "SceneServer" && (attrib == "debugfile" || attrib == "initialize" || attrib == "completed" || attrib == "resetresult")) {
@@ -2743,6 +3069,13 @@
 +		if (_type == "SceneServer" && attrib == "oslvariable" && index.roundToInt(i) &&
 +				(i == 87 || i == 89) && _game->encounter.picker == 28) {
 +			DynamicValueWriteIntegerHelper<int32>::create(i == 87 ? &_game->encounter.foot : &_game->encounter.mounted, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "SceneServer" && attrib == "oslvariable" && index.roundToInt(i) &&
++				i >= 0 && (uint)i < ARRAYSIZE(_game->variables)) {
++			result.pod.objectRef = _game.get();
++			result.pod.ptrOrOffset = i;
++			result.pod.ifc = DynamicValueWriteInterfaceGlue<VariableWrite>::getInstance();
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "GameServer" && attrib == "prefs" && index.roundToInt(i) && i >= 1 && i <= 2) {
@@ -2782,6 +3115,8 @@
 +	int32 _color = 0;
 +	int _scroll = 0;
 +	bool _wrap = true;
++	bool _trade = false;
++	bool _tribeNames = false;
 +	Common::SharedPtr<Campaign> _game;
 +	int32 _temple = 0;
 +};

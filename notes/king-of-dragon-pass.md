@@ -34,7 +34,7 @@ Ghidra, Windows x86 LE32 MPLUGINS/Opal.r32, 1,937,408 bytes, SHA-256 93bec3f66ab
 | ClanServer 86eb56 at 170ab2 | 49420, read 4999a, write 4c821 | Name read, write and indexed access. Compare alphabet conversion at ec20. |
 | EnviroServer 170b08 | 50cc0 | windows and macintosh flags |
 | SceneServer 170b4f and PersonServer 170bfe | 90a20 and 7a210 | Partial scene, advice, choice and person properties. See the encounter playtest. |
-| KODP5182.mxx MapFunks 152c991 and TransMod 5b303 | 582d0 and 93290 | Load only |
+| KODP5182.mxx MapFunks 152c991 and TransMod 5b303 | 582d0 and 93290 | [Map centers and routes](#putting-trade-on-the-map), scrolling text |
 
 bootProject registers this kit only for the Windows boot ID. Check tagged event pairs where present. Mercury DoubleClick, Repeater and Counter accept observed sizes only. Event effects remain absent. HotText revision 4 now loads for the spiral controls. See below.
 
@@ -278,3 +278,60 @@ Repeat [the volunteer route](#a-year-on-the-clock) with diagnostic seed 93 and t
 Sea 1330 started at 779 people including 306 children. The seven escorts left before the snapshot. At Sacred Time there were 796 people and 1351 food. Sea 1331 showed 310 children (306 + 24 − 20). News 478 arrived in Earth 1331 with 803 people and nine magic. The loss of the volunteer explains the second year's difference of one. Sea 1332 showed 442 farmers, 322 children, seven weaponthanes, 29 nobles, 13 crafters and 14 hunters, totaling 827. Trade showed all three partners, an annual market and Ralian Jewelry.
 
 The seasonal random stream is independent. Forecasts, blessing sources, herd and hunt yields, recruitment bonuses, market modifiers and upkeep are partial. Relations are initialized from the kit. Test food shortage next at 335ba and 41c02, including encounter 0x47. The current player limits meals to stock and suppresses ordinary births on a short main ration. Sickness and deaths still need their own handling. Check allocation rollover, temple costs, omens, history, audio and persistence separately.
+
+## When the grain runs out
+
+Windows GOG original, same Opal.r32, kit and project hashes as [Feeding the clan](#feeding-the-clan). The earlier shortage limitation and annual figures describe the previous build. These are static Ghidra findings and controlled ScummVM runs. No changes to the game files.
+
+### One missing meal
+
+At x86 RVA 335ba the comparison is strictly against the main ration. The extra portions for nobles and warriors do not count toward the shortfall. For a positive deficit D, deaths are max(0, floor(D/2) − 1). 424e1 sums the fifteen age bands. 43b63 removes up to half the deaths from them, one from each occupied band, youngest first, repeating if necessary. The rest come from sick adults, wounded adults and finally healthy adults. A further D minus deaths fall ill. The normal birth roll is skipped.
+
+41c02 draws against initial weights in farmer, weaponthane, noble household, crafter, hunter and thrall order. A depleted group falls back to farmers. Our bounded fallback uses a remaining group if the farmers are depleted too. Named leaders are kept separate. 44018 and 44e6c distinguish ordinary households from named people. 43e01 trims patrols after losses. Earlier in 31e25 the reverse transfers heal a base three sick and four wounded, modified by magic, blessings and temple coverage. 0e980 checks the three masks at +64, +274 and +2e0 (decimal file positions 15403, 20004 and 20112). 3be4f also tests +14a at 18074 for production. The starting 0x40 at 20004 was missing from the earlier herd estimate.
+
+337c2–337f5 store deaths and new sickness in variables ef and f0 and request scene 71 with delay −1. The script is at 0x4b0b6 in scenes.dat (MD5 eb95fd2411d3a935c4491b70a23bd97c). Its 204, 721, 480, 71d, 1007, 481 sequence selects a speaker. See 6311b, 4326a and 7779c for ring candidates, fallback and highest skill. Compare script 478's 713, which starts with the full list. Read numeric text substitutions from campaign values as well as staged writes. 66090, 51422 and 5365e explain the 608 constant with a signed whole part and 16 fractional bits. 70413 case 2d stores an integer via 53621 and 376c0. The script variable keeps the fractional remainder. 68099 case 851 divides morale. This is a subset of the script language.
+
+### Controlled replay
+
+In a private diagnostic build only, seed 93, set available food immediately before the first main meal to the values below. Keep the initial population at 773 and children at 300. Use the same opening allocations as the volunteer route. There is no shortage switch in the distributed patch.
+
+| Stock at meal | Deaths | Sick | Total | Children |
+|---:|---:|---:|---:|---:|
+| 70 | 0 | 0 | 779 | 306 |
+| 69 | 0 | 1 | 773 | 300 |
+| 66 | 1 | 3 | 772 | 300 |
+| 0 | 34 | 36 | 739 | 283 |
+
+Open Food and slaughter with the longer drag. The last three cases showed the corresponding singular or plural news from the shipped script. The first attempt at zero stock restored the old food and cattle on opening the report. After closing it the next meal saw only 13 food and killed another 26 people. News now evaluates against live holdings at presentation. The corrected panel showed 121 food and 692 cattle. Closing it left 133 before the next main ration of 67, with 33 still sick. All three sick recovered in the one-death case. Recheck long famines with depleted occupations, multiple queued reports, named casualties and background illness before claiming full health simulation.
+
+## Putting trade on the map
+
+Windows GOG original, same hashes as above. The map and its ownership have different byte orders. 558b4 hands map.opm (MD5 8ab63302266d5f38829313c4abe8f6f2) to 5dc70. Read a little-endian count of 122. For each region read six little-endian words for width, height, left, top and a local point. Skip a byte-counted name, four bytes, a word-counted adjacency list and a monochrome mask with two bytes per sixteen pixels rounded up per row. The last region ends at byte 95369. 5dbe0 reads the matching big-endian count at 76094 in default.Opal followed by 122 owner IDs. Add the local point to the origin, then average by owner with integer division (5d4a0).
+
+In KODP5182.mxx the GUID words at 0x1ac7c65 and 0x1ac8947 identify bigMap 73414d and unMap 738223. The first MapFunks name here is at 0x1ac7cc8. Both images are 780 by 826. Scripts 72bc2a and 730fd1 write cropSize and synchronize scrollOffset. Keep the original image size for scrolling. Crop the visible area to 258 by 212 at (372,130). The API returns points for clanCenter and clanCenter[index] (58ecb). The home clan is 1. Nonpositive indices use home.
+
+In Trade, leave Routes checked, then select the first and third rows. The expected offsets are half the viewport minus the selected center.
+
+| Selection | Center | Offset |
+|---|---|---|
+| Home | 528,517 | −399,−411 |
+| Jenestni | 507,452 | −378,−346 |
+| Undaroli | 583,679 | −454,−573 |
+
+The first test panned correctly but drew no routes. The existing modifier draw hook ran only on empty graphics. Call it after image blitting too, clipped and translated with the image. 5a655 stores the trade flag at +22. 593ef checks the trading relation and joins the two centers via MoveToEx and LineTo. Routes now disappear and reappear with the checkbox. Green strips remain along the left and bottom near miniMapFrame 73927c. Tribe names have flag storage only. Neither tribe rendering nor the full regional shading and exploration rules have been reproduced.
+
+### The Mission button
+
+Select Jenestni, then press Mission. Previously 738afb (GUID word at 0x1ac7811) repeatedly failed on clanCount. In 4999a follow 040bf and 06a98. ClanServer uses one alphabetical list for the count, names and one-based knownClan IDs. Keep SceneServer's encounter picker order separate. The marker is a separate flag. Mode two in 03c69 adds favors from signed relation +4 when there is no feud or alliance. Clan biographies and tribe details remain incomplete.
+
+* 732bbd (0x1cb50b5) requests leader[22]. 40f91 calls 448e7 with −5. Compare skill two (7ce17), including the relevant blessing, a ten-point deity bonus for 0x200 and a twenty-point penalty for the reference in variable 0x450. The current model covers available founding candidates, without the later king restriction.
+* 735662 (0x1cc72fc) and 738c9b (0x1cc8397) contain double 60. Housecarls and muster use the negative tens digit as the assignment type. 26e49 and 26d75 cap caravan guards at two active weaponthanes and nine foot guards from half the farmers. The 50 and 80 cases are implemented but untested. At 735407 (0x1cbd57c), 4a650 calls 0e920 to read a feud. TradeOK negates 30c80, the relation trade byte.
+* 73645c (0x1cb8171) writes SceneServer.oslVariable. At 91a2d, 758d1 encodes clan IDs in slots 33, 99 and 100 with tag 7ff3. Invalid clan references clear to zero. Other assignments use integer conversion (67e8a). Keep the staged escort inputs for picker 28. 80e6f produces the empty caravan message when no type −6 missions are active.
+
+On seed 93, open Trade from the first Population screen, select Jenestni, then Mission. The form shows Karendra, two mounted guards, nine foot guards, the favor owed to us and no caravans. Choose Sell cattle and Buy food, then Send. The last diagnostic logged writes to 33, 12, 7, 20, 3, 89 and 87 in order. The proxy failure comes after those writes. The last assignment in 73645c is doResponse with a constant six and negation. Component::respond rejects nonpositive slots. The separate 738bec still advances the turn and 733361 returns to Trade. **Do not count this as a dispatched caravan.**
+
+The next implementation boundary is 91a2d → 8d00c, which treats negative responses as missions. For −6 follow 3ffa8, read leader, destination, goal, guard counts, horse availability and size, then 3f6f4 and only on success 40360 → 305a0. Beware the misleading SendMission symbol at 406f4 in this binary. Check the raw caller. Establish departure costs and leader absence, ensure a rejected order cannot debit twice, check the enroute text, then trace retrieval of the negative queue item, losses, payment and return before enabling a complete transaction. The menu accepts orders today but can spend a turn without sending anything.
+
+### Regression checkpoint
+
+The repeat of the assisted travelers route after the temple and news corrections gave 1336 produced, 781 eaten and 169 spoiled in 1330, then 852, 802 and 198 in 1331. The two birth and initiation pairs remained 24/20 and 27/20. News 478 arrived in Earth 1331 with 803 people. Sea 1332 had 827 people, 151 cattle, 261 goods and 1212 food. These figures supersede the prior build, including the stale holdings during news. This run preceded the mission form changes. Seven isolated Windows starts passed on the final player. Full earlier-game playthroughs and retail comparisons were not run.

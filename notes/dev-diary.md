@@ -1178,3 +1178,17 @@ The population gave me a nicer way to check the books. We started with 306 child
 A year later we had 27 births and only 26 more people. I knew who the missing man was this time. The news about our volunteer had arrived in Earth season.
 
 The [two-year test and Ghidra notes](king-of-dragon-pass.md#feeding-the-clan) use a fixed seed and the travelers preview. The seasons ran normally. We can now see the three trading partners and their market income, although clicking a partner still leaves the map in the wrong place. All seven games passed fresh Windows starts. Famine and saving remain open.
+
+## The messenger ate my cattle
+
+The clan needed 70 bushels. I gave it 70, 69, 66 and finally nothing, in four separate test runs. With 69 there was one sick farmer. With 66 the game had to find the singular form of “dead of hunger.” With nothing, 34 people died and 36 were too weak to work.
+
+I slaughtered some cattle. Then our messenger turned up to tell me about the famine. The herd was back. The meat was gone.
+
+I had asked the messenger to remember the news and given her a copy of the entire clan. When the report opened, she put everything back the way it had been. That cost us another 26 people. I changed the player to apply the report to the clan as it stands when the messenger arrives. The same click now left 121 food in storage. Three people were back at work by the next meal.
+
+Then I went looking for someone to trade with. The original map comes in 122 pieces. The shapes live in a little-endian map file and the owners live in a big-endian clan file. Put the two together, take the average of the points each clan owns, and you can watch the map slide over to Jenestni. The first time I tried drawing the routes I got absolutely nothing. Our drawing code was waiting for an empty canvas. The game had handed it an image.
+
+The [meal tests](king-of-dragon-pass.md#controlled-replay) used a private food override. The [map and caravan tests](king-of-dragon-pass.md#putting-trade-on-the-map) used the ordinary Trade screen. I can choose a destination, see who owes us a favor and arrange an escort. I still wouldn't press Send in a campaign I cared about.
+
+The last trace showed all seven fields reaching Opal. Then came a choice numbered minus six. Our dialogue code quite reasonably refuses to let you choose a negative answer. In the original plug-in that number means “send a caravan.” That's where the next investigation starts. All seven titles passed startup checks on the refreshed player.
