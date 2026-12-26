@@ -155,11 +155,11 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -102,15 +221,110 @@
+@@ -102,15 +221,120 @@
  ImportBitmapModifier::~ImportBitmapModifier() {
  }
  
-+static Common::String bitmapFileName(const VarReference &path) {
++static Common::String bitmapFileName(const VarReference &path, Common::Path *projectPath = nullptr) {
 +	auto var = path.resolution.lock();
 +	if (!var || !var->isVariable())
 +		return Common::String();
@@ -169,25 +169,34 @@
 +		return Common::String();
 +	Common::String name = value.getString();
 +	name.toLowercase();
-+	// The player-relative path is a logical name. Keep it in the target's
-+	// save namespace and never pass the project's path to the host.
++	// Only accept simple player-relative names in the project archive.
++	// Writes always go to the target save namespace.
 +	if (!name.hasPrefix("<player>/") || name.size() <= 9 || name.size() > 120)
 +		return Common::String();
 +	name = name.substr(9);
++	if (name[0] == '/' || name.lastChar() == '/' || name.contains("//"))
++		return Common::String();
++	const Common::String relativeName = name;
 +	for (uint i = 0; i < name.size(); ++i) {
 +		if (name[i] == '/')
 +			name.setChar('-', i);
 +		else if (!Common::isAlnum(name[i]) && name[i] != '_')
 +			return Common::String();
 +	}
++	if (projectPath)
++		*projectPath = Common::Path(relativeName);
 +	return ConfMan.getActiveDomainName() + ".bitmap-" + name + ".bmp";
 +}
 +
-+static bool importBitmap(Runtime *runtime, const Common::String &name, BitmapSlot &slot) {
-+	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(name));
++static bool importBitmap(Runtime *runtime, const Common::String &name, const Common::Path &projectPath, BitmapSlot &slot) {
++	Common::SaveFileManager *manager = g_system->getSavefileManager();
++	// A local replacement (including an empty file) shadows the shipped picture.
++	Common::ScopedPtr<Common::SeekableReadStream> in(manager->openForLoading(name));
++	if (!in && !manager->exists(name))
++		in.reset(runtime->getProject()->openProjectFile(projectPath));
 +	if (!in)
 +		return false;
-+	// Only read the bounded, uncompressed BMPs written by this plug-in.
++	// Accept only bounded, uncompressed Windows bitmaps.
 +	if (in->readUint16BE() != 0x424d || !in->seek(14) || in->readUint32LE() != 40)
 +		return false;
 +	uint32 w = in->readUint32LE(), h = in->readUint32LE();
@@ -251,12 +260,13 @@
  VThreadState ImportBitmapModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
 +	auto var = _bitmap.resolution.lock();
 +	auto slot = var ? var->getBitmapSlot() : Common::SharedPtr<BitmapSlot>();
-+	Common::String name = bitmapFileName(_path);
++	Common::Path projectPath;
++	Common::String name = bitmapFileName(_path, &projectPath);
 +	if (!slot || name.empty())
 +		return kVThreadReturn;
 +	// Named import reports failure through the path variable. The project
 +	// can then hide the old image without destroying the bitmap.
-+	if (!importBitmap(runtime, name, *slot)) {
++	if (!importBitmap(runtime, name, projectPath, *slot)) {
 +		auto path = _path.resolution.lock();
 +		if (path && path->isVariable()) {
 +			DynamicValue empty;
@@ -267,7 +277,7 @@
  	return kVThreadReturn;
  }
  
-@@ -138,18 +352,68 @@
+@@ -138,18 +362,68 @@
  }
  
  bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
@@ -338,7 +348,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +437,70 @@
+@@ -173,14 +447,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
@@ -411,7 +421,7 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +527,172 @@
+@@ -207,15 +537,172 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  
@@ -585,7 +595,7 @@
  	return kVThreadReturn;
  }
  
-@@ -242,15 +719,45 @@
+@@ -242,15 +729,45 @@
  PrintBitmapModifier::~PrintBitmapModifier() {
  }
  
@@ -632,7 +642,7 @@
  	return kVThreadReturn;
  }
  
-@@ -278,18 +785,80 @@
+@@ -278,18 +795,80 @@
  }
  
  bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
@@ -715,7 +725,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -313,6 +882,22 @@
+@@ -313,6 +892,22 @@
  }
  
  bool KeyStateModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data) {

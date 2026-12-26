@@ -335,8 +335,10 @@ render.cpp Render::renderDirectElement
 render.cpp Render::renderProject
 
 ## Bitmap files
-Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. For 24-bit images in an indexed window, read each packed pixel and look up its nearest project color. For a valid named import, missing or malformed input clears the path string and preserves the bitmap. Scripts can test the path to hide an empty pocket. Invalid logical names never reach the save manager.
+Resolve the path and bitmap references. Lowercase a logical `<player>/` path of at most 120 characters. Allow alphanumerics, underscore and slash after the prefix. Reject empty path components. Read from the target save first. Only when absent, look up the original relative path in the read-only project archive. An empty or damaged local file still overrides the packaged file. Flatten slashes to hyphens in `<target>.bitmap-<name>.bmp`. Write BMP with the active palette. Import only bounded uncompressed 8 or 24 bit BMPs up to 4096 per axis and convert to render format. For 24-bit images in an indexed window, read each packed pixel and look up its nearest project color. For a valid named import, missing or malformed input clears the path string and preserves the bitmap. Scripts can test the path to hide an empty pocket. Invalid logical names never reach the save manager.
 Albert print albums. Save, restart and import. Check an absent print, oversized dimensions and two profiles with the same logical name. Test [Fairy Tale journal pockets](find-the-word.md#empty-journal-pockets) with distinct colors.
+runtime.h Project::openProjectFile
+runtime.cpp Project::openProjectFile
 plugin/hoologic.cpp Hoologic::bitmapFileName
 plugin/hoologic.cpp Hoologic::importBitmap
 plugin/hoologic.cpp Hoologic::ImportBitmapModifier::linkInternalReferences

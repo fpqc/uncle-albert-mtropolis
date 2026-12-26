@@ -154,15 +154,46 @@ In plugin/hoologic.cpp importBitmap now reports success. ImportBitmapModifier::c
 
 ### Reproduction with local pictures
 
-Use [the picture generator](../tools/journal-test-pictures.py) with a new directory and a copy of a test notebook that has selected pocket one on the first spread. Run `python -B tools/journal-test-pictures.py TEST`, then copy only ftts.user.dat into TEST and point the player save path there. The helper refuses an existing directory. Slots 1 and 3 are solid red and blue 24-bit BMPs, 2 is empty, 4 has a truncated header, the rest are absent. Use `--omit-first` in a second new directory for a deleted-file simulation.
+Use [the picture generator](../tools/journal-test-pictures.py) with a new directory and a copy of a test notebook that has selected pocket one on the first spread. Run `python -B tools/journal-test-pictures.py TEST`, then copy only ftts.user.dat into TEST and point the player save path there. The helper refuses an existing directory. Slots 1 and 3 are solid red and blue 24-bit BMPs, 2 is empty, 4 has a truncated header, the rest are absent. Use `--omit-first` to test the packaged sample and `--blank-first` to mask it with an empty file.
 
 1. In the Attic open the journal. Click the green selector, try (161,88), then (241,87). Only pockets one and three should accept selection. The selector crop before and after the empty click matched. Red, blue, red returned the expected exact RGB values at (143,125). Both occupied pockets use the same decorative green top.
 2. In a separate copy use a Beck notebook, develop the waterfall and drag the print to occupied pocket one. Verify pic001 matches pic byte for byte, pic003 is unchanged and both open correctly. Quit with pocket one selected, wait for Project Ended and reopen in a fresh process. The waterfall matched the earlier crop digest and pocket three stayed blue.
 3. Test deletion separately. In Journal with three selected, pressing Delete (127) left its file and crop intact. Dragging one onto two produced Mouse Up Outside with no save. In Save Picture, the pocket-to-pocket drag produced no mouse-down target. The disc README describes rearrangement in the Darkroom but gives no single-picture delete command. Neither Windows project segment has an hlDeleteFile record. This does not exclude a different gesture. No custom delete command was added.
-4. With the first file omitted but its selection retained in the notebook, the full-size area opens black. Use the selector to recover. The omitted pocket is inactive and three can still be opened. Four clicks on the right arrow at (230,366) took iPictID through 36 and back to 1–9. The three empty spreads matched, then the first selector crop returned exactly. This simulates external file loss. Compare retail before deciding whether to redirect a dangling selection automatically.
+4. On the previous build with the first file omitted, or on the current build with an explicitly blank first file and its selection retained in the notebook, the full-size area opens black. Use the selector to recover. The omitted pocket is inactive and three can still be opened. Four clicks on the right arrow at (230,366) took iPictID through 36 and back to 1–9. The three empty spreads matched, then the first selector crop returned exactly. See the retail comparison below for the difference between an absent file and an empty one.
 
 ### Why the solid colors mattered
 
 The disc sample and the new capture have different file hashes but looked identical on the page. The two independently authored BMPs revealed stripes on the old packed RGB to indexed blit. A trial using Surface::convertTo with kDitherNaive shifted red to green and blue to red. In the pin's graphics/surface.cpp, Surface::ditherFloyd reads four bytes and shifts by eight for a three-byte source. On little-endian Windows that includes a byte from the next pixel. Import now uses Surface::getPixel, colorToRGB and Graphics::PaletteLookup with the project palette. The indexed waterfall uses the existing blit. No graphics core changes.
 
 These are assisted ScummVM tests. The local fixtures are synthetic. Only the scripted inputs, scalar observations and fixture generator are described here.
+
+## Retail photo comparison
+
+Windows v1.0c x86 FAIRIES.EXE SHA-256 `a3909edb9aa42840faaa4402fbc0f2bc1baef9f45f07fbc95da9ab01de6731af`. Same project segments and BITMAP.R95 as above. I ran a disposable copy of SUPPORT/W32 with the original CD image mounted read-only, local QuickTime components and assisted window messages on an isolated modern Windows desktop. The player code and project were unmodified. Timing and color depth on Windows 95 remain untested.
+
+The clean game already had a working waterfall in pocket one. DATA/PIC001 is a 92,806-byte indexed BMP (SHA-256 `3a9985fc968f5486c2c2bae3afb019652ab624d11fd6161ed7195fa9e436a64c`). Both selectors use the same decorative green lip on occupied pockets. Look at the full page to identify a picture.
+
+### Testing the manual's rearrangement advice
+
+The Darkroom section of README.TXT describes dragging photos to rearrange them. The table reports observed gestures at 640 × 480. For each trial inspect the numbered files as well as the display.
+
+| Input | Retail observation | ScummVM |
+|---|---|---|
+| Save Picture, drag the top of three (241,55) to two (159,89), then one (78,88) to three (240,88) | No move or swap. One and three occupied, two empty | Same selector and unchanged files |
+| Drag a valid new print (477,212) to occupied one | PIC001 overwritten. The new file was unreadable on this host and one became blank | Local pic001 overwritten with a readable BMP. The packaged file stays intact |
+| Journal, drag three to two, then click three and press Delete | No move. Three opened and its file survived Delete and restart | Same. Before and after Delete the displayed crop matched |
+| Select a blank one after the failed retail reload | Selector stays open | Same for an explicitly empty override |
+
+I also tried dragging from the first pocket's number and top in Journal and dragging a full photo to the text page. No rearrangement followed. This does not rule out another gesture. No delete or swap command was added.
+
+### Separating capture from filing
+
+On this host retail wrote DATA/PIC with a 54-byte pixel offset and no palette (91,782 bytes for 252 × 364). Save Picture had a blank right page. A synthetic 24-bit BMP also failed to appear. To exercise the controls I substituted independently generated 8-bit files in the **disposable** DATA directory after taking the shot and before opening the developed print. Give both images a 40-byte header, 256 palette entries, offset 1078 and the same dimensions. Set palette entries one and two to red and blue, all others black. Fill PIC with index one and PIC003 with index two. Leave the supplied sample in PIC001. The new print appeared red. Three appeared green in Journal on both players, consistent with the project palette.
+
+The replacement PIC001 had offset 54 and SHA-256 `e03104d375a635b013c1321ae366c97420fa2f6f16d040ddfadd4675e5e22fe6`. The sample disappearing was a failed reload after a write. No file was deleted. This fits reader RVA 85bb expecting a palette before pixel data. Keep ScummVM's complete palette. The game saved a 6,383-byte USER.DAT through Quit and Yes. A new process restored the Attic. Enter the journal on the stool to see three again. Its file still had SHA-256 `07c6329c409b0312bf1611c49a8494de806d078ccaed8ab4e3188241a1f9c31c`.
+
+### Archive lookup and regression
+
+The old player searched only ScummVM saves, so it lost the sample on a fresh installation. Import now tries the target save first. Only an absent save falls through to Project::openProjectFile in runtime.cpp using the validated relative path under the project root. No file is copied on read. Writes still use the target save manager.
+
+Test with the three local fixture modes above. In separate runs, no override showed the waterfall, an explicit zero-byte override hid it, and a red override displayed red. On the normal Darkroom route with only the indexed third picture seeded, the replacement matched the capture byte for byte. After game quit and relaunch the page matched the earlier waterfall crop and pocket three was still selectable. Both original sample hashes stayed unchanged. All six clean startup checks passed on the same executable.

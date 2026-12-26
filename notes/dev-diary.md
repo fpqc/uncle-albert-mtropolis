@@ -984,3 +984,11 @@ The [nine folders](find-the-word.md#empty-journal-pockets) had nine independent 
 I tried two waterfall pictures with different file hashes. They looked identical, so I made red and blue test pictures. Blue came out striped. The first palette conversion turned it red. Reading one three-byte pixel at a time fixed the color. In a mouse-assisted test I replaced red with the waterfall, quit and reopened the book. The waterfall matched the capture and blue stayed blue.
 
 Delete left the picture in place. I also opened a copy of the notebook without its selected file. It opened to a black page, but I could still pick another picture. The disc describes rearranging photos. I haven't reproduced that gesture or found a command for deleting one picture.
+
+## The photo that looked deleted
+
+The manual says you can rearrange the pictures. I [tried it in the original player](find-the-word.md#retail-photo-comparison), dragging by the numbered pocket and by the bit of photograph sticking out of it. Nothing moved. Delete left my test picture intact. After quitting and reopening the book, there it was again.
+
+Dropping a new print onto the waterfall did make it disappear. On this Windows machine the player had overwritten the file and left out the palette. Its own reader couldn't load the result. I used a pair of homemade indexed pictures to separate that problem from the controls.
+
+The original also answered a question I hadn't thought to ask. Why did I have a waterfall to replace before taking a picture? It came on the CD. ScummVM now reads that sample until a local save takes its place. I checked all three cases with the sample, a red replacement and an empty override. The CD stayed read-only.

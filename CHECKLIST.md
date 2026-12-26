@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 638 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 640 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -160,4 +160,5 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] Compare the word-game limit scene and matte behavior with retail. Compare the Windows control key pair with retail and check the journal limits.
 - [x] [Darkroom and journal](notes/find-the-word.md#capturing-a-photograph). Develop a print, file it and reopen it with only the named picture and notebook. Compare displayed pixels.
 - [x] [Empty pockets](notes/find-the-word.md#empty-journal-pockets), 24-bit colors, independent selections, replacement, cold restore and missing-file recovery. Delete left the file intact.
-- [ ] Compare retail Darkroom rearrangement, any delete gesture, decorative folder tops and the black page after losing the selected file.
+- [x] [Retail folder comparison](notes/find-the-word.md#retail-photo-comparison). Test pocket drags, Delete, replacement, restart, decorative tops and the supplied picture. Verify archive fallback, blank override and replacement precedence.
+- [ ] Check whether a period indexed display changes retail photo output. A distinct rearrangement gesture and the retail response to losing an already selected file remain unverified.
