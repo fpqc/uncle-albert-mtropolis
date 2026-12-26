@@ -2087,7 +2087,17 @@
  	uint16 _layer;
  
  	int16 _topLeftBevelShading;
-@@ -3046,6 +3103,9 @@
+@@ -3037,6 +3094,9 @@
+ 	Modifier();
+ 	virtual ~Modifier();
+ 
++	// Drawing modifiers may supply the contents of an otherwise empty graphic.
++	virtual bool drawGraphic(Window *, const Common::Rect &, const Common::Point &) const { return false; }
++
+ 	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
+ 	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) override;
+ 
+@@ -3046,6 +3106,9 @@
  	virtual bool isVariable() const;
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
@@ -2097,7 +2107,7 @@
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
  
-@@ -3128,11 +3188,13 @@
+@@ -3128,11 +3191,13 @@
  
  	virtual bool isVariable() const override;
  	virtual bool isListVariable() const;
@@ -2111,7 +2121,7 @@
  
  	virtual bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) = 0;
  	virtual void varGetValue(DynamicValue &dest) const = 0;
-@@ -3158,6 +3220,10 @@
+@@ -3158,6 +3223,10 @@
  
  protected:
  	Common::SharedPtr<VariableStorage> _storage;

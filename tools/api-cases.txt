@@ -973,8 +973,8 @@ runtime.h Runtime::clearSceneReturnList
 runtime.h WorldManagerInterface::setClearReturnList
 
 ## Opal founding snapshot and turns
-Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, empty ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing accepts the pre-turn notification without producing encounters. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
-King of Dragon Pass. Start with 769 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
+Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing can prepare a random encounter. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
+King of Dragon Pass. Start with 773 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
 plugin/opal.cpp Opal::Campaign
 plugin/opal.cpp Opal::Campaign::active
 plugin/opal.cpp Opal::Campaign::allocated
@@ -1072,7 +1072,7 @@ plugin/opal.cpp Opal::Person::position
 plugin/opal.cpp Opal::Person::skills
 
 ## Opal encounter preview
-Read one counted OSL program requested through boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
+Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
 King of Dragon Pass. Request 646, compare both adoption outcomes, ask a question then decline. Unsupported responses must leave population unchanged.
 elements.cpp SoundElement::readAttribute
 plugin/opal.cpp Opal::Campaign::encounter
@@ -1106,3 +1106,58 @@ plugin/opal.cpp Opal::Encounter::run
 plugin/opal.cpp Opal::Encounter::speech
 plugin/opal.cpp Opal::Encounter::variant
 plugin/opal.cpp Opal::Encounter::words
+
+## Opal in-memory Saga
+Load Ancient Lore and 1329 from default.Opal.txt. Append successful encounter history by year. Expose a carriage-return year index, page text and estimated page height. No file writes.
+King of Dragon Pass. Compare the referral and adoption entries for 1330. Select Lore.
+plugin/opal.cpp Opal::Campaign::appendHistory
+plugin/opal.cpp Opal::Campaign::kFirstYear
+plugin/opal.cpp Opal::Campaign::saga
+
+## Graphic overlays and Mercury timers
+Let a modifier paint inside an empty graphic. TransMod clips and scrolls rows. Repeater schedules the serialized messenger with an initial delay, interval and cancellation event. See [the arrows](king-of-dragon-pass.md#from-a-word-in-the-file-to-a-name-on-screen).
+King of Dragon Pass. Scroll six rows, release and verify Greenwing stays in row two and matches the selected details.
+elements.cpp GraphicElement::render
+plugin/opal.cpp Opal::Component::_color
+plugin/opal.cpp Opal::Component::_delay
+plugin/opal.cpp Opal::Component::_initial
+plugin/opal.cpp Opal::Component::_scroll
+plugin/opal.cpp Opal::Component::_send
+plugin/opal.cpp Opal::Component::_stop
+plugin/opal.cpp Opal::Component::_text
+plugin/opal.cpp Opal::Component::_timer
+plugin/opal.cpp Opal::Component::_wrap
+plugin/opal.cpp Opal::Component::drawGraphic
+plugin/opal.cpp Opal::Component::linkInternalReferences
+plugin/opal.cpp Opal::Component::prepareEncounter
+plugin/opal.cpp Opal::Component::repeat
+plugin/opal.cpp Opal::Component::visitInternalReferences
+plugin/opal.cpp Opal::Component::~Component
+plugin/opal.cpp Opal::ComponentData::initial
+runtime.h Modifier::drawGraphic
+
+## Opal partial random events and referrals
+Evaluate supported directory conditions, reject repeats and cooldowns, and require a working exit before opening an event. Suspend the clan prompt and resume with the selected ID for the name and opinion. Commit goods only on success. See [the tested subset](king-of-dragon-pass.md#random-encounters).
+King of Dragon Pass. Run seeds 93 and 839 without boot_param. Check Greenwing in Saga and goods falling from 140 to 138.
+plugin/opal.cpp Opal::Campaign::chooseRandom
+plugin/opal.cpp Opal::Campaign::conditions
+plugin/opal.cpp Opal::Campaign::cooldowns
+plugin/opal.cpp Opal::Campaign::lastRandom
+plugin/opal.cpp Opal::Campaign::loadDirectory
+plugin/opal.cpp Opal::Campaign::requestedAt
+plugin/opal.cpp Opal::Campaign::sceneRandom
+plugin/opal.cpp Opal::Campaign::visits
+plugin/opal.cpp Opal::Encounter::Neighbor
+plugin/opal.cpp Opal::Encounter::cattle
+plugin/opal.cpp Opal::Encounter::condition
+plugin/opal.cpp Opal::Encounter::cooldown
+plugin/opal.cpp Opal::Encounter::goods
+plugin/opal.cpp Opal::Encounter::hasExit
+plugin/opal.cpp Opal::Encounter::neighbors
+plugin/opal.cpp Opal::Encounter::prompt
+plugin/opal.cpp Opal::Encounter::resumePC
+plugin/opal.cpp Opal::Encounter::scalar
+plugin/opal.cpp Opal::Encounter::selected
+plugin/opal.cpp Opal::Encounter::selectedClan
+plugin/opal.cpp Opal::Encounter::thanes
+plugin/opal.cpp Opal::Encounter::variables

@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,1301 @@
+@@ -0,0 +1,1719 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -111,6 +111,7 @@
 +#include "common/events.h"
 +#include "common/system.h"
 +#include "graphics/font.h"
++#include "graphics/managed_surface.h"
 +#include "graphics/fontman.h"
 +#include "common/random.h"
 +#include "common/md5.h"
@@ -118,6 +119,7 @@
 +#include "mtropolis/modifier_factory.h"
 +#include "mtropolis/miniscript.h"
 +#include "mtropolis/plugins.h"
++#include "mtropolis/render.h"
 +
 +namespace MTropolis {
 +namespace Opal {
@@ -333,6 +335,23 @@
 +	Common::String picture, music, caption, history;
 +	int id = 0;
 +	int variant = 0;
++	struct Neighbor {
++		int id;
++		int attitude;
++		Common::String name;
++	};
++	Common::Array<Neighbor> neighbors;
++	Common::String prompt;
++	uint resumePC = 0;
++	int32 selected = 0;
++
++	Neighbor *selectedClan() {
++		for (Neighbor &clan : neighbors)
++			if (clan.id == selected)
++				return &clan;
++		return nullptr;
++	}
++
 +	int response = 0;
 +	int resultCode = 0;
 +	Common::String outcome;
@@ -391,6 +410,81 @@
 +		}
 +	}
 +
++	int goods = 0;
++	int thanes = 0;
++	int cattle = 0;
++	int cooldown = 0x7fff;
++	const int32 *variables = nullptr;
++
++	bool scalar(uint token, int &number) {
++		if ((token >> 12) == 1)
++			number = int(token ^ 0x800) - 0x1800;
++		else if (token == 0x8521 && selectedClan())
++			number = selectedClan()->attitude;
++		else if (token == 0x9e00)
++			number = goods;
++		else if (token == 0x8a00)
++			number = cattle;
++		else if (token == 0xa400)
++			number = thanes;
++		else if (token >= 0xb500 && token <= 0xb700 && !(token & 0xff))
++			number = morale[(token - 0xb500) >> 8];
++		else if (variables && token >= 0x4000 && token < 0x4583)
++			number = variables[token - 0x4000];
++		else
++			return false;
++		return true;
++	}
++
++	// Integer comparisons used both in directory predicates and in setup.
++	// Stop before any side effect or unsupported subexpression.
++	bool condition(const Common::Array<uint16> &code, uint &pc, bool &pass, uint depth = 0) {
++		if (depth > 10 || pc >= code.size())
++			return false;
++		if (code[pc] == 0x480) {
++			++pc;
++			if (!condition(code, pc, pass, depth + 1) || pc >= code.size() || code[pc++] != 0x481)
++				return false;
++		} else {
++			int a, b;
++			if (!scalar(code[pc++], a))
++				return false;
++			if (pc < code.size() && code[pc] >= 0x830 && code[pc] <= 0x834) {
++				uint op = code[pc++];
++				if (pc >= code.size() || !scalar(code[pc++], b))
++					return false;
++				switch (op) {
++				case 0x830: pass = a == b; break;
++				case 0x831: pass = a != b; break;
++				case 0x832: pass = a > b; break;
++				case 0x833: pass = a < b; break;
++				default: pass = a >= b; break;
++				}
++			} else
++				pass = a != 0;
++		}
++		if (pc < code.size() && (code[pc] == 0x810 || code[pc] == 0x811)) {
++			bool both = code[pc++] == 0x810;
++			bool tail;
++			if (!condition(code, pc, tail, depth + 1))
++				return false;
++			pass = both ? pass && tail : pass || tail;
++		}
++		return true;
++	}
++
++	// Do not strand the player in a random event with no implemented way out.
++	bool hasExit(const Common::RandomSource &random) const {
++		for (uint i = 0; i < choices.size(); ++i) {
++			Encounter trial = *this;
++			trial.response = i + 1;
++			Common::RandomSource probe = random;
++			if (trial.run(choices[i].target, &probe) && !trial.resultCode)
++				return true;
++		}
++		return false;
++	}
++
 +	bool load(int number) {
 +		Common::File f;
 +		if (!f.open("scenes.dat") || f.readUint32BE() != 0xc0bb8391)
@@ -412,7 +506,7 @@
 +		return !f.err() && !f.eos() && run(0);
 +	}
 +
-+	bool readText(uint ref, Common::String &out) const {
++	bool readText(uint ref, Common::String &out) {
 +		if (ref >= words.size() || (ref & 0xf000) == 0x4000)
 +			return false;
 +		uint size = words[ref++];
@@ -421,6 +515,17 @@
 +		Common::String parsed;
 +		for (uint i = 0; i < size; ++i) {
 +			byte ch = words[ref + i / 2] >> (i & 1 ? 0 : 8);
++			if (ch == 1 && i + 2 < size && selectedClan()) {
++				uint key = 0;
++				for (uint j = 0; j < 2; ++j) {
++					++i;
++					key = (key << 8) | byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
++				}
++				if (key != 0x4021)
++					return false;
++				parsed += selectedClan()->name;
++				continue;
++			}
 +			if (ch == 1 || ch == 2 || !ch)
 +				return false; // Dynamic substitutions need the variable resolver.
 +			parsed += ch == 0xd5 ? '\'' : ch == 0xd2 || ch == 0xd3 ? '"' : (char)ch;
@@ -432,10 +537,24 @@
 +	bool run(uint pc, Common::RandomSource *random = nullptr) {
 +		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
 +			uint op = words[pc++];
++			if (op == 0x207) {
++				cooldown = 9;
++				continue;
++			}
 +			if (op == 0x400)
 +				return true;
 +			if (pc >= words.size())
 +				return false;
++			if (op == 0x440 && pc + 8 <= words.size() && words[pc] == 0x4021 && words[pc + 1] == 0x800 &&
++					words[pc + 2] == 0x664 && words[pc + 3] == 0x480 && words[pc + 4] == 0x609 &&
++					words[pc + 6] == 0x68e && words[pc + 7] == 0x481) {
++				if (!readText(words[pc + 5], prompt) || neighbors.empty())
++					return false;
++				resumePC = pc + 8;
++				resultCode = 4;
++				selected = 0;
++				return true;
++			}
 +			if (op == 0x205 && random && pc + 6 <= words.size() && words[pc + 2] == 0x860 && words[pc + 4] == 0x840) {
 +				// Trigger with a random positive season delay plus an offset.
 +				int low = words[pc + 1] - 0x1000;
@@ -458,10 +577,14 @@
 +					(words[pc + 1] == 0x803 || words[pc + 1] == 0x802) && (words[pc + 2] >> 12) == 1) {
 +				uint var = words[pc++];
 +				bool add = words[pc++] == 0x803;
-+				int delta = (words[pc++] ^ 0x800) - 0x1800;
++				int delta = int(words[pc++] ^ 0x800) - 0x1800;
 +				if (!add)
 +					delta = -delta;
-+				if (var == 0x9000 && delta >= 0)
++				if (var == 0x9e00)
++					goods = MAX(0, goods + delta);
++				else if (var == 0x8521 && selectedClan())
++					selectedClan()->attitude = CLIP(selectedClan()->attitude + delta, -75, 75);
++				else if (var == 0x9000 && delta >= 0)
 +					childDelta += delta;
 +				else if (var == 0x9800 && delta >= 0)
 +					farmerDelta += delta;
@@ -470,13 +593,9 @@
 +				else
 +					return false;
 +			} else if (op == 0x440 && pc + 6 <= words.size()) {
-+				uint var = words[pc++], cmp = words[pc++], imm = words[pc++];
-+				if ((var & 0xff) || var < 0xb500 || var > 0xb700 || (cmp < 0x832 || cmp > 0x834) ||
-+						(imm >> 12) != 1 || words[pc++] != 0x404)
++				bool pass;
++				if (!condition(words, pc, pass) || pc + 3 > words.size() || words[pc++] != 0x404)
 +					return false;
-+				int lhs = morale[(var - 0xb500) >> 8];
-+				int rhs = (int)(imm ^ 0x800) - 0x1800;
-+				bool pass = cmp == 0x832 ? lhs > rhs : cmp == 0x833 ? lhs < rhs : lhs >= rhs;
 +				uint dest = words[pc + (pass ? 0 : 1)];
 +				pc = dest == 0xffff ? pc + 2 : dest;
 +			} else if (op == 0x203)
@@ -502,8 +621,11 @@
 +					picture = text;
 +				if (op == 0x211 || op == 0x213)
 +					(response ? outcome : caption) += text;
-+				if (op == 0x212 || op == 0x213)
++				if (op == 0x212 || op == 0x213) {
++					if (!history.empty() && history.lastChar() != ' ' && history.lastChar() != '\r')
++						history += ' ';
 +					history += text;
++				}
 +			} else
 +				return false;
 +		}
@@ -518,7 +640,19 @@
 +	}
 +
 +	bool read(DynamicValue &result, const Common::String &attrib, int index) const {
-+		if (attrib == "backgroundpos")
++		if (attrib == "clanlist") {
++			Common::String list;
++			for (const Neighbor &clan : neighbors) {
++				if (!list.empty())
++					list += '\r';
++				list += clan.name;
++			}
++			result.setString(list);
++		} else if (attrib == "listcount")
++			result.setInt(neighbors.size());
++		else if ((attrib == "knownclan" || attrib == "list") && index > 0 && (uint)index <= neighbors.size())
++			result.setInt(neighbors[index - 1].id);
++		else if (attrib == "backgroundpos")
 +			result.setInt(variant);
 +		else if (attrib == "done" || attrib == "winlose")
 +			result.setInt(0);
@@ -529,7 +663,7 @@
 +		else if (attrib == "resultheight")
 +			result.setInt(height(outcome, 210));
 +		else if (attrib == "whatchoice")
-+			result.setInt(response);
++			result.setInt(resultCode == 4 ? 1 : response);
 +		else if (attrib == "text")
 +			result.setString(caption);
 +		else if (attrib == "textheight")
@@ -546,9 +680,9 @@
 +		else if (attrib == "music")
 +			result.setString(music);
 +		else if (attrib == "caption")
-+			result.setString(caption);
++			result.setString(prompt);
 +		else if (attrib == "captionheight")
-+			result.setInt(height(caption, 210));
++			result.setInt(height(prompt, 210));
 +		else if (attrib == "responsecount")
 +			result.setInt(choices.size());
 +		else if (attrib == "response" && index > 0 && (uint)index <= choices.size())
@@ -583,6 +717,54 @@
 +	Encounter encounter;
 +	bool pending = false;
 +	int preview = 0;
++	int lastRandom = 0;
++	int requestedAt = -1;
++	Common::RandomSource sceneRandom{"opal-scenes"};
++	Common::Array<uint16> conditions;
++	Common::Array<uint16> cooldowns;
++	Common::Array<uint16> visits;
++
++	void loadDirectory() {
++		Common::File file;
++		if (!file.open("scenes.dat") || file.readUint32BE() != 0xc0bb8391)
++			return;
++		uint count = file.readUint16BE();
++		uint table = file.readUint16BE();
++		uint32 first = file.readUint32BE();
++		if (!count || table != 8 + 4 * count || !file.seek(table))
++			return;
++		uint size = file.readUint16BE();
++		if (size <= count || table + 2 * size != first || first >= file.size())
++			return;
++		conditions.resize(size - 1);
++		for (uint16 &word : conditions)
++			word = file.readUint16BE();
++		if (!file.err() && !file.eos()) {
++			cooldowns.resize(count, 0);
++			visits.resize(count, 0);
++		}
++	}
++
++	int chooseRandom(Encounter &state) {
++		if (cooldowns.empty())
++			return 0;
++		for (int attempt = 0; attempt < 10000; ++attempt) {
++			uint slot = sceneRandom.getRandomNumber(cooldowns.size() - 1);
++			if (cooldowns[slot] || (attempt < 20 && visits[slot] >= 4) || int(slot + 1) == lastRandom)
++				continue;
++			uint pc = conditions[slot];
++			if (pc != 0xffff) {
++				bool pass;
++				if (pc >= 0xfff0 || pc < cooldowns.size() || !state.condition(conditions, pc, pass) ||
++						pc >= conditions.size() || conditions[pc] != 0x400 || !pass)
++					continue;
++			}
++			lastRandom = slot + 1;
++			debug(2, "Opal random proposal %d after %d rolls", lastRandom, attempt + 1);
++			return lastRandom;
++		}
++		return 0;
++	}
 +	int scheduledID = 0;
 +	int scheduledTick = 0;
 +	byte known[100] = {};
@@ -631,6 +813,17 @@
 +	byte buildings[21][21] = {};
 +	Common::String name;
 +	Common::String recap;
++	// default.Opal.txt begins with Ancient Lore, then 1329.
++	static const int kFirstYear = 1328;
++	Common::Array<Common::String> saga;
++
++	void appendHistory(int year, const Common::String &paragraph) {
++		if (year < kFirstYear || paragraph.empty())
++			return;
++		while (saga.size() <= uint(year - kFirstYear))
++			saga.push_back(Common::String());
++		saga[year - kFirstYear] += paragraph + "\r\r";
++	}
 +	bool ready = false;
 +
 +	bool load() {
@@ -639,6 +832,7 @@
 +				Common::computeStreamMD5AsString(f) != "9d607d0591dd734c510676bb5e554515")
 +			return false;
 +
++		loadDirectory();
 +		f.seek(18);
 +		tick = f.readUint16BE();
 +		int harvest = f.readUint16BE();
@@ -655,16 +849,38 @@
 +		}
 +		if (f.pos() != 12863 || harvest != 7)
 +			return false;
-+		f.seek(34260);
++		// First clan's relation map. Each record includes the key, opinion
++		// and a final contact flag. Only ordinary clans qualify as neighbors.
++		const uint offsets[] = {20738, 21859, 22990, 24117, 25242, 26371, 27500, 28622, 29746, 30877,
++			32003, 33128, 34257, 35384, 36519, 37646, 38775, 39902, 41028, 42152, 43275, 44406, 45532, 46660, 47788};
++		for (uint i = 0; i < ARRAYSIZE(offsets); ++i) {
++			f.seek(18086 + 39 * i);
++			Encounter::Neighbor clan;
++			clan.id = f.readUint16BE();
++			clan.attitude = f.readSint16BE();
++			f.skip(33);
++			if (!f.readUint16BE())
++				continue;
++			f.seek(offsets[i] + 46);
++			if (f.readUint16BE() == 2)
++				continue;
++			if (f.readUint16BE() != clan.id)
++				return false;
++			f.seek(offsets[i] + 206);
++			uint length = f.readUint16BE();
++			clan.name = f.readString(0, length);
++			encounter.neighbors.push_back(clan);
++		}
++		f.seek(15326);
 +		barley = f.readUint16BE();
-+		f.seek(34263);
++		f.seek(15329);
 +		cattle = f.readUint16BE();
-+		f.seek(34273);
++		f.seek(15339);
 +		for (int i = 0; i < 15; ++i)
 +			children += f.readUint16BE();
 +		population = children;
 +		// Active, absent, sick and wounded counts by occupation.
-+		const uint positions[] = {34309, 34323, 34347, 34355, 34473, 34879};
++		const uint positions[] = {15375, 15389, 15413, 15421, 18035, 20116};
 +		for (uint i = 0; i < ARRAYSIZE(positions); ++i) {
 +			f.seek(positions[i]);
 +			for (int &entry : households[i])
@@ -674,65 +890,69 @@
 +			population += households[i][0];
 +		}
 +		population += sick + wounded;
-+		f.seek(34307);
++		f.seek(15373);
 +		clanType = f.readUint16BE();
 +		craftsmen = households[0][0];
 +		farmers = households[1][0];
-+		f.seek(34317);
++		f.seek(15383);
 +		cropland = f.readUint16BE();
-+		f.seek(34331);
++		f.seek(15397);
 +		food = f.readUint16BE();
 +		fort = f.readUint16BE();
 +		goods = f.readUint16BE();
-+		f.seek(34345);
++		f.seek(15411);
 +		horses = f.readUint16BE();
 +		warriors = households[2][0];
 +		hunters = households[3][0];
-+		f.seek(34403);
++		f.seek(15469);
 +		innerPatrol = f.readUint16BE();
-+		f.seek(34407);
++		f.seek(15473);
 +		kingship = f.readUint16BE();
-+		f.seek(34457);
++		f.seek(18021);
 +		for (int &v : encounter.morale)
 +			v = f.readSint16BE();
-+		f.seek(34463);
++		f.seek(18027);
 +		uint length = f.readUint16BE();
 +		name = f.readString(0, length);
 +		nobles = households[4][0];
-+		f.seek(34483);
++		f.seek(18045);
 +		outerPatrol = f.readUint16BE();
 +		pastures = f.readUint16BE();
 +		pigs = f.readUint16BE();
-+		f.seek(34526);
++		f.seek(19763);
 +		for (int &member : council.ring)
 +			member = f.readSint16BE();
-+		f.seek(34645);
++		f.seek(19882);
 +		f.read(known, sizeof(known));
-+		f.seek(34545);
++		f.seek(19782);
 +		f.read(blessings, sizeof(blessings));
-+		f.seek(34775);
++		f.seek(20012);
 +		f.read(active, sizeof(active));
 +		templeMask = f.readUint32BE();
-+		f.seek(34543);
++		f.seek(19780);
 +		rye = f.readUint16BE();
-+		f.seek(34765);
++		f.seek(20002);
 +		sheep = f.readUint16BE();
-+		f.seek(35374);
++		f.seek(20611);
 +		wildland = f.readUint16BE();
 +		wheat = f.readUint16BE();
 +		wildlandFloor = f.readUint16BE() * 8 + variables[92];
-+		f.seek(34505);
++		f.seek(18065);
 +		magic = f.readUint16BE();
 +		if (f.err() || f.eos())
 +			return false;
 +		f.close();
 +		if (f.open("default.Opal.txt")) {
++			int year = kFirstYear;
 +			while (!f.eos() && !f.err()) {
 +				Common::String line = f.readLine();
 +				if (line == Common::String::format("%d", tick / 11))
-+					recap.clear();
-+				else if (!line.empty())
-+					recap += line + "\r";
++					year = tick / 11;
++				else if (!line.empty()) {
++					appendHistory(year, line);
++					if (year == tick / 11)
++						recap += line + "\r";
++				}
 +			}
 +			f.close();
 +		}
@@ -848,6 +1068,7 @@
 +struct ComponentData : public Data::PlugInModifierData {
 +	Common::String type;
 +	Data::PlugInTypeTaggedValue enableWhen, disableWhen;
++	Data::PlugInTypeTaggedValue delay, interval, send, destination, initial;
 +
 +	// Revision four embeds a font directory, a palette and styled spans.
 +	// Parse boundaries for the controls scene. Links are not active yet.
@@ -901,10 +1122,17 @@
 +		if (type == "EnviroServer")
 +			return size == 0 ? Data::kDataReadErrorNone : Data::kDataReadErrorReadFailed;
 +
-+		// The Mercury controls have not been emulated yet. Only accept
++		if (type == "Repeater" && size == 80) {
++			if (!enableWhen.load(reader) || !disableWhen.load(reader) || !delay.load(reader) || !interval.load(reader) ||
++					!send.load(reader) || !reader.skip(2) || !destination.load(reader) || !reader.skip(6) || !initial.load(reader))
++				return Data::kDataReadErrorReadFailed;
++			return Data::kDataReadErrorNone;
++		}
++
++		// The other Mercury controls have not been emulated yet. Only accept
 +		// their observed fixed layouts in this project's registry.
-+		if (type == "Repeater" || type == "Counter" || type == "DoubleClick") {
-+			uint32 expected = type == "Repeater" ? 80 : (type == "Counter" ? 44 : 58);
++		if (type == "Counter" || type == "DoubleClick") {
++			uint32 expected = type == "Counter" ? 44 : 58;
 +			return size == expected && reader.skip(size) ? Data::kDataReadErrorNone : Data::kDataReadErrorReadFailed;
 +		}
 +
@@ -919,13 +1147,109 @@
 +public:
 +	bool load(const PlugInModifierLoaderContext &context, const ComponentData &data) {
 +		_type = data.type;
++		if (_type == "Repeater") {
++			using Value = Data::PlugInTypeTaggedValue;
++			if (data.enableWhen.type != Value::kEvent || data.disableWhen.type != Value::kEvent ||
++					data.delay.type != Value::kUniversalTime || data.interval.type != Value::kUniversalTime ||
++					data.destination.type != Value::kLabel || data.initial.type != Value::kBoolean ||
++					!_start.load(data.enableWhen.value.asEvent) || !_stop.load(data.disableWhen.value.asEvent))
++				return false;
++			const Data::UniversalTime &delay = data.delay.value.asUniversalTime;
++			const Data::UniversalTime &interval = data.interval.value.asUniversalTime;
++			if (delay.base != 1000 || interval.base != 1000 || delay.scale != 1 || interval.scale != 1 ||
++					delay.value < 0 || interval.value <= 0 || data.destination.value.asLabel.labelID != 201)
++				return false;
++			_delay = delay.value;
++			_interval = interval.value;
++			_initial = data.initial.value.asBoolean != 0;
++			Data::PlugInTypeTaggedValue empty;
++			empty.type = Value::kNull;
++			if (!_send.load(data.send, MessageFlags(), empty, data.destination.value.asLabel.labelID))
++				return false;
++		}
 +		_game = getCampaign(context.plugIn);
 +		return true;
 +	}
 +
-+	bool respondsToEvent(const Event &) const override { return false; }
-+	VThreadState consumeMessage(Runtime *, const Common::SharedPtr<MessageProperties> &) override { return kVThreadReturn; }
-+	void disable(Runtime *) override {}
++	void linkInternalReferences(ObjectLinkingScope *scope) override {
++		if (_type == "Repeater")
++			_send.linkInternalReferences(scope);
++	}
++
++	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override {
++		if (_type == "Repeater")
++			_send.visitInternalReferences(visitor);
++	}
++
++	~Component() override { disable(nullptr); }
++
++	bool respondsToEvent(const Event &evt) const override {
++		if (_type == "TransMod")
++			return evt.eventType == EventIDs::kElementScrollDown || evt.eventType == EventIDs::kElementScrollUp;
++		return _type == "Repeater" && (_start.respondsTo(evt) || _stop.respondsTo(evt));
++	}
++
++	VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override {
++		if (_type == "TransMod") {
++			DynamicValue amount;
++			if (msg->getValue().convertToType(DynamicValueTypes::kInteger, amount)) {
++				const int delta = amount.getInt();
++				_scroll += msg->getEvent().eventType == EventIDs::kElementScrollDown ? -delta : delta;
++				runtime->setSceneGraphDirty();
++			}
++			return kVThreadReturn;
++		}
++		disable(runtime);
++		if (!_stop.respondsTo(msg->getEvent())) {
++			_timer = runtime->getScheduler().scheduleMethod<Component, &Component::repeat>(runtime->getPlayTime() + _delay, this);
++			if (_initial)
++				_send.sendFromMessenger(runtime, this, nullptr, DynamicValue(), nullptr);
++		}
++		return kVThreadReturn;
++	}
++
++	void repeat(Runtime *runtime) {
++		_timer = runtime->getScheduler().scheduleMethod<Component, &Component::repeat>(runtime->getPlayTime() + _interval, this);
++		_send.sendFromMessenger(runtime, this, nullptr, DynamicValue(), nullptr);
++	}
++
++	void disable(Runtime *) override {
++		if (_timer) {
++			_timer->cancel();
++			_timer.reset();
++		}
++	}
++
++	bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override {
++		if (_type != "TransMod" || _text.empty())
++			return false;
++		Common::Rect clip = bounds.findIntersectingRect(Common::Rect(window->getWidth(), window->getHeight()));
++		if (clip.isEmpty())
++			return true;
++		Graphics::ManagedSurface surface(*window->getSurface(), clip);
++		const Graphics::Font *font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
++		// 94162 uses Win32 COLORREF 0x0000023d for nonzero color.
++		const uint32 ink = _color ? window->getPixelFormat().RGBToColor(61, 2, 0) : window->getPixelFormat().RGBToColor(0, 0, 0);
++		int y = bounds.top - clip.top + offset.y + _scroll;
++		for (uint start = 0; start < _text.size() && y < surface.h;) {
++			uint end = _text.find('\r', start);
++			if (end == Common::String::npos)
++				end = _text.size();
++			Common::Array<Common::String> lines;
++			Common::String row = _text.substr(start, end - start);
++			if (_wrap)
++				font->wordWrapText(row, bounds.width(), lines);
++			if (lines.empty())
++				lines.push_back(row);
++			for (const Common::String &line : lines) {
++				if (y + 15 > 0)
++					font->drawString(&surface, line, bounds.left - clip.left + offset.x, y, bounds.width(), ink);
++				y += 15;
++			}
++			start = end + 1;
++		}
++		return true;
++	}
 +
 +	int32 *resource(const Common::String &attrib) {
 +		if (attrib == "cattle")
@@ -994,7 +1318,16 @@
 +		if (_type == "GameServer") {
 +			if (attrib == "year")
 +				result.setInt(_game->tick / 11);
-+			else if (attrib == "season")
++			else if (attrib == "sagafirst")
++				result.setInt(Campaign::kFirstYear);
++			else if (attrib == "sagalast")
++				result.setInt(Campaign::kFirstYear + _game->saga.size() - 1);
++			else if (attrib == "sagaindex") {
++				Common::String index = "Lore";
++				for (uint j = 1; j < _game->saga.size(); ++j)
++					index += Common::String::format("\r%d", int(j) + Campaign::kFirstYear);
++				result.setString(index);
++			} else if (attrib == "season")
 +				result.setInt((_game->tick % 11) / 2 + 1);
 +			else if (attrib == "firstturn")
 +				result.setInt((_game->tick % 11 + 1) & 1);
@@ -1061,6 +1394,14 @@
 +		if (_game->valid && index.roundToInt(i)) {
 +			if (_type == "SceneServer" && _game->encounter.read(result, attrib, i))
 +				return true;
++			if (_type == "ClanServer" && attrib == "midinfo") {
++				for (const Encounter::Neighbor &clan : _game->encounter.neighbors) {
++					if (clan.id == i) {
++						result.setString(clan.name);
++						return true;
++					}
++				}
++			}
 +			const Council &council = _game->council;
 +			if (_type == "PersonServer" && i > 0 && (uint)i <= council.members.size()) {
 +				const Person &p = council.members[i - 1];
@@ -1148,6 +1489,20 @@
 +				result.setInt(_game->buildings[i / 100][i % 100]);
 +				return true;
 +			}
++			if (_type == "GameServer" && (attrib == "saga" || attrib == "sagaheight")) {
++				Common::String page;
++				if (i >= Campaign::kFirstYear && uint(i - Campaign::kFirstYear) < _game->saga.size())
++					page = _game->saga[i - Campaign::kFirstYear];
++				if (attrib == "saga")
++					result.setString(page);
++				else {
++					page.replace('\r', '\n');
++					Common::Array<Common::String> lines;
++					FontMan.getFontByUsage(Graphics::FontManager::kGUIFont)->wordWrapText(page, 378, lines);
++					result.setInt(15 * lines.size());
++				}
++				return true;
++			}
 +			if (_type == "GameServer" && attrib == "prefs" && i >= 1 && i <= 2) {
 +				result.setInt(_game->prefs[i - 1]);
 +				return true;
@@ -1199,6 +1554,10 @@
 +				Common::computeStreamMD5AsString(file) != "cea51ef139fa9dc7e435bcc4cc122177")
 +			return kMiniscriptInstructionOutcomeFailed;
 +		_game->council.generate(file, *thread->getRuntime()->getRandom(), _game->variables[170], _game->answers[0] == 1 ? 5 : 15);
++		// 0ed80 counts active people in addition to the base noble households.
++		const int nobles = 8 + _game->council.members.size();
++		_game->population += nobles - _game->nobles;
++		_game->nobles = _game->households[4][0] = nobles;
 +		_game->pending = false;
 +		_game->preview = ConfMan.getInt("boot_param");
 +		_game->ready = true;
@@ -1208,13 +1567,18 @@
 +	MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value) {
 +		int32 slot;
 +		Encounter &enc = _game->encounter;
-+		if (!value.roundToInt(slot) || slot <= 0 || (uint)slot > enc.choices.size())
++		bool resume = enc.resultCode == 4;
++		if (resume)
++			slot = enc.response;
++		else if (!value.roundToInt(slot))
++			return kMiniscriptInstructionOutcomeFailed;
++		if (slot <= 0 || (uint)slot > enc.choices.size())
 +			return kMiniscriptInstructionOutcomeFailed;
 +		Encounter trial = enc;
 +		trial.response = slot;
 +		trial.outcome.clear();
 +		trial.resultCode = 0;
-+		if (!trial.run(enc.choices[slot - 1].target, thread->getRuntime()->getRandom())) {
++		if (!trial.run(resume ? enc.resumePC : enc.choices[slot - 1].target, thread->getRuntime()->getRandom())) {
 +			warning("Opal: unsupported response %d in scene %d", slot, enc.id);
 +			// Keep the preview interactive. Discard the entire failed transaction.
 +			trial = enc;
@@ -1224,11 +1588,12 @@
 +			trial.choices.remove_at(slot - 1);
 +		if (!trial.resultCode && !trial.outcome.empty())
 +			trial.resultCode = 1;
-+		const char *name = trial.resultCode == 3 ? "SceneContinues" : trial.resultCode == 1 ? "SceneFinal" : "SceneDone";
++		const char *name = trial.resultCode == 4 ? "NewChoice" : trial.resultCode == 3 ? "SceneContinues" : trial.resultCode == 1 ? "SceneFinal" : "SceneDone";
 +		Runtime *runtime = thread->getRuntime();
 +		Event event;
 +		if (!runtime->getProject()->findAuthorMessage(name, event) || !runtime->getActiveMainScene())
 +			return kMiniscriptInstructionOutcomeFailed;
++		_game->goods = trial.goods;
 +		_game->children += trial.childDelta;
 +		_game->farmers += trial.farmerDelta;
 +		_game->households[1][0] += trial.farmerDelta;
@@ -1241,6 +1606,8 @@
 +			_game->scheduledTick = _game->tick + trial.delay / 5 * 11 + seasons * 2 + (time >= 11);
 +			trial.followup = 0;
 +		}
++		if (trial.resultCode < 2)
++			_game->appendHistory(_game->tick / 11, trial.history);
 +		enc = trial;
 +		_game->pending = trial.resultCode == 3;
 +		Common::SharedPtr<MessageProperties> props(new MessageProperties(event, DynamicValue(), getSelfReference()));
@@ -1249,11 +1616,39 @@
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
++	void prepareEncounter(int next) {
++		Encounter trial;
++		trial.neighbors = _game->encounter.neighbors;
++		trial.goods = _game->goods;
++		trial.cattle = _game->cattle;
++		trial.thanes = _game->warriors;
++		trial.variables = _game->variables;
++		for (int i = 0; i < 3; ++i)
++			trial.morale[i] = _game->encounter.morale[i];
++		if (next <= 0)
++			next = _game->chooseRandom(trial);
++		if (next > 0 && trial.load(next) && trial.hasExit(_game->sceneRandom)) {
++			if ((uint)next <= _game->cooldowns.size()) {
++				_game->cooldowns[next - 1] = trial.cooldown;
++				++_game->visits[next - 1];
++			}
++			trial.assignAdvice(_game->council);
++			_game->encounter = trial;
++			_game->pending = true;
++		} else
++			debug(2, "Opal skipped unsupported encounter %d", next);
++	}
++
 +	MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value) {
 +		// This notification precedes the separate turn commit. Do not
-+		// advance the calendar twice. Random selection is pending.
++		// advance the calendar twice. Queue once per odd tick outside year end.
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
++		if ((_game->tick & 1) && (_game->tick + 1) % 11 != 10 && !_game->pending &&
++				_game->requestedAt != _game->tick && !_game->preview) {
++			_game->requestedAt = _game->tick;
++			prepareEncounter(0);
++		}
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
@@ -1268,22 +1663,28 @@
 +			next = _game->scheduledID;
 +			_game->scheduledID = 0;
 +		}
-+		if (next > 0) {
-+			Encounter trial;
-+			for (int i = 0; i < 3; ++i)
-+				trial.morale[i] = _game->encounter.morale[i];
-+			if (trial.load(next) && !trial.choices.empty()) {
-+				trial.assignAdvice(_game->council);
-+				_game->encounter = trial;
-+				_game->pending = true;
-+			} else
-+				warning("Opal: unsupported encounter %d", next);
-+		}
++		if (_game->tick % 11 == 10)
++			for (uint16 &years : _game->cooldowns)
++				if (years)
++					--years;
++		if (next > 0)
++			prepareEncounter(next);
 +		++_game->tick;
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
++		if (_type == "TransMod" && (attrib == "text" || attrib == "wrap" || attrib == "color")) {
++			if (attrib == "text") {
++				_scroll = 0;
++				DynamicValueWriteStringHelper::create(&_text, result);
++			} else if (attrib == "color")
++				DynamicValueWriteIntegerHelper<int32>::create(&_color, result);
++			else
++				DynamicValueWriteBoolHelper::create(&_wrap, result);
++			thread->getRuntime()->setSceneGraphDirty();
++			return kMiniscriptInstructionOutcomeContinue;
++		}
 +		if (_type == "ClanServer" && attrib == "name") {
 +			DynamicValueWriteStringHelper::create(&_game->name, result);
 +			return kMiniscriptInstructionOutcomeContinue;
@@ -1302,7 +1703,11 @@
 +				return kMiniscriptInstructionOutcomeContinue;
 +			}
 +		}
-+		if (_type == "SceneServer" && attrib == "doresponse") {
++		if (_type == "SceneServer" && attrib == "value") {
++			DynamicValueWriteIntegerHelper<int32>::create(&_game->encounter.selected, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "SceneServer" && (attrib == "doresponse" || attrib == "continue")) {
 +			DynamicValueWriteFuncHelper<Component, &Component::respond, true>::create(this, result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
@@ -1347,9 +1752,22 @@
 +	const char *debugGetTypeName() const override { return _type.c_str(); }
 +#endif
 +private:
-+	Common::SharedPtr<Modifier> shallowClone() const override { return Common::SharedPtr<Modifier>(new Component(*this)); }
++	Common::SharedPtr<Modifier> shallowClone() const override {
++		Component *clone = new Component(*this);
++		clone->_timer.reset();
++		return Common::SharedPtr<Modifier>(clone);
++	}
 +	const char *getDefaultName() const override { return _type.c_str(); }
 +	Common::String _type;
++	Event _start, _stop;
++	MessengerSendSpec _send;
++	Common::SharedPtr<ScheduledEvent> _timer;
++	uint _delay = 0, _interval = 0;
++	bool _initial = false;
++	Common::String _text;
++	int32 _color = 0;
++	int _scroll = 0;
++	bool _wrap = true;
 +	Common::SharedPtr<Campaign> _game;
 +	int32 _temple = 0;
 +};

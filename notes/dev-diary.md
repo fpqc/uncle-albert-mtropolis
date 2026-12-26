@@ -1100,3 +1100,21 @@ I tried three endings. Turning them away left 769 people. Taking in the child ga
 There is still one answer I can't give her. Sending her to another clan requires a list of neighbors and a way to resume the story after choosing one. For now ScummVM explains the gap and lets you choose again.
 
 I requested this event by number and used automated clicks. The ordinary game still needs its random event queue. The separate Windows encounter launcher uses the same clean build as regular play. All seven games reached their startup scenes.
+
+## The neighbors were there all along
+
+I owe the Turtle clan an apology. I spent the last entry counting somebody else's cows.
+
+When I went looking for neighbors, the clan I had been reading had no contacts. Its seven council seats were empty too. Following the original loader through Ghidra finally put a number to the problem. I was looking at clan 14, Tanahart. The player is clan 1. Its record has a list of people in the middle, so the name and the fields after it land at different offsets. The [corrected figures](king-of-dragon-pass.md#the-player-record) start us with 800 cattle and 550 food. That changes the old test results quite a bit.
+
+Now I could offer Leika 23 clans. After six clicks down the list I picked Zethnoring. The game informed me I had picked Greenwing.
+
+The selection had moved six rows. The lettering hadn't moved at all. The little gold arrow talks directly to the plug-in that draws the names. Once that message got through, the second visible row said Greenwing too. Leika left without another word. I opened our clan's Saga to see what we had told her.
+
+Blank parchment.
+
+That gave us our next test. The original plug-in keeps a year index and writes the story in pieces. The game even has a rule about when to put a space between them. The Saga now remembers Greenwing, and a separate run records that we adopted them both. It lasts until you quit.
+
+I also let the [random selector](king-of-dragon-pass.md#random-encounters) choose the story. I fixed the seed and used automated mouse input. One run brought Leika. Another brought a boar to the pig pens. We paid the farmers, goods dropped from 140 to 138 and the payment made the history book.
+
+A sobering number to end on. I tried all 1,579 programs against a copy of that starting state. Four reached choices with at least one direct way out. Only two of those were ordinary random candidates. There is a lot of language left to learn. The seven clean Windows startup checks passed. The next question is what happens if we hunt the boar.

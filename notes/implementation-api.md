@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 821 mapped entries in 37 files across 72 cases. Engine digest `716cde20e49e3afe4fe39ed993831687b5e2efee42841a4ddd486362ee0567c9`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 864 mapped entries in 37 files across 75 cases. Engine digest `3af3134905939c5bc13bb4b7ebe5652f955626255a5c1d516f5151a0527151c7`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -84,6 +84,9 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Opal land and herd projections](#opal-land-and-herd-projections) | 17 |
 | [Opal council generation and advice](#opal-council-generation-and-advice) | 20 |
 | [Opal encounter preview](#opal-encounter-preview) | 32 |
+| [Opal in-memory Saga](#opal-in-memory-saga) | 3 |
+| [Graphic overlays and Mercury timers](#graphic-overlays-and-mercury-timers) | 18 |
+| [Opal partial random events and referrals](#opal-partial-random-events-and-referrals) | 22 |
 
 ## Events and numeric attributes
 
@@ -111,8 +114,8 @@ Direct EventIDs and AttributeIDs references in added lines, resolved against run
 | `kMotionEnded` | 502 | [Motion and path endpoints](#motion-and-path-endpoints) |
 | `kAtLastCel` | 805 | [World Broke registration](#world-broke-registration) |
 | `kAuthorMessage` | 900 | [AlienWriter and ACod](#alienwriter-and-acod), [Boot and project policy](#boot-and-project-policy), [Script sends and destination](#script-sends-and-destination), [Tracker input](#tracker-input), [World Broke registration](#world-broke-registration) |
-| `kElementScrollUp` | 1001 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
-| `kElementScrollDown` | 1002 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
+| `kElementScrollUp` | 1001 | [Opal startup](#opal-startup), [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
+| `kElementScrollDown` | 1002 | [Opal startup](#opal-startup), [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `kElementScrollRight` | 1005 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `kElementScrollLeft` | 1006 | [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `kProjectEnded` | 1803 | [Project close notification](#project-close-notification) |
@@ -146,11 +149,14 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `carlmorale` | [Opal startup](#opal-startup) |
 | `cattle` | [Opal land and herd projections](#opal-land-and-herd-projections) |
 | `children` | [Opal startup](#opal-startup) |
+| `clanlist` | [Opal encounter preview](#opal-encounter-preview) |
 | `clantype` | [Opal startup](#opal-startup) |
 | `clantypetext` | [Opal startup](#opal-startup) |
 | `clearreturnlist` | [World manager and cursor](#world-manager-and-cursor) |
+| `color` | [Opal startup](#opal-startup) |
 | `command` | [Hoo Logic modifier keys](#hoo-logic-modifier-keys) |
 | `completed` | [Opal startup](#opal-startup) |
+| `continue` | [Opal startup](#opal-startup) |
 | `control` | [Hoo Logic modifier keys](#hoo-logic-modifier-keys) |
 | `cropland` | [Opal land and herd projections](#opal-land-and-herd-projections) |
 | `cursor` | [World manager and cursor](#world-manager-and-cursor) |
@@ -192,13 +198,17 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `iswounded` | [Opal startup](#opal-startup) |
 | `king` | [Opal startup](#opal-startup) |
 | `kingship` | [Opal startup](#opal-startup) |
+| `knownclan` | [Opal encounter preview](#opal-encounter-preview) |
 | `lifemax` | [Sparkle and image masks](#sparkle-and-image-masks) |
 | `lifemin` | [Sparkle and image masks](#sparkle-and-image-masks) |
 | `linecount` | [Journal line access](#journal-line-access) |
 | `lineheight` | [Journal line access](#journal-line-access) |
+| `list` | [Opal encounter preview](#opal-encounter-preview) |
+| `listcount` | [Opal encounter preview](#opal-encounter-preview) |
 | `macintosh` | [Opal startup](#opal-startup) |
 | `macsndbuffersize` | [World manager and cursor](#world-manager-and-cursor) |
 | `maxmagic` | [Opal startup](#opal-startup) |
+| `midinfo` | [Opal startup](#opal-startup) |
 | `minwildland` | [Opal startup](#opal-startup) |
 | `modifier` | [Opal startup](#opal-startup) |
 | `moodtext` | [Opal startup](#opal-startup) |
@@ -242,6 +252,11 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `ringposition` | [Opal startup](#opal-startup) |
 | `rye` | [Opal land and herd projections](#opal-land-and-herd-projections) |
 | `sacrifknown` | [Opal startup](#opal-startup) |
+| `saga` | [Opal startup](#opal-startup) |
+| `sagafirst` | [Opal startup](#opal-startup) |
+| `sagaheight` | [Opal startup](#opal-startup) |
+| `sagaindex` | [Opal startup](#opal-startup) |
+| `sagalast` | [Opal startup](#opal-startup) |
 | `scenetype` | [Opal startup](#opal-startup) |
 | `scrolloffset` | [Geometry and dragging](#geometry-and-dragging), [Scrolled media and viewport geometry](#scrolled-media-and-viewport-geometry) |
 | `season` | [Opal startup](#opal-startup) |
@@ -253,13 +268,14 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `steletemple` | [Opal startup](#opal-startup) |
 | `steps` | [Motion destination and completion](#motion-destination-and-completion) |
 | `stmagic` | [Opal startup](#opal-startup) |
-| `text` | [Opal encounter preview](#opal-encounter-preview) |
+| `text` | [Opal encounter preview](#opal-encounter-preview), [Opal startup](#opal-startup) |
 | `textheight` | [Opal encounter preview](#opal-encounter-preview) |
 | `textscrolls` | [Opal encounter preview](#opal-encounter-preview) |
 | `thralls` | [Opal founding snapshot and turns](#opal-founding-snapshot-and-turns) |
 | `tribename` | [Opal startup](#opal-startup) |
 | `tula` | [Opal startup](#opal-startup) |
 | `type` | [Motion destination and completion](#motion-destination-and-completion), [Rubber band selection](#rubber-band-selection) |
+| `value` | [Opal startup](#opal-startup) |
 | `warriormorale` | [Opal startup](#opal-startup) |
 | `whatchoice` | [Opal encounter preview](#opal-encounter-preview) |
 | `wheat` | [Opal land and herd projections](#opal-land-and-herd-projections) |
@@ -269,6 +285,7 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `winlose` | [Opal encounter preview](#opal-encounter-preview) |
 | `winsndbuffersize` | [World manager and cursor](#world-manager-and-cursor) |
 | `wounded` | [Opal startup](#opal-startup) |
+| `wrap` | [Opal startup](#opal-startup) |
 | `x` | [Geometry and dragging](#geometry-and-dragging), [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `y` | [Geometry and dragging](#geometry-and-dragging), [Rotator fields and geometry](#rotator-fields-and-geometry) |
 | `year` | [Opal startup](#opal-startup) |
@@ -341,9 +358,9 @@ Walk structural and modifier children during remapping. Visit the Messenger with
 | Changed | [runtime.cpp:3839](../patches/engine/01-runtime.patch#L302) | - | `void Structural::materializeDescendents(Runtime *runtime, ObjectLinkingScope *outerScope)` |
 | Removed | [runtime.h:1140](../patches/engine/01-runtime.patch#L1829) | `MessengerSendSpec` | `Common::WeakPtr<Modifier> _resolvedVarSource` |
 | Added | [runtime.cpp:11252](../patches/engine/01-runtime.patch#L1807) | - | `void VariableModifier::linkSharedStorage(Project *project)` |
-| Added | [runtime.h:3197](../patches/engine/01-runtime.patch#L2110) | `VariableModifier` | `void linkSharedStorage(Project *project)` |
-| Added | [runtime.h:3225](../patches/engine/01-runtime.patch#L2120) | `VariableModifier` | `uint32 _aliasKey = 0` |
-| Added | [runtime.h:3226](../patches/engine/01-runtime.patch#L2121) | `VariableModifier` | `uint16 _aliasSlot = 0` |
+| Added | [runtime.h:3200](../patches/engine/01-runtime.patch#L2120) | `VariableModifier` | `void linkSharedStorage(Project *project)` |
+| Added | [runtime.h:3228](../patches/engine/01-runtime.patch#L2130) | `VariableModifier` | `uint32 _aliasKey = 0` |
+| Added | [runtime.h:3229](../patches/engine/01-runtime.patch#L2131) | `VariableModifier` | `uint16 _aliasSlot = 0` |
 | Changed | [runtime.cpp:11231](../patches/engine/01-runtime.patch#L1796) | - | `VariableModifier::VariableModifier(const VariableModifier &other)` |
 | Changed | [modifiers.cpp:3732](../patches/engine/03-modifiers-and-saves.patch#L336) | - | `bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data)` |
 
@@ -565,7 +582,7 @@ Recognize the serialized set-to-source-parent event. Store the sender parent whe
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [runtime.h:3191](../patches/engine/01-runtime.patch#L2104) | `VariableModifier` | `virtual bool isObjectReferenceVariable() const` |
+| Added | [runtime.h:3194](../patches/engine/01-runtime.patch#L2114) | `VariableModifier` | `virtual bool isObjectReferenceVariable() const` |
 | Added | [plugin/standard.cpp:508](../patches/engine/03-modifiers-and-saves.patch#L401) | `Standard` | `bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const` |
 | Added | [plugin/standard.cpp:512](../patches/engine/03-modifiers-and-saves.patch#L405) | `Standard` | `VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [plugin/standard.cpp:559](../patches/engine/03-modifiers-and-saves.patch#L435) | `Standard` | `bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
@@ -743,7 +760,7 @@ Make the Bitmap modifier a variable backed by a slot. A clone gets a distinct sl
 | Added | [runtime.h:2864](../patches/engine/01-runtime.patch#L2025) | `BitmapSlot` | `Common::Array<Common::String> captureSaves` |
 | Added | [runtime.h:2866](../patches/engine/01-runtime.patch#L2027) | `BitmapSlot` | `void saveBMP(Runtime *runtime, const Common::String &name) const` |
 | Added | [plugin/hoologic.cpp:38](../patches/engine/04-hoologic.patch#L22) | - | `void BitmapSlot::saveBMP(Runtime *runtime, const Common::String &name) const` |
-| Added | [runtime.h:3108](../patches/engine/01-runtime.patch#L2096) | `Modifier` | `virtual Common::SharedPtr<BitmapSlot> getBitmapSlot() const` |
+| Added | [runtime.h:3111](../patches/engine/01-runtime.patch#L2106) | `Modifier` | `virtual Common::SharedPtr<BitmapSlot> getBitmapSlot() const` |
 | Added | [plugin/hoologic.cpp:54](../patches/engine/04-hoologic.patch#L39) | `Hoologic` | `class BitmapStorage : public VariableStorage` |
 | Added | [plugin/hoologic.cpp:56](../patches/engine/04-hoologic.patch#L41) | `Hoologic::BitmapStorage` | `Common::SharedPtr<BitmapSlot> slot{new BitmapSlot()}` |
 | Added | [plugin/hoologic.cpp:58](../patches/engine/04-hoologic.patch#L43) | `Hoologic::BitmapStorage` | `Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime) override` |
@@ -780,10 +797,10 @@ Resolve the visual owner and allocate a shared result immediately. Queue a weak 
 | Added | [plugin/hoologic.h:80](../patches/engine/04-hoologic.patch#L801) | `Hoologic::CaptureBitmapModifier` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
 | Added | [plugin/hoologic.h:83](../patches/engine/04-hoologic.patch#L804) | `Hoologic::CaptureBitmapModifier` | `VarReference _bitmap` |
 | Added | [plugin/hoologic.h:84](../patches/engine/04-hoologic.patch#L805) | `Hoologic::CaptureBitmapModifier` | `Event _applyWhen` |
-| Changed | [render.cpp:223](../patches/engine/06-elements-and-rendering.patch#L1402) | `Render` | `static void recursiveCollectDrawElementsAndUpdateOrigins(const Common::Point &parentOrigin, Structural *structural, size_t sceneStackDepth, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket)` |
-| Changed | [render.cpp:264](../patches/engine/06-elements-and-rendering.patch#L1417) | `Render` | `static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow)`<br>Previously `static void renderNormalElement(const RenderItem &item, Window *mainWindow)` |
-| Changed | [render.cpp:307](../patches/engine/06-elements-and-rendering.patch#L1460) | `Render` | `static void renderDirectElement(Runtime *runtime, const RenderItem &item, Window *mainWindow)`<br>Previously `static void renderDirectElement(const RenderItem &item, Window *mainWindow)` |
-| Changed | [render.cpp:311](../patches/engine/06-elements-and-rendering.patch#L1470) | `Render` | `void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped)` |
+| Changed | [render.cpp:223](../patches/engine/06-elements-and-rendering.patch#L1419) | `Render` | `static void recursiveCollectDrawElementsAndUpdateOrigins(const Common::Point &parentOrigin, Structural *structural, size_t sceneStackDepth, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket)` |
+| Changed | [render.cpp:264](../patches/engine/06-elements-and-rendering.patch#L1434) | `Render` | `static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow)`<br>Previously `static void renderNormalElement(const RenderItem &item, Window *mainWindow)` |
+| Changed | [render.cpp:307](../patches/engine/06-elements-and-rendering.patch#L1477) | `Render` | `static void renderDirectElement(Runtime *runtime, const RenderItem &item, Window *mainWindow)`<br>Previously `static void renderDirectElement(const RenderItem &item, Window *mainWindow)` |
+| Changed | [render.cpp:311](../patches/engine/06-elements-and-rendering.patch#L1487) | `Render` | `void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped)` |
 
 ## Bitmap files
 
@@ -872,8 +889,8 @@ Read degrees from field 4. Decode field 7 axisoffset, 8 ink, 15 sprite size, 16 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [runtime.h:3106](../patches/engine/01-runtime.patch#L2094) | `Modifier` | `virtual bool setRotationAngle(double degrees)` |
-| Added | [runtime.h:3107](../patches/engine/01-runtime.patch#L2095) | `Modifier` | `virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
+| Added | [runtime.h:3109](../patches/engine/01-runtime.patch#L2104) | `Modifier` | `virtual bool setRotationAngle(double degrees)` |
+| Added | [runtime.h:3110](../patches/engine/01-runtime.patch#L2105) | `Modifier` | `virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
 | Changed | [plugin/thereware.cpp:30](../patches/engine/05-thereware.patch#L14) | `Thereware` | `RotatorModifier::RotatorModifier()` |
 | Changed | [plugin/thereware.cpp:36](../patches/engine/05-thereware.patch#L22) | `Thereware` | `bool RotatorModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data)` |
 | Added | [plugin/thereware.cpp:185](../patches/engine/05-thereware.patch#L170) | `Thereware` | `MiniscriptInstructionOutcome RotatorModifier::scriptSetInk(MiniscriptThread *thread, const DynamicValue &value)` |
@@ -939,12 +956,12 @@ Expose asset by name. Resolve the new movie, reset playback and reactivate when 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:546](../patches/engine/06-elements-and-rendering.patch#L21) | - | `bool MovieElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Changed | [elements.cpp:567](../patches/engine/06-elements-and-rendering.patch#L32) | - | `MiniscriptInstructionOutcome MovieElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Changed | [elements.cpp:588](../patches/engine/06-elements-and-rendering.patch#L44) | - | `CORO_BEGIN_DEFINITION(MovieElement::MovieElementConsumeCommandCoroutine)` |
-| Added | [elements.cpp:1083](../patches/engine/06-elements-and-rendering.patch#L118) | - | `MiniscriptInstructionOutcome MovieElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:1187](../patches/engine/06-elements-and-rendering.patch#L163) | - | `MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Added | [elements.h:145](../patches/engine/06-elements-and-rendering.patch#L1287) | `MovieElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:553](../patches/engine/06-elements-and-rendering.patch#L37) | - | `bool MovieElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [elements.cpp:574](../patches/engine/06-elements-and-rendering.patch#L48) | - | `MiniscriptInstructionOutcome MovieElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Changed | [elements.cpp:595](../patches/engine/06-elements-and-rendering.patch#L60) | - | `CORO_BEGIN_DEFINITION(MovieElement::MovieElementConsumeCommandCoroutine)` |
+| Added | [elements.cpp:1090](../patches/engine/06-elements-and-rendering.patch#L134) | - | `MiniscriptInstructionOutcome MovieElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:1194](../patches/engine/06-elements-and-rendering.patch#L179) | - | `MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Added | [elements.h:145](../patches/engine/06-elements-and-rendering.patch#L1304) | `MovieElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Movie colors
 
@@ -954,9 +971,9 @@ Request QuickTime dithering to the indexed project palette when necessary. On in
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:649](../patches/engine/06-elements-and-rendering.patch#L52) | - | `void MovieElement::activate()` |
-| Changed | [elements.cpp:814](../patches/engine/06-elements-and-rendering.patch#L95) | - | `void MovieElement::render(Window *window)` |
-| Added | [elements.cpp:791](../patches/engine/06-elements-and-rendering.patch#L67) | - | `static bool buildMoviePaletteMap(const byte *src, const byte *dst, byte *map)` |
+| Changed | [elements.cpp:656](../patches/engine/06-elements-and-rendering.patch#L68) | - | `void MovieElement::activate()` |
+| Changed | [elements.cpp:821](../patches/engine/06-elements-and-rendering.patch#L111) | - | `void MovieElement::render(Window *window)` |
+| Added | [elements.cpp:798](../patches/engine/06-elements-and-rendering.patch#L83) | - | `static bool buildMoviePaletteMap(const byte *src, const byte *dst, byte *map)` |
 
 ## Asset writes and preloading
 
@@ -966,25 +983,25 @@ Read image and mToon asset names. The asset proxy supports direct replacement an
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:1308](../patches/engine/06-elements-and-rendering.patch#L192) | - | `bool ImageElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [elements.cpp:1325](../patches/engine/06-elements-and-rendering.patch#L205) | - | `template<class T> struct AssetPreloadWriteProxy : DynamicValueWriteDiscardHelper` |
-| Added | [elements.cpp:1327](../patches/engine/06-elements-and-rendering.patch#L207) | `AssetPreloadWriteProxy` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr)` |
-| Added | [elements.cpp:1331](../patches/engine/06-elements-and-rendering.patch#L211) | `AssetPreloadWriteProxy` | `static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *objectRef, uintptr, const Common::String &attrib)` |
-| Added | [elements.cpp:1340](../patches/engine/06-elements-and-rendering.patch#L220) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:1315](../patches/engine/06-elements-and-rendering.patch#L208) | - | `bool ImageElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [elements.cpp:1332](../patches/engine/06-elements-and-rendering.patch#L221) | - | `template<class T> struct AssetPreloadWriteProxy : DynamicValueWriteDiscardHelper` |
+| Added | [elements.cpp:1334](../patches/engine/06-elements-and-rendering.patch#L223) | `AssetPreloadWriteProxy` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr)` |
+| Added | [elements.cpp:1338](../patches/engine/06-elements-and-rendering.patch#L227) | `AssetPreloadWriteProxy` | `static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *objectRef, uintptr, const Common::String &attrib)` |
+| Added | [elements.cpp:1347](../patches/engine/06-elements-and-rendering.patch#L236) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [runtime.cpp:10295](../patches/engine/01-runtime.patch#L1627) | - | `MiniscriptInstructionOutcome VisualElement::showAfterAssetAssignment(MiniscriptThread *thread)` |
 | Added | [runtime.h:2977](../patches/engine/01-runtime.patch#L2068) | `VisualElement` | `MiniscriptInstructionOutcome showAfterAssetAssignment(MiniscriptThread *thread)` |
-| Added | [elements.cpp:1349](../patches/engine/06-elements-and-rendering.patch#L229) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:1384](../patches/engine/06-elements-and-rendering.patch#L265) | - | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| Changed | [elements.cpp:1784](../patches/engine/06-elements-and-rendering.patch#L595) | - | `bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [elements.cpp:1815](../patches/engine/06-elements-and-rendering.patch#L606) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.cpp:1824](../patches/engine/06-elements-and-rendering.patch#L615) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:1860](../patches/engine/06-elements-and-rendering.patch#L652) | - | `MiniscriptInstructionOutcome MToonElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| Added | [elements.h:199](../patches/engine/06-elements-and-rendering.patch#L1295) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:222](../patches/engine/06-elements-and-rendering.patch#L1311) | `ImageElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
-| Added | [elements.h:223](../patches/engine/06-elements-and-rendering.patch#L1312) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:302](../patches/engine/06-elements-and-rendering.patch#L1349) | `MToonElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
-| Added | [elements.h:303](../patches/engine/06-elements-and-rendering.patch#L1350) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.h:305](../patches/engine/06-elements-and-rendering.patch#L1352) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.cpp:1356](../patches/engine/06-elements-and-rendering.patch#L245) | - | `MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:1391](../patches/engine/06-elements-and-rendering.patch#L281) | - | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| Changed | [elements.cpp:1791](../patches/engine/06-elements-and-rendering.patch#L612) | - | `bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [elements.cpp:1822](../patches/engine/06-elements-and-rendering.patch#L623) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.cpp:1831](../patches/engine/06-elements-and-rendering.patch#L632) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:1867](../patches/engine/06-elements-and-rendering.patch#L669) | - | `MiniscriptInstructionOutcome MToonElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Added | [elements.h:199](../patches/engine/06-elements-and-rendering.patch#L1312) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:222](../patches/engine/06-elements-and-rendering.patch#L1328) | `ImageElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
+| Added | [elements.h:223](../patches/engine/06-elements-and-rendering.patch#L1329) | `ImageElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:302](../patches/engine/06-elements-and-rendering.patch#L1366) | `MToonElement` | `template<class T> friend struct AssetPreloadWriteProxy` |
+| Added | [elements.h:303](../patches/engine/06-elements-and-rendering.patch#L1367) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [elements.h:305](../patches/engine/06-elements-and-rendering.patch#L1369) | `MToonElement` | `MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Image clipping and conversion
 
@@ -994,15 +1011,15 @@ Keep the full origin for child and script coordinates. Check the far edges in 32
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:1290](../patches/engine/06-elements-and-rendering.patch#L177) | - | `bool ImageElement::load(ElementLoaderContext &context, const Data::ImageElement &data)` |
-| Added | [elements.cpp:1529](../patches/engine/06-elements-and-rendering.patch#L386) | - | `static uint32 imageColorKey(const Graphics::PixelFormat &format, const Palette &palette, bool monochrome, const ColorRGB8 &color, byte *map, bool &remap)` |
-| Added | [elements.cpp:1554](../patches/engine/06-elements-and-rendering.patch#L411) | - | `bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
-| Changed | [elements.cpp:1581](../patches/engine/06-elements-and-rendering.patch#L443) | - | `void ImageElement::render(Window *window)` |
-| Added | [elements.h:210](../patches/engine/06-elements-and-rendering.patch#L1303) | `ImageElement` | `bool isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const override` |
-| Added | [elements.h:227](../patches/engine/06-elements-and-rendering.patch#L1316) | `ImageElement` | `Common::Rect _imageClip` |
-| Added | [elements.h:232](../patches/engine/06-elements-and-rendering.patch#L1321) | `ImageElement` | `Common::SharedPtr<Graphics::ManagedSurface> _indexedImage` |
-| Added | [elements.h:233](../patches/engine/06-elements-and-rendering.patch#L1322) | `ImageElement` | `uint32 _indexedAssetID = 0` |
-| Added | [elements.h:234](../patches/engine/06-elements-and-rendering.patch#L1323) | `ImageElement` | `byte _indexedPalette[256 * 3] = {}` |
+| Changed | [elements.cpp:1297](../patches/engine/06-elements-and-rendering.patch#L193) | - | `bool ImageElement::load(ElementLoaderContext &context, const Data::ImageElement &data)` |
+| Added | [elements.cpp:1536](../patches/engine/06-elements-and-rendering.patch#L402) | - | `static uint32 imageColorKey(const Graphics::PixelFormat &format, const Palette &palette, bool monochrome, const ColorRGB8 &color, byte *map, bool &remap)` |
+| Added | [elements.cpp:1561](../patches/engine/06-elements-and-rendering.patch#L427) | - | `bool ImageElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
+| Changed | [elements.cpp:1588](../patches/engine/06-elements-and-rendering.patch#L459) | - | `void ImageElement::render(Window *window)` |
+| Added | [elements.h:210](../patches/engine/06-elements-and-rendering.patch#L1320) | `ImageElement` | `bool isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const override` |
+| Added | [elements.h:227](../patches/engine/06-elements-and-rendering.patch#L1333) | `ImageElement` | `Common::Rect _imageClip` |
+| Added | [elements.h:232](../patches/engine/06-elements-and-rendering.patch#L1338) | `ImageElement` | `Common::SharedPtr<Graphics::ManagedSurface> _indexedImage` |
+| Added | [elements.h:233](../patches/engine/06-elements-and-rendering.patch#L1339) | `ImageElement` | `uint32 _indexedAssetID = 0` |
+| Added | [elements.h:234](../patches/engine/06-elements-and-rendering.patch#L1340) | `ImageElement` | `byte _indexedPalette[256 * 3] = {}` |
 
 ## Rotated drawing and hit tests
 
@@ -1012,19 +1029,19 @@ Find active rotation, inverse-map destination coordinates through angle and pivo
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [elements.cpp:1433](../patches/engine/06-elements-and-rendering.patch#L290) | - | `static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot, bool &keyed)` |
-| Added | [elements.cpp:1444](../patches/engine/06-elements-and-rendering.patch#L301) | - | `struct RotatedCelTransform` |
-| Added | [elements.cpp:1445](../patches/engine/06-elements-and-rendering.patch#L302) | `RotatedCelTransform` | `RotatedCelTransform(double angle, Common::Point size, Common::Point pivot)` |
-| Added | [elements.cpp:1451](../patches/engine/06-elements-and-rendering.patch#L308) | `RotatedCelTransform` | `bool map(double dx, double dy, double &u, double &v) const` |
-| Added | [elements.cpp:1459](../patches/engine/06-elements-and-rendering.patch#L316) | `RotatedCelTransform` | `Common::Point _size, _pivot` |
-| Added | [elements.cpp:1460](../patches/engine/06-elements-and-rendering.patch#L317) | `RotatedCelTransform` | `double _c, _s` |
-| Added | [elements.cpp:1465](../patches/engine/06-elements-and-rendering.patch#L322) | - | `static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src, const Common::Rect &rect, const Palette &palette, const ColorRGB8 *key = nullptr)` |
-| Added | [elements.cpp:1501](../patches/engine/06-elements-and-rendering.patch#L358) | - | `static bool isRotatedKeyedInk(VisualElementRenderProperties::InkMode ink)` |
-| Added | [elements.cpp:1994](../patches/engine/06-elements-and-rendering.patch#L693) | - | `static Common::Rect scaleMToonFrame(const Common::Rect &frame, const Common::Rect &asset, const Common::Rect &element)` |
-| Added | [elements.cpp:2003](../patches/engine/06-elements-and-rendering.patch#L702) | - | `static uint32 mToonColorKey(const Palette &palette, const ColorRGB8 &color, bool *warned)` |
-| Changed | [elements.cpp:2034](../patches/engine/06-elements-and-rendering.patch#L738) | - | `void MToonElement::render(Window *window)` |
-| Changed | [elements.cpp:2141](../patches/engine/06-elements-and-rendering.patch#L823) | - | `bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
-| Changed | [elements.cpp:2198](../patches/engine/06-elements-and-rendering.patch#L865) | - | `Common::Rect MToonElement::getRelativeCollisionRect() const` |
+| Added | [elements.cpp:1440](../patches/engine/06-elements-and-rendering.patch#L306) | - | `static bool findRotation(const IModifierContainer &container, double &angle, Common::Point &size, Common::Point &pivot, bool &keyed)` |
+| Added | [elements.cpp:1451](../patches/engine/06-elements-and-rendering.patch#L317) | - | `struct RotatedCelTransform` |
+| Added | [elements.cpp:1452](../patches/engine/06-elements-and-rendering.patch#L318) | `RotatedCelTransform` | `RotatedCelTransform(double angle, Common::Point size, Common::Point pivot)` |
+| Added | [elements.cpp:1458](../patches/engine/06-elements-and-rendering.patch#L324) | `RotatedCelTransform` | `bool map(double dx, double dy, double &u, double &v) const` |
+| Added | [elements.cpp:1466](../patches/engine/06-elements-and-rendering.patch#L332) | `RotatedCelTransform` | `Common::Point _size, _pivot` |
+| Added | [elements.cpp:1467](../patches/engine/06-elements-and-rendering.patch#L333) | `RotatedCelTransform` | `double _c, _s` |
+| Added | [elements.cpp:1472](../patches/engine/06-elements-and-rendering.patch#L338) | - | `static bool renderRotatedCel(VisualElement *element, Graphics::ManagedSurface &dest, const Graphics::ManagedSurface &src, const Common::Rect &rect, const Palette &palette, const ColorRGB8 *key = nullptr)` |
+| Added | [elements.cpp:1508](../patches/engine/06-elements-and-rendering.patch#L374) | - | `static bool isRotatedKeyedInk(VisualElementRenderProperties::InkMode ink)` |
+| Added | [elements.cpp:2001](../patches/engine/06-elements-and-rendering.patch#L710) | - | `static Common::Rect scaleMToonFrame(const Common::Rect &frame, const Common::Rect &asset, const Common::Rect &element)` |
+| Added | [elements.cpp:2010](../patches/engine/06-elements-and-rendering.patch#L719) | - | `static uint32 mToonColorKey(const Palette &palette, const ColorRGB8 &color, bool *warned)` |
+| Changed | [elements.cpp:2041](../patches/engine/06-elements-and-rendering.patch#L755) | - | `void MToonElement::render(Window *window)` |
+| Changed | [elements.cpp:2148](../patches/engine/06-elements-and-rendering.patch#L840) | - | `bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const` |
+| Changed | [elements.cpp:2205](../patches/engine/06-elements-and-rendering.patch#L882) | - | `Common::Rect MToonElement::getRelativeCollisionRect() const` |
 
 ## Media cue ranges
 
@@ -1036,9 +1053,9 @@ Allow a single marker to supply both endpoints. Resolve an mToon label case-inse
 | --- | --- | --- | --- |
 | Added | [runtime.h:2736](../patches/engine/01-runtime.patch#L1994) | `Element` | `virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | Changed | [plugin/standard.cpp:376](../patches/engine/03-modifiers-and-saves.patch#L393) | `Standard` | `VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [elements.cpp:2278](../patches/engine/06-elements-and-rendering.patch#L874) | - | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
-| Changed | [elements.cpp:2293](../patches/engine/06-elements-and-rendering.patch#L895) | - | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
-| Added | [elements.h:245](../patches/engine/06-elements-and-rendering.patch#L1333) | `MToonElement` | `bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
+| Added | [elements.cpp:2285](../patches/engine/06-elements-and-rendering.patch#L891) | - | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
+| Changed | [elements.cpp:2300](../patches/engine/06-elements-and-rendering.patch#L912) | - | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
+| Added | [elements.h:245](../patches/engine/06-elements-and-rendering.patch#L1350) | `MToonElement` | `bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
 
 ## Sound activation
 
@@ -1048,7 +1065,7 @@ Avoid starting unpaused sounds just because a lookup loaded their scene. Active 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:3168](../patches/engine/06-elements-and-rendering.patch#L1249) | - | `bool SoundElement::load(ElementLoaderContext &context, const Data::SoundElement &data)` |
+| Changed | [elements.cpp:3175](../patches/engine/06-elements-and-rendering.patch#L1266) | - | `bool SoundElement::load(ElementLoaderContext &context, const Data::SoundElement &data)` |
 
 ## Text focus and editing
 
@@ -1058,19 +1075,19 @@ Subscribe the label to keyboard events on Enable Edit. Select arms replacement a
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:2580](../patches/engine/06-elements-and-rendering.patch#L928) | - | `TextLabelElement::TextLabelElement(const TextLabelElement &other)` |
-| Changed | [elements.cpp:2591](../patches/engine/06-elements-and-rendering.patch#L936) | - | `TextLabelElement::~TextLabelElement()` |
-| Changed | [elements.cpp:2685](../patches/engine/06-elements-and-rendering.patch#L977) | - | `void TextLabelElement::activate()` |
-| Added | [elements.cpp:2764](../patches/engine/06-elements-and-rendering.patch#L1039) | - | `VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [elements.cpp:2791](../patches/engine/06-elements-and-rendering.patch#L1066) | - | `void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event)` |
-| Changed | [elements.cpp:2812](../patches/engine/06-elements-and-rendering.patch#L1088) | - | `void TextLabelElement::deactivate()` |
-| Changed | [elements.cpp:3057](../patches/engine/06-elements-and-rendering.patch#L1182) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [elements.cpp:3081](../patches/engine/06-elements-and-rendering.patch#L1204) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetLine(MiniscriptThread *thread, size_t lineIndex, const DynamicValue &value)` |
-| Changed | [elements.h:354](../patches/engine/06-elements-and-rendering.patch#L1371) | - | `class TextLabelElement : public VisualElement, public IKeyboardEventReceiver`<br>Previously `class TextLabelElement : public VisualElement` |
-| Added | [elements.h:359](../patches/engine/06-elements-and-rendering.patch#L1376) | `TextLabelElement` | `VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [elements.h:360](../patches/engine/06-elements-and-rendering.patch#L1377) | `TextLabelElement` | `void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &evt) override` |
-| Added | [elements.h:408](../patches/engine/06-elements-and-rendering.patch#L1385) | `TextLabelElement` | `Common::SharedPtr<KeyboardEventSignaller> _editSignaller` |
-| Added | [elements.h:409](../patches/engine/06-elements-and-rendering.patch#L1386) | `TextLabelElement` | `bool _replaceOnType = false` |
+| Changed | [elements.cpp:2587](../patches/engine/06-elements-and-rendering.patch#L945) | - | `TextLabelElement::TextLabelElement(const TextLabelElement &other)` |
+| Changed | [elements.cpp:2598](../patches/engine/06-elements-and-rendering.patch#L953) | - | `TextLabelElement::~TextLabelElement()` |
+| Changed | [elements.cpp:2692](../patches/engine/06-elements-and-rendering.patch#L994) | - | `void TextLabelElement::activate()` |
+| Added | [elements.cpp:2771](../patches/engine/06-elements-and-rendering.patch#L1056) | - | `VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [elements.cpp:2798](../patches/engine/06-elements-and-rendering.patch#L1083) | - | `void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event)` |
+| Changed | [elements.cpp:2819](../patches/engine/06-elements-and-rendering.patch#L1105) | - | `void TextLabelElement::deactivate()` |
+| Changed | [elements.cpp:3064](../patches/engine/06-elements-and-rendering.patch#L1199) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:3088](../patches/engine/06-elements-and-rendering.patch#L1221) | - | `MiniscriptInstructionOutcome TextLabelElement::scriptSetLine(MiniscriptThread *thread, size_t lineIndex, const DynamicValue &value)` |
+| Changed | [elements.h:354](../patches/engine/06-elements-and-rendering.patch#L1388) | - | `class TextLabelElement : public VisualElement, public IKeyboardEventReceiver`<br>Previously `class TextLabelElement : public VisualElement` |
+| Added | [elements.h:359](../patches/engine/06-elements-and-rendering.patch#L1393) | `TextLabelElement` | `VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [elements.h:360](../patches/engine/06-elements-and-rendering.patch#L1394) | `TextLabelElement` | `void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &evt) override` |
+| Added | [elements.h:408](../patches/engine/06-elements-and-rendering.patch#L1402) | `TextLabelElement` | `Common::SharedPtr<KeyboardEventSignaller> _editSignaller` |
+| Added | [elements.h:409](../patches/engine/06-elements-and-rendering.patch#L1403) | `TextLabelElement` | `bool _replaceOnType = false` |
 
 ## Calculated labels and fonts
 
@@ -1080,11 +1097,11 @@ Expand angle-bracket variable names from scope into cached display text for stri
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [elements.cpp:2715](../patches/engine/06-elements-and-rendering.patch#L990) | - | `void TextLabelElement::updateCalculatedFields()` |
-| Changed | [elements.cpp:2820](../patches/engine/06-elements-and-rendering.patch#L1100) | - | `void TextLabelElement::render(Window *window)` |
-| Added | [elements.h:411](../patches/engine/06-elements-and-rendering.patch#L1388) | `TextLabelElement` | `bool _hasCalculatedText = false` |
-| Added | [elements.h:412](../patches/engine/06-elements-and-rendering.patch#L1389) | `TextLabelElement` | `Common::String _calculatedText` |
-| Added | [elements.h:414](../patches/engine/06-elements-and-rendering.patch#L1391) | `TextLabelElement` | `void updateCalculatedFields()` |
+| Added | [elements.cpp:2722](../patches/engine/06-elements-and-rendering.patch#L1007) | - | `void TextLabelElement::updateCalculatedFields()` |
+| Changed | [elements.cpp:2827](../patches/engine/06-elements-and-rendering.patch#L1117) | - | `void TextLabelElement::render(Window *window)` |
+| Added | [elements.h:411](../patches/engine/06-elements-and-rendering.patch#L1405) | `TextLabelElement` | `bool _hasCalculatedText = false` |
+| Added | [elements.h:412](../patches/engine/06-elements-and-rendering.patch#L1406) | `TextLabelElement` | `Common::String _calculatedText` |
+| Added | [elements.h:414](../patches/engine/06-elements-and-rendering.patch#L1408) | `TextLabelElement` | `void updateCalculatedFields()` |
 | Added | [hacks.h:54](../patches/engine/07-game-quirks.patch#L214) | `GameQuirks` | `bool useMonoStrikes = false` |
 
 ## Transitions and palettes
@@ -1104,8 +1121,8 @@ Keep indexed pixels and the outgoing palette. Convert for optional RGB presentat
 | Changed | [runtime.cpp:5236](../patches/engine/01-runtime.patch#L600) | - | `void Runtime::drawFrame()` |
 | Changed | [runtime.cpp:7436](../patches/engine/01-runtime.patch#L1002) | - | `void Runtime::setGlobalPalette(const Palette &palette)` |
 | Added | [runtime.h:2030](../patches/engine/01-runtime.patch#L1891) | `Runtime` | `Palette _outgoingPalette` |
-| Added | [render.cpp:472](../patches/engine/06-elements-and-rendering.patch#L1483) | `Render` | `template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
-| Changed | [render.cpp:494](../patches/engine/06-elements-and-rendering.patch#L1509) | `Render` | `void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
+| Added | [render.cpp:472](../patches/engine/06-elements-and-rendering.patch#L1500) | `Render` | `template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
+| Changed | [render.cpp:494](../patches/engine/06-elements-and-rendering.patch#L1526) | `Render` | `void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
 | Added | [hacks.h:57](../patches/engine/07-game-quirks.patch#L217) | `GameQuirks` | `bool linearPresentation = false` |
 | Added | [hacks.h:58](../patches/engine/07-game-quirks.patch#L218) | `GameQuirks` | `uint32 patternDissolveMS = 0` |
 
@@ -1262,13 +1279,13 @@ Read the Windows revision 1 brush table. Select paintbrush by name or index and 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [runtime.h:2913](../patches/engine/01-runtime.patch#L2046) | `VisualElement` | `virtual void queuePaintPane(int32 pane)` |
-| Added | [elements.h:243](../patches/engine/06-elements-and-rendering.patch#L1331) | `MToonElement` | `void queuePaintPane(int32 pane) override` |
-| Added | [elements.h:341](../patches/engine/06-elements-and-rendering.patch#L1360) | `MToonElement` | `int32 _pendingPaintPane = 0` |
+| Added | [elements.h:243](../patches/engine/06-elements-and-rendering.patch#L1348) | `MToonElement` | `void queuePaintPane(int32 pane) override` |
+| Added | [elements.h:341](../patches/engine/06-elements-and-rendering.patch#L1377) | `MToonElement` | `int32 _pendingPaintPane = 0` |
 | Added | [plugin/hoologic.cpp:820](../patches/engine/04-hoologic.patch#L672) | `Hoologic` | `MiniscriptInstructionOutcome PainterModifier::paintEntirePane(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [plugin/hoologic.h:245](../patches/engine/04-hoologic.patch#L900) | `Hoologic::PainterModifier` | `MiniscriptInstructionOutcome paintEntirePane(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [elements.cpp:2023](../patches/engine/06-elements-and-rendering.patch#L722) | - | `Graphics::ManagedSurface *MToonElement::getPaintCanvas(const Graphics::ManagedSurface *&source)` |
-| Added | [elements.h:342](../patches/engine/06-elements-and-rendering.patch#L1361) | `MToonElement` | `Common::SharedPtr<Graphics::ManagedSurface> _paintCanvas` |
-| Added | [elements.h:244](../patches/engine/06-elements-and-rendering.patch#L1332) | `MToonElement` | `Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) override` |
+| Added | [elements.cpp:2030](../patches/engine/06-elements-and-rendering.patch#L739) | - | `Graphics::ManagedSurface *MToonElement::getPaintCanvas(const Graphics::ManagedSurface *&source)` |
+| Added | [elements.h:342](../patches/engine/06-elements-and-rendering.patch#L1378) | `MToonElement` | `Common::SharedPtr<Graphics::ManagedSurface> _paintCanvas` |
+| Added | [elements.h:244](../patches/engine/06-elements-and-rendering.patch#L1349) | `MToonElement` | `Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) override` |
 | Changed | [plugin/hoologic.cpp:851](../patches/engine/04-hoologic.patch#L705) | `Hoologic` | `VThreadState PainterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [plugin/hoologic.cpp:886](../patches/engine/04-hoologic.patch#L740) | `Hoologic` | `void PainterModifier::disable(Runtime *runtime)` |
 | Changed | [plugin/hoologic.cpp:798](../patches/engine/04-hoologic.patch#L651) | `Hoologic` | `bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data)` |
@@ -1296,7 +1313,7 @@ Resolve a catalogued sound on assignment even if its stream has yet to load. Rej
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:3449](../patches/engine/06-elements-and-rendering.patch#L1275) | - | `MiniscriptInstructionOutcome SoundElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [elements.cpp:3456](../patches/engine/06-elements-and-rendering.patch#L1292) | - | `MiniscriptInstructionOutcome SoundElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | Changed | [runtime.cpp:8719](../patches/engine/01-runtime.patch#L1374) | - | `void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets)` |
 
 ## Missing host animation range
@@ -1307,7 +1324,7 @@ Install the Windows Fairy Tale range lookup on that boot ID only. Prefer real la
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:2518](../patches/engine/06-elements-and-rendering.patch#L913) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Label &label)` |
+| Changed | [elements.cpp:2525](../patches/engine/06-elements-and-rendering.patch#L930) | - | `MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Label &label)` |
 | Added | [hacks.cpp:85](../patches/engine/07-game-quirks.patch#L21) | `HackSuites` | `void addFairyTaleQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
 | Added | [hacks.h:59](../patches/engine/07-game-quirks.patch#L219) | `GameQuirks` | `const char *(*rangeAlias)(uint32, const Common::String &) = nullptr` |
 | Added | [hacks.h:112](../patches/engine/07-game-quirks.patch#L246) | `HackSuites` | `void addFairyTaleQuirks(const MTropolisGameDescription &desc, Hacks &hacks)` |
@@ -1320,10 +1337,10 @@ Keep scrolloffset separate from position. Apply directional commands with a defa
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:1748](../patches/engine/06-elements-and-rendering.patch#L571) | - | `MToonElement::MToonElement(const MToonElement &other)` |
-| Changed | [elements.cpp:1761](../patches/engine/06-elements-and-rendering.patch#L579) | - | `bool MToonElement::load(ElementLoaderContext &context, const Data::MToonElement &data)` |
-| Added | [elements.cpp:1508](../patches/engine/06-elements-and-rendering.patch#L365) | - | `static bool clipScrolledMedia(Common::Rect &src, Common::Rect &dst, Common::Point offset, Common::Rect clip, const Common::Rect &canvas, Common::Point origin)` |
-| Added | [elements.h:343](../patches/engine/06-elements-and-rendering.patch#L1362) | `MToonElement` | `Common::Rect _mediaSize` |
+| Changed | [elements.cpp:1755](../patches/engine/06-elements-and-rendering.patch#L588) | - | `MToonElement::MToonElement(const MToonElement &other)` |
+| Changed | [elements.cpp:1768](../patches/engine/06-elements-and-rendering.patch#L596) | - | `bool MToonElement::load(ElementLoaderContext &context, const Data::MToonElement &data)` |
+| Added | [elements.cpp:1515](../patches/engine/06-elements-and-rendering.patch#L381) | - | `static bool clipScrolledMedia(Common::Rect &src, Common::Rect &dst, Common::Point offset, Common::Rect clip, const Common::Rect &canvas, Common::Point origin)` |
+| Added | [elements.h:343](../patches/engine/06-elements-and-rendering.patch#L1379) | `MToonElement` | `Common::Rect _mediaSize` |
 | Changed | [runtime.cpp:9864](../patches/engine/01-runtime.patch#L1540) | - | `VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [runtime.cpp:10043](../patches/engine/01-runtime.patch#L1577) | - | `bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [runtime.h:3028](../patches/engine/01-runtime.patch#L2086) | `VisualElement` | `Common::Point _scrollOffset` |
@@ -1397,10 +1414,10 @@ Store editable and expose linecount. Advance past each carriage return before re
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:3111](../patches/engine/06-elements-and-rendering.patch#L1232) | - | `bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const` |
-| Changed | [elements.cpp:2609](../patches/engine/06-elements-and-rendering.patch#L944) | - | `bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Changed | [elements.cpp:2655](../patches/engine/06-elements-and-rendering.patch#L966) | - | `MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| Added | [elements.h:410](../patches/engine/06-elements-and-rendering.patch#L1387) | `TextLabelElement` | `bool _editable = false` |
+| Changed | [elements.cpp:3118](../patches/engine/06-elements-and-rendering.patch#L1249) | - | `bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const` |
+| Changed | [elements.cpp:2616](../patches/engine/06-elements-and-rendering.patch#L961) | - | `bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [elements.cpp:2662](../patches/engine/06-elements-and-rendering.patch#L983) | - | `MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| Added | [elements.h:410](../patches/engine/06-elements-and-rendering.patch#L1404) | `TextLabelElement` | `bool _editable = false` |
 
 ## Keyboard control characters
 
@@ -1521,8 +1538,8 @@ Read extended headers and counted strings, the extra compound field and repeated
 | Changed | [data.cpp:2021](../patches/engine/02-script-and-data.patch#L89) | `Data` | `DataReadErrorCode PlugInModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:1959](../patches/engine/02-script-and-data.patch#L53) | `Data` | `DataReadErrorCode PointVariableModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:1985](../patches/engine/02-script-and-data.patch#L74) | `Data` | `DataReadErrorCode StringVariableModifier::load(DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:119](../patches/engine/10-opal.patch#L1405) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:85](../patches/engine/10-opal.patch#L1396) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:119](../patches/engine/10-opal.patch#L1823) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:85](../patches/engine/10-opal.patch#L1814) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 
 ## Embedded Windows palettes
 
@@ -1537,10 +1554,10 @@ Mask the Windows RLE format flag while retaining depth checks. Read 256 BGRx ent
 | Added | [assets.cpp:878](../patches/engine/10-opal.patch#L19) | - | `Common::SharedPtr<Palette> readWindowsAssetPalette(const byte *data)` |
 | Added | [assets.h:253](../patches/engine/10-opal.patch#L59) | `CachedImage` | `Common::SharedPtr<Palette> embeddedPalette` |
 | Added | [assets.h:247](../patches/engine/10-opal.patch#L53) | - | `Common::SharedPtr<Palette> readWindowsAssetPalette(const byte *data)` |
-| Changed | [elements.cpp:1402](../patches/engine/06-elements-and-rendering.patch#L278) | - | `void ImageElement::activate()` |
-| Changed | [elements.cpp:1946](../patches/engine/06-elements-and-rendering.patch#L682) | - | `void MToonElement::activate()` |
-| Added | [elements.cpp:1936](../patches/engine/06-elements-and-rendering.patch#L665) | - | `void MToonElement::applyEmbeddedPalette()` |
-| Added | [elements.h:277](../patches/engine/06-elements-and-rendering.patch#L1341) | `MToonElement` | `void applyEmbeddedPalette()` |
+| Changed | [elements.cpp:1409](../patches/engine/06-elements-and-rendering.patch#L294) | - | `void ImageElement::activate()` |
+| Changed | [elements.cpp:1953](../patches/engine/06-elements-and-rendering.patch#L699) | - | `void MToonElement::activate()` |
+| Added | [elements.cpp:1943](../patches/engine/06-elements-and-rendering.patch#L682) | - | `void MToonElement::applyEmbeddedPalette()` |
+| Added | [elements.h:277](../patches/engine/06-elements-and-rendering.patch#L1358) | `MToonElement` | `void applyEmbeddedPalette()` |
 
 ## Named MiniScript functions
 
@@ -1570,29 +1587,29 @@ Register for the Windows boot ID. Check server events and Mercury record sizes. 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [boot.cpp:3114](../patches/engine/10-opal.patch#L69) | - | `BootConfiguration bootProject(const MTropolisGameDescription &gameDesc)` |
-| Added | [plugin/opal.cpp:831](../patches/engine/10-opal.patch#L918) | `Opal` | `class Component : public Modifier` |
-| Added | [plugin/opal.cpp:1265](../patches/engine/10-opal.patch#L1352) | `Opal::Component` | `Common::String _type` |
-| Added | [plugin/opal.cpp:840](../patches/engine/10-opal.patch#L927) | `Opal::Component` | `VThreadState consumeMessage(Runtime *, const Common::SharedPtr<MessageProperties> &) override` |
-| Added | [plugin/opal.cpp:1260](../patches/engine/10-opal.patch#L1347) | `Opal::Component` | `const char *debugGetTypeName() const override` |
-| Added | [plugin/opal.cpp:841](../patches/engine/10-opal.patch#L928) | `Opal::Component` | `void disable(Runtime *) override` |
-| Added | [plugin/opal.cpp:1264](../patches/engine/10-opal.patch#L1351) | `Opal::Component` | `const char *getDefaultName() const override` |
-| Added | [plugin/opal.cpp:833](../patches/engine/10-opal.patch#L920) | `Opal::Component` | `bool load(const PlugInModifierLoaderContext &context, const ComponentData &data)` |
-| Added | [plugin/opal.cpp:890](../patches/engine/10-opal.patch#L977) | `Opal::Component` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/opal.cpp:972](../patches/engine/10-opal.patch#L1059) | `Opal::Component` | `bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
-| Added | [plugin/opal.cpp:839](../patches/engine/10-opal.patch#L926) | `Opal::Component` | `bool respondsToEvent(const Event &) const override` |
-| Added | [plugin/opal.cpp:1263](../patches/engine/10-opal.patch#L1350) | `Opal::Component` | `Common::SharedPtr<Modifier> shallowClone() const override` |
-| Added | [plugin/opal.cpp:1199](../patches/engine/10-opal.patch#L1286) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
-| Added | [plugin/opal.cpp:1241](../patches/engine/10-opal.patch#L1328) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override` |
-| Added | [plugin/opal.cpp:761](../patches/engine/10-opal.patch#L848) | `Opal` | `struct ComponentData : public Data::PlugInModifierData` |
-| Added | [plugin/opal.cpp:763](../patches/engine/10-opal.patch#L850) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue enableWhen, disableWhen` |
-| Added | [plugin/opal.cpp:806](../patches/engine/10-opal.patch#L893) | `Opal::ComponentData` | `Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override` |
-| Added | [plugin/opal.cpp:762](../patches/engine/10-opal.patch#L849) | `Opal::ComponentData` | `Common::String type` |
-| Added | [plugin/opal.cpp:1270](../patches/engine/10-opal.patch#L1357) | `Opal` | `class OpalPlugIn : public PlugIn` |
-| Added | [plugin/opal.cpp:1273](../patches/engine/10-opal.patch#L1360) | `Opal::OpalPlugIn` | `OpalPlugIn()` |
-| Added | [plugin/opal.cpp:1285](../patches/engine/10-opal.patch#L1372) | `Opal::OpalPlugIn` | `PlugInModifierFactory<Component, ComponentData> _factory` |
-| Added | [plugin/opal.cpp:1278](../patches/engine/10-opal.patch#L1365) | `Opal::OpalPlugIn` | `void registerModifiers(IPlugInModifierRegistrar *registrar) const override` |
-| Added | [plugin/opal.cpp:1296](../patches/engine/10-opal.patch#L1383) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
-| Added | [plugins.h:43](../patches/engine/10-opal.patch#L1428) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
+| Added | [plugin/opal.cpp:1059](../patches/engine/10-opal.patch#L1146) | `Opal` | `class Component : public Modifier` |
+| Added | [plugin/opal.cpp:1674](../patches/engine/10-opal.patch#L1761) | `Opal::Component` | `Common::String _type` |
+| Added | [plugin/opal.cpp:1105](../patches/engine/10-opal.patch#L1192) | `Opal::Component` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/opal.cpp:1665](../patches/engine/10-opal.patch#L1752) | `Opal::Component` | `const char *debugGetTypeName() const override` |
+| Added | [plugin/opal.cpp:1129](../patches/engine/10-opal.patch#L1216) | `Opal::Component` | `void disable(Runtime *) override` |
+| Added | [plugin/opal.cpp:1673](../patches/engine/10-opal.patch#L1760) | `Opal::Component` | `const char *getDefaultName() const override` |
+| Added | [plugin/opal.cpp:1061](../patches/engine/10-opal.patch#L1148) | `Opal::Component` | `bool load(const PlugInModifierLoaderContext &context, const ComponentData &data)` |
+| Added | [plugin/opal.cpp:1214](../patches/engine/10-opal.patch#L1301) | `Opal::Component` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/opal.cpp:1305](../patches/engine/10-opal.patch#L1392) | `Opal::Component` | `bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
+| Added | [plugin/opal.cpp:1099](../patches/engine/10-opal.patch#L1186) | `Opal::Component` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/opal.cpp:1668](../patches/engine/10-opal.patch#L1755) | `Opal::Component` | `Common::SharedPtr<Modifier> shallowClone() const override` |
+| Added | [plugin/opal.cpp:1589](../patches/engine/10-opal.patch#L1676) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Added | [plugin/opal.cpp:1646](../patches/engine/10-opal.patch#L1733) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override` |
+| Added | [plugin/opal.cpp:981](../patches/engine/10-opal.patch#L1068) | `Opal` | `struct ComponentData : public Data::PlugInModifierData` |
+| Added | [plugin/opal.cpp:983](../patches/engine/10-opal.patch#L1070) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue enableWhen, disableWhen` |
+| Added | [plugin/opal.cpp:1027](../patches/engine/10-opal.patch#L1114) | `Opal::ComponentData` | `Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override` |
+| Added | [plugin/opal.cpp:982](../patches/engine/10-opal.patch#L1069) | `Opal::ComponentData` | `Common::String type` |
+| Added | [plugin/opal.cpp:1688](../patches/engine/10-opal.patch#L1775) | `Opal` | `class OpalPlugIn : public PlugIn` |
+| Added | [plugin/opal.cpp:1691](../patches/engine/10-opal.patch#L1778) | `Opal::OpalPlugIn` | `OpalPlugIn()` |
+| Added | [plugin/opal.cpp:1703](../patches/engine/10-opal.patch#L1790) | `Opal::OpalPlugIn` | `PlugInModifierFactory<Component, ComponentData> _factory` |
+| Added | [plugin/opal.cpp:1696](../patches/engine/10-opal.patch#L1783) | `Opal::OpalPlugIn` | `void registerModifiers(IPlugInModifierRegistrar *registrar) const override` |
+| Added | [plugin/opal.cpp:1714](../patches/engine/10-opal.patch#L1801) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
+| Added | [plugins.h:43](../patches/engine/10-opal.patch#L1846) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
 
 ## World Manager return history
 
@@ -1609,62 +1626,62 @@ A true clearReturnList write empties the scene return list without changing the 
 
 ## Opal founding snapshot and turns
 
-Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, empty ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing accepts the pre-turn notification without producing encounters. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
+Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing can prepare a random encounter. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
 
-**Regression** - King of Dragon Pass. Start with 769 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
+**Regression** - King of Dragon Pass. Start with 773 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:492](../patches/engine/10-opal.patch#L579) | `Opal` | `struct Campaign` |
-| Added | [plugin/opal.cpp:506](../patches/engine/10-opal.patch#L593) | `Opal::Campaign` | `byte active[100] = {}` |
-| Added | [plugin/opal.cpp:534](../patches/engine/10-opal.patch#L621) | `Opal::Campaign` | `int32 allocated[12] = {}` |
-| Added | [plugin/opal.cpp:543](../patches/engine/10-opal.patch#L630) | `Opal::Campaign` | `int32 answers[10] = {}` |
-| Added | [plugin/opal.cpp:505](../patches/engine/10-opal.patch#L592) | `Opal::Campaign` | `byte blessings[100] = {}` |
-| Added | [plugin/opal.cpp:544](../patches/engine/10-opal.patch#L631) | `Opal::Campaign` | `byte buildings[21][21] = {}` |
-| Added | [plugin/opal.cpp:509](../patches/engine/10-opal.patch#L596) | `Opal::Campaign` | `int children = 0` |
-| Added | [plugin/opal.cpp:535](../patches/engine/10-opal.patch#L622) | `Opal::Campaign` | `int clanType = 0` |
-| Added | [plugin/opal.cpp:541](../patches/engine/10-opal.patch#L628) | `Opal::Campaign` | `int craftsmen = 0` |
-| Added | [plugin/opal.cpp:540](../patches/engine/10-opal.patch#L627) | `Opal::Campaign` | `int farmers = 0` |
-| Added | [plugin/opal.cpp:525](../patches/engine/10-opal.patch#L612) | `Opal::Campaign` | `Common::String forecast` |
-| Added | [plugin/opal.cpp:537](../patches/engine/10-opal.patch#L624) | `Opal::Campaign` | `int fort = 0` |
-| Added | [plugin/opal.cpp:531](../patches/engine/10-opal.patch#L618) | `Opal::Campaign` | `int goods = 0` |
-| Added | [plugin/opal.cpp:510](../patches/engine/10-opal.patch#L597) | `Opal::Campaign` | `int households[6][4] = {}` |
-| Added | [plugin/opal.cpp:542](../patches/engine/10-opal.patch#L629) | `Opal::Campaign` | `int hunters = 0` |
-| Added | [plugin/opal.cpp:520](../patches/engine/10-opal.patch#L607) | `Opal::Campaign` | `int32 innerPatrol = 0` |
-| Added | [plugin/opal.cpp:536](../patches/engine/10-opal.patch#L623) | `Opal::Campaign` | `int kingship = 0` |
-| Added | [plugin/opal.cpp:501](../patches/engine/10-opal.patch#L588) | `Opal::Campaign` | `byte known[100] = {}` |
-| Added | [plugin/opal.cpp:549](../patches/engine/10-opal.patch#L636) | `Opal::Campaign` | `bool load()` |
-| Added | [plugin/opal.cpp:684](../patches/engine/10-opal.patch#L771) | `Opal::Campaign` | `bool loadSettlement()` |
-| Added | [plugin/opal.cpp:533](../patches/engine/10-opal.patch#L620) | `Opal::Campaign` | `int32 magic = 0` |
-| Added | [plugin/opal.cpp:527](../patches/engine/10-opal.patch#L614) | `Opal::Campaign` | `Common::String mood` |
-| Added | [plugin/opal.cpp:528](../patches/engine/10-opal.patch#L615) | `Opal::Campaign` | `Common::String morale` |
-| Added | [plugin/opal.cpp:545](../patches/engine/10-opal.patch#L632) | `Opal::Campaign` | `Common::String name` |
-| Added | [plugin/opal.cpp:539](../patches/engine/10-opal.patch#L626) | `Opal::Campaign` | `int nobles = 0` |
-| Added | [plugin/opal.cpp:521](../patches/engine/10-opal.patch#L608) | `Opal::Campaign` | `int32 outerPatrol = 0` |
-| Added | [plugin/opal.cpp:508](../patches/engine/10-opal.patch#L595) | `Opal::Campaign` | `int population = 0` |
-| Added | [plugin/opal.cpp:494](../patches/engine/10-opal.patch#L581) | `Opal::Campaign` | `int32 prefs[2] = {0, 3}` |
-| Added | [plugin/opal.cpp:547](../patches/engine/10-opal.patch#L634) | `Opal::Campaign` | `bool ready = false` |
-| Added | [plugin/opal.cpp:546](../patches/engine/10-opal.patch#L633) | `Opal::Campaign` | `Common::String recap` |
-| Added | [plugin/opal.cpp:511](../patches/engine/10-opal.patch#L598) | `Opal::Campaign` | `int sick = 0` |
-| Added | [plugin/opal.cpp:502](../patches/engine/10-opal.patch#L589) | `Opal::Campaign` | `byte spellMap[100] = {}` |
-| Added | [plugin/opal.cpp:504](../patches/engine/10-opal.patch#L591) | `Opal::Campaign` | `uint32 templeMask = 0` |
-| Added | [plugin/opal.cpp:493](../patches/engine/10-opal.patch#L580) | `Opal::Campaign` | `int tick = 0` |
-| Added | [plugin/opal.cpp:507](../patches/engine/10-opal.patch#L594) | `Opal::Campaign` | `Common::String typeNames[3]` |
-| Added | [plugin/opal.cpp:526](../patches/engine/10-opal.patch#L613) | `Opal::Campaign` | `Common::String typeText` |
-| Added | [plugin/opal.cpp:529](../patches/engine/10-opal.patch#L616) | `Opal::Campaign` | `bool valid = false` |
-| Added | [plugin/opal.cpp:513](../patches/engine/10-opal.patch#L600) | `Opal::Campaign` | `int32 variables[1411] = {}` |
-| Added | [plugin/opal.cpp:538](../patches/engine/10-opal.patch#L625) | `Opal::Campaign` | `int warriors = 0` |
-| Added | [plugin/opal.cpp:512](../patches/engine/10-opal.patch#L599) | `Opal::Campaign` | `int wounded = 0` |
-| Added | [plugin/opal.cpp:1266](../patches/engine/10-opal.patch#L1353) | `Opal::Component` | `Common::SharedPtr<Campaign> _game` |
-| Added | [plugin/opal.cpp:1267](../patches/engine/10-opal.patch#L1354) | `Opal::Component` | `int32 _temple = 0` |
-| Added | [plugin/opal.cpp:1173](../patches/engine/10-opal.patch#L1260) | `Opal::Component` | `MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:1165](../patches/engine/10-opal.patch#L1252) | `Opal::Component` | `MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:1096](../patches/engine/10-opal.patch#L1183) | `Opal::Component` | `MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:875](../patches/engine/10-opal.patch#L962) | `Opal::Component` | `bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index)` |
-| Added | [plugin/opal.cpp:767](../patches/engine/10-opal.patch#L854) | `Opal::ComponentData` | `Data::DataReadErrorCode loadHotText(Data::DataReader &reader, uint32 size)` |
-| Added | [plugin/opal.cpp:1272](../patches/engine/10-opal.patch#L1359) | `Opal::OpalPlugIn` | `Common::SharedPtr<Campaign> game` |
-| Added | [plugin/opal.cpp:1288](../patches/engine/10-opal.patch#L1375) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
-| Added | [plugin/opal.cpp:757](../patches/engine/10-opal.patch#L844) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
+| Added | [plugin/opal.cpp:626](../patches/engine/10-opal.patch#L713) | `Opal` | `struct Campaign` |
+| Added | [plugin/opal.cpp:688](../patches/engine/10-opal.patch#L775) | `Opal::Campaign` | `byte active[100] = {}` |
+| Added | [plugin/opal.cpp:716](../patches/engine/10-opal.patch#L803) | `Opal::Campaign` | `int32 allocated[12] = {}` |
+| Added | [plugin/opal.cpp:725](../patches/engine/10-opal.patch#L812) | `Opal::Campaign` | `int32 answers[10] = {}` |
+| Added | [plugin/opal.cpp:687](../patches/engine/10-opal.patch#L774) | `Opal::Campaign` | `byte blessings[100] = {}` |
+| Added | [plugin/opal.cpp:726](../patches/engine/10-opal.patch#L813) | `Opal::Campaign` | `byte buildings[21][21] = {}` |
+| Added | [plugin/opal.cpp:691](../patches/engine/10-opal.patch#L778) | `Opal::Campaign` | `int children = 0` |
+| Added | [plugin/opal.cpp:717](../patches/engine/10-opal.patch#L804) | `Opal::Campaign` | `int clanType = 0` |
+| Added | [plugin/opal.cpp:723](../patches/engine/10-opal.patch#L810) | `Opal::Campaign` | `int craftsmen = 0` |
+| Added | [plugin/opal.cpp:722](../patches/engine/10-opal.patch#L809) | `Opal::Campaign` | `int farmers = 0` |
+| Added | [plugin/opal.cpp:707](../patches/engine/10-opal.patch#L794) | `Opal::Campaign` | `Common::String forecast` |
+| Added | [plugin/opal.cpp:719](../patches/engine/10-opal.patch#L806) | `Opal::Campaign` | `int fort = 0` |
+| Added | [plugin/opal.cpp:713](../patches/engine/10-opal.patch#L800) | `Opal::Campaign` | `int goods = 0` |
+| Added | [plugin/opal.cpp:692](../patches/engine/10-opal.patch#L779) | `Opal::Campaign` | `int households[6][4] = {}` |
+| Added | [plugin/opal.cpp:724](../patches/engine/10-opal.patch#L811) | `Opal::Campaign` | `int hunters = 0` |
+| Added | [plugin/opal.cpp:702](../patches/engine/10-opal.patch#L789) | `Opal::Campaign` | `int32 innerPatrol = 0` |
+| Added | [plugin/opal.cpp:718](../patches/engine/10-opal.patch#L805) | `Opal::Campaign` | `int kingship = 0` |
+| Added | [plugin/opal.cpp:683](../patches/engine/10-opal.patch#L770) | `Opal::Campaign` | `byte known[100] = {}` |
+| Added | [plugin/opal.cpp:742](../patches/engine/10-opal.patch#L829) | `Opal::Campaign` | `bool load()` |
+| Added | [plugin/opal.cpp:904](../patches/engine/10-opal.patch#L991) | `Opal::Campaign` | `bool loadSettlement()` |
+| Added | [plugin/opal.cpp:715](../patches/engine/10-opal.patch#L802) | `Opal::Campaign` | `int32 magic = 0` |
+| Added | [plugin/opal.cpp:709](../patches/engine/10-opal.patch#L796) | `Opal::Campaign` | `Common::String mood` |
+| Added | [plugin/opal.cpp:710](../patches/engine/10-opal.patch#L797) | `Opal::Campaign` | `Common::String morale` |
+| Added | [plugin/opal.cpp:727](../patches/engine/10-opal.patch#L814) | `Opal::Campaign` | `Common::String name` |
+| Added | [plugin/opal.cpp:721](../patches/engine/10-opal.patch#L808) | `Opal::Campaign` | `int nobles = 0` |
+| Added | [plugin/opal.cpp:703](../patches/engine/10-opal.patch#L790) | `Opal::Campaign` | `int32 outerPatrol = 0` |
+| Added | [plugin/opal.cpp:690](../patches/engine/10-opal.patch#L777) | `Opal::Campaign` | `int population = 0` |
+| Added | [plugin/opal.cpp:628](../patches/engine/10-opal.patch#L715) | `Opal::Campaign` | `int32 prefs[2] = {0, 3}` |
+| Added | [plugin/opal.cpp:740](../patches/engine/10-opal.patch#L827) | `Opal::Campaign` | `bool ready = false` |
+| Added | [plugin/opal.cpp:728](../patches/engine/10-opal.patch#L815) | `Opal::Campaign` | `Common::String recap` |
+| Added | [plugin/opal.cpp:693](../patches/engine/10-opal.patch#L780) | `Opal::Campaign` | `int sick = 0` |
+| Added | [plugin/opal.cpp:684](../patches/engine/10-opal.patch#L771) | `Opal::Campaign` | `byte spellMap[100] = {}` |
+| Added | [plugin/opal.cpp:686](../patches/engine/10-opal.patch#L773) | `Opal::Campaign` | `uint32 templeMask = 0` |
+| Added | [plugin/opal.cpp:627](../patches/engine/10-opal.patch#L714) | `Opal::Campaign` | `int tick = 0` |
+| Added | [plugin/opal.cpp:689](../patches/engine/10-opal.patch#L776) | `Opal::Campaign` | `Common::String typeNames[3]` |
+| Added | [plugin/opal.cpp:708](../patches/engine/10-opal.patch#L795) | `Opal::Campaign` | `Common::String typeText` |
+| Added | [plugin/opal.cpp:711](../patches/engine/10-opal.patch#L798) | `Opal::Campaign` | `bool valid = false` |
+| Added | [plugin/opal.cpp:695](../patches/engine/10-opal.patch#L782) | `Opal::Campaign` | `int32 variables[1411] = {}` |
+| Added | [plugin/opal.cpp:720](../patches/engine/10-opal.patch#L807) | `Opal::Campaign` | `int warriors = 0` |
+| Added | [plugin/opal.cpp:694](../patches/engine/10-opal.patch#L781) | `Opal::Campaign` | `int wounded = 0` |
+| Added | [plugin/opal.cpp:1684](../patches/engine/10-opal.patch#L1771) | `Opal::Component` | `Common::SharedPtr<Campaign> _game` |
+| Added | [plugin/opal.cpp:1685](../patches/engine/10-opal.patch#L1772) | `Opal::Component` | `int32 _temple = 0` |
+| Added | [plugin/opal.cpp:1568](../patches/engine/10-opal.patch#L1655) | `Opal::Component` | `MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:1555](../patches/engine/10-opal.patch#L1642) | `Opal::Component` | `MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:1451](../patches/engine/10-opal.patch#L1538) | `Opal::Component` | `MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:1199](../patches/engine/10-opal.patch#L1286) | `Opal::Component` | `bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index)` |
+| Added | [plugin/opal.cpp:988](../patches/engine/10-opal.patch#L1075) | `Opal::ComponentData` | `Data::DataReadErrorCode loadHotText(Data::DataReader &reader, uint32 size)` |
+| Added | [plugin/opal.cpp:1690](../patches/engine/10-opal.patch#L1777) | `Opal::OpalPlugIn` | `Common::SharedPtr<Campaign> game` |
+| Added | [plugin/opal.cpp:1706](../patches/engine/10-opal.patch#L1793) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
+| Added | [plugin/opal.cpp:977](../patches/engine/10-opal.patch#L1064) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
 
 ## Opal land and herd projections
 
@@ -1674,23 +1691,23 @@ Expose writable resource fields to the shipped scripts. Harvest weights the thre
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:517](../patches/engine/10-opal.patch#L604) | `Opal::Campaign` | `int32 barley = 0` |
-| Added | [plugin/opal.cpp:530](../patches/engine/10-opal.patch#L617) | `Opal::Campaign` | `int32 cattle = 0` |
-| Added | [plugin/opal.cpp:514](../patches/engine/10-opal.patch#L601) | `Opal::Campaign` | `int32 cropland = 0` |
-| Added | [plugin/opal.cpp:661](../patches/engine/10-opal.patch#L748) | `Opal::Campaign` | `int expectedHarvest() const` |
-| Added | [plugin/opal.cpp:670](../patches/engine/10-opal.patch#L757) | `Opal::Campaign` | `int expectedHerds() const` |
-| Added | [plugin/opal.cpp:677](../patches/engine/10-opal.patch#L764) | `Opal::Campaign` | `int expectedHunting() const` |
-| Added | [plugin/opal.cpp:532](../patches/engine/10-opal.patch#L619) | `Opal::Campaign` | `int32 food = 0` |
-| Added | [plugin/opal.cpp:655](../patches/engine/10-opal.patch#L742) | `Opal::Campaign` | `bool hasBlessing(int god, int spell, int benefit) const` |
-| Added | [plugin/opal.cpp:524](../patches/engine/10-opal.patch#L611) | `Opal::Campaign` | `int32 horses = 0` |
-| Added | [plugin/opal.cpp:515](../patches/engine/10-opal.patch#L602) | `Opal::Campaign` | `int32 pastures = 0` |
-| Added | [plugin/opal.cpp:523](../patches/engine/10-opal.patch#L610) | `Opal::Campaign` | `int32 pigs = 0` |
-| Added | [plugin/opal.cpp:519](../patches/engine/10-opal.patch#L606) | `Opal::Campaign` | `int32 rye = 0` |
-| Added | [plugin/opal.cpp:522](../patches/engine/10-opal.patch#L609) | `Opal::Campaign` | `int32 sheep = 0` |
-| Added | [plugin/opal.cpp:518](../patches/engine/10-opal.patch#L605) | `Opal::Campaign` | `int32 wheat = 0` |
-| Added | [plugin/opal.cpp:516](../patches/engine/10-opal.patch#L603) | `Opal::Campaign` | `int32 wildland = 0` |
-| Added | [plugin/opal.cpp:503](../patches/engine/10-opal.patch#L590) | `Opal::Campaign` | `int wildlandFloor = 0` |
-| Added | [plugin/opal.cpp:843](../patches/engine/10-opal.patch#L930) | `Opal::Component` | `int32 *resource(const Common::String &attrib)` |
+| Added | [plugin/opal.cpp:699](../patches/engine/10-opal.patch#L786) | `Opal::Campaign` | `int32 barley = 0` |
+| Added | [plugin/opal.cpp:712](../patches/engine/10-opal.patch#L799) | `Opal::Campaign` | `int32 cattle = 0` |
+| Added | [plugin/opal.cpp:696](../patches/engine/10-opal.patch#L783) | `Opal::Campaign` | `int32 cropland = 0` |
+| Added | [plugin/opal.cpp:881](../patches/engine/10-opal.patch#L968) | `Opal::Campaign` | `int expectedHarvest() const` |
+| Added | [plugin/opal.cpp:890](../patches/engine/10-opal.patch#L977) | `Opal::Campaign` | `int expectedHerds() const` |
+| Added | [plugin/opal.cpp:897](../patches/engine/10-opal.patch#L984) | `Opal::Campaign` | `int expectedHunting() const` |
+| Added | [plugin/opal.cpp:714](../patches/engine/10-opal.patch#L801) | `Opal::Campaign` | `int32 food = 0` |
+| Added | [plugin/opal.cpp:875](../patches/engine/10-opal.patch#L962) | `Opal::Campaign` | `bool hasBlessing(int god, int spell, int benefit) const` |
+| Added | [plugin/opal.cpp:706](../patches/engine/10-opal.patch#L793) | `Opal::Campaign` | `int32 horses = 0` |
+| Added | [plugin/opal.cpp:697](../patches/engine/10-opal.patch#L784) | `Opal::Campaign` | `int32 pastures = 0` |
+| Added | [plugin/opal.cpp:705](../patches/engine/10-opal.patch#L792) | `Opal::Campaign` | `int32 pigs = 0` |
+| Added | [plugin/opal.cpp:701](../patches/engine/10-opal.patch#L788) | `Opal::Campaign` | `int32 rye = 0` |
+| Added | [plugin/opal.cpp:704](../patches/engine/10-opal.patch#L791) | `Opal::Campaign` | `int32 sheep = 0` |
+| Added | [plugin/opal.cpp:700](../patches/engine/10-opal.patch#L787) | `Opal::Campaign` | `int32 wheat = 0` |
+| Added | [plugin/opal.cpp:698](../patches/engine/10-opal.patch#L785) | `Opal::Campaign` | `int32 wildland = 0` |
+| Added | [plugin/opal.cpp:685](../patches/engine/10-opal.patch#L772) | `Opal::Campaign` | `int wildlandFloor = 0` |
+| Added | [plugin/opal.cpp:1167](../patches/engine/10-opal.patch#L1254) | `Opal::Component` | `int32 *resource(const Common::String &attrib)` |
 
 ## Opal council generation and advice
 
@@ -1700,67 +1717,137 @@ Generate regular candidates from the matched Windows plug-in tables. Track one-b
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:495](../patches/engine/10-opal.patch#L582) | `Opal::Campaign` | `Council council` |
-| Added | [plugin/opal.cpp:1088](../patches/engine/10-opal.patch#L1175) | `Opal::Component` | `MiniscriptInstructionOutcome selectAdvice(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:53](../patches/engine/10-opal.patch#L140) | `Opal` | `struct Council` |
-| Added | [plugin/opal.cpp:55](../patches/engine/10-opal.patch#L142) | `Opal::Council` | `Common::String advice[7]` |
-| Added | [plugin/opal.cpp:218](../patches/engine/10-opal.patch#L305) | `Opal::Council` | `void advise(int scene, Common::RandomSource &random, int population, int cattle, int magic)` |
-| Added | [plugin/opal.cpp:56](../patches/engine/10-opal.patch#L143) | `Opal::Council` | `Common::String fallback[5], health, morale, shortage[2], reserve, lowMagic` |
-| Added | [plugin/opal.cpp:78](../patches/engine/10-opal.patch#L165) | `Opal::Council` | `void generate(Common::File &file, Common::RandomSource &random, int difficulty, int patron)` |
-| Added | [plugin/opal.cpp:59](../patches/engine/10-opal.patch#L146) | `Opal::Council` | `int magicBonus(int category) const` |
-| Added | [plugin/opal.cpp:54](../patches/engine/10-opal.patch#L141) | `Opal::Council` | `Common::Array<Person> members` |
-| Added | [plugin/opal.cpp:57](../patches/engine/10-opal.patch#L144) | `Opal::Council` | `int ring[7] = {}` |
-| Added | [plugin/opal.cpp:38](../patches/engine/10-opal.patch#L125) | `Opal` | `struct Person` |
-| Added | [plugin/opal.cpp:40](../patches/engine/10-opal.patch#L127) | `Opal::Person` | `int age = 0` |
-| Added | [plugin/opal.cpp:45](../patches/engine/10-opal.patch#L132) | `Opal::Person` | `int best = 0` |
-| Added | [plugin/opal.cpp:44](../patches/engine/10-opal.patch#L131) | `Opal::Person` | `uint32 deities = 0` |
-| Added | [plugin/opal.cpp:39](../patches/engine/10-opal.patch#L126) | `Opal::Person` | `Common::String name, portrait, deityName` |
-| Added | [plugin/opal.cpp:41](../patches/engine/10-opal.patch#L128) | `Opal::Person` | `int gender = 0` |
-| Added | [plugin/opal.cpp:43](../patches/engine/10-opal.patch#L130) | `Opal::Person` | `int god = 0` |
-| Added | [plugin/opal.cpp:48](../patches/engine/10-opal.patch#L135) | `Opal::Person` | `Common::String picture(char size) const` |
-| Added | [plugin/opal.cpp:42](../patches/engine/10-opal.patch#L129) | `Opal::Person` | `int position = 0` |
-| Added | [plugin/opal.cpp:46](../patches/engine/10-opal.patch#L133) | `Opal::Person` | `int skills[7] = {}` |
+| Added | [plugin/opal.cpp:629](../patches/engine/10-opal.patch#L716) | `Opal::Campaign` | `Council council` |
+| Added | [plugin/opal.cpp:1443](../patches/engine/10-opal.patch#L1530) | `Opal::Component` | `MiniscriptInstructionOutcome selectAdvice(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:55](../patches/engine/10-opal.patch#L142) | `Opal` | `struct Council` |
+| Added | [plugin/opal.cpp:57](../patches/engine/10-opal.patch#L144) | `Opal::Council` | `Common::String advice[7]` |
+| Added | [plugin/opal.cpp:220](../patches/engine/10-opal.patch#L307) | `Opal::Council` | `void advise(int scene, Common::RandomSource &random, int population, int cattle, int magic)` |
+| Added | [plugin/opal.cpp:58](../patches/engine/10-opal.patch#L145) | `Opal::Council` | `Common::String fallback[5], health, morale, shortage[2], reserve, lowMagic` |
+| Added | [plugin/opal.cpp:80](../patches/engine/10-opal.patch#L167) | `Opal::Council` | `void generate(Common::File &file, Common::RandomSource &random, int difficulty, int patron)` |
+| Added | [plugin/opal.cpp:61](../patches/engine/10-opal.patch#L148) | `Opal::Council` | `int magicBonus(int category) const` |
+| Added | [plugin/opal.cpp:56](../patches/engine/10-opal.patch#L143) | `Opal::Council` | `Common::Array<Person> members` |
+| Added | [plugin/opal.cpp:59](../patches/engine/10-opal.patch#L146) | `Opal::Council` | `int ring[7] = {}` |
+| Added | [plugin/opal.cpp:40](../patches/engine/10-opal.patch#L127) | `Opal` | `struct Person` |
+| Added | [plugin/opal.cpp:42](../patches/engine/10-opal.patch#L129) | `Opal::Person` | `int age = 0` |
+| Added | [plugin/opal.cpp:47](../patches/engine/10-opal.patch#L134) | `Opal::Person` | `int best = 0` |
+| Added | [plugin/opal.cpp:46](../patches/engine/10-opal.patch#L133) | `Opal::Person` | `uint32 deities = 0` |
+| Added | [plugin/opal.cpp:41](../patches/engine/10-opal.patch#L128) | `Opal::Person` | `Common::String name, portrait, deityName` |
+| Added | [plugin/opal.cpp:43](../patches/engine/10-opal.patch#L130) | `Opal::Person` | `int gender = 0` |
+| Added | [plugin/opal.cpp:45](../patches/engine/10-opal.patch#L132) | `Opal::Person` | `int god = 0` |
+| Added | [plugin/opal.cpp:50](../patches/engine/10-opal.patch#L137) | `Opal::Person` | `Common::String picture(char size) const` |
+| Added | [plugin/opal.cpp:44](../patches/engine/10-opal.patch#L131) | `Opal::Person` | `int position = 0` |
+| Added | [plugin/opal.cpp:48](../patches/engine/10-opal.patch#L135) | `Opal::Person` | `int skills[7] = {}` |
 
 ## Opal encounter preview
 
-Read one counted OSL program requested through boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
+Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
 
 **Regression** - King of Dragon Pass. Request 646, compare both adoption outcomes, ask a question then decline. Unsupported responses must leave population unchanged.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [elements.cpp:3186](../patches/engine/06-elements-and-rendering.patch#L1260) | - | `bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [plugin/opal.cpp:496](../patches/engine/10-opal.patch#L583) | `Opal::Campaign` | `Encounter encounter` |
-| Added | [plugin/opal.cpp:497](../patches/engine/10-opal.patch#L584) | `Opal::Campaign` | `bool pending = false` |
-| Added | [plugin/opal.cpp:498](../patches/engine/10-opal.patch#L585) | `Opal::Campaign` | `int preview = 0` |
-| Added | [plugin/opal.cpp:499](../patches/engine/10-opal.patch#L586) | `Opal::Campaign` | `int scheduledID = 0` |
-| Added | [plugin/opal.cpp:500](../patches/engine/10-opal.patch#L587) | `Opal::Campaign` | `int scheduledTick = 0` |
-| Added | [plugin/opal.cpp:1121](../patches/engine/10-opal.patch#L1208) | `Opal::Component` | `MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:238](../patches/engine/10-opal.patch#L325) | `Opal` | `struct Encounter` |
-| Added | [plugin/opal.cpp:257](../patches/engine/10-opal.patch#L344) | `Opal::Encounter` | `struct Advice { uint32 mask; uint level; uint type; uint ref; uint recommended; }` |
-| Added | [plugin/opal.cpp:239](../patches/engine/10-opal.patch#L326) | `Opal::Encounter` | `struct Choice { uint16 target; uint number; Common::String label; }` |
-| Added | [plugin/opal.cpp:264](../patches/engine/10-opal.patch#L351) | `Opal::Encounter` | `Common::Array<Advice> advice` |
-| Added | [plugin/opal.cpp:268](../patches/engine/10-opal.patch#L355) | `Opal::Encounter` | `void assignAdvice(const Council &council)` |
-| Added | [plugin/opal.cpp:253](../patches/engine/10-opal.patch#L340) | `Opal::Encounter` | `int childDelta = 0` |
-| Added | [plugin/opal.cpp:245](../patches/engine/10-opal.patch#L332) | `Opal::Encounter` | `Common::Array<Choice> choices` |
-| Added | [plugin/opal.cpp:256](../patches/engine/10-opal.patch#L343) | `Opal::Encounter` | `int delay = 0` |
-| Added | [plugin/opal.cpp:254](../patches/engine/10-opal.patch#L341) | `Opal::Encounter` | `int farmerDelta = 0` |
-| Added | [plugin/opal.cpp:255](../patches/engine/10-opal.patch#L342) | `Opal::Encounter` | `int followup = 0` |
-| Added | [plugin/opal.cpp:426](../patches/engine/10-opal.patch#L513) | `Opal::Encounter` | `static int height(const Common::String &text, int width)` |
-| Added | [plugin/opal.cpp:246](../patches/engine/10-opal.patch#L333) | `Opal::Encounter` | `Common::String picture, music, caption, history` |
-| Added | [plugin/opal.cpp:247](../patches/engine/10-opal.patch#L334) | `Opal::Encounter` | `int id = 0` |
-| Added | [plugin/opal.cpp:307](../patches/engine/10-opal.patch#L394) | `Opal::Encounter` | `bool load(int number)` |
-| Added | [plugin/opal.cpp:252](../patches/engine/10-opal.patch#L339) | `Opal::Encounter` | `int morale[3] = {}` |
-| Added | [plugin/opal.cpp:251](../patches/engine/10-opal.patch#L338) | `Opal::Encounter` | `Common::String outcome` |
-| Added | [plugin/opal.cpp:433](../patches/engine/10-opal.patch#L520) | `Opal::Encounter` | `bool read(DynamicValue &result, const Common::String &attrib, int index) const` |
-| Added | [plugin/opal.cpp:328](../patches/engine/10-opal.patch#L415) | `Opal::Encounter` | `bool readText(uint ref, Common::String &out) const` |
-| Added | [plugin/opal.cpp:266](../patches/engine/10-opal.patch#L353) | `Opal::Encounter` | `uint recommendations[7] = {}` |
-| Added | [plugin/opal.cpp:249](../patches/engine/10-opal.patch#L336) | `Opal::Encounter` | `int response = 0` |
-| Added | [plugin/opal.cpp:250](../patches/engine/10-opal.patch#L337) | `Opal::Encounter` | `int resultCode = 0` |
-| Added | [plugin/opal.cpp:345](../patches/engine/10-opal.patch#L432) | `Opal::Encounter` | `bool run(uint pc, Common::RandomSource *random = nullptr)` |
-| Added | [plugin/opal.cpp:265](../patches/engine/10-opal.patch#L352) | `Opal::Encounter` | `Common::String speech[7]` |
-| Added | [plugin/opal.cpp:248](../patches/engine/10-opal.patch#L335) | `Opal::Encounter` | `int variant = 0` |
-| Added | [plugin/opal.cpp:244](../patches/engine/10-opal.patch#L331) | `Opal::Encounter` | `Common::Array<uint16> words` |
+| Changed | [elements.cpp:3193](../patches/engine/06-elements-and-rendering.patch#L1277) | - | `bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [plugin/opal.cpp:630](../patches/engine/10-opal.patch#L717) | `Opal::Campaign` | `Encounter encounter` |
+| Added | [plugin/opal.cpp:631](../patches/engine/10-opal.patch#L718) | `Opal::Campaign` | `bool pending = false` |
+| Added | [plugin/opal.cpp:632](../patches/engine/10-opal.patch#L719) | `Opal::Campaign` | `int preview = 0` |
+| Added | [plugin/opal.cpp:681](../patches/engine/10-opal.patch#L768) | `Opal::Campaign` | `int scheduledID = 0` |
+| Added | [plugin/opal.cpp:682](../patches/engine/10-opal.patch#L769) | `Opal::Campaign` | `int scheduledTick = 0` |
+| Added | [plugin/opal.cpp:1480](../patches/engine/10-opal.patch#L1567) | `Opal::Component` | `MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:240](../patches/engine/10-opal.patch#L327) | `Opal` | `struct Encounter` |
+| Added | [plugin/opal.cpp:276](../patches/engine/10-opal.patch#L363) | `Opal::Encounter` | `struct Advice { uint32 mask; uint level; uint type; uint ref; uint recommended; }` |
+| Added | [plugin/opal.cpp:241](../patches/engine/10-opal.patch#L328) | `Opal::Encounter` | `struct Choice { uint16 target; uint number; Common::String label; }` |
+| Added | [plugin/opal.cpp:283](../patches/engine/10-opal.patch#L370) | `Opal::Encounter` | `Common::Array<Advice> advice` |
+| Added | [plugin/opal.cpp:287](../patches/engine/10-opal.patch#L374) | `Opal::Encounter` | `void assignAdvice(const Council &council)` |
+| Added | [plugin/opal.cpp:272](../patches/engine/10-opal.patch#L359) | `Opal::Encounter` | `int childDelta = 0` |
+| Added | [plugin/opal.cpp:247](../patches/engine/10-opal.patch#L334) | `Opal::Encounter` | `Common::Array<Choice> choices` |
+| Added | [plugin/opal.cpp:275](../patches/engine/10-opal.patch#L362) | `Opal::Encounter` | `int delay = 0` |
+| Added | [plugin/opal.cpp:273](../patches/engine/10-opal.patch#L360) | `Opal::Encounter` | `int farmerDelta = 0` |
+| Added | [plugin/opal.cpp:274](../patches/engine/10-opal.patch#L361) | `Opal::Encounter` | `int followup = 0` |
+| Added | [plugin/opal.cpp:548](../patches/engine/10-opal.patch#L635) | `Opal::Encounter` | `static int height(const Common::String &text, int width)` |
+| Added | [plugin/opal.cpp:248](../patches/engine/10-opal.patch#L335) | `Opal::Encounter` | `Common::String picture, music, caption, history` |
+| Added | [plugin/opal.cpp:249](../patches/engine/10-opal.patch#L336) | `Opal::Encounter` | `int id = 0` |
+| Added | [plugin/opal.cpp:401](../patches/engine/10-opal.patch#L488) | `Opal::Encounter` | `bool load(int number)` |
+| Added | [plugin/opal.cpp:271](../patches/engine/10-opal.patch#L358) | `Opal::Encounter` | `int morale[3] = {}` |
+| Added | [plugin/opal.cpp:270](../patches/engine/10-opal.patch#L357) | `Opal::Encounter` | `Common::String outcome` |
+| Added | [plugin/opal.cpp:555](../patches/engine/10-opal.patch#L642) | `Opal::Encounter` | `bool read(DynamicValue &result, const Common::String &attrib, int index) const` |
+| Added | [plugin/opal.cpp:422](../patches/engine/10-opal.patch#L509) | `Opal::Encounter` | `bool readText(uint ref, Common::String &out)` |
+| Added | [plugin/opal.cpp:285](../patches/engine/10-opal.patch#L372) | `Opal::Encounter` | `uint recommendations[7] = {}` |
+| Added | [plugin/opal.cpp:268](../patches/engine/10-opal.patch#L355) | `Opal::Encounter` | `int response = 0` |
+| Added | [plugin/opal.cpp:269](../patches/engine/10-opal.patch#L356) | `Opal::Encounter` | `int resultCode = 0` |
+| Added | [plugin/opal.cpp:450](../patches/engine/10-opal.patch#L537) | `Opal::Encounter` | `bool run(uint pc, Common::RandomSource *random = nullptr)` |
+| Added | [plugin/opal.cpp:284](../patches/engine/10-opal.patch#L371) | `Opal::Encounter` | `Common::String speech[7]` |
+| Added | [plugin/opal.cpp:250](../patches/engine/10-opal.patch#L337) | `Opal::Encounter` | `int variant = 0` |
+| Added | [plugin/opal.cpp:246](../patches/engine/10-opal.patch#L333) | `Opal::Encounter` | `Common::Array<uint16> words` |
+
+## Opal in-memory Saga
+
+Load Ancient Lore and 1329 from default.Opal.txt. Append successful encounter history by year. Expose a carriage-return year index, page text and estimated page height. No file writes.
+
+**Regression** - King of Dragon Pass. Compare the referral and adoption entries for 1330. Select Lore.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:733](../patches/engine/10-opal.patch#L820) | `Opal::Campaign` | `void appendHistory(int year, const Common::String &paragraph)` |
+| Added | [plugin/opal.cpp:730](../patches/engine/10-opal.patch#L817) | `Opal::Campaign` | `static const int kFirstYear = 1328` |
+| Added | [plugin/opal.cpp:731](../patches/engine/10-opal.patch#L818) | `Opal::Campaign` | `Common::Array<Common::String> saga` |
+
+## Graphic overlays and Mercury timers
+
+Let a modifier paint inside an empty graphic. TransMod clips and scrolls rows. Repeater schedules the serialized messenger with an initial delay, interval and cancellation event. See [the arrows](king-of-dragon-pass.md#from-a-word-in-the-file-to-a-name-on-screen).
+
+**Regression** - King of Dragon Pass. Scroll six rows, release and verify Greenwing stays in row two and matches the selected details.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Changed | [elements.cpp:84](../patches/engine/06-elements-and-rendering.patch#L22) | - | `void GraphicElement::render(Window *window)` |
+| Added | [plugin/opal.cpp:1681](../patches/engine/10-opal.patch#L1768) | `Opal::Component` | `int32 _color = 0` |
+| Added | [plugin/opal.cpp:1678](../patches/engine/10-opal.patch#L1765) | `Opal::Component` | `uint _delay = 0, _interval = 0` |
+| Added | [plugin/opal.cpp:1679](../patches/engine/10-opal.patch#L1766) | `Opal::Component` | `bool _initial = false` |
+| Added | [plugin/opal.cpp:1682](../patches/engine/10-opal.patch#L1769) | `Opal::Component` | `int _scroll = 0` |
+| Added | [plugin/opal.cpp:1676](../patches/engine/10-opal.patch#L1763) | `Opal::Component` | `MessengerSendSpec _send` |
+| Added | [plugin/opal.cpp:1675](../patches/engine/10-opal.patch#L1762) | `Opal::Component` | `Event _start, _stop` |
+| Added | [plugin/opal.cpp:1680](../patches/engine/10-opal.patch#L1767) | `Opal::Component` | `Common::String _text` |
+| Added | [plugin/opal.cpp:1677](../patches/engine/10-opal.patch#L1764) | `Opal::Component` | `Common::SharedPtr<ScheduledEvent> _timer` |
+| Added | [plugin/opal.cpp:1683](../patches/engine/10-opal.patch#L1770) | `Opal::Component` | `bool _wrap = true` |
+| Added | [plugin/opal.cpp:1136](../patches/engine/10-opal.patch#L1223) | `Opal::Component` | `bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override` |
+| Added | [plugin/opal.cpp:1087](../patches/engine/10-opal.patch#L1174) | `Opal::Component` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/opal.cpp:1532](../patches/engine/10-opal.patch#L1619) | `Opal::Component` | `void prepareEncounter(int next)` |
+| Added | [plugin/opal.cpp:1124](../patches/engine/10-opal.patch#L1211) | `Opal::Component` | `void repeat(Runtime *runtime)` |
+| Added | [plugin/opal.cpp:1092](../patches/engine/10-opal.patch#L1179) | `Opal::Component` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/opal.cpp:1097](../patches/engine/10-opal.patch#L1184) | `Opal::Component` | `~Component() override` |
+| Added | [plugin/opal.cpp:984](../patches/engine/10-opal.patch#L1071) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue delay, interval, send, destination, initial` |
+| Added | [runtime.h:3098](../patches/engine/01-runtime.patch#L2095) | `Modifier` | `virtual bool drawGraphic(Window *, const Common::Rect &, const Common::Point &) const` |
+
+## Opal partial random events and referrals
+
+Evaluate supported directory conditions, reject repeats and cooldowns, and require a working exit before opening an event. Suspend the clan prompt and resume with the selected ID for the name and opinion. Commit goods only on success. See [the tested subset](king-of-dragon-pass.md#random-encounters).
+
+**Regression** - King of Dragon Pass. Run seeds 93 and 839 without boot_param. Check Greenwing in Saga and goods falling from 140 to 138.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:661](../patches/engine/10-opal.patch#L748) | `Opal::Campaign` | `int chooseRandom(Encounter &state)` |
+| Added | [plugin/opal.cpp:636](../patches/engine/10-opal.patch#L723) | `Opal::Campaign` | `Common::Array<uint16> conditions` |
+| Added | [plugin/opal.cpp:637](../patches/engine/10-opal.patch#L724) | `Opal::Campaign` | `Common::Array<uint16> cooldowns` |
+| Added | [plugin/opal.cpp:633](../patches/engine/10-opal.patch#L720) | `Opal::Campaign` | `int lastRandom = 0` |
+| Added | [plugin/opal.cpp:640](../patches/engine/10-opal.patch#L727) | `Opal::Campaign` | `void loadDirectory()` |
+| Added | [plugin/opal.cpp:634](../patches/engine/10-opal.patch#L721) | `Opal::Campaign` | `int requestedAt = -1` |
+| Added | [plugin/opal.cpp:635](../patches/engine/10-opal.patch#L722) | `Opal::Campaign` | `Common::RandomSource sceneRandom{"opal-scenes"}` |
+| Added | [plugin/opal.cpp:638](../patches/engine/10-opal.patch#L725) | `Opal::Campaign` | `Common::Array<uint16> visits` |
+| Added | [plugin/opal.cpp:251](../patches/engine/10-opal.patch#L338) | `Opal::Encounter` | `struct Neighbor { int id; int attitude; Common::String name; }` |
+| Added | [plugin/opal.cpp:328](../patches/engine/10-opal.patch#L415) | `Opal::Encounter` | `int cattle = 0` |
+| Added | [plugin/opal.cpp:354](../patches/engine/10-opal.patch#L441) | `Opal::Encounter` | `bool condition(const Common::Array<uint16> &code, uint &pc, bool &pass, uint depth = 0)` |
+| Added | [plugin/opal.cpp:329](../patches/engine/10-opal.patch#L416) | `Opal::Encounter` | `int cooldown = 0x7fff` |
+| Added | [plugin/opal.cpp:326](../patches/engine/10-opal.patch#L413) | `Opal::Encounter` | `int goods = 0` |
+| Added | [plugin/opal.cpp:390](../patches/engine/10-opal.patch#L477) | `Opal::Encounter` | `bool hasExit(const Common::RandomSource &random) const` |
+| Added | [plugin/opal.cpp:256](../patches/engine/10-opal.patch#L343) | `Opal::Encounter` | `Common::Array<Neighbor> neighbors` |
+| Added | [plugin/opal.cpp:257](../patches/engine/10-opal.patch#L344) | `Opal::Encounter` | `Common::String prompt` |
+| Added | [plugin/opal.cpp:258](../patches/engine/10-opal.patch#L345) | `Opal::Encounter` | `uint resumePC = 0` |
+| Added | [plugin/opal.cpp:332](../patches/engine/10-opal.patch#L419) | `Opal::Encounter` | `bool scalar(uint token, int &number)` |
+| Added | [plugin/opal.cpp:259](../patches/engine/10-opal.patch#L346) | `Opal::Encounter` | `int32 selected = 0` |
+| Added | [plugin/opal.cpp:261](../patches/engine/10-opal.patch#L348) | `Opal::Encounter` | `Neighbor *selectedClan()` |
+| Added | [plugin/opal.cpp:327](../patches/engine/10-opal.patch#L414) | `Opal::Encounter` | `int thanes = 0` |
+| Added | [plugin/opal.cpp:330](../patches/engine/10-opal.patch#L417) | `Opal::Encounter` | `const int32 *variables = nullptr` |
 
 ## Regression evidence
 

@@ -115,7 +115,7 @@ def main():
         require(hashlib.sha256(template).hexdigest() ==
                 "dc558d3e4b99c75f4f8301cd858789e1a98f96973cf7e30b713631199cb1c612",
                 "unsupported starter snapshot")
-        for key, value in zip((0xb500, 0xb600, 0xb700), struct.unpack_from(">hhh", template, 34457)):
+        for key, value in zip((0xb500, 0xb600, 0xb700), struct.unpack_from(">hhh", template, 18021)):
             scalars.setdefault(key, value)
     counts = collections.Counter()
     stops = collections.Counter()
