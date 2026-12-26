@@ -1220,3 +1220,15 @@ I tried the other three answers with the same escort. Fighting brought the cattl
 The most satisfying result was a single word on the Trade screen. We got the Greenwings to sign on as our fourth partner, went home and looked under Market. Where it used to say Annual, it said Seasonal.
 
 The [trade replay](king-of-dragon-pass.md#trade-replay) gives the seeds and checks. This work mostly lives in Opal, so the [editor coverage count](authoring-coverage.md) stays where it was. There's still work to do on hostile clans, injuries and special treasures.
+
+## December 26, 2026 — Who gets to rob us?
+
+I sent Korstardos down two roads with the same lucky number. On the way to the Jenestni he ran into the Orlmarthi. On the way to the Greenwings the Oak Trees were waiting.
+
+Our first attempt picked a random enemy. The original player does geometry. It draws a line between the two clans, looks for territory near that line and scores the neighbors it finds. The people who hate you most may live miles away. A perfectly ordinary neighbor can get the job.
+
+Karendra got hurt fighting outlaws. I used to be able to read about her wound and send her straight back out. This time Rastoron answered the call. I closed the window, slaughtered a few cattle, and there she was again. Two steps on her own recovery clock, independent of the tally of injured guards.
+
+The [two roads replay](king-of-dragon-pass.md#replaying-the-two-roads) covers those trips and a check on our fourth trade route. All seven games started on the new Windows build. I still want to know what happens to a unique treasure on the attacker's books if our guards bring it home.
+
+Thanks to meekee for pointing out [Maisy's Playhouse](https://github.com/NostalgiaRealm/Maisys-Playhouse). Its player decompilation and timed input tests give us another reference for mTropolis 2.0. This round stayed inside Dragon Pass's Opal plug-in.

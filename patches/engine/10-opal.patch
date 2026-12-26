@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,3898 @@
+@@ -0,0 +1,3984 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -127,6 +127,9 @@
 +struct Person {
 +	Common::String name, portrait, deityName, biography, skillText;
 +	int status = 0;
++	int woundTicks = 0;
++
++	bool available() const { return !status && !woundTicks; }
 +	int age = 0;
 +	int gender = 0;
 +	int position = 0;
@@ -746,7 +749,7 @@
 +		for (int index : council->ring) {
 +			if (index > 0 && (uint)index <= council->members.size()) {
 +				const Person &p = council->members[index - 1];
-+				if (!p.status && (p.deities & 0x800))
++				if (p.available() && (p.deities & 0x800))
 +					eligible.push_back(index);
 +			}
 +		}
@@ -765,7 +768,7 @@
 +				const Person &p = council->members[index - 1];
 +				int skill = (p.skills[3] + ((p.deities & 0x8000) && inspired ? 25 : 0)) / 100;
 +				int adjusted = skill + ((p.deities & 0x800) != 0);
-+				if (!p.status && adjusted > rank) {
++				if (p.available() && adjusted > rank) {
 +					candidate = index;
 +					rank = adjusted;
 +				}
@@ -792,7 +795,7 @@
 +				if (index < 1 || (uint)index > council->members.size())
 +					continue;
 +				const Person &p = council->members[index - 1];
-+				if (!p.status && (pass || (p.deities & mask)) && p.skills[skill - 1] > best * 100) {
++				if (p.available() && (pass || (p.deities & mask)) && p.skills[skill - 1] > best * 100) {
 +					chosen = index;
 +					best = p.skills[skill - 1] / 100;
 +				}
@@ -872,13 +875,13 @@
 +				bool ringOnly = false;
 +				if (words[pc + 2] == 0x71d)
 +					for (int seat : council->ring)
-+						if (seat > 0 && (uint)seat <= council->members.size() && !council->members[seat - 1].status)
++						if (seat > 0 && (uint)seat <= council->members.size() && council->members[seat - 1].available())
 +							ringOnly = true;
 +				for (uint i = 0; i < council->members.size(); ++i) {
 +					const Person &p = council->members[i];
 +					if (ringOnly && !p.position)
 +						continue;
-+					if (!p.status && p.skills[skill - 1] > best) {
++					if (p.available() && p.skills[skill - 1] > best) {
 +						best = p.skills[skill - 1];
 +						speaker = i + 1;
 +					}
@@ -979,7 +982,7 @@
 +				people.clear();
 +				for (uint i = 0; i < council->members.size(); ++i) {
 +					const Person &p = council->members[i];
-+					if (!p.status && p.skills[skill - 1] >= threshold * 100)
++					if (p.available() && p.skills[skill - 1] >= threshold * 100)
 +						people.push_back(i + 1);
 +				}
 +				if (people.empty())
@@ -1473,7 +1476,7 @@
 +		c.due = tick + 1;
 +		if (variables[33] != (0x7ff30000 | c.target) || c.target >= (int)ARRAYSIZE(markets) ||
 +				markets[c.target].plural.empty() || c.leader <= 0 || (uint)c.leader > council.members.size() ||
-+				council.members[c.leader - 1].status || !nobles || c.size < 1 || c.size > 3 ||
++				!council.members[c.leader - 1].available() || !nobles || c.size < 1 || c.size > 3 ||
 +				c.mounted < 0 || c.mounted > MIN<int>(warriors, horses) || c.foot < 0 || c.foot > farmers ||
 +				(c.goal != 1 && !(c.goal & 0x600) && ((c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
 +				((c.goal >> 1) & c.goal & 0xaa))))
@@ -1677,7 +1680,7 @@
 +		r.news = false;
 +		r.readText(r.words[3], r.music);
 +		variables[99] = attacker ? 0x7ff30000 | attacker : 0;
-+		int band = sceneRandom.getRandomBit();
++		int band = attacker ? 0 : sceneRandom.getRandomBit();
 +		if (attacker) {
 +			r.labels[0xc563] = markets[attacker].plural;
 +			for (const auto &n : r.neighbors)
@@ -1766,6 +1769,11 @@
 +		} else if (action == 2) {
 +			r.addLine(clan ? 0x449 : 0x559, r.outcome);
 +			r.addLine(clan ? 0x498 : 0x5a9, r.outcome);
++			// 722 -> 77b2d. The integer part of the roll plus a half
++			// is doubled and added to the personal timer at +0x72.
++			Person &leader = council.members[c.leader - 1];
++			leader.woundTicks += 2 * sceneRandom.getRandomNumberRng(1, 2);
++			debug(2, "Opal trader %d wounded for %d ticks", c.leader, leader.woundTicks);
 +			abandon = r.margin > 3;
 +			if (abandon) {
 +				r.addLine(c.mounted + c.foot <= r.margin ? (clan ? 0x51e : 0x62b) : (clan ? 0x53c : 0x649), r.outcome);
@@ -1995,6 +2003,65 @@
 +		}
 +	}
 +
++	struct TrailZone {
++		Common::Point anchor;
++		uint owner;
++	};
++	Common::Array<TrailZone> trailZones;
++
++	// 5e5a0: bound the line between mean anchor positions by a rectangle
++	// at least 100 pixels wide and tall. Use squared perpendicular distance
++	// so the vertical case does not require a special slope.
++	int trailAttacker(int target, const Common::Array<Encounter::Neighbor> &neighbors) {
++		int feuds = 0;
++		for (const auto &n : neighbors)
++			feuds += n.feuding;
++		const int roll = sceneRandom.getRandomNumberRng(1, 9);
++		if (variables[420] == 66 || (variables[420] != 67 && roll >= feuds))
++			return 0;
++
++		double x[2] = {}, y[2] = {};
++		int count[2] = {};
++		for (const TrailZone &zone : trailZones) {
++			if (zone.owner != 1 && zone.owner != (uint)target)
++				continue;
++			int end = zone.owner != 1;
++			x[end] += zone.anchor.x;
++			y[end] += zone.anchor.y;
++			++count[end];
++		}
++		for (int i = 0; i < 2; ++i) {
++			if (!count[i])
++				return 0;
++			x[i] /= count[i];
++			y[i] /= count[i];
++		}
++		double dx = x[1] - x[0], dy = y[1] - y[0];
++		bool eligible[ARRAYSIZE(centers)] = {};
++		for (const TrailZone &zone : trailZones) {
++			double u = zone.anchor.x - x[0], v = zone.anchor.y - y[0];
++			if (ABS(2 * u - dx) > MAX(100.0, ABS(dx)) || ABS(2 * v - dy) > MAX(100.0, ABS(dy)))
++				continue;
++			double cross = u * dy - v * dx;
++			if (cross * cross < 10000 * (dx * dx + dy * dy))
++				eligible[zone.owner] = true;
++		}
++
++		// 5d220 excludes both endpoints. 09e1b minimizes hostility score
++		// over contacted clans on the trail, not just the feuding clans.
++		int best = 10000, attacker = 0;
++		for (const auto &n : neighbors) {
++			if (n.id == target || n.id <= 1 || (uint)n.id >= ARRAYSIZE(centers) || !eligible[n.id])
++				continue;
++			int score = n.attitude + (n.attitude >= 0 ? 1000 : 0) - 5000 * n.feuding + 6000 * n.allied - 50 * n.tradePenalty;
++			if (score < best) {
++				best = score;
++				attacker = n.id;
++			}
++		}
++		return attacker;
++	}
++
 +	void returnCaravan() {
 +		if (pending || caravans.empty() || caravans.front().due > tick)
 +			return;
@@ -2013,16 +2080,9 @@
 +		report.writes[0x4049] = 0x7ff20000 | c.leader;
 +		for (int i = 0; i < 3; ++i)
 +			report.morale[i] = encounter.morale[i];
-+		bool ambush = !c.snowbound && !c.passed && c.foot + c.mounted - variables[80] < (int)sceneRandom.getRandomNumberRng(1, 10);
-+		int attacker = 0;
-+		if (ambush) {
-+			Common::Array<int> enemies;
-+			for (const auto &n : report.neighbors)
-+				if (n.feuding && n.id != c.target)
-+					enemies.push_back(n.id);
-+			if (sceneRandom.getRandomNumberRng(1, 9) < enemies.size())
-+				attacker = enemies[sceneRandom.getRandomNumber(enemies.size() - 1)];
-+		}
++		bool ambush = !c.snowbound && !c.passed &&
++				(c.foot + c.mounted - variables[80] < (int)sceneRandom.getRandomNumberRng(1, 10) || variables[420]);
++		int attacker = ambush ? trailAttacker(c.target, report.neighbors) : 0;
 +		// Scene 136, standard exchange branch. Validate the report
 +		// before consuming the mission. Never reroll during presentation.
 +		if (c.item)
@@ -2030,6 +2090,15 @@
 +		if (ambush) {
 +			if (!report.loadWords(attacker ? 143 : 138))
 +				return;
++			if (attacker) {
++				// 3c2fc credits the attacker before 143 presents its choices.
++				Market &market = markets[attacker];
++				for (int i = 0; i < 4; ++i)
++					market.surplus[i] += c.cargo[i];
++				if (c.item)
++					market.items.push_back(c.item);
++				debug(2, "Opal trail attacker %d cattle surplus %d", attacker, market.surplus[0]);
++			}
 +			prepareAmbush(c, report, attacker);
 +		} else if (c.snowbound) {
 +			if (!report.loadWords(140) || !report.run(0, &sceneRandom))
@@ -2181,6 +2250,7 @@
 +				x[owner] += cx;
 +				y[owner] += cy;
 +				++regions[owner];
++				trailZones.push_back(TrailZone{Common::Point(cx, cy), owner});
 +			}
 +		}
 +		if (map.err() || map.eos() || map.pos() != map.size())
@@ -2257,7 +2327,9 @@
 +			f.skip(2);
 +			if (!f.readUint16BE())
 +				continue;
-+			f.seek(18086 + 39 * i + 30); // cf21, relation +28
++			// 0a08a stores the in-memory +14 contact field last.
++			// The +28 word (cf21) is therefore at key +25.
++			f.seek(18086 + 39 * i + 25);
 +			clan.tradePenalty = f.readSint16BE();
 +			f.seek(offsets[i] + 46);
 +			if (f.readUint16BE() == 2)
@@ -2600,6 +2672,14 @@
 +	}
 +
 +	void recoverHealth() {
++		// 7c458 -> 7d3c1. Personal wounds are separate from the
++		// aggregate wounded population and heal even while away.
++		for (Person &p : council.members) {
++			if (p.woundTicks > 0) {
++				p.woundTicks = MAX(0, p.woundTicks - (variables[0xbe] ? 2 : 1));
++				debug(2, "Opal personal wound remaining %d", p.woundTicks);
++			}
++		}
 +		int bonus = (templeMask & 0x10) ? 2 : 0;
 +		int healing = 4 + bonus;
 +		if (variables[0xbd])
@@ -3328,7 +3408,7 @@
 +				int best = -2000, leader = -1;
 +				for (uint row = 0; row < _game->council.members.size(); ++row) {
 +					const Person &person = _game->council.members[row];
-+					if (person.status)
++					if (!person.available())
 +						continue;
 +					int score = person.skills[1];
 +					if ((person.deities & 0x8000) && _game->hasBlessing(20, 3, 3))
@@ -3402,11 +3482,17 @@
 +					result.setInt(p.position);
 +				else if (attrib == "isonring")
 +					result.setInt(p.position != 0);
-+				else if (attrib == "isavailable" || attrib == "ishome")
++				else if (attrib == "isavailable")
++					result.setInt(p.available());
++				else if (attrib == "iswounded")
++					result.setInt(p.woundTicks > 0);
++				else if (attrib == "ishealthy")
++					result.setInt(p.status < 17 && !p.woundTicks);
++				else if (attrib == "ishome")
 +					result.setInt(!p.status);
-+				else if (attrib == "isalive" || attrib == "ishealthy")
++				else if (attrib == "isalive")
 +					result.setInt(p.status < 17);
-+				else if (attrib == "king" || attrib == "issick" || attrib == "iswounded")
++				else if (attrib == "king" || attrib == "issick")
 +					result.setInt(0);
 +				else
 +					return Modifier::readAttributeIndexed(thread, result, attrib, index);

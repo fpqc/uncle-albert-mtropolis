@@ -368,7 +368,7 @@ This supersedes the ambush, route and treasure limits in [A caravan comes home](
 
 ### The interrupted order
 
-* At 3c2fc compare the sum of foot and mounted guards minus variable 80 with a d10. A strictly smaller value can intercept a caravan. The second test uses 04a89 (feuding relations) and a d9. The usual independent attackers lead to 138 at 0x7e35e. A clan attack leads to 143 at 0x821be with the attacker in slot 99. The original transfers the captured assets to the attacking clan. Only the player side of the loss is modeled so far. Which feuds are eligible, raider weighting and special overrides still need verification.
+* At 3c2fc compare the sum of foot and mounted guards minus variable 80 with a d10. A strictly smaller value can intercept a caravan. The second test uses 04a89 (feuding relations) and a d9. The usual independent attackers lead to 138 at 0x7e35e. A clan attack leads to 143 at 0x821be with the attacker in slot 99. The original transfers the captured assets to the attacking clan. See [the follow-up](#who-is-on-the-road) for selection, initial credit and outstanding accounting questions.
 * 3f602 copies nine words of 32 bits and exports the guards to decimal slots 87/89, cargo to 85/130/88/131 and the treasure to 162. 62f dispatches to 3e8ff. It requeues the **remaining** cargo with delay −50, which suppresses a second roll on this leg. The player represents that as an immediately due, already defended order. There is no second purchase of cargo.
 * 138 offers passage at 0x71 only for material cargo. Its other choices start at 0xd7, 0x196 and 0x1e6. Keep their identities when the passage option is missing or a failed negotiation removes it. 71ac5 and 72dfe draw deaths and wounds without replacement from the remaining escort. 789a0 resolves the leader tests. Effects on the leader's personal health and special equipment are incomplete.
 * The original posts type −12. Returning 1 produced a missing art banner because the game tried to load a picture into the full-screen story scene. The correct destination is f16682, interactiveNews. SceneServer.newsresponseh at 9030c measures a 244-pixel column. At 91a2d Continue calls 8e5da. A final Proceed must finish the script. Treating it as another response sent a successful defender back to bargain with the same outlaws.
@@ -398,3 +398,32 @@ Use the original Windows files with the debug input driver or the Windows playte
 Three more fresh seed 93 trips used the same 3/3 escort. Bargaining cost 15 cattle and the receipt showed 35 traded for 58 food. Attacking produced a wound report and returned all 50 cattle (755 after the action). Saving the party abandoned the load (705 after the action). Both returned to management. The injury text alone does not establish that the leader's wound persists.
 
 The original year-end music warning still appears during founding. The four final traces showed no other MiniScript errors. The intermediate two-year assisted travelers check still reached Sea 1332 with 827 people, 151 cattle, 1212 food and 261 goods. The production build passed seven isolated Windows startups. These tests do not establish retail odds, coverage of every consequence, persistence across process restarts or full playability.
+
+## Who is on the road?
+
+Original Windows x86 Opal.r32, MD5 cea51ef139fa9dc7e435bcc4cc122177. Addresses below are RVAs. These are Ghidra observations and ScummVM replays. The seeds reproduce our player, not retail odds.
+
+### Picking an attacker
+
+- 3c2fc compares riders plus foot minus danger (variable 80) with a ten-sided roll. For an interception, 04a89 counts feuds. A nine-sided roll below that count opens the clan branch. Variable 420 can force an interception, with 66 for bandits or 67 for clans. A road with no candidate falls back to bandits.
+- At 3c443 follow the call to 5d220, despite the misleading assignment operator label. 5e5a0 uses the mean map anchors of the two clans. 5dc70 builds each anchor from the region origin plus its local point (+1e/+20), runtime owner at +4a, taken from the corresponding kit entry. map.opm MD5 8ab63302266d5f38829313c4abe8f6f2. Check the floating point comparisons from 5e830. Center the rectangle on the midpoint, expand each short dimension to 100 and accept anchors inside it less than 100 units from the line. We use a cross product to avoid division on vertical roads. Exact vertical and boundary cases need original-player comparisons.
+- Exclude endpoints and require a contacted, active neighbor. Follow 5d3d7 through 0c8e0 and 0dd90. In default.Opal (MD5 9d607d0591dd734c510676bb5e554515) the player relation key for clan N starts at 18086 + 39 × (N − 2). 0a304 → 0a08a reads memory offset +14 last as a signed word at key +37. Consequently memory +28 (decimal, cf21) comes from key +25, correcting our earlier +30. Clans 23 and 26 have values 3 and 5.
+- 09e1b minimizes attitude plus 1000 for nonnegative attitudes, minus 5000 for a feud, plus 6000 for an alliance, minus 50 times cf21. Equal scores currently keep the first neighbor. Feuds can bring about a raid even on a road without a feuding clan.
+- 3c2fc credits cargo to the intercepting clan before the response in scene 143 (scenes.dat MD5 eb95fd2411d3a935c4491b70a23bd97c, offset 0x821be). This models that initial transfer. Later counter-transfers, especially recovery of a unique item after a successful defense, need verification.
+
+### A wounded trader at home
+
+The failed attack branches in 138 and 143 (word indices 0x111 and 0xc6) invoke 722. Follow 6311b → 77b2d → 77ee0 / 7e53e. The person comes from slot 73. Integer conversion (53621) on the positive die plus half gives one or two, doubled into the timer at +0x72. 31e25 → 7c458 → 7d3c1 decrements it on each elapsed step, with an extra decrement for variable 0xbe. See 0be00, 27440, 0bde0, 27340 and trader selection at 448e7. Location and health are independent. A returned leader can be at home and still unavailable. Illness and long-term complications remain incomplete.
+
+### Replaying the two roads
+
+Use the founding and trade procedure above, medium cattle for food. Let the next Food action bring up the encounter. These runs used ordinary clicks on a diagnostic build with fixed seeds.
+
+| Seed | Road and escort | Observation |
+| --- | --- | --- |
+| 35 | Jenestni, 2/9 | Candidates 8, 9 and 16. Korstardos faced the Orlmarthi (16). Protect failed. One guard died, another was wounded and the caravan was abandoned. Cattle stayed at 700. |
+| 35 | Greenwing, 3/3 | Candidates 8, 9, 13, 14, 16, 22 and 26. Oak Trees (26) attacked. Fighting wounded Korstardos but returned all 50 cattle, bringing the herd to 750. Both raids logged 81 cattle surplus for their respective attackers at interception. |
+| 93 | Jenestni, 3/3 | Outlaws. Fight, proceed and reopen Mission. The herd recovered to 755. Leader 10 had two steps of injury, one left after Proceed. Rastoron appeared instead of Karendra. Close Mission, take another Food action and reopen it. Zero steps, Karendra back. |
+| 16 | Greenwing, default, Establish Route | Four listed partners and a Seasonal market in Fire. |
+
+The two roads use different guard counts. Both passed the interception test. Candidate lists come from a separate reading of the map, while the actual attacker IDs and surplus come from the player log. Neither run measures the probability of an ambush.

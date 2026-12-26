@@ -2,7 +2,9 @@
 
 ## King of Dragon Pass, Windows original
 
-Read [The road to market](notes/king-of-dragon-pass.md#the-road-to-market). Next check named-clan ambushes (143), selection and capture accounting in 3c2fc, then leader wounds (722), simultaneous orders, reputation and special trader branches. Pending details in CHECKLIST.md. No campaign saves.
+Read [Who is on the road?](notes/king-of-dragon-pass.md#who-is-on-the-road). Next trace post-defense cargo accounting, especially treasure ownership after a successful defense (3c2fc, 3f602, scene 143). Follow up on simultaneous reports, reputation and exceptional trade branches. No campaign saves.
+
+Private .private/depart/opal464–467 use op464. Follow the coordinates below with no partner preselected. Seed 93 Jenestni 3/3 Fight, frame 8 Rastoron, 10 Karendra after another slaughter. Seed 35 opal465 Jenestni default Protect and opal466 Greenwing 3/3 Fight, frames 5–7, attackers 16 and 26. Seed 16 opal467 Greenwing route still Seasonal. Founding music warning persists. Production player470 active after seven isolated starts (*470-* in .private/fairy229). Previous.cmd now points to 460. Ten patches match, 1000 API entries in 98 cases, digest ca17e2d86e20d8e291a968835c261aca5c55ca73975e07638fd27b3e7ee222f4.
 
 Private .private/depart with original files, fixed seeds and ordinary input. opal444 stopped on a bid before the destination fix. opal447 logged DEBUGRESUME 19 then 0 and completed the purchase. opal450 exchanged Blacktail. opal451 frame 26 repeats the assisted two-year travelers regression. opal448 used type −12 and exposed Continue erroneously taking another choice. opal455 printed a person tag on Dicker. Both fixed. opal456 (seed 16) frames 5, 7 and last show agreement, partner and market after another action. opal457–459 (93) verify defense, Dicker and purchase. opal461–463 cover the other answers. No diagnostic hooks in player460. Seven Windows starts passed .private/fairy229/*460-*. Previous.cmd retains 440. Ten patches reproduce the checkout. 995 API entries in 96 cases, digest 7dff1fdefbc3b5ce366ad3d363e196f48e68ab99eeef4f9df3512bd85fe47967.
 

@@ -1376,3 +1376,16 @@ plugin/opal.cpp Opal::Encounter::addLine
 plugin/opal.cpp Opal::Encounter::labels
 plugin/opal.cpp Opal::Encounter::offerChoice
 plugin/opal.cpp Opal::Encounter::phrasing
+
+## Opal personal injuries
+Track remaining healing steps separately from absence. Require a healthy person at home for mission selection. A failed attack can add two or four steps. Each campaign tick removes one, or two with the bonus.
+King of Dragon Pass. [A wounded trader at home](king-of-dragon-pass.md#a-wounded-trader-at-home) temporarily loses the default assignment.
+plugin/opal.cpp Opal::Person::available
+plugin/opal.cpp Opal::Person::woundTicks
+
+## Opal interception on the map
+Retain region anchors and owner IDs. Given the destination and contacted neighbors, rank the clans along the trail after the feud roll. Zero means independent raiders.
+King of Dragon Pass. [Picking an attacker](king-of-dragon-pass.md#picking-an-attacker) changes the ambush and receiving inventory by destination.
+plugin/opal.cpp Opal::Campaign::TrailZone
+plugin/opal.cpp Opal::Campaign::trailAttacker
+plugin/opal.cpp Opal::Campaign::trailZones
