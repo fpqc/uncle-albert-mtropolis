@@ -1052,3 +1052,11 @@ The toucan is a good example. A timer and a boundary detector would each have ea
 I went back to the notebook where I'd taken a shortcut and dialed the combination from the guide. This time I put on the green record, got the beetle running and caught the bird. Four trips across the logs later I could [read the digits on the leaf](phase-5-regressions.md#the-clue-before-the-lock). The map accepted the last piece and turned over.
 
 All fifteen old checkpoints gave back control. All three Albert endings passed from late saves. Three games appeared silent on my first audio check. Two just needed longer. The third was sitting at a warning asking me whether I wanted to play.
+
+## The clan that had a name and no people
+
+I named a clan, clicked Play and got the old name back. The typing had worked perfectly. In mTropolis almost everything has a name, including the piece of software representing the clan. I had managed to rename that instead.
+
+Once the letters went to the right place, the stockade proudly displayed all six of them. It also displayed the year 0000. Tutorial took a shortcut to precisely the same deserted field.
+
+That gives us a useful dividing line. [Three string operations](king-of-dragon-pass.md) belong to mTropolis 2 and will be available to the next project that calls them. Deciding who lives inside that fence belongs to Opal. Ghidra led us to its initializer, where the campaign work starts. Assisted input reached the stockade. The clean Windows build separately passed startup checks on all seven games.

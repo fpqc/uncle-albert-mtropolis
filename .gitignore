@@ -70,5 +70,8 @@
 !/tools/check-pending-scene.py
 !/tools/check-retail-binding.py
 !/patches/dev/fairytale-win-en-detector.patch
+!/patches/dev/kodp-win-en-detector.patch
+!/memory.md
+/King of Dragon Pass Playtest/
 !/tools/check-find-the-word.py
 !/tools/journal-test-pictures.py

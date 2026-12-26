@@ -1,6 +1,10 @@
 # Handoff
 
-The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
+## King of Dragon Pass, Windows original
+
+Start at GameServer.initialize (setter RVA 5697f to 5fd97). Compare a real default clan and one changed answer against the missing simulation as described in the [trace](notes/king-of-dragon-pass.md#reproduction-and-next-test). Do not infer success from tula loading. Year 0000 is the failure marker. Local private evidence is under .private/kodp-original, .private/ghidra/out/Opal.r32 and .private/depart/opal328 and opal329. Player op330 is the clean build, with startup logs in .private/fairy229/*309-* and a muted local King of Dragon Pass Playtest/Play.cmd. The previous fairy229/src predates these patches. Rebuild from the series. Set APPDATA, LOCALAPPDATA and USERPROFILE on Y as well as Java and temp paths before Ghidra.
+
+The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the [King of Dragon Pass preview](notes/king-of-dragon-pass.md). Keep the developer detectors separate from the engine patches.
 
 ## Manual coverage and regression rerun
 

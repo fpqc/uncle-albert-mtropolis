@@ -1,0 +1,31 @@
+--- a/engines/mtropolis/detection_tables.h
++++ b/engines/mtropolis/detection_tables.h
+@@ -1652,6 +1652,28 @@
+ 		GID_ITACANTE,
+ 		0,
+ 		MTBOOT_ITACANTE_WIN_FR,
++	},
++
++	{ // King of Dragon Pass (English, Windows, GOG original)
++	  // Published by A-Sharp, 1999
++		{
++			"kingofdragonpass",
++			nullptr,
++			{
++				{ "KoDP.exe", 0, "7fdb249c9773a4d94e52439b2864aed6", 1086976 },
++				{ "opal.mfx", 0, "cb1d4f044a0293458e3816185a50a2b6", 36377208 },
++				{ "KODP5182.mxx", 0, "5f1318edd0a90837f7a48295c6debf81", 144497671 },
++				{ "KODP5183.mxx", 0, "05cd0df24f866ff2b942d7e39d91f400", 310970688 },
++				AD_LISTEND
++			},
++			Common::EN_ANY,
++			Common::kPlatformWindows,
++			ADGF_NO_FLAGS,
++			GUIO0()
++		},
++		GID_KINGOFDRAGONPASS,
++		0,
++		MTBOOT_KINGOFDRAGONPASS_WIN_EN,
+ 	},
+ 
+ 	{ // King of Dragon Pass (English, Windows)

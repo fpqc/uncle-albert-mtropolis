@@ -170,3 +170,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Compare [World Works engineers](notes/owner-and-cursor.md#world-works-engineers-on-windows-95) through the first answer at normal speed. Both moved in both players.
 - [x] Check [256-color retail photography](notes/find-the-word.md#photographs-on-windows-95). Complete BMPs, identical unpanned pixels, replacement and independent page selections. No rearrangement or deletion with tested gestures.
 - [x] Fix [cold restore with a missing print](notes/find-the-word.md#an-empty-display-covers-the-pockets). Click one directly, turn forward and back, check the intact control and all six startups.
+
+## Additional title — King of Dragon Pass
+
+- [x] [GOG original](notes/king-of-dragon-pass.md) detector, record loading, indexed art, title and clan setup. Edited name appears on stockade. Clean startup checks on all seven titles.
+- [ ] Implement native initialization and answer effects. Compare first year, people and resources against retail. Tutorial currently reaches an empty stockade.
+- [ ] Verify remaining kits, events, first playable season, scene logic and save round trip.

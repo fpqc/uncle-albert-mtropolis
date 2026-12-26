@@ -12,6 +12,108 @@
  	case kBool:
  		value.constructField(&ValueUnion::asBool);
  		if (!valueReader.readU8(value.asBool))
+@@ -1542,7 +1547,7 @@
+ }
+ 
+ DataReadErrorCode DragMotionModifier::load(DataReader &reader) {
+-	if (_revision != 1000)
++	if (_revision != 1000 && _revision != 2000)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000))
+@@ -1619,7 +1624,7 @@
+ }
+ 
+ DataReadErrorCode ElementTransitionModifier::load(DataReader &reader) {
+-	if (_revision != 1001)
++	if (_revision != 1001 && _revision != 2001)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000))
+@@ -1883,12 +1888,13 @@
+ }
+ 
+ DataReadErrorCode CompoundVariableModifier::load(DataReader &reader) {
+-	if (_revision != 1)
++	if (_revision != 1 && _revision != 2)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!reader.readU32(modifierFlags) || !reader.readU32(sizeIncludingTag) || !reader.readBytes(unknown1)
+ 		|| !reader.readU32(guid) || !reader.readBytes(unknown4) || !reader.readU32(unknown5)
+ 		|| !editorLayoutPosition.load(reader) || !reader.readU16(lengthOfName) || !reader.readU16(numChildren)
++		|| (_revision == 2 && !reader.skip(4))
+ 		|| !reader.readTerminatedStr(name, lengthOfName) || !reader.readBytes(unknown7))
+ 		return kDataReadErrorReadFailed;
+ 
+@@ -1951,7 +1957,7 @@
+ }
+ 
+ DataReadErrorCode PointVariableModifier::load(DataReader &reader) {
+-	if (_revision != 1000)
++	if (_revision != 1000 && _revision != 2000)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000) || !reader.readBytes(unknown5) || !value.load(reader))
+@@ -1964,7 +1970,7 @@
+ }
+ 
+ DataReadErrorCode FloatingPointVariableModifier::load(DataReader &reader) {
+-	if (_revision != 1000)
++	if (_revision != 1000 && _revision != 2000)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000) || !reader.readBytes(unknown1) || !reader.readPlatformFloat(value))
+@@ -1977,10 +1983,14 @@
+ }
+ 
+ DataReadErrorCode StringVariableModifier::load(DataReader &reader) {
+-	if (_revision != 1000)
+-		return kDataReadErrorUnsupportedRevision;
+-
+-	if (!modHeader.load(reader, _revision >= 2000) || !reader.readU32(lengthOfString) || !reader.readBytes(unknown1) || !reader.readTerminatedStr(value, lengthOfString))
++	if (_revision != 1000 && _revision != 2000)
++		return kDataReadErrorUnsupportedRevision;
++
++	if (!modHeader.load(reader, _revision >= 2000) || !reader.readU32(lengthOfString) || !reader.readBytes(unknown1))
++		return kDataReadErrorReadFailed;
++
++	// Version 2 stores the string value without the trailing NUL.
++	if (_revision == 2000 ? !reader.readNonTerminatedStr(value, lengthOfString) : !reader.readTerminatedStr(value, lengthOfString))
+ 		return kDataReadErrorReadFailed;
+ 
+ 	return kDataReadErrorNone;
+@@ -2017,6 +2027,11 @@
+ 		|| !reader.readU32(unknown4) || !editorLayoutPosition.load(reader) || !reader.readU16(lengthOfName))
+ 		return kDataReadErrorReadFailed;
+ 
++	// Version 2 adds four bytes between the name length and the name.
++	const uint32 headerSize = (_revision == 2001) ? 56 : 52;
++	if (_revision == 2001 && !reader.skip(4))
++		return kDataReadErrorReadFailed;
++
+ 	if (lengthOfName > 0 && !reader.readTerminatedStr(name, lengthOfName))
+ 		return kDataReadErrorReadFailed;
+ 
+@@ -2035,9 +2050,16 @@
+ 		subObjectSize -= lengthOfName;
+ 	}
+ 
+-	if (subObjectSize < 52)
+-		return kDataReadErrorReadFailed;
+-	subObjectSize -= 52;
++	if (subObjectSize < headerSize)
++		return kDataReadErrorReadFailed;
++	subObjectSize -= headerSize;
++
++	if (_revision == 2001) {
++		uint16 payloadRevision;
++		if (subObjectSize < 2 || !reader.readU16(payloadRevision) || payloadRevision != plugInRevision)
++			return kDataReadErrorReadFailed;
++		subObjectSize -= 2;
++	}
+ 
+ 	return kDataReadErrorNone;
+ }
 --- a/engines/mtropolis/data.h
 +++ b/engines/mtropolis/data.h
 @@ -429,6 +429,7 @@
@@ -50,7 +152,134 @@
  
  	for (Common::Array<GlobalRef>::iterator it = _globalRefs.begin(), itEnd = _globalRefs.end(); it != itEnd; ++it)
  		it->resolution = scope->resolve(it->guid, "", true);
-@@ -616,6 +616,10 @@
+@@ -207,6 +207,35 @@
+ 	return true;
+ }
+ 
++// mTropolis 2 stores a function name in the program's attribute table.
++class ArgumentSeparator : public MiniscriptInstruction {
++public:
++	// Each argument is already on the stack. Keep instruction slots for jumps.
++	MiniscriptInstructionOutcome execute(MiniscriptThread *) const override {
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++};
++
++class NamedFunction : public MiniscriptInstruction {
++public:
++	NamedFunction(uint32 name, uint32 count) : _name(name), _count(count) {}
++	MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override;
++
++private:
++	uint32 _name;
++	uint32 _count;
++};
++
++template<>
++bool MiniscriptInstructionLoader<NamedFunction>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &reader, IMiniscriptInstructionParserFeedback &feedback) {
++	uint32 name, count;
++	if (!reader.readU32(name) || !reader.readU32(count))
++		return false;
++
++	new (dest) NamedFunction(name, count);
++	return true;
++}
++
+ template<>
+ bool MiniscriptInstructionLoader<MiniscriptInstructions::GetChild>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &instrDataReader, IMiniscriptInstructionParserFeedback &feedback) {
+ 	uint32 childAttribute;
+@@ -470,8 +499,90 @@
+ 	return true;
+ }
+ 
++MiniscriptInstructionOutcome NamedFunction::execute(MiniscriptThread *thread) const {
++	const auto &names = thread->getProgram()->getAttributes();
++	if (_name >= names.size() || !_count || _count > 4 || thread->getStackSize() < _count) {
++		thread->error("Invalid named function call");
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++
++	const Common::String &name = names[_name].name;
++	for (uint i = 0; i < _count; i++) {
++		MiniscriptInstructionOutcome outcome = thread->dereferenceRValue(i);
++		if (outcome != kMiniscriptInstructionOutcomeContinue)
++			return outcome;
++	}
++	auto arg = [thread, this](uint i) -> DynamicValue & {
++		return thread->getStackValueFromTop(_count - 1 - i).value;
++	};
++	DynamicValue result;
++	if (name == "stringlength" && _count == 1 && arg(0).getType() == DynamicValueTypes::kString) {
++		result.setInt(arg(0).getString().size());
++	} else if (name == "deletestring" && _count == 2 && arg(1).getType() == DynamicValueTypes::kString) {
++		Common::String text = arg(1).getString();
++		int32 first, last;
++		if (arg(0).getType() == DynamicValueTypes::kIntegerRange) {
++			first = arg(0).getIntRange().min;
++			last = arg(0).getIntRange().max;
++		} else if (arg(0).roundToInt(first)) {
++			last = first;
++		} else {
++			thread->error("DeleteString expects an index or range");
++			return kMiniscriptInstructionOutcomeFailed;
++		}
++		if (first < 0)
++			first += text.size() + 1;
++		if (last < 0)
++			last += text.size() + 1;
++		if (first >= 1 && last >= first && (uint32)last <= text.size())
++			text.erase(first - 1, last - first + 1);
++		result.setString(text);
++	} else if (name == "findstringrange" && _count >= 2 && arg(0).getType() == DynamicValueTypes::kString &&
++			arg(1).getType() == DynamicValueTypes::kString) {
++		Common::String needle = arg(0).getString();
++		Common::String text = arg(1).getString();
++		if (_count < 3 || !miniscriptEvaluateTruth(arg(2))) {
++			needle.toLowercase();
++			text.toLowercase();
++		}
++		int32 index = 1;
++		if (_count == 4 && !arg(3).roundToInt(index)) {
++			thread->error("Invalid FindStringRange occurrence");
++			return kMiniscriptInstructionOutcomeFailed;
++		}
++		IntRange range(0, 0);
++		if (!needle.empty() && index) {
++			uint32 offset = 0;
++			if (index < 0) {
++				while ((offset = text.find(needle, offset)) != Common::String::npos) {
++					index++;
++					offset += needle.size();
++				}
++				index++;
++			}
++			offset = 0;
++			while (index > 0 && (offset = text.find(needle, offset)) != Common::String::npos) {
++				if (--index == 0)
++					range = IntRange(offset + 1, offset + needle.size());
++				offset += needle.size();
++			}
++		}
++		result.setIntRange(range);
++	} else {
++		thread->error(Common::String::format("Unsupported named function or arguments: %s", name.c_str()));
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++	arg(0) = result;
++	thread->popValues(_count - 1);
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
+ SIMiniscriptInstructionFactory *MiniscriptParser::resolveOpcode(uint16 opcode) {
+ 	switch (opcode) {
++	case 0x138:
++		return MiniscriptInstructionFactory<ArgumentSeparator>::getInstance();
++	case 1002:
++		return MiniscriptInstructionFactory<NamedFunction>::getInstance();
+ 	case 0x834:
+ 		return MiniscriptInstructionFactory<MiniscriptInstructions::Set>::getInstance();
+ 	case 0x898:
+@@ -616,6 +727,10 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -61,7 +290,7 @@
  	Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(_evt, payloadValue, thread->getModifier()->getSelfReference()));
  	Common::SharedPtr<MessageDispatch> dispatch;
  	if (obj->isModifier())
-@@ -629,6 +633,15 @@
+@@ -629,6 +744,15 @@
  
  	thread->popValues(2);
  
@@ -77,7 +306,7 @@
  	if (_messageFlags.immediate) {
  		thread->getRuntime()->sendMessageOnVThread(dispatch);
  		return kMiniscriptInstructionOutcomeYieldToVThread;
-@@ -779,6 +792,23 @@
+@@ -779,6 +903,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -101,7 +330,7 @@
  MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -795,6 +825,9 @@
+@@ -795,6 +936,9 @@
  
  	DynamicValue &rs = thread->getStackValueFromTop(0).value;
  	DynamicValue &lsDest = thread->getStackValueFromTop(1).value;
@@ -111,7 +340,7 @@
  
  	bool isEqual = false;
  	bool isUndefined = false;
-@@ -1016,6 +1049,9 @@
+@@ -1016,6 +1160,9 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -121,7 +350,7 @@
  	lsDest.setBool(this->compareFloat(leftValue, rightValue));
  	thread->popValues(1);
  
-@@ -1374,6 +1410,33 @@
+@@ -1374,6 +1521,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -155,7 +384,7 @@
  MiniscriptInstructionOutcome RangeCreate::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -1581,6 +1644,15 @@
+@@ -1581,6 +1755,15 @@
  				thread->error("Unable to read object attribute '" + attrib + "' from invalid object");
  				return kMiniscriptInstructionOutcomeFailed;
  			} else if (!obj->readAttribute(thread, valueSrcDest, attrib)) {

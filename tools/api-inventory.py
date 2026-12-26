@@ -119,16 +119,22 @@ def inventory(archive):
             name = path.removeprefix("engines/mtropolis/")
             a, b = original[path], CHECK["normalized"](base / path)
             fingerprint.update(path.encode() + b"\0" + hashlib.sha256(b).digest())
+            if name == "module.mk":
+                if b.replace(b"\tplugin/opal.o \\\n", b"") != a:
+                    raise ValueError("Unexpected module registration")
+                continue
             left, right = changes(patch)[path]
             baseline = {(p, s) for _, _, p, s in declarations(a)}
             before = {}
             for blob, edits, side in ((a, left, "old"), (b, right, "new")):
                 lines = blob.decode().splitlines()
                 found, missing = collect(blob, edits)
+                if name == "plugin/opal.cpp" and blob.startswith(b"/* ScummVM"):
+                    missing = [line for line in missing if line > lines.index(" */") + 1]
                 for line in missing:
                     code = lines[line - 1].strip()
                     if code and not code.startswith(("//", "#include", "#ifdef MTROPOLIS_DEBUG_ENABLE", "#endif")) and not re.fullmatch(
-                            r"};|(?:public|private|protected):|(?:class|struct) \w+;", code):
+                            r"};?|namespace \w+ \{|} // End of namespace \w+|(?:public|private|protected):|(?:class|struct) \w+;", code):
                         raise ValueError(f"Unaccounted {side} {name}:{line} {code}")
                 for lo, hi, prefix, sig, link, changed in found:
                     text = "\n".join(lines[i - 1] for i in changed)
@@ -140,7 +146,7 @@ def inventory(archive):
                         lo = changed[0]
                     ident = key(name, prefix, sig)
                     # A private class can declare and define a method in one translation unit.
-                    if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith(");") and "(*" not in sig:
+                    if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith((");", "const override;")) and "(*" not in sig:
                         ident += " (declaration)"
                     if side == "old":
                         if ident in before:
@@ -333,10 +339,10 @@ def render(archive):
         "validation on assignment. A returned VThread state describes dispatch progress, "
         "so verify the target state separately.", "",
         "## Developer detection", "",
-        "The [four independent overrides](../patches/dev/) edit English Windows rows in "
+        "The [developer overrides](../patches/dev/) edit English Windows rows in "
         "detection_tables.h for albert1, albert2, albert3 and worldbroke. They clear the warning "
         "text and replace ADGF_UNSUPPORTED with ADGF_NO_FLAGS for preview testing. "
-        "They introduce no engine function and are excluded from the digest. "
+        "Fairy Tale and King of Dragon Pass have separate patches. The latter adds a GOG row and preserves CD status. They introduce no engine function and are excluded from the digest. "
         "Check each directory with the [one-player smoke test](../memories.md#one-player-four-directories).", "",
         "## Regeneration", "",
         "Use the uncompressed git archive from the build instructions. From the repository "

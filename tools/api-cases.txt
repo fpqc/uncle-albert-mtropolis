@@ -895,3 +895,74 @@ plugin/ftts.h FTTS::RubberBandModifier::~RubberBandModifier
 plugin/ftts_data.cpp Data::FTTS::RubberBandModifier::load
 plugin/ftts_data.h Data::FTTS::RubberBandModifier
 plugin/ftts_data.h Data::FTTS::RubberBandModifier::load
+
+## Windows 2.0 records
+Read extended headers and counted strings, the extra compound field and repeated kit revision. Accept ObjRefP 3 and ListMod 5. Reject conflicting revisions.
+King of Dragon Pass. Load project variables and check the initial clan name.
+data.cpp Data::CompoundVariableModifier::load
+data.cpp Data::DragMotionModifier::load
+data.cpp Data::ElementTransitionModifier::load
+data.cpp Data::FloatingPointVariableModifier::load
+data.cpp Data::PlugInModifier::load
+data.cpp Data::PointVariableModifier::load
+data.cpp Data::StringVariableModifier::load
+plugin/standard_data.cpp Data::Standard::ListVariableModifier::load
+plugin/standard_data.cpp Data::Standard::ObjectReferenceVariableModifier::load
+
+## Embedded Windows palettes
+Mask the Windows RLE format flag while retaining depth checks. Read 256 BGRx entries supplied with indexed frames or trailing image data. Apply on activation and mToon changes.
+King of Dragon Pass. Inspect title buttons and questionnaire art.
+assets.cpp CachedMToon::loadRLEFrames
+assets.cpp ImageAsset::loadAndCacheImage
+assets.cpp readWindowsAssetPalette
+assets.h CachedImage::embeddedPalette
+assets.h readWindowsAssetPalette
+elements.cpp ImageElement::activate
+elements.cpp MToonElement::activate
+elements.cpp MToonElement::applyEmbeddedPalette
+elements.h MToonElement::applyEmbeddedPalette
+
+## Named MiniScript functions
+Opcode 312 separates arguments. Opcode 1002 resolves a name and consumes counted arguments to return one value. StringLength counts bytes, DeleteString removes an inclusive position or range and FindStringRange returns one-based bounds or 0 to 0. See [examples](king-of-dragon-pass.md).
+King of Dragon Pass. Backspace and type a new name, then click Play.
+miniscript.cpp ArgumentSeparator
+miniscript.cpp ArgumentSeparator::execute
+miniscript.cpp MiniscriptInstructionLoader<NamedFunction>::loadInstruction
+miniscript.cpp MiniscriptParser::resolveOpcode
+miniscript.cpp NamedFunction
+miniscript.cpp NamedFunction::NamedFunction
+miniscript.cpp NamedFunction::_count
+miniscript.cpp NamedFunction::_name
+miniscript.cpp NamedFunction::execute
+miniscript.cpp NamedFunction::execute (declaration)
+
+## Opal startup
+Register for the Windows boot ID. Check server events and Mercury record sizes. Expose Windows, initial preferences, a writable clan name and indexed letter codes. Retain answers locally. Events, initialization and simulation are absent.
+King of Dragon Pass. Compare edited name to stockade label. Year zero marks missing simulation.
+boot.cpp bootProject
+plugin/opal.cpp Opal::Component
+plugin/opal.cpp Opal::Component::_answers
+plugin/opal.cpp Opal::Component::_clanName
+plugin/opal.cpp Opal::Component::_haveName
+plugin/opal.cpp Opal::Component::_type
+plugin/opal.cpp Opal::Component::consumeMessage
+plugin/opal.cpp Opal::Component::debugGetTypeName
+plugin/opal.cpp Opal::Component::disable
+plugin/opal.cpp Opal::Component::getDefaultName
+plugin/opal.cpp Opal::Component::load
+plugin/opal.cpp Opal::Component::readAttribute
+plugin/opal.cpp Opal::Component::readAttributeIndexed
+plugin/opal.cpp Opal::Component::respondsToEvent
+plugin/opal.cpp Opal::Component::shallowClone
+plugin/opal.cpp Opal::Component::writeRefAttribute
+plugin/opal.cpp Opal::Component::writeRefAttributeIndexed
+plugin/opal.cpp Opal::ComponentData
+plugin/opal.cpp Opal::ComponentData::disableWhen
+plugin/opal.cpp Opal::ComponentData::load
+plugin/opal.cpp Opal::ComponentData::type
+plugin/opal.cpp Opal::OpalPlugIn
+plugin/opal.cpp Opal::OpalPlugIn::OpalPlugIn
+plugin/opal.cpp Opal::OpalPlugIn::_factory
+plugin/opal.cpp Opal::OpalPlugIn::registerModifiers
+plugin/opal.cpp PlugIns::createOpal
+plugins.h PlugIns::createOpal

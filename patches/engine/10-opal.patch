@@ -1,0 +1,316 @@
+--- a/engines/mtropolis/assets.cpp
++++ b/engines/mtropolis/assets.cpp
+@@ -401,6 +401,10 @@
+ 		}
+ 
+ 		rleFrame.isKeyframe = (headerInts[0] == kMToonRLEKeyframePrefix);
++		// Version 2 Windows streams can set bit 31 on the RLE format word.
++		// The metadata already selects Windows byte order for the payload.
++		if (_metadata->imageFormat == MToonMetadata::kImageFormatWindows)
++			headerInts[1] &= 0x7fffffff;
+ 		if (headerInts[1] == 0x01000001) {
+ 			if (bpp != 8)
+ 				error("Unknown mToon encoding");
+@@ -870,6 +874,15 @@
+ 	return _damagedFrames;
+ }
+ 
++
++Common::SharedPtr<Palette> readWindowsAssetPalette(const byte *data) {
++	ColorRGB8 colors[Palette::kNumColors];
++	for (uint i = 0; i < Palette::kNumColors; ++i) {
++		const byte *bgr = data + i * 4;
++		colors[i] = ColorRGB8(bgr[2], bgr[1], bgr[0]);
++	}
++	return Common::SharedPtr<Palette>(new Palette(colors));
++}
+ 
+ CachedImage::CachedImage() : _colorDepth(kColorDepthModeInvalid) {
+ }
+@@ -1115,6 +1128,16 @@
+ 	_imageCache.reset(new CachedImage());
+ 	_imageCache->resetSurface(getColorDepth(), imageSurface);
+ 
++	// An indexed Windows image in a high-colour title may have a
++	// private table immediately after the last padded scanline.
++	const uint32 tableSize = 4 * Palette::kNumColors;
++	if (runtime->getProject()->getRuntimeVersion() >= kRuntimeVersion200 && imageFormat == kImageFormatWindows &&
++			getColorDepth() == kColorDepthMode8Bit && getSize() == bytesPerRow * height + tableSize) {
++		byte table[tableSize];
++		if (stream->read(table, tableSize) == tableSize)
++			_imageCache->embeddedPalette = readWindowsAssetPalette(table);
++	}
++
+ 	return _imageCache;
+ }
+ 
+--- a/engines/mtropolis/assets.h
++++ b/engines/mtropolis/assets.h
+@@ -244,9 +244,13 @@
+ 	Common::String _extFileName;
+ };
+ 
++Common::SharedPtr<Palette> readWindowsAssetPalette(const byte *data);
++
+ class CachedImage {
+ public:
+ 	CachedImage();
++
++	Common::SharedPtr<Palette> embeddedPalette;
+ 
+ 	const Common::SharedPtr<Graphics::ManagedSurface> &optimize(Runtime *runtime);
+ 
+--- a/engines/mtropolis/boot.cpp
++++ b/engines/mtropolis/boot.cpp
+@@ -3370,6 +3370,9 @@
+ 		}
+ 	}
+ 
++	if (gameDesc.bootID == MTBOOT_KINGOFDRAGONPASS_WIN_EN)
++		plugIns.push_back(PlugIns::createOpal());
++
+ 	ProjectPlatform projectPlatform = (gameDesc.desc.platform == Common::kPlatformMacintosh) ? kProjectPlatformMacintosh : kProjectPlatformWindows;
+ 
+ 	RuntimeVersion runtimeVersion = kRuntimeVersion100;
+--- a/engines/mtropolis/module.mk
++++ b/engines/mtropolis/module.mk
+@@ -21,6 +21,7 @@
+ 	mtropolis.o \
+ 	plugin/axlogic.o \
+ 	plugin/axlogic_data.o \
++	plugin/opal.o \
+ 	plugin/ftts.o \
+ 	plugin/ftts_data.o \
+ 	plugin/hoologic.o \
+--- /dev/null
++++ b/engines/mtropolis/plugin/opal.cpp
+@@ -0,0 +1,186 @@
++/* ScummVM - Graphic Adventure Engine
++ *
++ * ScummVM is the legal property of its developers, whose names
++ * are too numerous to list here. Please refer to the COPYRIGHT
++ * file distributed with this source distribution.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ *
++ */
++
++#include "mtropolis/modifiers.h"
++#include "mtropolis/modifier_factory.h"
++#include "mtropolis/miniscript.h"
++#include "mtropolis/plugins.h"
++
++namespace MTropolis {
++namespace Opal {
++
++// The Windows project stores tagged enable/disable events after the kit
++// revision. Only the environment server omits both events.
++struct ComponentData : public Data::PlugInModifierData {
++	Common::String type;
++	Data::PlugInTypeTaggedValue enableWhen, disableWhen;
++
++	Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override {
++		type = prefix.modifierName;
++		const uint32 size = prefix.subObjectSize;
++		if (prefix.plugInRevision != 1 || prefix.getRevision() != 2001)
++			return Data::kDataReadErrorUnsupportedRevision;
++
++		if (type == "EnviroServer")
++			return size == 0 ? Data::kDataReadErrorNone : Data::kDataReadErrorReadFailed;
++
++		// The Mercury controls have not been emulated yet. Only accept
++		// their observed fixed layouts in this project's registry.
++		if (type == "Repeater" || type == "Counter" || type == "DoubleClick") {
++			uint32 expected = type == "Repeater" ? 80 : (type == "Counter" ? 44 : 58);
++			return size == expected && reader.skip(size) ? Data::kDataReadErrorNone : Data::kDataReadErrorReadFailed;
++		}
++
++		if (size != 20 || !enableWhen.load(reader) || !disableWhen.load(reader) ||
++				enableWhen.type != Data::PlugInTypeTaggedValue::kEvent || disableWhen.type != Data::PlugInTypeTaggedValue::kEvent)
++			return Data::kDataReadErrorReadFailed;
++		return Data::kDataReadErrorNone;
++	}
++};
++
++class Component : public Modifier {
++public:
++	bool load(const PlugInModifierLoaderContext &, const ComponentData &data) {
++		_type = data.type;
++		return true;
++	}
++
++	bool respondsToEvent(const Event &) const override { return false; }
++	VThreadState consumeMessage(Runtime *, const Common::SharedPtr<MessageProperties> &) override { return kVThreadReturn; }
++	void disable(Runtime *) override {}
++
++	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override {
++		if (_type == "EnviroServer" && attrib == "windows") {
++			result.setBool(thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows);
++			return true;
++		}
++		if (_type == "ClanServer" && attrib == "name") {
++			// During project initialization the project variable still
++			// contains the initial clan name. Snapshot it before editing.
++			if (!_haveName) {
++				Common::SharedPtr<Modifier> var = thread->getRuntime()->getProject()->findGlobalVarWithName("gClanName");
++				if (!var) {
++					for (const auto &m : thread->getRuntime()->getProject()->getModifiers()) {
++						if (m && m->isVariable() && m->getName().equalsIgnoreCase("gClanName")) {
++							var = m;
++							break;
++						}
++					}
++				}
++				if (!var) {
++					warning("Opal: clan variable unavailable");
++					return false;
++				}
++				DynamicValue value;
++				static_cast<VariableModifier *>(var.get())->varGetValue(value);
++				if (value.getType() != DynamicValueTypes::kString)
++					return false;
++				_clanName = value.getString();
++				_haveName = true;
++			}
++			result.setString(_clanName);
++			return true;
++		}
++		return Modifier::readAttribute(thread, result, attrib);
++	}
++
++	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
++		int32 i;
++		if (index.roundToInt(i)) {
++			if (_type == "GameServer" && attrib == "prefs") {
++				result.setInt(i == 2 ? 3 : 0);
++				return true;
++			}
++			if (_type == "ClanServer" && attrib == "name") {
++				if (!readAttribute(thread, result, attrib))
++					return false;
++				if (i > 0) {
++					// The author indexes an alternating upper/lowercase
++					// alphabet. Missing and non-letter positions mean space.
++					char c = (uint32)i <= _clanName.size() ? _clanName[i - 1] : ' ';
++					int code = 53;
++					if (c >= 'A' && c <= 'Z')
++						code = 1 + 2 * (c - 'A');
++					else if (c >= 'a' && c <= 'z')
++						code = 2 + 2 * (c - 'a');
++					result.setInt(code);
++				}
++				return true;
++			}
++		}
++		return Modifier::readAttributeIndexed(thread, result, attrib, index);
++	}
++
++	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
++		if (_type == "ClanServer" && attrib == "name") {
++			_haveName = true;
++			DynamicValueWriteStringHelper::create(&_clanName, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		return Modifier::writeRefAttribute(thread, result, attrib);
++	}
++
++	MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override {
++		int32 i;
++		if (_type == "GameServer" && attrib == "answer" && index.roundToInt(i) && i >= 1 && i <= 10) {
++			// Retain questionnaire choices. The simulation effects of
++			// the ten distinct native setters are still unimplemented.
++			DynamicValueWriteIntegerHelper<int32>::create(&_answers[i - 1], result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		return Modifier::writeRefAttributeIndexed(thread, result, attrib, index);
++	}
++
++#ifdef MTROPOLIS_DEBUG_ENABLE
++	const char *debugGetTypeName() const override { return _type.c_str(); }
++#endif
++private:
++	Common::SharedPtr<Modifier> shallowClone() const override { return Common::SharedPtr<Modifier>(new Component(*this)); }
++	const char *getDefaultName() const override { return _type.c_str(); }
++	Common::String _type;
++	Common::String _clanName;
++	bool _haveName = false;
++	int32 _answers[10] = {};
++};
++
++class OpalPlugIn : public PlugIn {
++public:
++	OpalPlugIn() : _factory(this) {}
++	void registerModifiers(IPlugInModifierRegistrar *registrar) const override {
++		const char *const names[] = {"GameServer", "ClanServer", "EnviroServer", "SceneServer", "PersonServer",
++			"MapFunks", "TransMod", "DoubleClick", "Counter", "Repeater"};
++		for (const char *name : names)
++			registrar->registerPlugInModifier(name, &_factory);
++	}
++private:
++	PlugInModifierFactory<Component, ComponentData> _factory;
++};
++
++} // End of namespace Opal
++
++namespace PlugIns {
++
++Common::SharedPtr<PlugIn> createOpal() {
++	return Common::SharedPtr<PlugIn>(new Opal::OpalPlugIn());
++}
++
++} // End of namespace PlugIns
++} // End of namespace MTropolis
+--- a/engines/mtropolis/plugin/standard_data.cpp
++++ b/engines/mtropolis/plugin/standard_data.cpp
+@@ -83,7 +83,7 @@
+ }
+ 
+ DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 0 && prefix.plugInRevision != 2)
++	if (prefix.plugInRevision != 0 && prefix.plugInRevision != 2 && prefix.plugInRevision != 3)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!setToSourceParentWhen.load(reader))
+@@ -117,7 +117,7 @@
+ }
+ 
+ DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision < 1 || prefix.plugInRevision > 3)
++	if (prefix.plugInRevision < 1 || (prefix.plugInRevision > 3 && prefix.plugInRevision != 5))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	int64 privateDataPos = reader.tell();
+@@ -127,10 +127,10 @@
+ 
+ 	persistentValuesGarbled = false;
+ 
+-	if (prefix.plugInRevision == 1 || prefix.plugInRevision == 3) {
++	if (prefix.plugInRevision == 1 || prefix.plugInRevision == 3 || prefix.plugInRevision == 5) {
+ 		if (prefix.plugInRevision == 1) {
+ 			havePersistentData = true;
+-		} else if (prefix.plugInRevision == 3) {
++		} else if (prefix.plugInRevision == 3 || prefix.plugInRevision == 5) {
+ 			PlugInTypeTaggedValue persistentFlag;
+ 			if (!persistentFlag.load(reader) || persistentFlag.type != PlugInTypeTaggedValue::kBoolean)
+ 				return kDataReadErrorReadFailed;
+--- a/engines/mtropolis/plugins.h
++++ b/engines/mtropolis/plugins.h
+@@ -40,6 +40,7 @@
+ 
+ Common::SharedPtr<PlugIn> createMIDI();
+ Common::SharedPtr<PlugIn> createStandard();
++Common::SharedPtr<PlugIn> createOpal();
+ Common::SharedPtr<PlugIn> createObsidian(const Common::SharedPtr<Obsidian::WordGameData> &wgData);
+ Common::SharedPtr<PlugIn> createMTI();
+ Common::SharedPtr<PlugIn> createFTTS();

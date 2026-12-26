@@ -29,7 +29,7 @@ def series():
         if not names or names != sorted(set(names)):
             raise SystemExit(f"Expected sorted file diffs in {entry}")
         for name in names:
-            if not re.fullmatch(r"engines/mtropolis/(plugin/)?[a-z_]+\.(cpp|h)", name):
+            if name != "engines/mtropolis/module.mk" and not re.fullmatch(r"engines/mtropolis/(plugin/)?[a-z_]+\.(cpp|h)", name):
                 raise SystemExit(f"Out of scope: {name}")
             if name in paths or name.endswith("/detection_tables.h"):
                 raise SystemExit(f"Duplicate or detector: {name}")
@@ -59,6 +59,9 @@ def applied(archive_path):
         original = {}
         with tarfile.open(archive_path, "r:") as archive:
             for name in paths:
+                if name == "engines/mtropolis/plugin/opal.cpp" and name not in archive.getnames():
+                    original[name] = b""
+                    continue
                 info = archive.getmember(name)
                 if not info.isfile():
                     raise SystemExit(f"Not a regular file: {name}")
@@ -92,7 +95,7 @@ def main():
                 changed.append(name)
             regenerated.setdefault(patch, []).extend(difflib.diff_bytes(
                 difflib.unified_diff, original[name].splitlines(True), candidate.splitlines(True),
-                b"a/" + name.encode(), b"b/" + name.encode()))
+                b"a/" + name.encode() if original[name] else b"/dev/null", b"b/" + name.encode()))
         print(f"{len(regenerated)} patches, {len(paths)} engine files: {digest.hexdigest()}")
         if args.export:
             args.export.mkdir(parents=True, exist_ok=False)
