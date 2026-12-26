@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,3068 @@
+@@ -0,0 +1,3346 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -550,7 +550,13 @@
 +		return false;
 +	}
 +
++	Common::String destination;
++
 +	bool load(int number) {
++		return loadWords(number) && run(0);
++	}
++
++	bool loadWords(int number) {
 +		Common::File f;
 +		if (!f.open("scenes.dat") || f.readUint32BE() != 0xc0bb8391)
 +			return false;
@@ -568,7 +574,7 @@
 +		for (uint i = 0; i < size; ++i)
 +			words[i] = f.readUint16BE();
 +		id = number;
-+		return !f.err() && !f.eos() && run(0);
++		return !f.err() && !f.eos();
 +	}
 +
 +	bool readText(uint ref, Common::String &out) {
@@ -587,7 +593,9 @@
 +					++i;
 +					key = (key << 8) | byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
 +				}
-+				if (key == 0x4021 && selectedClan())
++				if (key == 0xc521 && !destination.empty())
++					parsed += destination;
++				else if (key == 0x4021 && selectedClan())
 +					parsed += selectedClan()->name;
 +				else if (writes.contains(key)) {
 +					const int v = writes[key];
@@ -783,6 +791,14 @@
 +			// This interpreter only executes the flat form, without calls.
 +			if (random && op == 0x405 && words[pc] == 0x402)
 +				continue;
++			if (news && op == 0x204 && words[pc] >= 0x4000 && words[pc] < 0x4583) {
++				int person;
++				if (!scalar(words[pc++], person) || (person & 0xffff0000) != 0x7ff20000 || !council ||
++						!(person & 0xffff) || (uint)(person & 0xffff) > council->members.size())
++					return false;
++				speaker = person & 0xffff;
++				continue;
++			}
 +			if (news && op == 0x204 && pc + 5 <= words.size() && words[pc] == 0x721 &&
 +					words[pc + 1] == 0x480 && (words[pc + 2] == 0x713 || words[pc + 2] == 0x71d) && words[pc + 4] == 0x481) {
 +				int skill;
@@ -980,6 +996,13 @@
 +					pc += 8;
 +				} else if (!this->number(pc, number))
 +					return false;
++				if (news && random && pc < words.size() && words[pc] == 0x860) {
++					int high;
++					if (pc + 2 > words.size() || !scalar(words[pc + 1], high) || number < 0 || high < number || high >= 0x800)
++						return false;
++					number = random->getRandomNumberRng(number, high);
++					pc += 2;
++				}
 +				writes[target] = number;
 +			} else if (op == 0x205 && random && pc + 2 <= words.size()) {
 +				int target = words[pc++], delay;
@@ -1333,6 +1356,220 @@
 +	Common::String recapWords[25];
 +	Common::String marketNames[3];
 +	Common::String noCaravans;
++	struct Market {
++		Common::String plural;
++		int surplus[4] = {};
++	};
++	Market markets[27];
++	struct Caravan {
++		int leader, target, goal, size, mounted, foot, due;
++		bool snowbound = false;
++		int cargo[4] = {};
++	};
++	Common::Array<Caravan> caravans;
++	Common::String outbound[2], tradeWords[13];
++
++	Common::String caravanStatus() const {
++		if (caravans.empty())
++			return noCaravans;
++		Common::String text = outbound[caravans.size() > 1];
++		for (uint i = 0; i < caravans.size(); ++i) {
++			if (i)
++				text += i + 1 == caravans.size() ? " and the " : ", the ";
++			text += markets[caravans[i].target].plural;
++		}
++		return text + ".";
++	}
++
++	void moveEscort(const Caravan &c, int direction) {
++		council.members[c.leader - 1].status = direction < 0 ? 16 : 0;
++		population += direction * (c.mounted + c.foot + 1);
++		households[4][0] = nobles += direction;
++		households[2][0] = warriors += direction * c.mounted;
++		households[1][0] = farmers += direction * c.foot;
++		horses += direction * c.mounted;
++		adjustPatrols();
++	}
++
++	// 3f6f4 builds a CMission from the Mission scene's variable bank.
++	bool sendCaravan() {
++		Caravan c;
++		c.target = variables[33] & 0xffff;
++		c.leader = variables[12];
++		c.size = variables[3];
++		c.goal = variables[7];
++		c.mounted = variables[89];
++		c.foot = variables[87];
++		c.due = tick + 1;
++		if (variables[33] != (0x7ff30000 | c.target) || c.target >= (int)ARRAYSIZE(markets) ||
++				markets[c.target].plural.empty() || c.leader <= 0 || (uint)c.leader > council.members.size() ||
++				council.members[c.leader - 1].status || !nobles || c.size < 1 || c.size > 3 ||
++				c.mounted < 0 || c.mounted > MIN<int>(warriors, horses) || c.foot < 0 || c.foot > farmers ||
++				variables[20] || (c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
++				((c.goal >> 1) & c.goal & 0xaa))
++			return false;
++		const int limits[] = {25, 25, 20, 4};
++		int *stock[] = {&cattle, &food, &goods, &horses};
++		int total = 0;
++		for (int i = 0; i < 4; ++i) {
++			if (c.goal & (4 << (2 * i))) {
++				int available = *stock[i] - (i == 3 ? c.mounted : 0);
++				c.cargo[i] = CLIP(available, 0, limits[i] << (c.size - 1));
++				total += c.cargo[i];
++			}
++		}
++		if (!total)
++			return false;
++		// Dark Season can turn a mission around immediately (news 140).
++		if (tick % 11 / 2 == 3) {
++			int threshold = (variables[0x86] == 6 ? 1 : 2) + (quality == 8) - (quality == 9);
++			if ((int)sceneRandom.getRandomNumberRng(1, 3) <= threshold) {
++				c.snowbound = true;
++				c.due = tick;
++			}
++		}
++		moveEscort(c, -1);
++		for (int i = 0; i < 4; ++i)
++			*stock[i] -= c.cargo[i];
++		caravans.push_back(c);
++		debug(2, "Opal caravan out tick %d target %d leader %d guards %d/%d stock %d/%d/%d/%d population %d",
++				tick, c.target, c.leader, c.mounted, c.foot, cattle, food, goods, horses, population);
++		return true;
++	}
++
++	Common::String describeCargo(const int *amount) const {
++		Common::String text;
++		int remaining = 0;
++		for (int i = 0; i < 4; ++i)
++			remaining += amount[i] > 0;
++		for (int i = 0; i < 4; ++i) {
++			if (!amount[i])
++				continue;
++			--remaining;
++			if (!text.empty())
++				text += remaining ? ", " : tradeWords[7];
++			text += Common::String::format("%d", amount[i]);
++			text += " ";
++			text += tradeWords[i == 2 ? 1 : i + 1];
++			if (amount[i] != 1)
++				text += "s";
++			if (i == 1 || i == 2)
++				text += tradeWords[i == 1 ? 5 : 3];
++		}
++		return text;
++	}
++
++	// 3c2fc, ordinary barter. One unit buys two bushels or one cow
++	// or one good. Allocate in successive rounds, horses last.
++	Common::String barter(Caravan c) {
++		int *stock[] = {&cattle, &food, &goods, &horses};
++		int available[4];
++		for (int i = 0; i < 4; ++i)
++			available[i] = MAX(0, markets[c.target].surplus[i]);
++		const Person &p = council.members[c.leader - 1];
++		int score = (p.skills[1] + ((p.deities & 0x8000) && hasBlessing(20, 3, 3) ? 25 : 0)) / 100;
++		score += (p.position > 0) + hasBlessing(9, 4, 3);
++		Encounter check;
++		bool win = check.contest(sceneRandom, score, c.target == 23 ? 5 : 4);
++		int value = c.cargo[0] + c.cargo[1] / 2 + c.cargo[2] + 4 * c.cargo[3];
++		value += variables[0x9e] * c.cargo[0] / 100;
++		value += variables[0x187] * value / 100;
++		int budget = MAX(1, (int)(value * (1 + (win ? 0.075 : -0.075) * check.margin)));
++		int bought[4] = {};
++		const int order[] = {2, 0, 1, 3};
++		int left = budget;
++		while (left) {
++			int before = left;
++			for (int i : order) {
++				int cost = i == 3 ? 4 : 1;
++				int units = i == 1 ? 2 : 1;
++				if ((c.goal & (2 << (2 * i))) && left >= cost && available[i] > 0) {
++					bought[i] += units;
++					--available[i];
++					left -= cost;
++				}
++			}
++			if (before == left)
++				break;
++		}
++		if ((c.goal & 0xaa) == 0x80 && available[3] && left < 4) {
++			bought[2] = MIN(left, available[2]);
++			left -= bought[2];
++			available[2] -= bought[2];
++		}
++		if (left == budget) {
++			for (int i = 0; i < 4; ++i)
++				*stock[i] += c.cargo[i];
++			Common::String reason = tradeWords[8];
++			for (int i = 3; i >= 0; --i)
++				if ((c.goal & (2 << (2 * i))) && !available[i])
++					reason += tradeWords[9 + i];
++			return reason;
++		}
++		const int refundOrder[] = {2, 1, 0, 3};
++		for (int i : refundOrder) {
++			int refund = MIN(c.cargo[i], i == 3 ? left / 4 : left);
++			if (i == 1)
++				refund = MIN(c.cargo[i] / 2, left) * 2;
++			c.cargo[i] -= refund;
++			left -= i == 1 ? refund / 2 : i == 3 ? refund * 4 : refund;
++			*stock[i] += bought[i] + refund;
++			markets[c.target].surplus[i] += c.cargo[i] - bought[i];
++		}
++		return tradeWords[0] + describeCargo(c.cargo) + tradeWords[6] + describeCargo(bought) + ".";
++	}
++
++	void returnCaravan() {
++		if (pending || caravans.empty() || caravans.front().due > tick)
++			return;
++		const Caravan c = caravans.front();
++		Encounter report;
++		report.news = true;
++		report.council = &council;
++		report.neighbors = encounter.neighbors;
++		report.destination = markets[c.target].plural;
++		report.selected = c.target;
++		report.speaker = c.leader;
++		report.variables = variables;
++		report.writes[0x4049] = 0x7ff20000 | c.leader;
++		// Scene 136, standard exchange branch. Validate the report
++		// before consuming the mission. Never reroll during presentation.
++		if (c.snowbound) {
++			for (int i = 0; i < 3; ++i)
++				report.morale[i] = encounter.morale[i];
++			if (!report.loadWords(140) || !report.run(0, &sceneRandom))
++				return;
++			variables[24] = report.writes[0x4018];
++			cattle += c.cargo[0];
++			food += c.cargo[1];
++			goods += c.cargo[2];
++			horses += c.cargo[3];
++		} else if (!report.loadWords(136) || report.words.size() <= 0xa8 ||
++				report.words[0x11] != 0x211 || report.words[0xa5] != 0x211 || report.words[0xa7] != 0x212 ||
++				report.words[0xa6] + 2u >= report.words.size() || report.words[report.words[0xa6]] != 3 ||
++				report.words[report.words[0xa6] + 1] != 0x0140 || report.words[report.words[0xa6] + 2] >> 8 != 0x9f ||
++				!report.readText(report.words[3], report.music) ||
++				!report.readText(report.words[0x12], report.caption) ||
++				!report.readText(report.words[0xa8], report.history))
++			return;
++		moveEscort(c, 1);
++		variables[73] = 0x7ff20000 | c.leader;
++		variables[33] = 0x7ff30000 | c.target;
++		variables[87] = c.foot;
++		variables[89] = c.mounted;
++		if (!c.snowbound) {
++			variables[418] = c.size;
++			variables[186] = c.goal;
++			report.caption += " " + barter(c);
++		}
++		debug(2, "Opal caravan back tick %d stock %d/%d/%d/%d population %d",
++				tick, cattle, food, goods, horses, population);
++		caravans.remove_at(0);
++		encounter = report;
++		pending = true;
++	}
++
++
 +	Common::String relationPhrases[6];
 +	Common::Array<Encounter::Neighbor> partners;
 +	int spoiled = 0;
@@ -1505,6 +1742,27 @@
 +			f.seek(offsets[i] + 206);
 +			uint length = f.readUint16BE();
 +			clan.name = f.readString(0, length);
++			if (clan.id != (int)i + 2 || length > 80)
++				return false;
++			Market &market = markets[clan.id];
++			int leaders = f.readUint16BE();
++			f.skip(19);
++			uint pluralSize = f.readUint16BE();
++			if (!pluralSize || pluralSize > 80)
++				return false;
++			market.plural = f.readString(0, pluralSize);
++			auto field = [&](int offset) {
++				f.seek(offsets[i] + offset);
++				return (int)f.readUint16BE();
++			};
++			int guards = field(90);
++			int people = leaders + guards + field(52) + field(66) + field(98);
++			for (int j = 16; j < 46; j += 2)
++				people += field(j);
++			market.surplus[0] = MAX(0, field(6) - MAX(people, 2 * field(60)));
++			market.surplus[1] = MAX(0, field(74) - people - guards - leaders);
++			market.surplus[2] = MAX(0, field(78) - 15);
++			market.surplus[3] = MAX(0, field(88) - guards - leaders / 2);
 +			encounter.neighbors.push_back(clan);
 +			uint row = 0;
 +			while (row < knownClans.size() && knownClans[row].name < clan.name)
@@ -2026,6 +2284,16 @@
 +		}
 +		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0, 0xc06f8, 0xc0710};
 +		noCaravans = stringAt(0xf2e90);
++		outbound[0] = stringAt(0xf2eb0);
++		outbound[1] = stringAt(0xf2ecc);
++		const uint labels[] = {0xda9b0, 0xda9c4, 0xda9dc, 0xdaa08, 0xdaa28, 0xda9e4, 0xdaa30, 0xda9c8, 0xdaaac,
++			0xdab88, 0xdabb4, 0xdabd4, 0xdab14};
++		for (uint i = 0; i < ARRAYSIZE(labels); ++i)
++			tradeWords[i] = stringAt(labels[i]);
++		for (Common::String &word : tradeWords)
++			for (uint i = 0; i < word.size(); ++i)
++				if ((byte)word[i] == 0xd5)
++					word.setChar('\'', i);
 +		for (uint i = 0; i < ARRAYSIZE(phrases); ++i) {
 +			relationPhrases[i] = stringAt(phrases[i]);
 +			for (char &c : relationPhrases[i])
@@ -2439,7 +2707,7 @@
 +			}
 +			if (attrib == "caravans") {
 +				// 80e6f. No outgoing missions until SendMission is implemented.
-+				result.setString(_game->noCaravans);
++				result.setString(_game->caravanStatus());
 +				return true;
 +			}
 +			if (attrib == "clancount") {
@@ -2817,6 +3085,8 @@
 +			slot = enc.response;
 +		else if (!value.roundToInt(slot))
 +			return kMiniscriptInstructionOutcomeFailed;
++		if (slot == -6 && !resume)
++			return _game->sendCaravan() ? kMiniscriptInstructionOutcomeContinue : kMiniscriptInstructionOutcomeFailed;
 +		if (slot <= 0 || (uint)slot > enc.choices.size())
 +			return kMiniscriptInstructionOutcomeFailed;
 +		if (!resume)
@@ -2953,6 +3223,7 @@
 +		// advance the calendar twice. Queue once per odd tick outside year end.
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
++		_game->returnCaravan();
 +		if ((_game->tick & 1) && (_game->tick + 1) % 11 != 10 && !_game->pending &&
 +				_game->requestedAt != _game->tick && !_game->preview) {
 +			_game->requestedAt = _game->tick;
@@ -2966,6 +3237,7 @@
 +			return kMiniscriptInstructionOutcomeFailed;
 +		// An explicit boot parameter requests an isolated scene after
 +		// founding. Do not substitute a test scene for the random queue.
++		_game->returnCaravan();
 +		int next = _game->preview;
 +		_game->preview = 0;
 +		if (!next && !_game->pending)
@@ -3033,6 +3305,12 @@
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "SceneServer" && attrib == "initialize" && _game->pending && _game->encounter.news) {
++			if (!_game->encounter.destination.empty()) {
++				_game->appendHistory(_game->tick / 11, _game->encounter.history);
++				_game->pending = false;
++				DynamicValueWriteDiscardHelper::create(result);
++				return kMiniscriptInstructionOutcomeContinue;
++			}
 +			// The management action between queuing and presentation can
 +			// change stock and patrols. Evaluate news against live resources.
 +			Encounter news;

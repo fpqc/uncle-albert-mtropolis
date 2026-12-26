@@ -1289,7 +1289,7 @@ runtime.h VisualElement::_cropSize
 runtime.h VisualElement::cropBounds
 
 ## Opal map and mission controls
-Average local region anchors translated to map coordinates by owner. Read clanCenter with optional clan ID. Draw enabled trade lines from home to partner centers with the scrolled image. Store tribe label visibility pending text rendering. Sort contacted clans by name for one-based mission selection. Report empty caravan status until sending is supported.
+Average local region anchors translated to map coordinates by owner. Read clanCenter with optional clan ID. Draw enabled trade lines from home to partner centers with the scrolled image. Store tribe label visibility pending text rendering. Sort contacted clans by name for one-based mission selection. Report an empty queue or format the active destinations.
 King of Dragon Pass. [Switch partners, toggle Routes and open Mission](king-of-dragon-pass.md#putting-trade-on-the-map).
 plugin/opal.cpp Opal::Campaign::centers
 plugin/opal.cpp Opal::Campaign::knownClans
@@ -1317,6 +1317,27 @@ plugin/opal.cpp Opal::Campaign::shortRation
 
 ## Opal script variables
 Convert the incoming value to an integer, tag slots 33, 99 and 100 as clan references, clear the fractional remainder and store in the checked campaign slot. The open escort picker keeps its pending guard counts until confirmation.
-King of Dragon Pass. [Mission setup](king-of-dragon-pass.md#the-mission-button) writes through SceneServer.oslVariable. Dispatch and returning caravans remain open.
+King of Dragon Pass. [Mission setup](king-of-dragon-pass.md#the-mission-button) writes through SceneServer.oslVariable. Negative six submits a [barter order](king-of-dragon-pass.md#a-caravan-comes-home).
 plugin/opal.cpp Opal::VariableWrite
 plugin/opal.cpp Opal::VariableWrite::write
+
+## Opal barter
+Read local surpluses from the founding records. Score the returning leader against the destination. Apply the contest margin, buy in rounds and restore unspent cargo. Update the destination balance and format the receipt from the installed kit.
+King of Dragon Pass. Repeat the [Anzarni order](king-of-dragon-pass.md#player-checks) to exhaust available cattle and verify the full refund.
+plugin/opal.cpp Opal::Campaign::Market
+plugin/opal.cpp Opal::Campaign::barter
+plugin/opal.cpp Opal::Campaign::describeCargo
+plugin/opal.cpp Opal::Campaign::markets
+
+## Opal caravan dispatch and return
+Validate the signed −6 order and reserve the leader, guards, mounts and cargo. Name the destinations in departure order. A due mission restores the party and prepares news once. Load the scene words separately for the ordinary receipt and interpret a snowbound return with a tagged speaker and random text choice. Keep history separate from settlement.
+King of Dragon Pass. [Check the Jenestni receipt and the Dark Season avalanche](king-of-dragon-pass.md#a-caravan-comes-home).
+plugin/opal.cpp Opal::Campaign::Caravan
+plugin/opal.cpp Opal::Campaign::caravanStatus
+plugin/opal.cpp Opal::Campaign::caravans
+plugin/opal.cpp Opal::Campaign::moveEscort
+plugin/opal.cpp Opal::Campaign::outbound
+plugin/opal.cpp Opal::Campaign::returnCaravan
+plugin/opal.cpp Opal::Campaign::sendCaravan
+plugin/opal.cpp Opal::Encounter::destination
+plugin/opal.cpp Opal::Encounter::loadWords

@@ -335,3 +335,29 @@ The next implementation boundary is 91a2d → 8d00c, which treats negative respo
 ### Regression checkpoint
 
 The repeat of the assisted travelers route after the temple and news corrections gave 1336 produced, 781 eaten and 169 spoiled in 1330, then 852, 802 and 198 in 1331. The two birth and initiation pairs remained 24/20 and 27/20. News 478 arrived in Earth 1331 with 803 people. Sea 1332 had 827 people, 151 cattle, 261 goods and 1212 food. These figures supersede the prior build, including the stale holdings during news. This run preceded the mission form changes. Seven isolated Windows starts passed on the final player. Full earlier-game playthroughs and retail comparisons were not run.
+
+## A caravan comes home
+
+This supersedes the Send failure above. **Use Sell / Buy with ordinary cargo.** In Sea 1330 open Trade, select the Jenestni, open Mission and leave the proposed leader, escort and medium size alone. Check Sell cattle and Buy food. Send. Reopen Mission to check the destination and available personnel. Close it, go to Food and confirm a small slaughter. Dismiss the report and check the next season. The management action has its own cost, so compare the figures at each stage.
+
+### What the original plug-in does
+
+Ghidra, Windows x86 Opal.r32 MD5 `cea51ef139fa9dc7e435bcc4cc122177`, RVAs in hex. These are static observations. The runs below used ScummVM.
+
+* KODP5182.mxx 73645c at 0x1cb8171 wrote decimal slots 33, 12, 7, 20, 3, 89 and 87. Our order was 0x7ff30013, 10, 12, 0, 2, 2, 9. At 91a2d → 8d00c the signed response −6 selects a mission. At 3f6f4 the 36-byte record holds the leader and target at +0/+2, goal +4, delay +8, mounted guards, mounts and foot guards +10/+12/+14, four cargo counts +16 through +22, size +24 and treasure +30. Status 16 takes the leader out of circulation. The clan lends the escort and horses and pays for the cargo immediately.
+* Buy flags in cattle, food, goods and horse order are 2, 8, 32 and 128. Sale flags are twice those values. Table b8100 caps a small load at 25, 25, 20 and 4 respectively. Double for medium and double again for large. Keep the order separate from mutable script variables. 40360 → 8f073 puts the mission in a 48-byte queue entry. 5f413 → 62c60 ages entries. 8bbfb and 8e266 → 8f710 → 3e9f3 select due work and restore the party. 80e6f formats the status.
+* 3c2fc prices cows and goods at one, food at half and horses at four in ordinary trade. The contest at 3ca08 uses the leader's second skill, office and blessings against difficulty four (five for clan 23). 62546 supplies the margin, worth 7.5 percent per point. Allocate in rounds of goods, cattle, food and horses. A partial deal refunds unused value in goods, food, cattle and horse order. A failed deal returns everything.
+* Windows default.Opal MD5 `9d607d0591dd734c510676bb5e554515`. Jenestni starts at decimal 39902. Relative BE16 fields include cattle +6, children +16 through +44, cropland +60, food +74, goods +78, horses +88, weaponthanes +90 and the name length +206. Noble count follows the name. The plural length follows 21 bytes after the start of that count. Use 370ed, 3715e, 371f3 and 3722e for opening surpluses. The player tracks exchanges against that opening balance. Neighboring clans do not yet run independent economies.
+* Windows scenes.dat MD5 `eb95fd2411d3a935c4491b70a23bd97c`. Scene 136 at 0x7cee2 chooses the person in 4049 with opcode 204. PC 0x11 introduces the clan with c521. PC 0xa5 reads the receipt from 409f followed by the history line. The player handles this branch directly. On the first run the correct receipt appeared under Orlev because the speaker was unset. The repeat showed Karendra. Dismissing news records history without applying the trade a second time.
+* 272c0 derives season four from ticks six and seven. 3f6f4 compares a three-sided roll with a threshold normally two, one when variable 0x86 is six, adjusted for exceptional weather. A blocked order gets goal −1 and delay zero. 3e9f3 returns its load. Scene 140 at 0x80d30 uses a person reference and a random assignment to select one of three messages. It runs through the news interpreter.
+
+### Player checks
+
+* Seed 93, ordinary controls. Departure tick 14630 left 762 cattle, 48 horses and 767 people. The Mission form offered Rastoron and named the Jenestni. At 14631 the slaughter and trade together left 705 cattle, 558 food, 50 horses and 779 people. The receipt accounted for 50 cattle sold and 92 bushels bought. Karendra and the empty caravan status returned in Fire.
+* Two successive Sends in Fire kept different leaders and orders. Karendra exchanged 20 goods for five cows and four horses with the Anzarni while Rastoron was away. He subsequently exchanged 50 food for 23 goods with the Greenwings.
+* In a separate continuation send a large load of goods to the Anzarni for cattle twice. Of 80 goods, 25 paid for the available 31 cattle and 55 came back. The next order recovered all 80. This exercises both refund paths and market persistence.
+* Assisted travelers start, seed 93, six ordinary actions to Dark. The avalanche report restored 380 → 430 cattle, 45 → 47 horses and 775 → 787 people on tick 14636 itself. A separate two-year volunteer regression reached Sea 1332 with 827 people, 1212 food, 151 cattle and 261 goods.
+
+### Limits
+
+The player services a due caravan before requesting random news when the report slot is free. This models ordinary trips and the immediate weather return. Check simultaneous news and annual boundaries against retail. The ambush fork near the start of 3c2fc (138/143 and 3f602), lost leaders, route negotiation, treasure orders, unusual prices and partner blessings, gossip and subsequent diplomatic effects remain open. No risk of ambush is simulated yet. The UI can spend a turn on an unsupported order. No campaign saves or retail comparison in this pass.

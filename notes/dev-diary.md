@@ -1192,3 +1192,15 @@ Then I went looking for someone to trade with. The original map comes in 122 pie
 The [meal tests](king-of-dragon-pass.md#controlled-replay) used a private food override. The [map and caravan tests](king-of-dragon-pass.md#putting-trade-on-the-map) used the ordinary Trade screen. I can choose a destination, see who owes us a favor and arrange an escort. I still wouldn't press Send in a campaign I cared about.
 
 The last trace showed all seven fields reaching Opal. Then came a choice numbered minus six. Our dialogue code quite reasonably refuses to let you choose a negative answer. In the original plug-in that number means “send a caravan.” That's where the next investigation starts. All seven titles passed startup checks on the refreshed player.
+
+## December 26, 2026 — Who brought the cows home?
+
+The first thing that convinced me the caravan had really gone somewhere was the fellow who offered to lead the next one. It had been Karendra. Now it was Rastoron. Twelve people were missing from the population screen and two horses had gone with them.
+
+I went to the Food screen and slaughtered some cattle. Midway through the bookkeeping Orlev popped up to tell me he'd traded 50 cows for 92 bushels of food. A perfectly reasonable deal. One small problem. Orlev hadn't gone anywhere.
+
+The first instruction in the news script picks the speaker from a variable. We'd learned how to find the best person on the council to deliver bad news about starvation. This time the game had already supplied a name. I taught the player to take the hint. On the next run Karendra gave the report herself.
+
+Then I tried buying all the cattle the Anzarni could spare. They had 31. We sent 80 goods, spent 25 and got 55 back. I went straight back with another 80 to see whether the cows had magically grown back. The Anzarni declined the offer.
+
+My favorite trip was the shortest. We loaded the wagons in Dark Season and immediately got caught in an avalanche. All 50 cows came home. The [caravan trace](king-of-dragon-pass.md#a-caravan-comes-home) separates the ordinary clicks from the assisted start I used to reach winter. We still owe those guards a proper ambush test. All seven games reached startup on the Windows build.
