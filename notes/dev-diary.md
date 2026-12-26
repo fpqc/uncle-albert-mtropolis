@@ -1134,3 +1134,17 @@ That one was my fault. I had queued the visitors early for a test, slaughtered t
 I sent the visitors packing on a separate run. That cost six cattle and one warrior. Population dropped to 772. Now we have two different ways to lose a fighting man and a screen that tells us which one happened.
 
 The visitors were an explicit preview. Their ordinary eligibility check fails in this starting year. The boar came through the random selector. All seven Windows startup checks passed. Gifts, further responses and campaign saves are still ahead.
+
+## I volunteered the first man on the list
+
+The [travelers](king-of-dragon-pass.md#travelers-and-news) wanted an escort. I sent three mounted warriors and four on foot. Then the game asked whether a noble would like to go along. I clicked the first portrait, read his qualifications and sent him off.
+
+When I closed the story, the story came back.
+
+The noble picker had borrowed the story screen as its return address. ScummVM used it once and kept it. We were still one return away from the Food screen, where I needed to slaughter another cow to make time pass.
+
+Once that worked, I gave the test clock a private fourteen-tick shove. The messenger appeared against the left edge of the screen. The script had asked how big the picture was and got no answer. Giving it the dimensions put the messenger in the middle, where he explained what had become of my volunteer.
+
+We were down eight people and up four magic. I went to Trade to see whether we still had the jewelry. We did.
+
+All seven opening choices now have a test behind them. One leads straight into another five choices. So far I can decline that ceremony. The Windows build passed seven startup checks and leaves the clock alone.

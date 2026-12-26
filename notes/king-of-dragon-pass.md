@@ -174,3 +174,38 @@ The first answer asks for myths. c700 via 27850 and 30ec0 changes magic by minus
 This preview exposed a stale state bug. Preparation happened before the first livestock action. On the initial trial, asking for myths rolled 681 cattle and 669 food back to 800 and 550. Re-read the live clan fields when answering, preserving the program, remaining choices and any suspended picker.
 
 In the corrected preview, asking for myths kept 681 cattle and 669 food with zero magic. Driving them off in a separate run left 675 cattle, 669 food, nine active warriors, five magic and 772 people.
+
+## Travelers and news
+
+All seven opening answers of 476 have now been exercised across the previews. Four answers to **another** event, 477, still need work. These are ScummVM input tests and static Ghidra findings for the Windows original identified above. Addresses below are Opal.r32 x86 RVAs, project positions are file bytes and scene program positions are zero-based words. No retail comparison here.
+
+To reproduce, add `--boot-param=476` to a fresh start. Skip setup, use the default clan, finish the opening allocations and commit one cattle slaughter on Food. This bypasses date eligibility. The preview is useful precisely because the normal selector should reject these visitors in 1330. Long panels now estimate wrapped line heights separately for the introduction and answers, leaving room for the last row. Compare the sizing routine at 9030c. All seven fit in the tested English panel.
+
+### Two gifts
+
+In scenes.dat 476 (0xda0d2), words 79 and 178 contain `61f 480 1052 481`. The literal is ID 82. Word 194 instead uses 1044 for ID 68. Follow 74d09 through 028b1 to 94cdf. Both increment ownership without a further item-specific action in that path. Stage grants until the answer commits. Other grants can have effects and remain unsupported.
+
+The snapshot has a count at decimal 20125 followed at 20127 by 120 pairs (94a01, 94a30). Read signed quantities and skip auxiliary values. 94ca1 tests positive ownership and 94c50 counts distinct items. KODP5182.mxx 739e37 at 0x1abfe33 reads treasuretext and treasurecount. 09a78 lists names in ID order with carriage returns. 098d9 maps a one-based owned row to 9468c for detail, including repeated quantities. Name and description pointers use 100d64 and 100f44 plus four times the ID.
+
+* Give gifts. Goods fell from 140 to 130. Open Trade and click the second row. Ralian Jewelry followed Blacktail the Bull and opened a description.
+* Tell them about Kero Fin. Take the ice and press Proceed. Six choices remain. Hospitality then reduced cattle from 681 to 678.
+* Treasure powers, special acquisitions, long-name layout and the rest of Trade still need verification.
+
+### Two clocks
+
+Answer five starts at 103. `440 4132 800 601` assigns true (6311b and 67ca4). Then `205 1dd 1ff6` schedules 477 with signed twelve-bit delay −10. 661ff and 8e438 preserve the sign. 68ff0 receives result 2. See 8eff3 field +8, 8bbfb for smallest delay and 8e266 for due at or below zero. The player queues absolute deadlines, processing the earliest due entry first via SceneDone and checkOtherScenes. Positive season counts use eleven ticks per five seasons, two per remainder season and one extra when the remainder crosses position 11 (37500). Special delay sentinels and wider queue priorities remain open.
+
+477 at 0xdb302 (fffe) opened immediately with five choices. Declining returned to Sea with 669 cattle from 681. **Next** trace the other four paths from 6f2 (721ca), b100 (42f61), 70e (78215), 647 (7de8c) or 65b (7976f), 836 and 735 (750ab, virtual +34). Test each on a copy before committing resources. In particular check whether b100 creates a person.
+
+### Seven warriors and a volunteer
+
+Answer six reaches 670 at 119. 73dd8 requests picker 28 via 7348b. See 2f678 for the variable maximum. KODP5182.mxx 74f7a5 at 0x328d8c9 launches the sliders and 74f8cd at 0x32ce9d5 reads mounted and foot counts (decimal 89 and 87). 8ea3a sums them. 6ec via 71ac5 withdraws both, saves counts to 79 and 7d hex and clears 57 and 59. Horse changes use a300 (276c0, 08d7a). Choose three mounted and four on foot, then Proceed. 678 calls 74252 for picker 21.
+
+* No companion. Saga recorded seven warriors and the reward was ID 82.
+* Yes. Word 143 reaches 66a (73a10). Follow 71f (775a0), 4326a and 7e561 to picker 7. Script 53a738 at 0x37f832a sets sort order 3. In opal.mfx 138cad at 0x14bd94 reads sortedleaders (4441a and 4472f). Select the first portrait. Script 542708 at 0x37f9bf2 reads alltext. Skill tiers follow 7a5c9, 7d56f and 7e68a. Advanced traits are incomplete. The tested leader was ID 8. 75930 tags a person with 7ff20000 and E810 via 67ca4, 70d3d and 7e455 marks them away.
+
+Word 171, `205 1de 1007`, scheduled 478 at tick 14645 from 14630. **Assisted test** advanced 14 ticks privately and committed the next livestock action. No time skip ships. 478 at 0xdc086 has marker fff0. 8e792 maps it to −2, handled by 6cc0a7 at 0x477b1. 721 via 7779c selects a magic speaker. See 524cf, 671a5 and 670f2 for division and bounds. Seven warriors yielded four magic, raising five to nine. 719 through 771e6, 7d169 and 426fb removes the absent companion. Population reached 765 with seven active weaponthanes. Closing news and returning to Trade still showed Ralian Jewelry. This verifies delivery and effects under acceleration. Fractional arithmetic, succession and a normal intervening year remain unverified.
+
+Two v2 engine failures were visible along the way. Returning from the leader picker left the encounter on the return stack. Closing the result reopened it. Runtime::executeHighLevelSceneReturn now consumes the copied destination in v2, letting the next return reach Food. Separately 745553 at 0x2cebf39 needed mediasize for newsScrSm (744fd1). ImageElement::readAttribute now supplies cached image dimensions in v2. The news panel moved from the left edge to the center. Earlier players keep their previous behavior.
+
+Regression checks in the diagnostic player included a natural seed 839 hunt (eight active, two wounded, 773 total), Greenwing in Saga via explicit 646 and the bottom answer on 476. The production build passed seven isolated Windows startup checks.

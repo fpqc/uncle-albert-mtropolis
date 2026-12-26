@@ -474,7 +474,7 @@ elements.cpp MovieElement::render
 elements.cpp buildMoviePaletteMap
 
 ## Asset writes and preloading
-Read image and mToon asset names. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. [Restart attached Windows 1.x images and mToons](visibility-lifecycle.md#reassigning-a-door) after replacement. For a hidden element with cached media under the active main or shared scene, run the visibility setter, including Show and yield. Reassigning the current mToon can show it without replacing its frame or range. Unpause only resets timing. Leave the first binding, inactive scenes and failed assignments alone.
+Read image and mToon asset names. In v2 read mediasize from the cached image dimensions so the news layout can center its panel. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. [Restart attached Windows 1.x images and mToons](visibility-lifecycle.md#reassigning-a-door) after replacement. For a hidden element with cached media under the active main or shared scene, run the visibility setter, including Show and yield. Reassigning the current mToon can show it without replacing its frame or range. Unpause only resets timing. Leave the first binding, inactive scenes and failed assignments alone.
 World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
 elements.cpp ImageElement::readAttribute
 elements.cpp AssetPreloadWriteProxy
@@ -1064,7 +1064,6 @@ plugin/opal.cpp Opal::Person
 plugin/opal.cpp Opal::Person::age
 plugin/opal.cpp Opal::Person::best
 plugin/opal.cpp Opal::Person::deities
-plugin/opal.cpp Opal::Person::deityName
 plugin/opal.cpp Opal::Person::gender
 plugin/opal.cpp Opal::Person::god
 plugin/opal.cpp Opal::Person::picture
@@ -1072,14 +1071,12 @@ plugin/opal.cpp Opal::Person::position
 plugin/opal.cpp Opal::Person::skills
 
 ## Opal encounter preview
-Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
+Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and queued triggers. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
 King of Dragon Pass. Request 646, compare both adoption outcomes, ask a question then decline. Unsupported responses must leave population unchanged.
 elements.cpp SoundElement::readAttribute
 plugin/opal.cpp Opal::Campaign::encounter
 plugin/opal.cpp Opal::Campaign::pending
 plugin/opal.cpp Opal::Campaign::preview
-plugin/opal.cpp Opal::Campaign::scheduledID
-plugin/opal.cpp Opal::Campaign::scheduledTick
 plugin/opal.cpp Opal::Component::respond
 plugin/opal.cpp Opal::Encounter
 plugin/opal.cpp Opal::Encounter::Advice
@@ -1088,9 +1085,7 @@ plugin/opal.cpp Opal::Encounter::advice
 plugin/opal.cpp Opal::Encounter::assignAdvice
 plugin/opal.cpp Opal::Encounter::childDelta
 plugin/opal.cpp Opal::Encounter::choices
-plugin/opal.cpp Opal::Encounter::delay
 plugin/opal.cpp Opal::Encounter::farmerDelta
-plugin/opal.cpp Opal::Encounter::followup
 plugin/opal.cpp Opal::Encounter::height
 plugin/opal.cpp Opal::Encounter::history
 plugin/opal.cpp Opal::Encounter::id
@@ -1175,3 +1170,48 @@ plugin/opal.cpp Opal::Encounter::injured
 plugin/opal.cpp Opal::Encounter::lateCampaign
 plugin/opal.cpp Opal::Encounter::magic
 plugin/opal.cpp Opal::Encounter::margin
+
+## Nested returns in v2
+Consume the top return destination after copying it in v2. A second return must reach the caller of the encounter.
+King of Dragon Pass. Choose an escort leader, close the story and verify Food accepts another action.
+runtime.cpp Runtime::executeHighLevelSceneReturn
+
+## Opal treasure inventory
+Load counts and strings by ID, stage two supported grants, enumerate distinct owned items in ID order and map a one-based row to detail.
+King of Dragon Pass. Preview 476, give gifts, inspect Ralian Jewelry in Trade and check the ten goods cost.
+plugin/opal.cpp Opal::Campaign::treasure
+plugin/opal.cpp Opal::Campaign::treasureList
+plugin/opal.cpp Opal::Campaign::treasureName
+plugin/opal.cpp Opal::Encounter::grants
+
+## Opal triggers and news
+Stage variable writes, rewards and departures. Queue signed delays by deadline, oldest due first. On news initialization apply supported arithmetic, magic and companion loss once. See [travelers](king-of-dragon-pass.md#travelers-and-news).
+King of Dragon Pass. Preview 476 answer five for immediate 477. Advance the test clock to the escort deadline and check four magic gained for seven warriors.
+plugin/opal.cpp Opal::Campaign::due
+plugin/opal.cpp Opal::Campaign::schedule
+plugin/opal.cpp Opal::Campaign::scheduled
+plugin/opal.cpp Opal::Component::commitResponse
+plugin/opal.cpp Opal::Encounter::Trigger
+plugin/opal.cpp Opal::Encounter::casualty
+plugin/opal.cpp Opal::Encounter::news
+plugin/opal.cpp Opal::Encounter::number
+plugin/opal.cpp Opal::Encounter::speaker
+plugin/opal.cpp Opal::Encounter::triggers
+plugin/opal.cpp Opal::Encounter::writes
+
+## Opal escort choices and leaders
+Suspend an answer for troop counts, confirmation and optional leader selection. Sort eligible people by skill, show partial biographies and record the departing person.
+King of Dragon Pass. Preview 476 and send three mounted and four on foot. Test both confirmation branches and check Saga or news.
+plugin/opal.cpp Opal::Component::_sortOrder
+plugin/opal.cpp Opal::Encounter::council
+plugin/opal.cpp Opal::Encounter::departed
+plugin/opal.cpp Opal::Encounter::escortBonus
+plugin/opal.cpp Opal::Encounter::farmers
+plugin/opal.cpp Opal::Encounter::foot
+plugin/opal.cpp Opal::Encounter::horses
+plugin/opal.cpp Opal::Encounter::limit
+plugin/opal.cpp Opal::Encounter::mounted
+plugin/opal.cpp Opal::Encounter::people
+plugin/opal.cpp Opal::Encounter::picker
+plugin/opal.cpp Opal::Person::skillText
+plugin/opal.cpp Opal::Person::status
