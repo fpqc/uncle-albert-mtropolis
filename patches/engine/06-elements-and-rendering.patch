@@ -1167,15 +1167,30 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2324,6 +3054,7 @@
+@@ -2318,12 +3048,20 @@
+ }
+ 
+ MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
+-	if (value.getType() != DynamicValueTypes::kString) {
++	if (value.getType() == DynamicValueTypes::kString) {
++		_text = value.getString();
++	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
++			value.getType() == DynamicValueTypes::kInteger) {
++		_text = Common::String::format("%d", value.getInt());
++	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
++			value.getType() == DynamicValueTypes::kFloat) {
++		_text = Common::String::format("%g", static_cast<double>(value.getFloat()));
++	} else {
+ 		thread->error("Tried to set a text label element's text to something that wasn't a string");
+ 		return kMiniscriptInstructionOutcomeFailed;
  	}
  
- 	_text = value.getString();
+-	_text = value.getString();
 +	_hasCalculatedText = false;
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3085,7 @@
+@@ -2354,6 +3092,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1183,7 +1198,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3095,16 @@
+@@ -2363,26 +3102,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1220,7 +1235,7 @@
  	return true;
  }
  
-@@ -2434,6 +3156,10 @@
+@@ -2434,6 +3163,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1231,7 +1246,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2725,10 +3451,9 @@
+@@ -2725,10 +3458,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {

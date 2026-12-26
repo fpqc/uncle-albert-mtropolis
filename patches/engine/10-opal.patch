@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,701 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -106,6 +106,8 @@
 + *
 + */
 +
++#include "common/file.h"
++#include "common/md5.h"
 +#include "mtropolis/modifiers.h"
 +#include "mtropolis/modifier_factory.h"
 +#include "mtropolis/miniscript.h"
@@ -114,15 +116,319 @@
 +namespace MTropolis {
 +namespace Opal {
 +
-+// The Windows project stores tagged enable/disable events after the kit
-+// revision. Only the environment server omits both events.
++// Only the original GOG starting snapshot is mapped. Save games have
++// variable-length sections before the player clan and need a full reader.
++struct Campaign {
++	int tick = 0;
++	int32 prefs[2] = {0, 3};
++	int ring[7] = {};
++	byte known[100] = {};
++	byte spellMap[100] = {};
++	int wildlandFloor = 0;
++	uint32 templeMask = 0;
++	byte blessings[100] = {};
++	byte active[100] = {};
++	Common::String typeNames[3];
++	int population = 0;
++	int children = 0;
++	int households[6][4] = {};
++	int sick = 0;
++	int wounded = 0;
++	int32 variables[1411] = {};
++	int32 cropland = 0;
++	int32 pastures = 0;
++	int32 wildland = 0;
++	int32 barley = 0;
++	int32 wheat = 0;
++	int32 rye = 0;
++	int32 innerPatrol = 0;
++	int32 outerPatrol = 0;
++	int32 sheep = 0;
++	int32 pigs = 0;
++	int32 horses = 0;
++	Common::String forecast;
++	Common::String typeText;
++	Common::String mood;
++	Common::String morale;
++	bool valid = false;
++	int32 cattle = 0;
++	int goods = 0;
++	int32 food = 0;
++	int32 magic = 0;
++	int32 allocated[12] = {};
++	int clanType = 0;
++	int kingship = 0;
++	int fort = 0;
++	int warriors = 0;
++	int nobles = 0;
++	int farmers = 0;
++	int craftsmen = 0;
++	int hunters = 0;
++	int32 answers[10] = {};
++	byte buildings[21][21] = {};
++	Common::String name;
++	Common::String recap;
++	bool ready = false;
++
++	bool load() {
++		Common::File f;
++		if (!f.open("default.Opal") || f.size() != 76344 ||
++				Common::computeStreamMD5AsString(f) != "9d607d0591dd734c510676bb5e554515")
++			return false;
++
++		f.seek(18);
++		tick = f.readUint16BE();
++		int harvest = f.readUint16BE();
++		if (f.readUint16BE() != ARRAYSIZE(variables))
++			return false;
++		for (int32 &number : variables) {
++			number = f.readSint32BE();
++			uint fraction = f.readUint16BE();
++			bool negative = f.readByte() != 0;
++			if (fraction && (number < 0 || negative))
++				--number;
++			uint size = f.readUint16BE();
++			f.skip(size);
++		}
++		if (f.pos() != 12863 || harvest != 7)
++			return false;
++		f.seek(34260);
++		barley = f.readUint16BE();
++		f.seek(34263);
++		cattle = f.readUint16BE();
++		f.seek(34273);
++		for (int i = 0; i < 15; ++i)
++			children += f.readUint16BE();
++		population = children;
++		// Active, absent, sick and wounded counts by occupation.
++		const uint positions[] = {34309, 34323, 34347, 34355, 34473, 34879};
++		for (uint i = 0; i < ARRAYSIZE(positions); ++i) {
++			f.seek(positions[i]);
++			for (int &entry : households[i])
++				entry = f.readUint16BE();
++			sick += households[i][2];
++			wounded += households[i][3];
++			population += households[i][0];
++		}
++		population += sick + wounded;
++		f.seek(34307);
++		clanType = f.readUint16BE();
++		craftsmen = households[0][0];
++		farmers = households[1][0];
++		f.seek(34317);
++		cropland = f.readUint16BE();
++		f.seek(34331);
++		food = f.readUint16BE();
++		fort = f.readUint16BE();
++		goods = f.readUint16BE();
++		f.seek(34345);
++		horses = f.readUint16BE();
++		warriors = households[2][0];
++		hunters = households[3][0];
++		f.seek(34403);
++		innerPatrol = f.readUint16BE();
++		f.seek(34407);
++		kingship = f.readUint16BE();
++		f.seek(34463);
++		uint length = f.readUint16BE();
++		name = f.readString(0, length);
++		nobles = households[4][0];
++		f.seek(34483);
++		outerPatrol = f.readUint16BE();
++		pastures = f.readUint16BE();
++		pigs = f.readUint16BE();
++		f.seek(34526);
++		for (int &member : ring)
++			member = f.readSint16BE();
++		f.seek(34645);
++		f.read(known, sizeof(known));
++		f.seek(34545);
++		f.read(blessings, sizeof(blessings));
++		f.seek(34775);
++		f.read(active, sizeof(active));
++		templeMask = f.readUint32BE();
++		f.seek(34543);
++		rye = f.readUint16BE();
++		f.seek(34765);
++		sheep = f.readUint16BE();
++		f.seek(35374);
++		wildland = f.readUint16BE();
++		wheat = f.readUint16BE();
++		wildlandFloor = f.readUint16BE() * 8 + variables[92];
++		f.seek(34505);
++		magic = f.readUint16BE();
++		if (f.err() || f.eos())
++			return false;
++		f.close();
++		if (f.open("default.Opal.txt")) {
++			while (!f.eos() && !f.err()) {
++				Common::String line = f.readLine();
++				if (line == Common::String::format("%d", tick / 11))
++					recap.clear();
++				else if (!line.empty())
++					recap += line + "\r";
++			}
++			f.close();
++		}
++		return loadSettlement();
++	}
++
++	bool hasBlessing(int god, int spell, int benefit) const {
++		return active[(god - 1) * 5 + spell] || blessings[(god - 1) * 5 + benefit];
++	}
++
++	// Starting land quality is unity. Later changes to the land, treasures
++	// and yearly omens require the rest of the seasonal simulation.
++	int expectedHarvest() const {
++		double labor = farmers < cropland * 5 / 2 ? farmers / double(cropland * 5 / 2) : 1.0;
++		bool fertile = hasBlessing(6, 2, 1);
++		double grain = barley * 7.2 * (fertile ? 1.05 : 1.0);
++		grain += (wheat * 7.2 + rye * 5.6) * (fertile ? 1.025 : 1.0);
++		int bonus = 4 * allocated[1] + (hasBlessing(5, 4, 3) ? 3 : 0) + (hasBlessing(15, 2, 1) ? 3 : 0);
++		return int(grain * cropland * 0.01 * labor * (1.0 + bonus * 0.01) + 0.5);
++	}
++
++	int expectedHerds() const {
++		double milk = cattle * 0.1 * ((templeMask & (1 << 17)) ? 1.0 : 0.8);
++		double meat = pigs * 0.044 * ((templeMask & (1 << 6)) ? 1.0 : 0.8);
++		double total = (milk + meat + sheep * 0.011) * (1.0 + allocated[4] * 0.05);
++		return int(total + (hasBlessing(17, 3, 1) ? milk * 0.2 : 0.0));
++	}
++
++	int expectedHunting() const {
++		double game = (MIN<int>(hunters, wildland / 4) + allocated[5]) * 2.5;
++		if (!(templeMask & (1 << 14)))
++			game *= 0.8;
++		return int(game * (hasBlessing(14, 1, 1) ? 1.1 : 1.0) + 0.5);
++	}
++
++	bool loadSettlement() {
++		// The plug-in stores the building placement order as packed
++		// decimal coordinates. Read just data, never run native code.
++		Common::File table;
++		if (!table.open(Common::Path("MPLUGINS/Opal.r32")) ||
++				Common::computeStreamMD5AsString(table) != "cea51ef139fa9dc7e435bcc4cc122177")
++			return false;
++		// Convert read-only data RVAs from this exact PE image to file offsets.
++		auto stringAt = [&](uint32 rva) {
++			table.seek(rva - 0x2400);
++			return table.readString(0, 2048);
++		};
++		auto indexed = [&](uint32 rva, int index) {
++			table.seek(rva + 4 * index - 0x2400);
++			return stringAt(table.readUint32LE() - 0x10000000);
++		};
++		// Starting harvest quality is seven. The secondary omen is
++		// unassigned in the template, so only display the harvest outlook.
++		forecast = stringAt(0xf30ac);
++		for (int i = 0; i < 3; ++i)
++			typeNames[i] = stringAt(0xc0748) + indexed(0xbf570, i);
++		typeText = typeNames[clanType];
++		mood = indexed(0xbf320, 5);
++		morale = indexed(0xf2a18, 3);
++		table.seek(0xb8568 - 0x1600);
++		table.read(spellMap, sizeof(spellMap));
++		table.seek(0xd8fd8);
++		memset(buildings, 1, sizeof(buildings));
++		const int count = 37;
++		byte *plots[count];
++		for (int i = 0; i < count; ++i) {
++			int cell = table.readUint16LE();
++			int row = cell / 100;
++			int col = cell % 100;
++			if (row < 1 || row > 20 || col < 1 || col > 20)
++				return false;
++			plots[i] = &buildings[row][col];
++		}
++		// Initial hall and households. Leave access lanes open.
++		*plots[0] = 2;
++		*plots[1] = 3;
++		int slot = 2;
++		auto place = [&](int people, int capacity, const byte *variants, int num) {
++			for (; people > 0 && slot < count; people -= capacity) {
++				*plots[slot] = variants[slot % num];
++				++slot;
++				if (slot == 6 || slot == 12 || slot == 17)
++					++slot;
++			}
++		};
++		const byte nobleHouses[] = {5, 3, 4};
++		const byte barracks[] = {6, 7};
++		const byte hunting[] = {8, 10};
++		const byte steads[] = {24, 16, 19, 21, 22, 23};
++		const byte cottages[] = {12, 14};
++		const byte farms[] = {29, 27};
++		place(nobles - 50, 25, nobleHouses, 3);
++		place(warriors, 25, barracks, 2);
++		place(craftsmen, 25, hunting, 2);
++		place(farmers - farmers / 3, 25, steads, 6);
++		place(hunters, 25, cottages, 2);
++		place(farmers / 3, 25, farms, 2);
++		// The template starts with the main temple (15) and a second temple (6).
++		if (templeMask & (1 << 6))
++			buildings[7][7] = 18;
++		if (templeMask & (1 << 15)) {
++			buildings[7][13] = 39;
++			buildings[6][14] = 28;
++		}
++		return !table.err() && !table.eos();
++	}
++};
++
++static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit);
++
++// The Windows server records carry a pair of tagged enable/disable events
++// after the kit revision. The environment server omits both events.
 +struct ComponentData : public Data::PlugInModifierData {
 +	Common::String type;
 +	Data::PlugInTypeTaggedValue enableWhen, disableWhen;
 +
++	// Revision four embeds a font directory, a palette and styled spans.
++	// Parse boundaries for the controls scene. Links are not active yet.
++	Data::DataReadErrorCode loadHotText(Data::DataReader &reader, uint32 size) {
++		const int64 end = reader.tell() + size;
++		auto readBlock = [&](uint16 kind) {
++			uint16 tag;
++			uint32 length, copy;
++			return reader.readU16(tag) && tag == kind && reader.readU32(length) && reader.readU32(copy) &&
++					length == copy && reader.tell() + length <= end && reader.skip(length);
++		};
++		uint32 count;
++		uint16 flag, value;
++		if (!enableWhen.load(reader) || !disableWhen.load(reader) ||
++				enableWhen.type != Data::PlugInTypeTaggedValue::kEvent || disableWhen.type != Data::PlugInTypeTaggedValue::kEvent ||
++				!readBlock(102) || !reader.readU16(flag) || flag != 20 || !reader.readU16(value) || !reader.readU32(count))
++			return Data::kDataReadErrorReadFailed;
++		for (uint32 i = 0; i < count; ++i) {
++			if (end - reader.tell() < 14 || !reader.skip(4) || !readBlock(102))
++				return Data::kDataReadErrorReadFailed;
++		}
++		if (!reader.readU32(count) || count != 8 || !reader.skip(12 * count) || !reader.readU32(count))
++			return Data::kDataReadErrorReadFailed;
++		for (uint32 i = 0; i < count; ++i) {
++			uint32 linked;
++			if (end - reader.tell() < 32 || !reader.skip(28) || !reader.readU32(linked) || linked > 1)
++				return Data::kDataReadErrorReadFailed;
++			if (linked) {
++				uint32 depth;
++				if (!reader.readU32(depth) || depth >= size / 10)
++					return Data::kDataReadErrorReadFailed;
++				for (uint32 j = 0; j <= depth; ++j) {
++					if (!readBlock(109))
++						return Data::kDataReadErrorReadFailed;
++				}
++				if (!reader.skip(6))
++					return Data::kDataReadErrorReadFailed;
++			}
++		}
++		return end - reader.tell() == 96 && reader.skip(96) ? Data::kDataReadErrorNone : Data::kDataReadErrorReadFailed;
++	}
++
 +	Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override {
 +		type = prefix.modifierName;
 +		const uint32 size = prefix.subObjectSize;
++		if (type == "HotText" && prefix.plugInRevision == 4 && prefix.getRevision() == 2001)
++			return loadHotText(reader, size);
 +		if (prefix.plugInRevision != 1 || prefix.getRevision() != 2001)
 +			return Data::kDataReadErrorUnsupportedRevision;
 +
@@ -145,8 +451,9 @@
 +
 +class Component : public Modifier {
 +public:
-+	bool load(const PlugInModifierLoaderContext &, const ComponentData &data) {
++	bool load(const PlugInModifierLoaderContext &context, const ComponentData &data) {
 +		_type = data.type;
++		_game = getCampaign(context.plugIn);
 +		return true;
 +	}
 +
@@ -154,36 +461,122 @@
 +	VThreadState consumeMessage(Runtime *, const Common::SharedPtr<MessageProperties> &) override { return kVThreadReturn; }
 +	void disable(Runtime *) override {}
 +
++	int32 *resource(const Common::String &attrib) {
++		if (attrib == "cattle")
++			return &_game->cattle;
++		if (attrib == "sheep")
++			return &_game->sheep;
++		if (attrib == "pigs")
++			return &_game->pigs;
++		if (attrib == "horses")
++			return &_game->horses;
++		if (attrib == "food")
++			return &_game->food;
++		if (attrib == "cropland")
++			return &_game->cropland;
++		if (attrib == "pastures")
++			return &_game->pastures;
++		if (attrib == "wildland")
++			return &_game->wildland;
++		if (attrib == "wheat")
++			return &_game->wheat;
++		if (attrib == "barley")
++			return &_game->barley;
++		if (attrib == "rye")
++			return &_game->rye;
++		if (attrib == "innerpatrol")
++			return &_game->innerPatrol;
++		if (attrib == "outerpatrol")
++			return &_game->outerPatrol;
++		if (attrib == "powerpoints")
++			return &_game->magic;
++		return nullptr;
++	}
++
++	bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index) {
++		const char *const groups[] = {"craftsmen", "farmers", "housecarls", "hunters", "nobles", "thralls"};
++		if (attrib == "thralls" && index == 10)
++			index = 0;
++		if (index < 0 || index > 3)
++			return false;
++		for (uint i = 0; i < ARRAYSIZE(groups); ++i) {
++			if (attrib == groups[i]) {
++				result.setInt(_game->households[i][index]);
++				return true;
++			}
++		}
++		return false;
++	}
++
 +	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override {
++		if (_type == "EnviroServer" && attrib == "macintosh") {
++			result.setBool(thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformMacintosh);
++			return true;
++		}
 +		if (_type == "EnviroServer" && attrib == "windows") {
 +			result.setBool(thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows);
 +			return true;
 +		}
-+		if (_type == "ClanServer" && attrib == "name") {
-+			// During project initialization the project variable still
-+			// contains the initial clan name. Snapshot it before editing.
-+			if (!_haveName) {
-+				Common::SharedPtr<Modifier> var = thread->getRuntime()->getProject()->findGlobalVarWithName("gClanName");
-+				if (!var) {
-+					for (const auto &m : thread->getRuntime()->getProject()->getModifiers()) {
-+						if (m && m->isVariable() && m->getName().equalsIgnoreCase("gClanName")) {
-+							var = m;
-+							break;
-+						}
-+					}
-+				}
-+				if (!var) {
-+					warning("Opal: clan variable unavailable");
-+					return false;
-+				}
-+				DynamicValue value;
-+				static_cast<VariableModifier *>(var.get())->varGetValue(value);
-+				if (value.getType() != DynamicValueTypes::kString)
-+					return false;
-+				_clanName = value.getString();
-+				_haveName = true;
-+			}
-+			result.setString(_clanName);
++		if (!_game->valid)
++			return Modifier::readAttribute(thread, result, attrib);
++		if (_type == "GameServer") {
++			if (attrib == "year")
++				result.setInt(_game->tick / 11);
++			else if (attrib == "season")
++				result.setInt((_game->tick % 11) / 2 + 1);
++			else if (attrib == "firstturn")
++				result.setInt((_game->tick % 11 + 1) & 1);
++			else if (attrib == "scenetype")
++				result.setInt(-1);
++			else if (attrib == "priorityscene" || attrib == "nextscene")
++				result.setInt(0); // No queued scenes until the native event system is implemented.
++			else
++				return Modifier::readAttribute(thread, result, attrib);
++			return true;
++		}
++		if (_type == "ClanServer") {
++			if (readGroup(result, attrib, 0))
++				return true;
++			if (int32 *field = resource(attrib))
++				result.setInt(*field);
++			else if (attrib == "expectedharvest")
++				result.setInt(_game->expectedHarvest());
++			else if (attrib == "expectedherds")
++				result.setInt(_game->expectedHerds());
++			else if (attrib == "expectedhunting")
++				result.setInt(_game->expectedHunting());
++			else if (attrib == "minwildland")
++				result.setInt(_game->wildlandFloor);
++			else if (attrib == "children")
++				result.setInt(_game->children);
++			else if (attrib == "sick")
++				result.setInt(_game->sick);
++			else if (attrib == "wounded")
++				result.setInt(_game->wounded);
++			else if (attrib == "clantypetext")
++				result.setString(_game->typeText);
++			else if (attrib == "forecast")
++				result.setString(_game->forecast);
++			else if (attrib == "moodtext")
++				result.setString(_game->mood);
++			else if (attrib == "carlmorale" || attrib == "warriormorale")
++				result.setString(_game->morale);
++			else if (attrib == "name")
++				result.setString(_game->name);
++			else if (attrib == "clantype")
++				result.setInt(_game->clanType);
++			else if (attrib == "kingship")
++				result.setInt(_game->kingship);
++			else if (attrib == "tribename")
++				result.setString(Common::String());
++			else if (attrib == "population")
++				result.setInt(_game->population);
++			else if (attrib == "goods")
++				result.setInt(_game->goods);
++			else if (attrib == "recap")
++				result.setString(_game->recap);
++			else
++				return Modifier::readAttribute(thread, result, attrib);
 +			return true;
 +		}
 +		return Modifier::readAttribute(thread, result, attrib);
@@ -191,9 +584,58 @@
 +
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
-+		if (index.roundToInt(i)) {
-+			if (_type == "GameServer" && attrib == "prefs") {
-+				result.setInt(i == 2 ? 3 : 0);
++		if (_game->valid && index.roundToInt(i)) {
++			if (_type == "ClanServer" && attrib == "ringmember" && i >= 1 && i <= 7) {
++				result.setInt(_game->ring[i - 1]);
++				return true;
++			}
++			if (_type == "ClanServer" && _temple >= 1 && _temple <= 20 && i >= 1 && i <= 5) {
++				int base = (_temple - 1) * 5;
++				if (attrib == "sacrifknown" && i < 5) {
++					result.setInt((int8)_game->known[base + i - 1]);
++					return true;
++				}
++				if (attrib == "havemagic") {
++					bool have = _game->blessings[base + i - 1] != 0;
++					for (int j = 0; j < 5; ++j) {
++						if (_game->spellMap[base + j] == i - 1 && _game->active[base + j])
++							have = true;
++					}
++					result.setInt(have);
++					return true;
++				}
++			}
++			if (_type == "ClanServer" && readGroup(result, attrib, i))
++				return true;
++			if (_type == "SceneServer" && attrib == "oslvariable" && i >= 0 && (uint)i < ARRAYSIZE(_game->variables)) {
++				result.setInt(_game->variables[i]);
++				return true;
++			}
++			if (_type == "ClanServer" && i >= 1 && i <= 12) {
++				if (attrib == "stmagic") {
++					result.setInt(_game->allocated[i - 1]);
++					return true;
++				}
++				if (attrib == "maxmagic") {
++					// No tribal categories at founding. Ring bonuses still need people.
++					int limit = i <= 10 ? 1 : 0;
++					if ((_game->clanType == 0 && (i == 1 || i == 2 || i == 5 || i == 7)) ||
++							(_game->clanType == 2 && i == 10))
++						limit = 0;
++					result.setInt(limit);
++					return true;
++				}
++			}
++			if (_type == "ClanServer" && attrib == "havefortification") {
++				result.setInt((_game->fort & (i == 128 ? 32 : i)) != 0);
++				return true;
++			}
++			if (_type == "ClanServer" && attrib == "tula" && i >= 101 && i <= 2020 && i % 100 <= 20) {
++				result.setInt(_game->buildings[i / 100][i % 100]);
++				return true;
++			}
++			if (_type == "GameServer" && attrib == "prefs" && i >= 1 && i <= 2) {
++				result.setInt(_game->prefs[i - 1]);
 +				return true;
 +			}
 +			if (_type == "ClanServer" && attrib == "name") {
@@ -202,7 +644,7 @@
 +				if (i > 0) {
 +					// The author indexes an alternating upper/lowercase
 +					// alphabet. Missing and non-letter positions mean space.
-+					char c = (uint32)i <= _clanName.size() ? _clanName[i - 1] : ' ';
++					char c = (uint32)i <= _game->name.size() ? _game->name[i - 1] : ' ';
 +					int code = 53;
 +					if (c >= 'A' && c <= 'Z')
 +						code = 1 + 2 * (c - 'A');
@@ -216,10 +658,68 @@
 +		return Modifier::readAttributeIndexed(thread, result, attrib, index);
 +	}
 +
++	MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value) {
++		int32 mode;
++		if (!value.roundToInt(mode) || mode != 0 || !_game->valid)
++			return kMiniscriptInstructionOutcomeFailed;
++		// Questionnaire answer 5 sets the war, balanced or peace type.
++		if (_game->answers[4] >= 1 && _game->answers[4] <= 3)
++			_game->clanType = _game->answers[4] - 1;
++		_game->typeText = _game->typeNames[_game->clanType];
++		if (_game->answers[2])
++			_game->variables[257] = _game->answers[2] == 1 ? 4 : -1030;
++		if (_game->answers[3])
++			_game->variables[134] = _game->answers[3];
++		if (_game->answers[6])
++			_game->variables[174] = _game->answers[6];
++		_game->ready = true;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value) {
++		// This notification precedes the separate turn commit. Do not
++		// advance the calendar twice. Encounter generation is pending.
++		if (!_game->ready)
++			return kMiniscriptInstructionOutcomeFailed;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value) {
++		if (!_game->ready)
++			return kMiniscriptInstructionOutcomeFailed;
++		++_game->tick;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
 +		if (_type == "ClanServer" && attrib == "name") {
-+			_haveName = true;
-+			DynamicValueWriteStringHelper::create(&_clanName, result);
++			DynamicValueWriteStringHelper::create(&_game->name, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "GameServer" && attrib == "initialize") {
++			DynamicValueWriteFuncHelper<Component, &Component::initialize, true>::create(this, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "ClanServer") {
++			if (int32 *field = resource(attrib)) {
++				DynamicValueWriteIntegerHelper<int32>::create(field, result);
++				return kMiniscriptInstructionOutcomeContinue;
++			}
++		}
++		if (_type == "SceneServer" && attrib == "debugfile") {
++			DynamicValueWriteDiscardHelper::create(result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "ClanServer" && attrib == "steletemple") {
++			DynamicValueWriteIntegerHelper<int32>::create(&_temple, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "GameServer" && attrib == "advancing") {
++			DynamicValueWriteFuncHelper<Component, &Component::advancing, true>::create(this, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "GameServer" && attrib == "advanceturn") {
++			DynamicValueWriteFuncHelper<Component, &Component::advanceTurn, true>::create(this, result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		return Modifier::writeRefAttribute(thread, result, attrib);
@@ -227,10 +727,17 @@
 +
 +	MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
++		if (_type == "GameServer" && attrib == "prefs" && index.roundToInt(i) && i >= 1 && i <= 2) {
++			DynamicValueWriteIntegerHelper<int32>::create(&_game->prefs[i - 1], result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "ClanServer" && attrib == "stmagic" && index.roundToInt(i) && i >= 1 && i <= 12) {
++			DynamicValueWriteIntegerHelper<int32>::create(&_game->allocated[i - 1], result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
 +		if (_type == "GameServer" && attrib == "answer" && index.roundToInt(i) && i >= 1 && i <= 10) {
-+			// Retain questionnaire choices. The simulation effects of
-+			// the ten distinct native setters are still unimplemented.
-+			DynamicValueWriteIntegerHelper<int32>::create(&_answers[i - 1], result);
++			// Retain all ten responses. Only a subset has effects at initialization.
++			DynamicValueWriteIntegerHelper<int32>::create(&_game->answers[i - 1], result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		return Modifier::writeRefAttributeIndexed(thread, result, attrib, index);
@@ -243,23 +750,31 @@
 +	Common::SharedPtr<Modifier> shallowClone() const override { return Common::SharedPtr<Modifier>(new Component(*this)); }
 +	const char *getDefaultName() const override { return _type.c_str(); }
 +	Common::String _type;
-+	Common::String _clanName;
-+	bool _haveName = false;
-+	int32 _answers[10] = {};
++	Common::SharedPtr<Campaign> _game;
++	int32 _temple = 0;
 +};
 +
 +class OpalPlugIn : public PlugIn {
 +public:
-+	OpalPlugIn() : _factory(this) {}
++	Common::SharedPtr<Campaign> game;
++	OpalPlugIn() : game(new Campaign()), _factory(this) {
++		game->valid = game->load();
++		if (!game->valid)
++			warning("Opal: unable to read original starting state or settlement table");
++	}
 +	void registerModifiers(IPlugInModifierRegistrar *registrar) const override {
 +		const char *const names[] = {"GameServer", "ClanServer", "EnviroServer", "SceneServer", "PersonServer",
-+			"MapFunks", "TransMod", "DoubleClick", "Counter", "Repeater"};
++			"MapFunks", "TransMod", "HotText", "DoubleClick", "Counter", "Repeater"};
 +		for (const char *name : names)
 +			registrar->registerPlugInModifier(name, &_factory);
 +	}
 +private:
 +	PlugInModifierFactory<Component, ComponentData> _factory;
 +};
++
++static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit) {
++	return static_cast<OpalPlugIn *>(kit)->game;
++}
 +
 +} // End of namespace Opal
 +

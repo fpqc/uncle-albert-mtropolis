@@ -174,5 +174,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 ## Additional title — King of Dragon Pass
 
 - [x] [GOG original](notes/king-of-dragon-pass.md) detector, record loading, indexed art, title and clan setup. Edited name appears on stockade. Clean startup checks on all seven titles.
-- [ ] Implement native initialization and answer effects. Compare first year, people and resources against retail. Tutorial currently reaches an empty stockade.
-- [ ] Verify remaining kits, events, first playable season, scene logic and save round trip.
+- [x] [Default start through Fire 1330](notes/king-of-dragon-pass.md#first-season). Render homes, display population and resources, allocate magic, adjust planting, process two livestock transactions and return from the spiral menu.
+- [x] Verify the production patch series and API register. Seven isolated Windows starts passed. The seasonal replay used diagnostic input.
+- [ ] Complete generated candidates and council selection, PersonServer, advice and remaining answer effects. Compare with the retail first season and revisit Tutorial.
+- [ ] Implement encounters, food consumption, annual changes, neighbors, map overlays and remaining kit behavior. Verify later seasons and a save round trip.

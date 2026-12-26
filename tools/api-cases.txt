@@ -541,7 +541,7 @@ Album dormant pages. Verify a hot lookup adds no audio.
 elements.cpp SoundElement::load
 
 ## Text focus and editing
-Subscribe the label to keyboard events on Enable Edit. Select arms replacement and Deselect cancels replacement. Handle printable ASCII and Backspace on keydown. Disable and deactivation release the listener. Direct text and line writes invalidate calculated display.
+Subscribe the label to keyboard events on Enable Edit. Select arms replacement and Deselect cancels replacement. Handle printable ASCII and Backspace on keydown. Disable and deactivation release the listener. Direct text and line writes invalidate calculated display. For version 2 projects a numeric assignment to text uses decimal integer or %g float formatting, as for the Dragon Pass status bar.
 Album first notebook and World Broke terminal. Type a, b, Backspace, c and expect ac. Disable editing and confirm subsequent keystrokes do nothing.
 elements.cpp TextLabelElement::TextLabelElement
 elements.cpp TextLabelElement::~TextLabelElement
@@ -937,13 +937,10 @@ miniscript.cpp NamedFunction::execute
 miniscript.cpp NamedFunction::execute (declaration)
 
 ## Opal startup
-Register for the Windows boot ID. Check server events and Mercury record sizes. Expose Windows, initial preferences, a writable clan name and indexed letter codes. Retain answers locally. Events, initialization and simulation are absent.
-King of Dragon Pass. Compare edited name to stockade label. Year zero marks missing simulation.
+Register for the Windows boot ID. Check server events and Mercury record sizes. Expose the platform, session preferences, writable name and indexed letter codes. Read a shared campaign per kit. HotText revision 4 validates tagged data, fonts, colors, runs, links and trailer. Links and styled text are inactive.
+King of Dragon Pass. Compare edited name to stockade label, then open and close the spiral controls.
 boot.cpp bootProject
 plugin/opal.cpp Opal::Component
-plugin/opal.cpp Opal::Component::_answers
-plugin/opal.cpp Opal::Component::_clanName
-plugin/opal.cpp Opal::Component::_haveName
 plugin/opal.cpp Opal::Component::_type
 plugin/opal.cpp Opal::Component::consumeMessage
 plugin/opal.cpp Opal::Component::debugGetTypeName
@@ -966,3 +963,87 @@ plugin/opal.cpp Opal::OpalPlugIn::_factory
 plugin/opal.cpp Opal::OpalPlugIn::registerModifiers
 plugin/opal.cpp PlugIns::createOpal
 plugins.h PlugIns::createOpal
+
+## World Manager return history
+A true clearReturnList write empties the scene return list without changing the current scene or pending transitions. False is inert. Ignore the platform audio buffer requests because ScummVM manages its buffers.
+Dragon Pass. Proceed from the stockade to Sacred Time and check ac84f8.
+runtime.cpp Runtime::clearSceneReturnList
+runtime.cpp WorldManagerInterface::setClearReturnList
+runtime.h Runtime::clearSceneReturnList
+runtime.h WorldManagerInterface::setClearReturnList
+
+## Opal founding snapshot and turns
+Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, empty ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing accepts the pre-turn notification without producing encounters. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
+King of Dragon Pass. Start with 769 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
+plugin/opal.cpp Opal::Campaign
+plugin/opal.cpp Opal::Campaign::active
+plugin/opal.cpp Opal::Campaign::allocated
+plugin/opal.cpp Opal::Campaign::answers
+plugin/opal.cpp Opal::Campaign::blessings
+plugin/opal.cpp Opal::Campaign::buildings
+plugin/opal.cpp Opal::Campaign::children
+plugin/opal.cpp Opal::Campaign::clanType
+plugin/opal.cpp Opal::Campaign::craftsmen
+plugin/opal.cpp Opal::Campaign::farmers
+plugin/opal.cpp Opal::Campaign::forecast
+plugin/opal.cpp Opal::Campaign::fort
+plugin/opal.cpp Opal::Campaign::goods
+plugin/opal.cpp Opal::Campaign::households
+plugin/opal.cpp Opal::Campaign::hunters
+plugin/opal.cpp Opal::Campaign::innerPatrol
+plugin/opal.cpp Opal::Campaign::kingship
+plugin/opal.cpp Opal::Campaign::known
+plugin/opal.cpp Opal::Campaign::load
+plugin/opal.cpp Opal::Campaign::loadSettlement
+plugin/opal.cpp Opal::Campaign::magic
+plugin/opal.cpp Opal::Campaign::mood
+plugin/opal.cpp Opal::Campaign::morale
+plugin/opal.cpp Opal::Campaign::name
+plugin/opal.cpp Opal::Campaign::nobles
+plugin/opal.cpp Opal::Campaign::outerPatrol
+plugin/opal.cpp Opal::Campaign::population
+plugin/opal.cpp Opal::Campaign::prefs
+plugin/opal.cpp Opal::Campaign::ready
+plugin/opal.cpp Opal::Campaign::recap
+plugin/opal.cpp Opal::Campaign::ring
+plugin/opal.cpp Opal::Campaign::sick
+plugin/opal.cpp Opal::Campaign::spellMap
+plugin/opal.cpp Opal::Campaign::templeMask
+plugin/opal.cpp Opal::Campaign::tick
+plugin/opal.cpp Opal::Campaign::typeNames
+plugin/opal.cpp Opal::Campaign::typeText
+plugin/opal.cpp Opal::Campaign::valid
+plugin/opal.cpp Opal::Campaign::variables
+plugin/opal.cpp Opal::Campaign::warriors
+plugin/opal.cpp Opal::Campaign::wounded
+plugin/opal.cpp Opal::Component::_game
+plugin/opal.cpp Opal::Component::_temple
+plugin/opal.cpp Opal::Component::advanceTurn
+plugin/opal.cpp Opal::Component::advancing
+plugin/opal.cpp Opal::Component::initialize
+plugin/opal.cpp Opal::Component::readGroup
+plugin/opal.cpp Opal::ComponentData::loadHotText
+plugin/opal.cpp Opal::OpalPlugIn::game
+plugin/opal.cpp Opal::getCampaign
+plugin/opal.cpp Opal::getCampaign (declaration)
+
+## Opal land and herd projections
+Expose writable resource fields to the shipped scripts. Harvest weights the three crop fractions with labor, blessings and magic. Herd income uses cattle, pigs and sheep. Hunting uses available hunters and wilderness. Only starting conditions are covered.
+King of Dragon Pass. Drag wheat and cropland sliders. Check estimates change and an animal transaction credits food once.
+plugin/opal.cpp Opal::Campaign::barley
+plugin/opal.cpp Opal::Campaign::cattle
+plugin/opal.cpp Opal::Campaign::cropland
+plugin/opal.cpp Opal::Campaign::expectedHarvest
+plugin/opal.cpp Opal::Campaign::expectedHerds
+plugin/opal.cpp Opal::Campaign::expectedHunting
+plugin/opal.cpp Opal::Campaign::food
+plugin/opal.cpp Opal::Campaign::hasBlessing
+plugin/opal.cpp Opal::Campaign::horses
+plugin/opal.cpp Opal::Campaign::pastures
+plugin/opal.cpp Opal::Campaign::pigs
+plugin/opal.cpp Opal::Campaign::rye
+plugin/opal.cpp Opal::Campaign::sheep
+plugin/opal.cpp Opal::Campaign::wheat
+plugin/opal.cpp Opal::Campaign::wildland
+plugin/opal.cpp Opal::Campaign::wildlandFloor
+plugin/opal.cpp Opal::Component::resource

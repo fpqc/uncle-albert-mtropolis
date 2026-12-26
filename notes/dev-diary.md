@@ -1060,3 +1060,15 @@ I named a clan, clicked Play and got the old name back. The typing had worked pe
 Once the letters went to the right place, the stockade proudly displayed all six of them. It also displayed the year 0000. Tutorial took a shortcut to precisely the same deserted field.
 
 That gives us a useful dividing line. [Three string operations](king-of-dragon-pass.md) belong to mTropolis 2 and will be available to the next project that calls them. Deciding who lives inside that fence belongs to Opal. Ghidra led us to its initializer, where the campaign work starts. Assisted input reached the stockade. The clean Windows build separately passed startup checks on all seven games.
+
+## A head count and two turns
+
+The first seven faces I saw looking back at me were a false lead. So were the numbers printed above them. I could change the clan name and still be looking at the figures somebody had typed into the editor while laying out the screen.
+
+The giveaway was a tiny script that writes the cattle count directly to a text label. ScummVM wanted a string. Once mTropolis 2 could display the number it was handed, the status bar agreed with the herd screen. I counted up the occupations and children independently. All 769 people were accounted for.
+
+Then the faces went away. The starting file has seven vacant seats. [Opal generates candidates and picks the ring](king-of-dragon-pass.md#next-investigation) after it loads that file. The next job is to get those people back in their own right.
+
+Meanwhile I spent two magic points, moved the planting sliders and tried the same livestock transaction twice. The first drag took 112 cattle. The same distance on the smaller herd took 95. We arrived in Fire Season with 543 cattle and 2,207 food. Opening the spiral menu used to stop the player cold. This time I could close it and check that the numbers had stuck.
+
+The [first-season test](king-of-dragon-pass.md#first-season) used automated mouse input. The separate clean Windows build reached startup scenes in all seven games. Encounters, consumption, council advice and saves are still missing, so the totals describe the transactions alone.
