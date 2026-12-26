@@ -427,3 +427,28 @@ Use the founding and trade procedure above, medium cattle for food. Let the next
 | 16 | Greenwing, default, Establish Route | Four listed partners and a Seasonal market in Fire. |
 
 The two roads use different guard counts. Both passed the interception test. Candidate lists come from a separate reading of the map, while the actual attacker IDs and surplus come from the player log. Neither run measures the probability of an ambush.
+
+## One bull and two caravans
+
+This updates the initial credit described under [Picking an attacker](#picking-an-attacker). Same matched Windows original and hashes as above. Evidence for native behavior is static, from Ghidra. The replays below used the ScummVM player with a fixed seed and ordinary input.
+
+### Following Blacktail
+
+* In default.Opal the big-endian player list at 20125 has 120 entries. ID 13 has quantity one (20127 + 12 × 4). Its pool count at 13729 + 12 × 2 is zero. The 25 corresponding clan lists from 21363 through 48419 all start with zero quantities. These disk observations precede runtime allocation. 94a75 draws without replacement. 75d4e excludes 13 from the ordinary offers. Failing to see the bull offered back would therefore prove very little.
+* 3c2fc credits the raider, then 3f602 credits the player. Both use 028b1 → 94cdf, a quantity increment, even for an item already present. In scene 143 (0x821be), Protect success at word 0x15f calls 62f. Failure at 0x188 invokes 627 with 40a2, the carried treasure. Follow 6311b → 754d4 → 072b8 → 94d1d for removal from the player. 62f → 3e8ff restores the escort to the road and requeues the order. The normal treasure arrival in 3c2fc adds to the player's inventory again. I found no matching debit of the raider on the defended path. This is a risk inferred from those paths, not a retail duplication reproduction.
+* The Opal implementation deliberately conserves the cargo. Keep the raider on the interrupted order, and settle its share once the decision is final. An abandoned treasure goes to the raider. A returned one stays home. A defended treasure travels on and reaches the negotiating table once. A successful toll transfers the difference between the original and remaining goods. An unsuccessful bargain leaves the decision open. Independent bandits have no clan inventory.
+
+### Which report comes first?
+
+55a7f reads gameMod.priorityScene via 8e266(0), a peek for a strictly negative delay. The nextScene read uses 8e266(1) → 8f710 → 3e9f3 to actually return a mission. 8bbfb scans 48-byte records for the smallest signed delay at +8, using strict less-than so equal delays retain insertion order. 40360 → 8f073 copies the delay from the mission. The resumed mission gets −50. It must outrank a newer ordinary order. See also KODP5182.mxx script 2f7e2f at 0x471cd.
+
+The old player waited for another turn notification. After Proceed the project reads priorityScene, nextScene and sceneType again **before** it commits the turn. We now honor that second request, protect a pending report from replacement and keep each order's own destination, leader and cargo. This models caravan ordering. It does not establish full priority across unrelated delayed events.
+
+### Testing two orders
+
+1. Seed 231, sell Blacktail to the Jenestni with 3/3. Immediately send a second leader to the Greenwings with the default escort, trading 50 cattle for food. The first party met the Orlmarthi. Choose Protect, then Proceed. The original order resumed on tick 14631 with one bull, the raider had received none, and the second order remained outstanding. The Jenestni offered 30 goods.
+2. Accept. The sale used the single bull. Trade showed no bull and 195 goods in Fire. Repeat from founding and decline the same price. Trade showed one bull and 165 goods. In **both** runs a Food action produced the same Greenwing receipt from the other leader, 50 cattle for 114 bushels, with 513 food in stock. The only difference in those final holdings was the intended exchange.
+3. Seed 35, default escort, sell Blacktail to the Jenestni. Choose escape at the ambush. The raider received ID 13 and Trade showed an empty treasure list.
+4. Seed 93, send two ordinary cattle-for-food orders in succession, first Jenestni and then Greenwing. Independent receipts showed 114 and 130 bushels. In a separate 3/3 Jenestni run, defending against outlaws now opened the 84-bushel receipt directly after Proceed, still in Sea, with 705 cattle and 551 food.
+
+The map is a separate issue. A redundant click at 600,255 after Accept hit the Trade map and raised a clanCenter write error in 5aae9b3 at 0x1ab390b. The sale had already committed. The founding music warning persists. Neither the static trace nor these runs establish the retail outcome for every item, hidden special effect or collision between mission and non-mission reports.

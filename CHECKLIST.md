@@ -193,5 +193,12 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Send ordinary caravans](notes/king-of-dragon-pass.md#a-caravan-comes-home). Check leader absence, overlapping orders, settlement, partial and full refunds, Dark Season recall and the returning speaker. Recheck the two-year volunteer route and seven Windows launches.
 - [x] [Defend a caravan, buy, exchange, sell and bargain for treasures, establish a fourth trade route](notes/king-of-dragon-pass.md#trade-replay). Verify inventories, delayed receipt and the Seasonal market after another action.
 - [x] [Test two roads and a wounded trader](notes/king-of-dragon-pass.md#replaying-the-two-roads). Check named attackers, initial credit, cargo return, temporary replacement and recovery.
-- [ ] Verify post-defense inventory on both sides, enemy casualties, unique and duck treasure branches, partner personalities, exceptional pricing and concurrent reports. Check map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
+- [x] [Resolve defended and captured treasure with overlapping orders](notes/king-of-dragon-pass.md#testing-two-orders). Check sale, refusal, escape and both independent receipts.
+- [ ] Compare retail ownership after defense, enemy casualties, unique and duck treasure branches, partner personalities, exceptional pricing and collisions with non-mission reports. Check Trade map clicks (5aae9b3), map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
 - [ ] Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
+
+## Next game after King of Dragon Pass — Maisy's Playhouse
+
+- [ ] Add Maisy's Playhouse as target eight after the Dragon Pass campaign and persistence work. Identify the release and player against locally supplied, unmodified media before adding detection.
+- [ ] Use the [NostalgiaRealm project](https://github.com/NostalgiaRealm/Maisys-Playhouse) as a behavioral reference for the 2.0 runtime. Match player versions and trace shared engine calls systematically. Check uncertain behavior against the original player and keep the implementation independent. Keep third-party code, decompilation and assets out of this tree.
+- [ ] Reproduce launch, an activity and progress after reopening. Recheck existing games for shared engine changes.

@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,3984 @@
+@@ -0,0 +1,4006 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -1437,6 +1437,7 @@
 +		bool snowbound = false;
 +		bool passed = false;
 +		int item = 0;
++		int raider = 0;
 +		int cargo[4] = {};
 +	};
 +	Common::Array<Caravan> caravans;
@@ -1677,6 +1678,7 @@
 +	// independent bandits. 143 substitutes the attacking clan in slot 99.
 +	void prepareAmbush(const Caravan &c, Encounter &r, int attacker) {
 +		interrupted = c;
++		interrupted.raider = attacker;
 +		r.news = false;
 +		r.readText(r.words[3], r.music);
 +		variables[99] = attacker ? 0x7ff30000 | attacker : 0;
@@ -1809,18 +1811,30 @@
 +		}
 +		if (!clan && action != 1 && (action != 2 || won || abandon))
 +			variables[80] += resume ? -1 : 1;
++		// 3c2fc credits the raider before 143, and 3f602 puts the item
++		// back at home for the script. Settle only the captured share here:
++		// a defended or refunded item must not also appear in their market.
++		if (c.raider) {
++			Market &market = markets[c.raider];
++			for (int i = 0; i < 4; ++i)
++				market.surplus[i] += interrupted.cargo[i] - (abandon ? 0 : c.cargo[i]);
++			if (abandon && c.item)
++				market.items.push_back(c.item);
++			debug(2, "Opal raid settled clan %d cattle %d captured item %d", c.raider, market.surplus[0], abandon ? c.item : 0);
++			c.raider = 0;
++		}
 +		if (abandon && c.item)
 +			--treasure[c.item];
 +		if (resume) {
 +			// 62f -> 3e8ff. Do not pay for the cargo or check for bandits again.
 +			c.passed = true;
-+			c.due = tick;
++			c.due = tick - 50;
 +			if (c.item)
 +				--treasure[c.item];
 +			moveEscort(c, -1);
 +			r.horses -= c.mounted;
 +			r.thanes -= c.mounted;
-+			caravans.insert_at(0, c);
++			caravans.push_back(c);
 +		}
 +	}
 +
@@ -2062,10 +2076,22 @@
 +		return attacker;
 +	}
 +
++	// 8bbfb selects the least signed delay, retaining insertion order on ties.
++	uint firstCaravan() const {
++		uint first = 0;
++		for (uint i = 1; i < caravans.size(); ++i)
++			if (caravans[i].due < caravans[first].due)
++				first = i;
++		return first;
++	}
++
 +	void returnCaravan() {
-+		if (pending || caravans.empty() || caravans.front().due > tick)
++		if (pending || caravans.empty())
 +			return;
-+		const Caravan c = caravans.front();
++		const uint first = firstCaravan();
++		const Caravan c = caravans[first];
++		if (c.due > tick)
++			return;
 +		Encounter report;
 +		report.news = true;
 +		report.council = &council;
@@ -2090,15 +2116,6 @@
 +		if (ambush) {
 +			if (!report.loadWords(attacker ? 143 : 138))
 +				return;
-+			if (attacker) {
-+				// 3c2fc credits the attacker before 143 presents its choices.
-+				Market &market = markets[attacker];
-+				for (int i = 0; i < 4; ++i)
-+					market.surplus[i] += c.cargo[i];
-+				if (c.item)
-+					market.items.push_back(c.item);
-+				debug(2, "Opal trail attacker %d cattle surplus %d", attacker, market.surplus[0]);
-+			}
 +			prepareAmbush(c, report, attacker);
 +		} else if (c.snowbound) {
 +			if (!report.loadWords(140) || !report.run(0, &sceneRandom))
@@ -2144,7 +2161,7 @@
 +		}
 +		debug(2, "Opal caravan back tick %d stock %d/%d/%d/%d population %d",
 +				tick, cattle, food, goods, horses, population);
-+		caravans.remove_at(0);
++		caravans.remove_at(first);
 +		encounter = report;
 +		pending = true;
 +	}
@@ -3304,11 +3321,16 @@
 +				const Encounter &scene = _game->encounter;
 +				bool interactiveNews = !scene.destination.empty() && (scene.id == 138 || scene.id == 143);
 +				result.setInt(!_game->pending ? -1 : scene.news ? -2 : interactiveNews ? -12 : 1);
-+			} else if (attrib == "nextscene")
++			} else if (attrib == "nextscene") {
++				// 55a7f -> 8e266(1). Proceed can request the next mission
++				// again before a turn is committed, without another advancing.
++				_game->returnCaravan();
 +				result.setInt(_game->pending ? _game->encounter.id : 0);
-+			else if (attrib == "priorityscene")
-+				result.setInt(0); // No priority queue yet.
-+			else
++			} else if (attrib == "priorityscene") {
++				// 8e266(0) only peeks. Delay zero is ready but not urgent.
++				result.setInt(!_game->pending && !_game->caravans.empty() &&
++						_game->caravans[_game->firstCaravan()].due < _game->tick);
++			} else
 +				return Modifier::readAttribute(thread, result, attrib);
 +			return true;
 +		}

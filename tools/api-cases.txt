@@ -1343,7 +1343,7 @@ plugin/opal.cpp Opal::Encounter::destination
 plugin/opal.cpp Opal::Encounter::loadWords
 
 ## Opal interactive news
-Preserve an intercepted order while the trader bargains, fights, protects the load or abandons it. Charge losses against the escort without replacement. Requeue surviving cargo once, bypassing a second interception. Continue after a final result finishes the scene. Measure newsResponseH at width 244.
+Preserve an intercepted order while the trader bargains, fights, protects the load or abandons it. Charge losses against the escort without replacement. Settle only the lost cargo or toll with the raider. Requeue surviving cargo once, bypassing a second interception. Continue after a final result finishes the scene. Measure newsResponseH at width 244.
 King of Dragon Pass. [Protect the goods](king-of-dragon-pass.md#the-interrupted-order) and compare the receipt with the original load.
 plugin/opal.cpp Opal::Campaign::escortLoss
 plugin/opal.cpp Opal::Campaign::interrupted
@@ -1389,3 +1389,8 @@ King of Dragon Pass. [Picking an attacker](king-of-dragon-pass.md#picking-an-att
 plugin/opal.cpp Opal::Campaign::TrailZone
 plugin/opal.cpp Opal::Campaign::trailAttacker
 plugin/opal.cpp Opal::Campaign::trailZones
+
+## Opal mission priority
+For a nonempty list, return the index of the earliest due caravan, preserving send order for ties. GameServer.priorityScene peeks for negative remaining time. GameServer.nextScene can deliver an eligible order at zero or earlier when no report is pending. A resumed order has delay −50.
+King of Dragon Pass. [Protect Blacktail with a second mission underway](king-of-dragon-pass.md#one-bull-and-two-caravans). Proceed should open bargaining before the turn changes.
+plugin/opal.cpp Opal::Campaign::firstCaravan

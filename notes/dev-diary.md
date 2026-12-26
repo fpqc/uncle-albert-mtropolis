@@ -1232,3 +1232,15 @@ Karendra got hurt fighting outlaws. I used to be able to read about her wound an
 The [two roads replay](king-of-dragon-pass.md#replaying-the-two-roads) covers those trips and a check on our fourth trade route. All seven games started on the new Windows build. I still want to know what happens to a unique treasure on the attacker's books if our guards bring it home.
 
 Thanks to meekee for pointing out [Maisy's Playhouse](https://github.com/NostalgiaRealm/Maisys-Playhouse). Its player decompilation and timed input tests give us another reference for mTropolis 2.0. This round stayed inside Dragon Pass's Opal plug-in.
+
+## December 26, 2026 — The case of the extremely valuable bull
+
+I took Blacktail to market twice. Same road, same guards, same ambush, same second caravan running cattle to the Greenwings. Both times we fought off the raiders. The Jenestni offered 30 goods. Once I said yes. Once I said no.
+
+The bull was my audit trail. The original code adds him to the raiders' stock before asking us what we want to do. It also adds him back to ours so the script can take him away if we lose. Those additions really do increment a counter. I haven't seen a duplicate in a running retail game. In our player the raiders now get what they actually capture.
+
+The other surprise was how impatient the game is. As soon as you hit Proceed it asks again for the next report. We used to send everyone home for the season and wait for another action. Now the guards drive off the attackers and we go straight to the negotiating table.
+
+At the end of those two trips we had either 195 goods or 165 goods and a bull. And the other trader? Both times he turned up with exactly 114 bushels of food. [Here are the two trips](king-of-dragon-pass.md#testing-two-orders).
+
+We've put [Maisy's Playhouse](https://github.com/NostalgiaRealm/Maisys-Playhouse) next on the [roadmap](../CHECKLIST.md) after Dragon Pass. The plan is to use its decompilation to compare the 2.0 player systematically while keeping our implementation independent.

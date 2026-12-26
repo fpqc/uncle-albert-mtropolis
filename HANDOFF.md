@@ -2,7 +2,9 @@
 
 ## King of Dragon Pass, Windows original
 
-Read [Who is on the road?](notes/king-of-dragon-pass.md#who-is-on-the-road). Next trace post-defense cargo accounting, especially treasure ownership after a successful defense (3c2fc, 3f602, scene 143). Follow up on simultaneous reports, reputation and exceptional trade branches. No campaign saves.
+Read [One bull and two caravans](notes/king-of-dragon-pass.md#one-bull-and-two-caravans). Next check the Trade map click (5aae9b3, MapFunks write 5a655 +26/+28 and read 58ecb clan), treasure redirects 101 and 910, enemy casualties, reputation and collisions with non-mission reports. No campaign saves. Maisy's Playhouse follows Dragon Pass, see CHECKLIST.md.
+
+Private .private/depart/opal475 on op474 showed the extra turn before the negotiation. opal476 and 480 on op476 seed 231 use Jenestni 3/3 Sell Treasure then immediately a second default Greenwing cattle-for-food order. Protect 297,239 then Proceed. Check ORDERTEST nextscene/settlement 19 before advanceTurn. Click 466,259 then 454,254 then 447,94 to accept or 441,108 to refuse. Do not click 600,255 after Accept unless testing the map error. Food action returns 114 food both ways. 477 seed 35 escape transfers 13. 478 seed 93 two normal orders. 479 seed 93 Protect and immediate receipt. Production player485 has no ORDERTEST. Seven isolated starts under .private/fairy229/*485-* passed. Previous.cmd retains 470. Ten patches match. 1001 API entries in 99 cases, digest f5c121380f08b6327b489dffcedd53698ee190348431e595d0dae3ccb1fe97ea.
 
 Private .private/depart/opal464–467 use op464. Follow the coordinates below with no partner preselected. Seed 93 Jenestni 3/3 Fight, frame 8 Rastoron, 10 Karendra after another slaughter. Seed 35 opal465 Jenestni default Protect and opal466 Greenwing 3/3 Fight, frames 5–7, attackers 16 and 26. Seed 16 opal467 Greenwing route still Seasonal. Founding music warning persists. Production player470 active after seven isolated starts (*470-* in .private/fairy229). Previous.cmd now points to 460. Ten patches match, 1000 API entries in 98 cases, digest ca17e2d86e20d8e291a968835c261aca5c55ca73975e07638fd27b3e7ee222f4.
 
