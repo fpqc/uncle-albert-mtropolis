@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 976 mapped entries in 37 files across 92 cases. Engine digest `1e0b502ddc3687c80e436bafcecd90efe497748bd21cae8b41fc8edaea8127b9`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 995 mapped entries in 37 files across 96 cases. Engine digest `7dff1fdefbc3b5ce366ad3d363e196f48e68ab99eeef4f9df3512bd85fe47967`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -104,6 +104,10 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Opal script variables](#opal-script-variables) | 2 |
 | [Opal barter](#opal-barter) | 4 |
 | [Opal caravan dispatch and return](#opal-caravan-dispatch-and-return) | 9 |
+| [Opal interactive news](#opal-interactive-news) | 5 |
+| [Opal treasure transactions](#opal-treasure-transactions) | 6 |
+| [Opal mission contests](#opal-mission-contests) | 3 |
+| [Opal mission dialogue](#opal-mission-dialogue) | 5 |
 
 ## Events and numeric attributes
 
@@ -249,6 +253,7 @@ Literal attribute tests on added lines are indexed below. Also follow loop, visi
 | `namee` | [Opal startup](#opal-startup) |
 | `namel` | [Opal startup](#opal-startup) |
 | `namen` | [Opal startup](#opal-startup) |
+| `newsresponseh` | [Opal encounter preview](#opal-encounter-preview) |
 | `nextscene` | [Opal startup](#opal-startup) |
 | `object` | [Bitmap variable and storage](#bitmap-variable-and-storage), [Reading a variable through .object](#reading-a-variable-through-.object), [Reference comparison](#reference-comparison) |
 | `objectid` | [Element identity and loop](#element-identity-and-loop) |
@@ -1583,8 +1588,8 @@ Read extended headers and counted strings, the extra compound field and repeated
 | Changed | [data.cpp:2021](../patches/engine/02-script-and-data.patch#L89) | `Data` | `DataReadErrorCode PlugInModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:1959](../patches/engine/02-script-and-data.patch#L53) | `Data` | `DataReadErrorCode PointVariableModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:1985](../patches/engine/02-script-and-data.patch#L74) | `Data` | `DataReadErrorCode StringVariableModifier::load(DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:119](../patches/engine/10-opal.patch#L3450) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:85](../patches/engine/10-opal.patch#L3441) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:119](../patches/engine/10-opal.patch#L4002) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:85](../patches/engine/10-opal.patch#L3993) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 
 ## Embedded Windows palettes
 
@@ -1632,29 +1637,29 @@ Register for the Windows boot ID. Check server events and Mercury record sizes. 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [boot.cpp:3114](../patches/engine/10-opal.patch#L69) | - | `BootConfiguration bootProject(const MTropolisGameDescription &gameDesc)` |
-| Added | [plugin/opal.cpp:2376](../patches/engine/10-opal.patch#L2463) | `Opal` | `class Component : public Modifier` |
-| Added | [plugin/opal.cpp:3298](../patches/engine/10-opal.patch#L3385) | `Opal::Component` | `Common::String _type` |
-| Added | [plugin/opal.cpp:2422](../patches/engine/10-opal.patch#L2509) | `Opal::Component` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [plugin/opal.cpp:3289](../patches/engine/10-opal.patch#L3376) | `Opal::Component` | `const char *debugGetTypeName() const override` |
-| Added | [plugin/opal.cpp:2446](../patches/engine/10-opal.patch#L2533) | `Opal::Component` | `void disable(Runtime *) override` |
-| Added | [plugin/opal.cpp:3297](../patches/engine/10-opal.patch#L3384) | `Opal::Component` | `const char *getDefaultName() const override` |
-| Added | [plugin/opal.cpp:2378](../patches/engine/10-opal.patch#L2465) | `Opal::Component` | `bool load(const PlugInModifierLoaderContext &context, const ComponentData &data)` |
-| Added | [plugin/opal.cpp:2565](../patches/engine/10-opal.patch#L2652) | `Opal::Component` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| Added | [plugin/opal.cpp:2698](../patches/engine/10-opal.patch#L2785) | `Opal::Component` | `bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
-| Added | [plugin/opal.cpp:2416](../patches/engine/10-opal.patch#L2503) | `Opal::Component` | `bool respondsToEvent(const Event &evt) const override` |
-| Added | [plugin/opal.cpp:3292](../patches/engine/10-opal.patch#L3379) | `Opal::Component` | `Common::SharedPtr<Modifier> shallowClone() const override` |
-| Added | [plugin/opal.cpp:3173](../patches/engine/10-opal.patch#L3260) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
-| Added | [plugin/opal.cpp:3258](../patches/engine/10-opal.patch#L3345) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override` |
-| Added | [plugin/opal.cpp:2282](../patches/engine/10-opal.patch#L2369) | `Opal` | `struct ComponentData : public Data::PlugInModifierData` |
-| Added | [plugin/opal.cpp:2284](../patches/engine/10-opal.patch#L2371) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue enableWhen, disableWhen` |
-| Added | [plugin/opal.cpp:2328](../patches/engine/10-opal.patch#L2415) | `Opal::ComponentData` | `Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override` |
-| Added | [plugin/opal.cpp:2283](../patches/engine/10-opal.patch#L2370) | `Opal::ComponentData` | `Common::String type` |
-| Added | [plugin/opal.cpp:3315](../patches/engine/10-opal.patch#L3402) | `Opal` | `class OpalPlugIn : public PlugIn` |
-| Added | [plugin/opal.cpp:3318](../patches/engine/10-opal.patch#L3405) | `Opal::OpalPlugIn` | `OpalPlugIn()` |
-| Added | [plugin/opal.cpp:3330](../patches/engine/10-opal.patch#L3417) | `Opal::OpalPlugIn` | `PlugInModifierFactory<Component, ComponentData> _factory` |
-| Added | [plugin/opal.cpp:3323](../patches/engine/10-opal.patch#L3410) | `Opal::OpalPlugIn` | `void registerModifiers(IPlugInModifierRegistrar *registrar) const override` |
-| Added | [plugin/opal.cpp:3341](../patches/engine/10-opal.patch#L3428) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
-| Added | [plugins.h:43](../patches/engine/10-opal.patch#L3473) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
+| Added | [plugin/opal.cpp:2906](../patches/engine/10-opal.patch#L2993) | `Opal` | `class Component : public Modifier` |
+| Added | [plugin/opal.cpp:3850](../patches/engine/10-opal.patch#L3937) | `Opal::Component` | `Common::String _type` |
+| Added | [plugin/opal.cpp:2952](../patches/engine/10-opal.patch#L3039) | `Opal::Component` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/opal.cpp:3841](../patches/engine/10-opal.patch#L3928) | `Opal::Component` | `const char *debugGetTypeName() const override` |
+| Added | [plugin/opal.cpp:2976](../patches/engine/10-opal.patch#L3063) | `Opal::Component` | `void disable(Runtime *) override` |
+| Added | [plugin/opal.cpp:3849](../patches/engine/10-opal.patch#L3936) | `Opal::Component` | `const char *getDefaultName() const override` |
+| Added | [plugin/opal.cpp:2908](../patches/engine/10-opal.patch#L2995) | `Opal::Component` | `bool load(const PlugInModifierLoaderContext &context, const ComponentData &data)` |
+| Added | [plugin/opal.cpp:3095](../patches/engine/10-opal.patch#L3182) | `Opal::Component` | `bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| Added | [plugin/opal.cpp:3230](../patches/engine/10-opal.patch#L3317) | `Opal::Component` | `bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
+| Added | [plugin/opal.cpp:2946](../patches/engine/10-opal.patch#L3033) | `Opal::Component` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/opal.cpp:3844](../patches/engine/10-opal.patch#L3931) | `Opal::Component` | `Common::SharedPtr<Modifier> shallowClone() const override` |
+| Added | [plugin/opal.cpp:3725](../patches/engine/10-opal.patch#L3812) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override` |
+| Added | [plugin/opal.cpp:3810](../patches/engine/10-opal.patch#L3897) | `Opal::Component` | `MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib, const DynamicValue &index) override` |
+| Added | [plugin/opal.cpp:2811](../patches/engine/10-opal.patch#L2898) | `Opal` | `struct ComponentData : public Data::PlugInModifierData` |
+| Added | [plugin/opal.cpp:2813](../patches/engine/10-opal.patch#L2900) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue enableWhen, disableWhen` |
+| Added | [plugin/opal.cpp:2857](../patches/engine/10-opal.patch#L2944) | `Opal::ComponentData` | `Data::DataReadErrorCode load(PlugIn &, const Data::PlugInModifier &prefix, Data::DataReader &reader) override` |
+| Added | [plugin/opal.cpp:2812](../patches/engine/10-opal.patch#L2899) | `Opal::ComponentData` | `Common::String type` |
+| Added | [plugin/opal.cpp:3867](../patches/engine/10-opal.patch#L3954) | `Opal` | `class OpalPlugIn : public PlugIn` |
+| Added | [plugin/opal.cpp:3870](../patches/engine/10-opal.patch#L3957) | `Opal::OpalPlugIn` | `OpalPlugIn()` |
+| Added | [plugin/opal.cpp:3882](../patches/engine/10-opal.patch#L3969) | `Opal::OpalPlugIn` | `PlugInModifierFactory<Component, ComponentData> _factory` |
+| Added | [plugin/opal.cpp:3875](../patches/engine/10-opal.patch#L3962) | `Opal::OpalPlugIn` | `void registerModifiers(IPlugInModifierRegistrar *registrar) const override` |
+| Added | [plugin/opal.cpp:3893](../patches/engine/10-opal.patch#L3980) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
+| Added | [plugins.h:43](../patches/engine/10-opal.patch#L4025) | `PlugIns` | `Common::SharedPtr<PlugIn> createOpal()` |
 
 ## World Manager return history
 
@@ -1677,56 +1682,56 @@ Read the matched original default.Opal and plug-in tables. One kit owns the star
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1112](../patches/engine/10-opal.patch#L1199) | `Opal` | `struct Campaign` |
-| Added | [plugin/opal.cpp:1227](../patches/engine/10-opal.patch#L1314) | `Opal::Campaign` | `byte active[100] = {}` |
-| Added | [plugin/opal.cpp:1256](../patches/engine/10-opal.patch#L1343) | `Opal::Campaign` | `int32 allocated[12] = {}` |
-| Added | [plugin/opal.cpp:1265](../patches/engine/10-opal.patch#L1352) | `Opal::Campaign` | `int32 answers[10] = {}` |
-| Added | [plugin/opal.cpp:1226](../patches/engine/10-opal.patch#L1313) | `Opal::Campaign` | `byte blessings[100] = {}` |
-| Added | [plugin/opal.cpp:1266](../patches/engine/10-opal.patch#L1353) | `Opal::Campaign` | `byte buildings[21][21] = {}` |
-| Added | [plugin/opal.cpp:1230](../patches/engine/10-opal.patch#L1317) | `Opal::Campaign` | `int children = 0` |
-| Added | [plugin/opal.cpp:1257](../patches/engine/10-opal.patch#L1344) | `Opal::Campaign` | `int clanType = 0` |
-| Added | [plugin/opal.cpp:1263](../patches/engine/10-opal.patch#L1350) | `Opal::Campaign` | `int craftsmen = 0` |
-| Added | [plugin/opal.cpp:1262](../patches/engine/10-opal.patch#L1349) | `Opal::Campaign` | `int farmers = 0` |
-| Added | [plugin/opal.cpp:1247](../patches/engine/10-opal.patch#L1334) | `Opal::Campaign` | `Common::String forecast` |
-| Added | [plugin/opal.cpp:1259](../patches/engine/10-opal.patch#L1346) | `Opal::Campaign` | `int fort = 0` |
-| Added | [plugin/opal.cpp:1253](../patches/engine/10-opal.patch#L1340) | `Opal::Campaign` | `int goods = 0` |
-| Added | [plugin/opal.cpp:1231](../patches/engine/10-opal.patch#L1318) | `Opal::Campaign` | `int households[6][4] = {}` |
-| Added | [plugin/opal.cpp:1264](../patches/engine/10-opal.patch#L1351) | `Opal::Campaign` | `int hunters = 0` |
-| Added | [plugin/opal.cpp:1242](../patches/engine/10-opal.patch#L1329) | `Opal::Campaign` | `int32 innerPatrol = 0` |
-| Added | [plugin/opal.cpp:1258](../patches/engine/10-opal.patch#L1345) | `Opal::Campaign` | `int kingship = 0` |
-| Added | [plugin/opal.cpp:1221](../patches/engine/10-opal.patch#L1308) | `Opal::Campaign` | `byte known[100] = {}` |
-| Added | [plugin/opal.cpp:1597](../patches/engine/10-opal.patch#L1684) | `Opal::Campaign` | `bool load()` |
-| Added | [plugin/opal.cpp:2171](../patches/engine/10-opal.patch#L2258) | `Opal::Campaign` | `bool loadSettlement()` |
-| Added | [plugin/opal.cpp:1255](../patches/engine/10-opal.patch#L1342) | `Opal::Campaign` | `int32 magic = 0` |
-| Added | [plugin/opal.cpp:1249](../patches/engine/10-opal.patch#L1336) | `Opal::Campaign` | `Common::String mood` |
-| Added | [plugin/opal.cpp:1250](../patches/engine/10-opal.patch#L1337) | `Opal::Campaign` | `Common::String morale` |
-| Added | [plugin/opal.cpp:1267](../patches/engine/10-opal.patch#L1354) | `Opal::Campaign` | `Common::String name` |
-| Added | [plugin/opal.cpp:1261](../patches/engine/10-opal.patch#L1348) | `Opal::Campaign` | `int nobles = 0` |
-| Added | [plugin/opal.cpp:1243](../patches/engine/10-opal.patch#L1330) | `Opal::Campaign` | `int32 outerPatrol = 0` |
-| Added | [plugin/opal.cpp:1229](../patches/engine/10-opal.patch#L1316) | `Opal::Campaign` | `int population = 0` |
-| Added | [plugin/opal.cpp:1115](../patches/engine/10-opal.patch#L1202) | `Opal::Campaign` | `int32 prefs[2] = {0, 3}` |
-| Added | [plugin/opal.cpp:1595](../patches/engine/10-opal.patch#L1682) | `Opal::Campaign` | `bool ready = false` |
-| Added | [plugin/opal.cpp:1268](../patches/engine/10-opal.patch#L1355) | `Opal::Campaign` | `Common::String recap` |
-| Added | [plugin/opal.cpp:1232](../patches/engine/10-opal.patch#L1319) | `Opal::Campaign` | `int sick = 0` |
-| Added | [plugin/opal.cpp:1222](../patches/engine/10-opal.patch#L1309) | `Opal::Campaign` | `byte spellMap[100] = {}` |
-| Added | [plugin/opal.cpp:1224](../patches/engine/10-opal.patch#L1311) | `Opal::Campaign` | `uint32 templeMask = 0` |
-| Added | [plugin/opal.cpp:1113](../patches/engine/10-opal.patch#L1200) | `Opal::Campaign` | `int tick = 0` |
-| Added | [plugin/opal.cpp:1228](../patches/engine/10-opal.patch#L1315) | `Opal::Campaign` | `Common::String typeNames[3]` |
-| Added | [plugin/opal.cpp:1248](../patches/engine/10-opal.patch#L1335) | `Opal::Campaign` | `Common::String typeText` |
-| Added | [plugin/opal.cpp:1251](../patches/engine/10-opal.patch#L1338) | `Opal::Campaign` | `bool valid = false` |
-| Added | [plugin/opal.cpp:1234](../patches/engine/10-opal.patch#L1321) | `Opal::Campaign` | `int32 variables[1411] = {}` |
-| Added | [plugin/opal.cpp:1260](../patches/engine/10-opal.patch#L1347) | `Opal::Campaign` | `int warriors = 0` |
-| Added | [plugin/opal.cpp:1233](../patches/engine/10-opal.patch#L1320) | `Opal::Campaign` | `int wounded = 0` |
-| Added | [plugin/opal.cpp:3311](../patches/engine/10-opal.patch#L3398) | `Opal::Component` | `Common::SharedPtr<Campaign> _game` |
-| Added | [plugin/opal.cpp:3312](../patches/engine/10-opal.patch#L3399) | `Opal::Component` | `int32 _temple = 0` |
-| Added | [plugin/opal.cpp:3148](../patches/engine/10-opal.patch#L3235) | `Opal::Component` | `MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:3134](../patches/engine/10-opal.patch#L3221) | `Opal::Component` | `MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:2935](../patches/engine/10-opal.patch#L3022) | `Opal::Component` | `MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/opal.cpp:2531](../patches/engine/10-opal.patch#L2618) | `Opal::Component` | `bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index)` |
-| Added | [plugin/opal.cpp:2289](../patches/engine/10-opal.patch#L2376) | `Opal::ComponentData` | `Data::DataReadErrorCode loadHotText(Data::DataReader &reader, uint32 size)` |
-| Added | [plugin/opal.cpp:3317](../patches/engine/10-opal.patch#L3404) | `Opal::OpalPlugIn` | `Common::SharedPtr<Campaign> game` |
-| Added | [plugin/opal.cpp:3333](../patches/engine/10-opal.patch#L3420) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
-| Added | [plugin/opal.cpp:2278](../patches/engine/10-opal.patch#L2365) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
+| Added | [plugin/opal.cpp:1178](../patches/engine/10-opal.patch#L1265) | `Opal` | `struct Campaign` |
+| Added | [plugin/opal.cpp:1294](../patches/engine/10-opal.patch#L1381) | `Opal::Campaign` | `byte active[100] = {}` |
+| Added | [plugin/opal.cpp:1323](../patches/engine/10-opal.patch#L1410) | `Opal::Campaign` | `int32 allocated[12] = {}` |
+| Added | [plugin/opal.cpp:1332](../patches/engine/10-opal.patch#L1419) | `Opal::Campaign` | `int32 answers[10] = {}` |
+| Added | [plugin/opal.cpp:1293](../patches/engine/10-opal.patch#L1380) | `Opal::Campaign` | `byte blessings[100] = {}` |
+| Added | [plugin/opal.cpp:1333](../patches/engine/10-opal.patch#L1420) | `Opal::Campaign` | `byte buildings[21][21] = {}` |
+| Added | [plugin/opal.cpp:1297](../patches/engine/10-opal.patch#L1384) | `Opal::Campaign` | `int children = 0` |
+| Added | [plugin/opal.cpp:1324](../patches/engine/10-opal.patch#L1411) | `Opal::Campaign` | `int clanType = 0` |
+| Added | [plugin/opal.cpp:1330](../patches/engine/10-opal.patch#L1417) | `Opal::Campaign` | `int craftsmen = 0` |
+| Added | [plugin/opal.cpp:1329](../patches/engine/10-opal.patch#L1416) | `Opal::Campaign` | `int farmers = 0` |
+| Added | [plugin/opal.cpp:1314](../patches/engine/10-opal.patch#L1401) | `Opal::Campaign` | `Common::String forecast` |
+| Added | [plugin/opal.cpp:1326](../patches/engine/10-opal.patch#L1413) | `Opal::Campaign` | `int fort = 0` |
+| Added | [plugin/opal.cpp:1320](../patches/engine/10-opal.patch#L1407) | `Opal::Campaign` | `int goods = 0` |
+| Added | [plugin/opal.cpp:1298](../patches/engine/10-opal.patch#L1385) | `Opal::Campaign` | `int households[6][4] = {}` |
+| Added | [plugin/opal.cpp:1331](../patches/engine/10-opal.patch#L1418) | `Opal::Campaign` | `int hunters = 0` |
+| Added | [plugin/opal.cpp:1309](../patches/engine/10-opal.patch#L1396) | `Opal::Campaign` | `int32 innerPatrol = 0` |
+| Added | [plugin/opal.cpp:1325](../patches/engine/10-opal.patch#L1412) | `Opal::Campaign` | `int kingship = 0` |
+| Added | [plugin/opal.cpp:1288](../patches/engine/10-opal.patch#L1375) | `Opal::Campaign` | `byte known[100] = {}` |
+| Added | [plugin/opal.cpp:2108](../patches/engine/10-opal.patch#L2195) | `Opal::Campaign` | `bool load()` |
+| Added | [plugin/opal.cpp:2696](../patches/engine/10-opal.patch#L2783) | `Opal::Campaign` | `bool loadSettlement()` |
+| Added | [plugin/opal.cpp:1322](../patches/engine/10-opal.patch#L1409) | `Opal::Campaign` | `int32 magic = 0` |
+| Added | [plugin/opal.cpp:1316](../patches/engine/10-opal.patch#L1403) | `Opal::Campaign` | `Common::String mood` |
+| Added | [plugin/opal.cpp:1317](../patches/engine/10-opal.patch#L1404) | `Opal::Campaign` | `Common::String morale` |
+| Added | [plugin/opal.cpp:1334](../patches/engine/10-opal.patch#L1421) | `Opal::Campaign` | `Common::String name` |
+| Added | [plugin/opal.cpp:1328](../patches/engine/10-opal.patch#L1415) | `Opal::Campaign` | `int nobles = 0` |
+| Added | [plugin/opal.cpp:1310](../patches/engine/10-opal.patch#L1397) | `Opal::Campaign` | `int32 outerPatrol = 0` |
+| Added | [plugin/opal.cpp:1296](../patches/engine/10-opal.patch#L1383) | `Opal::Campaign` | `int population = 0` |
+| Added | [plugin/opal.cpp:1181](../patches/engine/10-opal.patch#L1268) | `Opal::Campaign` | `int32 prefs[2] = {0, 3}` |
+| Added | [plugin/opal.cpp:2106](../patches/engine/10-opal.patch#L2193) | `Opal::Campaign` | `bool ready = false` |
+| Added | [plugin/opal.cpp:1335](../patches/engine/10-opal.patch#L1422) | `Opal::Campaign` | `Common::String recap` |
+| Added | [plugin/opal.cpp:1299](../patches/engine/10-opal.patch#L1386) | `Opal::Campaign` | `int sick = 0` |
+| Added | [plugin/opal.cpp:1289](../patches/engine/10-opal.patch#L1376) | `Opal::Campaign` | `byte spellMap[100] = {}` |
+| Added | [plugin/opal.cpp:1291](../patches/engine/10-opal.patch#L1378) | `Opal::Campaign` | `uint32 templeMask = 0` |
+| Added | [plugin/opal.cpp:1179](../patches/engine/10-opal.patch#L1266) | `Opal::Campaign` | `int tick = 0` |
+| Added | [plugin/opal.cpp:1295](../patches/engine/10-opal.patch#L1382) | `Opal::Campaign` | `Common::String typeNames[3]` |
+| Added | [plugin/opal.cpp:1315](../patches/engine/10-opal.patch#L1402) | `Opal::Campaign` | `Common::String typeText` |
+| Added | [plugin/opal.cpp:1318](../patches/engine/10-opal.patch#L1405) | `Opal::Campaign` | `bool valid = false` |
+| Added | [plugin/opal.cpp:1301](../patches/engine/10-opal.patch#L1388) | `Opal::Campaign` | `int32 variables[1411] = {}` |
+| Added | [plugin/opal.cpp:1327](../patches/engine/10-opal.patch#L1414) | `Opal::Campaign` | `int warriors = 0` |
+| Added | [plugin/opal.cpp:1300](../patches/engine/10-opal.patch#L1387) | `Opal::Campaign` | `int wounded = 0` |
+| Added | [plugin/opal.cpp:3863](../patches/engine/10-opal.patch#L3950) | `Opal::Component` | `Common::SharedPtr<Campaign> _game` |
+| Added | [plugin/opal.cpp:3864](../patches/engine/10-opal.patch#L3951) | `Opal::Component` | `int32 _temple = 0` |
+| Added | [plugin/opal.cpp:3700](../patches/engine/10-opal.patch#L3787) | `Opal::Component` | `MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:3686](../patches/engine/10-opal.patch#L3773) | `Opal::Component` | `MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:3467](../patches/engine/10-opal.patch#L3554) | `Opal::Component` | `MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:3061](../patches/engine/10-opal.patch#L3148) | `Opal::Component` | `bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index)` |
+| Added | [plugin/opal.cpp:2818](../patches/engine/10-opal.patch#L2905) | `Opal::ComponentData` | `Data::DataReadErrorCode loadHotText(Data::DataReader &reader, uint32 size)` |
+| Added | [plugin/opal.cpp:3869](../patches/engine/10-opal.patch#L3956) | `Opal::OpalPlugIn` | `Common::SharedPtr<Campaign> game` |
+| Added | [plugin/opal.cpp:3885](../patches/engine/10-opal.patch#L3972) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
+| Added | [plugin/opal.cpp:2807](../patches/engine/10-opal.patch#L2894) | `Opal` | `static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit)` |
 
 ## Opal land and herd projections
 
@@ -1736,23 +1741,23 @@ Expose writable resource fields to the shipped scripts. Harvest weights the thre
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1239](../patches/engine/10-opal.patch#L1326) | `Opal::Campaign` | `int32 barley = 0` |
-| Added | [plugin/opal.cpp:1252](../patches/engine/10-opal.patch#L1339) | `Opal::Campaign` | `int32 cattle = 0` |
-| Added | [plugin/opal.cpp:1236](../patches/engine/10-opal.patch#L1323) | `Opal::Campaign` | `int32 cropland = 0` |
-| Added | [plugin/opal.cpp:1836](../patches/engine/10-opal.patch#L1923) | `Opal::Campaign` | `int expectedHarvest() const` |
-| Added | [plugin/opal.cpp:1841](../patches/engine/10-opal.patch#L1928) | `Opal::Campaign` | `int expectedHerds() const` |
-| Added | [plugin/opal.cpp:1848](../patches/engine/10-opal.patch#L1935) | `Opal::Campaign` | `int expectedHunting() const` |
-| Added | [plugin/opal.cpp:1254](../patches/engine/10-opal.patch#L1341) | `Opal::Campaign` | `int32 food = 0` |
-| Added | [plugin/opal.cpp:1822](../patches/engine/10-opal.patch#L1909) | `Opal::Campaign` | `bool hasBlessing(int god, int spell, int benefit) const` |
-| Added | [plugin/opal.cpp:1246](../patches/engine/10-opal.patch#L1333) | `Opal::Campaign` | `int32 horses = 0` |
-| Added | [plugin/opal.cpp:1237](../patches/engine/10-opal.patch#L1324) | `Opal::Campaign` | `int32 pastures = 0` |
-| Added | [plugin/opal.cpp:1245](../patches/engine/10-opal.patch#L1332) | `Opal::Campaign` | `int32 pigs = 0` |
-| Added | [plugin/opal.cpp:1241](../patches/engine/10-opal.patch#L1328) | `Opal::Campaign` | `int32 rye = 0` |
-| Added | [plugin/opal.cpp:1244](../patches/engine/10-opal.patch#L1331) | `Opal::Campaign` | `int32 sheep = 0` |
-| Added | [plugin/opal.cpp:1240](../patches/engine/10-opal.patch#L1327) | `Opal::Campaign` | `int32 wheat = 0` |
-| Added | [plugin/opal.cpp:1238](../patches/engine/10-opal.patch#L1325) | `Opal::Campaign` | `int32 wildland = 0` |
-| Added | [plugin/opal.cpp:1223](../patches/engine/10-opal.patch#L1310) | `Opal::Campaign` | `int wildlandFloor = 0` |
-| Added | [plugin/opal.cpp:2499](../patches/engine/10-opal.patch#L2586) | `Opal::Component` | `int32 *resource(const Common::String &attrib)` |
+| Added | [plugin/opal.cpp:1306](../patches/engine/10-opal.patch#L1393) | `Opal::Campaign` | `int32 barley = 0` |
+| Added | [plugin/opal.cpp:1319](../patches/engine/10-opal.patch#L1406) | `Opal::Campaign` | `int32 cattle = 0` |
+| Added | [plugin/opal.cpp:1303](../patches/engine/10-opal.patch#L1390) | `Opal::Campaign` | `int32 cropland = 0` |
+| Added | [plugin/opal.cpp:2361](../patches/engine/10-opal.patch#L2448) | `Opal::Campaign` | `int expectedHarvest() const` |
+| Added | [plugin/opal.cpp:2366](../patches/engine/10-opal.patch#L2453) | `Opal::Campaign` | `int expectedHerds() const` |
+| Added | [plugin/opal.cpp:2373](../patches/engine/10-opal.patch#L2460) | `Opal::Campaign` | `int expectedHunting() const` |
+| Added | [plugin/opal.cpp:1321](../patches/engine/10-opal.patch#L1408) | `Opal::Campaign` | `int32 food = 0` |
+| Added | [plugin/opal.cpp:2347](../patches/engine/10-opal.patch#L2434) | `Opal::Campaign` | `bool hasBlessing(int god, int spell, int benefit) const` |
+| Added | [plugin/opal.cpp:1313](../patches/engine/10-opal.patch#L1400) | `Opal::Campaign` | `int32 horses = 0` |
+| Added | [plugin/opal.cpp:1304](../patches/engine/10-opal.patch#L1391) | `Opal::Campaign` | `int32 pastures = 0` |
+| Added | [plugin/opal.cpp:1312](../patches/engine/10-opal.patch#L1399) | `Opal::Campaign` | `int32 pigs = 0` |
+| Added | [plugin/opal.cpp:1308](../patches/engine/10-opal.patch#L1395) | `Opal::Campaign` | `int32 rye = 0` |
+| Added | [plugin/opal.cpp:1311](../patches/engine/10-opal.patch#L1398) | `Opal::Campaign` | `int32 sheep = 0` |
+| Added | [plugin/opal.cpp:1307](../patches/engine/10-opal.patch#L1394) | `Opal::Campaign` | `int32 wheat = 0` |
+| Added | [plugin/opal.cpp:1305](../patches/engine/10-opal.patch#L1392) | `Opal::Campaign` | `int32 wildland = 0` |
+| Added | [plugin/opal.cpp:1290](../patches/engine/10-opal.patch#L1377) | `Opal::Campaign` | `int wildlandFloor = 0` |
+| Added | [plugin/opal.cpp:3029](../patches/engine/10-opal.patch#L3116) | `Opal::Component` | `int32 *resource(const Common::String &attrib)` |
 
 ## Opal council generation and advice
 
@@ -1762,8 +1767,8 @@ Generate regular candidates from the matched Windows plug-in tables. Track one-b
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1116](../patches/engine/10-opal.patch#L1203) | `Opal::Campaign` | `Council council` |
-| Added | [plugin/opal.cpp:2927](../patches/engine/10-opal.patch#L3014) | `Opal::Component` | `MiniscriptInstructionOutcome selectAdvice(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:1182](../patches/engine/10-opal.patch#L1269) | `Opal::Campaign` | `Council council` |
+| Added | [plugin/opal.cpp:3459](../patches/engine/10-opal.patch#L3546) | `Opal::Component` | `MiniscriptInstructionOutcome selectAdvice(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [plugin/opal.cpp:56](../patches/engine/10-opal.patch#L143) | `Opal` | `struct Council` |
 | Added | [plugin/opal.cpp:58](../patches/engine/10-opal.patch#L145) | `Opal::Council` | `Common::String advice[7]` |
 | Added | [plugin/opal.cpp:238](../patches/engine/10-opal.patch#L325) | `Opal::Council` | `void advise(int scene, Common::RandomSource &random, int population, int cattle, int magic)` |
@@ -1791,31 +1796,31 @@ Read one counted OSL program from a random proposal or boot_param. Run bounded s
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [elements.cpp:3206](../patches/engine/06-elements-and-rendering.patch#L1293) | - | `bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [plugin/opal.cpp:1117](../patches/engine/10-opal.patch#L1204) | `Opal::Campaign` | `Encounter encounter` |
-| Added | [plugin/opal.cpp:1118](../patches/engine/10-opal.patch#L1205) | `Opal::Campaign` | `bool pending = false` |
-| Added | [plugin/opal.cpp:1119](../patches/engine/10-opal.patch#L1206) | `Opal::Campaign` | `int preview = 0` |
-| Added | [plugin/opal.cpp:2993](../patches/engine/10-opal.patch#L3080) | `Opal::Component` | `MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/opal.cpp:1183](../patches/engine/10-opal.patch#L1270) | `Opal::Campaign` | `Encounter encounter` |
+| Added | [plugin/opal.cpp:1184](../patches/engine/10-opal.patch#L1271) | `Opal::Campaign` | `bool pending = false` |
+| Added | [plugin/opal.cpp:1185](../patches/engine/10-opal.patch#L1272) | `Opal::Campaign` | `int preview = 0` |
+| Added | [plugin/opal.cpp:3525](../patches/engine/10-opal.patch#L3612) | `Opal::Component` | `MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [plugin/opal.cpp:258](../patches/engine/10-opal.patch#L345) | `Opal` | `struct Encounter` |
-| Added | [plugin/opal.cpp:322](../patches/engine/10-opal.patch#L409) | `Opal::Encounter` | `struct Advice { uint32 mask; uint level; uint type; uint ref; uint recommended; }` |
+| Added | [plugin/opal.cpp:323](../patches/engine/10-opal.patch#L410) | `Opal::Encounter` | `struct Advice { uint32 mask; uint level; uint type; uint ref; uint recommended; }` |
 | Added | [plugin/opal.cpp:259](../patches/engine/10-opal.patch#L346) | `Opal::Encounter` | `struct Choice { uint16 target; uint number; Common::String label; }` |
-| Added | [plugin/opal.cpp:329](../patches/engine/10-opal.patch#L416) | `Opal::Encounter` | `Common::Array<Advice> advice` |
-| Added | [plugin/opal.cpp:333](../patches/engine/10-opal.patch#L420) | `Opal::Encounter` | `void assignAdvice(const Council &ringCouncil)` |
-| Added | [plugin/opal.cpp:313](../patches/engine/10-opal.patch#L400) | `Opal::Encounter` | `int childDelta = 0` |
+| Added | [plugin/opal.cpp:330](../patches/engine/10-opal.patch#L417) | `Opal::Encounter` | `Common::Array<Advice> advice` |
+| Added | [plugin/opal.cpp:334](../patches/engine/10-opal.patch#L421) | `Opal::Encounter` | `void assignAdvice(const Council &ringCouncil)` |
+| Added | [plugin/opal.cpp:314](../patches/engine/10-opal.patch#L401) | `Opal::Encounter` | `int childDelta = 0` |
 | Added | [plugin/opal.cpp:265](../patches/engine/10-opal.patch#L352) | `Opal::Encounter` | `Common::Array<Choice> choices` |
-| Added | [plugin/opal.cpp:314](../patches/engine/10-opal.patch#L401) | `Opal::Encounter` | `int farmerDelta = 0` |
-| Added | [plugin/opal.cpp:1016](../patches/engine/10-opal.patch#L1103) | `Opal::Encounter` | `static int height(const Common::String &text, int width)` |
+| Added | [plugin/opal.cpp:315](../patches/engine/10-opal.patch#L402) | `Opal::Encounter` | `int farmerDelta = 0` |
+| Added | [plugin/opal.cpp:1080](../patches/engine/10-opal.patch#L1167) | `Opal::Encounter` | `static int height(const Common::String &text, int width)` |
 | Added | [plugin/opal.cpp:266](../patches/engine/10-opal.patch#L353) | `Opal::Encounter` | `Common::String picture, music, caption, history` |
 | Added | [plugin/opal.cpp:267](../patches/engine/10-opal.patch#L354) | `Opal::Encounter` | `int id = 0` |
-| Added | [plugin/opal.cpp:468](../patches/engine/10-opal.patch#L555) | `Opal::Encounter` | `bool load(int number)` |
-| Added | [plugin/opal.cpp:312](../patches/engine/10-opal.patch#L399) | `Opal::Encounter` | `int morale[3] = {}` |
-| Added | [plugin/opal.cpp:311](../patches/engine/10-opal.patch#L398) | `Opal::Encounter` | `Common::String outcome` |
-| Added | [plugin/opal.cpp:1023](../patches/engine/10-opal.patch#L1110) | `Opal::Encounter` | `bool read(DynamicValue &result, const Common::String &attrib, int index) const` |
-| Added | [plugin/opal.cpp:493](../patches/engine/10-opal.patch#L580) | `Opal::Encounter` | `bool readText(uint ref, Common::String &out)` |
-| Added | [plugin/opal.cpp:331](../patches/engine/10-opal.patch#L418) | `Opal::Encounter` | `uint recommendations[7] = {}` |
-| Added | [plugin/opal.cpp:309](../patches/engine/10-opal.patch#L396) | `Opal::Encounter` | `int response = 0` |
-| Added | [plugin/opal.cpp:310](../patches/engine/10-opal.patch#L397) | `Opal::Encounter` | `int resultCode = 0` |
-| Added | [plugin/opal.cpp:676](../patches/engine/10-opal.patch#L763) | `Opal::Encounter` | `bool run(uint pc, Common::RandomSource *random = nullptr)` |
-| Added | [plugin/opal.cpp:330](../patches/engine/10-opal.patch#L417) | `Opal::Encounter` | `Common::String speech[7]` |
+| Added | [plugin/opal.cpp:489](../patches/engine/10-opal.patch#L576) | `Opal::Encounter` | `bool load(int number)` |
+| Added | [plugin/opal.cpp:313](../patches/engine/10-opal.patch#L400) | `Opal::Encounter` | `int morale[3] = {}` |
+| Added | [plugin/opal.cpp:312](../patches/engine/10-opal.patch#L399) | `Opal::Encounter` | `Common::String outcome` |
+| Added | [plugin/opal.cpp:1087](../patches/engine/10-opal.patch#L1174) | `Opal::Encounter` | `bool read(DynamicValue &result, const Common::String &attrib, int index) const` |
+| Added | [plugin/opal.cpp:514](../patches/engine/10-opal.patch#L601) | `Opal::Encounter` | `bool readText(uint ref, Common::String &out)` |
+| Added | [plugin/opal.cpp:332](../patches/engine/10-opal.patch#L419) | `Opal::Encounter` | `uint recommendations[7] = {}` |
+| Added | [plugin/opal.cpp:310](../patches/engine/10-opal.patch#L397) | `Opal::Encounter` | `int response = 0` |
+| Added | [plugin/opal.cpp:311](../patches/engine/10-opal.patch#L398) | `Opal::Encounter` | `int resultCode = 0` |
+| Added | [plugin/opal.cpp:740](../patches/engine/10-opal.patch#L827) | `Opal::Encounter` | `bool run(uint pc, Common::RandomSource *random = nullptr)` |
+| Added | [plugin/opal.cpp:331](../patches/engine/10-opal.patch#L418) | `Opal::Encounter` | `Common::String speech[7]` |
 | Added | [plugin/opal.cpp:268](../patches/engine/10-opal.patch#L355) | `Opal::Encounter` | `int variant = 0` |
 | Added | [plugin/opal.cpp:264](../patches/engine/10-opal.patch#L351) | `Opal::Encounter` | `Common::Array<uint16> words` |
 
@@ -1827,9 +1832,9 @@ Load Ancient Lore and 1329 from default.Opal.txt. Append successful encounter hi
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1548](../patches/engine/10-opal.patch#L1635) | `Opal::Campaign` | `void appendHistory(int year, const Common::String &paragraph)` |
-| Added | [plugin/opal.cpp:1545](../patches/engine/10-opal.patch#L1632) | `Opal::Campaign` | `static const int kFirstYear = 1328` |
-| Added | [plugin/opal.cpp:1546](../patches/engine/10-opal.patch#L1633) | `Opal::Campaign` | `Common::Array<Common::String> saga` |
+| Added | [plugin/opal.cpp:2059](../patches/engine/10-opal.patch#L2146) | `Opal::Campaign` | `void appendHistory(int year, const Common::String &paragraph)` |
+| Added | [plugin/opal.cpp:2056](../patches/engine/10-opal.patch#L2143) | `Opal::Campaign` | `static const int kFirstYear = 1328` |
+| Added | [plugin/opal.cpp:2057](../patches/engine/10-opal.patch#L2144) | `Opal::Campaign` | `Common::Array<Common::String> saga` |
 
 ## Graphic overlays and Mercury timers
 
@@ -1840,22 +1845,22 @@ Let a modifier paint inside an empty graphic or over a scrolled image after the 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [elements.cpp:84](../patches/engine/06-elements-and-rendering.patch#L22) | - | `void GraphicElement::render(Window *window)` |
-| Added | [plugin/opal.cpp:3306](../patches/engine/10-opal.patch#L3393) | `Opal::Component` | `int32 _color = 0` |
-| Added | [plugin/opal.cpp:3302](../patches/engine/10-opal.patch#L3389) | `Opal::Component` | `uint _delay = 0, _interval = 0` |
-| Added | [plugin/opal.cpp:3303](../patches/engine/10-opal.patch#L3390) | `Opal::Component` | `bool _initial = false` |
-| Added | [plugin/opal.cpp:3307](../patches/engine/10-opal.patch#L3394) | `Opal::Component` | `int _scroll = 0` |
-| Added | [plugin/opal.cpp:3300](../patches/engine/10-opal.patch#L3387) | `Opal::Component` | `MessengerSendSpec _send` |
-| Added | [plugin/opal.cpp:3299](../patches/engine/10-opal.patch#L3386) | `Opal::Component` | `Event _start, _stop` |
-| Added | [plugin/opal.cpp:3304](../patches/engine/10-opal.patch#L3391) | `Opal::Component` | `Common::String _text` |
-| Added | [plugin/opal.cpp:3301](../patches/engine/10-opal.patch#L3388) | `Opal::Component` | `Common::SharedPtr<ScheduledEvent> _timer` |
-| Added | [plugin/opal.cpp:3308](../patches/engine/10-opal.patch#L3395) | `Opal::Component` | `bool _wrap = true` |
-| Added | [plugin/opal.cpp:2453](../patches/engine/10-opal.patch#L2540) | `Opal::Component` | `bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override` |
-| Added | [plugin/opal.cpp:2404](../patches/engine/10-opal.patch#L2491) | `Opal::Component` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [plugin/opal.cpp:3115](../patches/engine/10-opal.patch#L3202) | `Opal::Component` | `void prepareEncounter(int next)` |
-| Added | [plugin/opal.cpp:2441](../patches/engine/10-opal.patch#L2528) | `Opal::Component` | `void repeat(Runtime *runtime)` |
-| Added | [plugin/opal.cpp:2409](../patches/engine/10-opal.patch#L2496) | `Opal::Component` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
-| Added | [plugin/opal.cpp:2414](../patches/engine/10-opal.patch#L2501) | `Opal::Component` | `~Component() override` |
-| Added | [plugin/opal.cpp:2285](../patches/engine/10-opal.patch#L2372) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue delay, interval, send, destination, initial` |
+| Added | [plugin/opal.cpp:3858](../patches/engine/10-opal.patch#L3945) | `Opal::Component` | `int32 _color = 0` |
+| Added | [plugin/opal.cpp:3854](../patches/engine/10-opal.patch#L3941) | `Opal::Component` | `uint _delay = 0, _interval = 0` |
+| Added | [plugin/opal.cpp:3855](../patches/engine/10-opal.patch#L3942) | `Opal::Component` | `bool _initial = false` |
+| Added | [plugin/opal.cpp:3859](../patches/engine/10-opal.patch#L3946) | `Opal::Component` | `int _scroll = 0` |
+| Added | [plugin/opal.cpp:3852](../patches/engine/10-opal.patch#L3939) | `Opal::Component` | `MessengerSendSpec _send` |
+| Added | [plugin/opal.cpp:3851](../patches/engine/10-opal.patch#L3938) | `Opal::Component` | `Event _start, _stop` |
+| Added | [plugin/opal.cpp:3856](../patches/engine/10-opal.patch#L3943) | `Opal::Component` | `Common::String _text` |
+| Added | [plugin/opal.cpp:3853](../patches/engine/10-opal.patch#L3940) | `Opal::Component` | `Common::SharedPtr<ScheduledEvent> _timer` |
+| Added | [plugin/opal.cpp:3860](../patches/engine/10-opal.patch#L3947) | `Opal::Component` | `bool _wrap = true` |
+| Added | [plugin/opal.cpp:2983](../patches/engine/10-opal.patch#L3070) | `Opal::Component` | `bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override` |
+| Added | [plugin/opal.cpp:2934](../patches/engine/10-opal.patch#L3021) | `Opal::Component` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [plugin/opal.cpp:3667](../patches/engine/10-opal.patch#L3754) | `Opal::Component` | `void prepareEncounter(int next)` |
+| Added | [plugin/opal.cpp:2971](../patches/engine/10-opal.patch#L3058) | `Opal::Component` | `void repeat(Runtime *runtime)` |
+| Added | [plugin/opal.cpp:2939](../patches/engine/10-opal.patch#L3026) | `Opal::Component` | `void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
+| Added | [plugin/opal.cpp:2944](../patches/engine/10-opal.patch#L3031) | `Opal::Component` | `~Component() override` |
+| Added | [plugin/opal.cpp:2814](../patches/engine/10-opal.patch#L2901) | `Opal::ComponentData` | `Data::PlugInTypeTaggedValue delay, interval, send, destination, initial` |
 | Added | [runtime.h:3105](../patches/engine/01-runtime.patch#L2118) | `Modifier` | `virtual bool drawGraphic(Window *, const Common::Rect &, const Common::Point &) const` |
 
 ## Opal partial random events and referrals
@@ -1866,28 +1871,28 @@ Evaluate supported directory conditions, reject repeats and cooldowns, and requi
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1148](../patches/engine/10-opal.patch#L1235) | `Opal::Campaign` | `int chooseRandom(Encounter &state)` |
-| Added | [plugin/opal.cpp:1123](../patches/engine/10-opal.patch#L1210) | `Opal::Campaign` | `Common::Array<uint16> conditions` |
-| Added | [plugin/opal.cpp:1124](../patches/engine/10-opal.patch#L1211) | `Opal::Campaign` | `Common::Array<uint16> cooldowns` |
-| Added | [plugin/opal.cpp:1120](../patches/engine/10-opal.patch#L1207) | `Opal::Campaign` | `int lastRandom = 0` |
-| Added | [plugin/opal.cpp:1127](../patches/engine/10-opal.patch#L1214) | `Opal::Campaign` | `void loadDirectory()` |
-| Added | [plugin/opal.cpp:1121](../patches/engine/10-opal.patch#L1208) | `Opal::Campaign` | `int requestedAt = -1` |
-| Added | [plugin/opal.cpp:1122](../patches/engine/10-opal.patch#L1209) | `Opal::Campaign` | `Common::RandomSource sceneRandom{"opal-scenes"}` |
-| Added | [plugin/opal.cpp:1125](../patches/engine/10-opal.patch#L1212) | `Opal::Campaign` | `Common::Array<uint16> visits` |
-| Added | [plugin/opal.cpp:269](../patches/engine/10-opal.patch#L356) | `Opal::Encounter` | `struct Neighbor { int id; int attitude; int tribute; int favors; bool allied; bool feuding; bool trading; bool marked; Common::String name; }` |
-| Added | [plugin/opal.cpp:380](../patches/engine/10-opal.patch#L467) | `Opal::Encounter` | `int cattle = 0` |
-| Added | [plugin/opal.cpp:418](../patches/engine/10-opal.patch#L505) | `Opal::Encounter` | `bool condition(const Common::Array<uint16> &code, uint &pc, bool &pass, uint depth = 0)` |
-| Added | [plugin/opal.cpp:381](../patches/engine/10-opal.patch#L468) | `Opal::Encounter` | `int cooldown = 0x7fff` |
-| Added | [plugin/opal.cpp:378](../patches/engine/10-opal.patch#L465) | `Opal::Encounter` | `int goods = 0` |
-| Added | [plugin/opal.cpp:455](../patches/engine/10-opal.patch#L542) | `Opal::Encounter` | `bool hasExit(const Common::RandomSource &random) const` |
-| Added | [plugin/opal.cpp:280](../patches/engine/10-opal.patch#L367) | `Opal::Encounter` | `Common::Array<Neighbor> neighbors` |
-| Added | [plugin/opal.cpp:281](../patches/engine/10-opal.patch#L368) | `Opal::Encounter` | `Common::String prompt` |
-| Added | [plugin/opal.cpp:282](../patches/engine/10-opal.patch#L369) | `Opal::Encounter` | `uint resumePC = 0` |
-| Added | [plugin/opal.cpp:386](../patches/engine/10-opal.patch#L473) | `Opal::Encounter` | `bool scalar(uint token, int &number)` |
-| Added | [plugin/opal.cpp:300](../patches/engine/10-opal.patch#L387) | `Opal::Encounter` | `int32 selected = 0` |
-| Added | [plugin/opal.cpp:302](../patches/engine/10-opal.patch#L389) | `Opal::Encounter` | `Neighbor *selectedClan()` |
-| Added | [plugin/opal.cpp:379](../patches/engine/10-opal.patch#L466) | `Opal::Encounter` | `int thanes = 0` |
-| Added | [plugin/opal.cpp:382](../patches/engine/10-opal.patch#L469) | `Opal::Encounter` | `const int32 *variables = nullptr` |
+| Added | [plugin/opal.cpp:1215](../patches/engine/10-opal.patch#L1302) | `Opal::Campaign` | `int chooseRandom(Encounter &state)` |
+| Added | [plugin/opal.cpp:1190](../patches/engine/10-opal.patch#L1277) | `Opal::Campaign` | `Common::Array<uint16> conditions` |
+| Added | [plugin/opal.cpp:1191](../patches/engine/10-opal.patch#L1278) | `Opal::Campaign` | `Common::Array<uint16> cooldowns` |
+| Added | [plugin/opal.cpp:1186](../patches/engine/10-opal.patch#L1273) | `Opal::Campaign` | `int lastRandom = 0` |
+| Added | [plugin/opal.cpp:1194](../patches/engine/10-opal.patch#L1281) | `Opal::Campaign` | `void loadDirectory()` |
+| Added | [plugin/opal.cpp:1187](../patches/engine/10-opal.patch#L1274) | `Opal::Campaign` | `int requestedAt = -1` |
+| Added | [plugin/opal.cpp:1188](../patches/engine/10-opal.patch#L1275) | `Opal::Campaign` | `Common::RandomSource sceneRandom{"opal-scenes"}` |
+| Added | [plugin/opal.cpp:1192](../patches/engine/10-opal.patch#L1279) | `Opal::Campaign` | `Common::Array<uint16> visits` |
+| Added | [plugin/opal.cpp:269](../patches/engine/10-opal.patch#L356) | `Opal::Encounter` | `struct Neighbor { int id; int attitude; int tradePenalty; int tribute; int favors; bool allied; bool feuding; bool trading; bool marked; Common::String name; }` |
+| Added | [plugin/opal.cpp:381](../patches/engine/10-opal.patch#L468) | `Opal::Encounter` | `int cattle = 0` |
+| Added | [plugin/opal.cpp:419](../patches/engine/10-opal.patch#L506) | `Opal::Encounter` | `bool condition(const Common::Array<uint16> &code, uint &pc, bool &pass, uint depth = 0)` |
+| Added | [plugin/opal.cpp:382](../patches/engine/10-opal.patch#L469) | `Opal::Encounter` | `int cooldown = 0x7fff` |
+| Added | [plugin/opal.cpp:379](../patches/engine/10-opal.patch#L466) | `Opal::Encounter` | `int goods = 0` |
+| Added | [plugin/opal.cpp:456](../patches/engine/10-opal.patch#L543) | `Opal::Encounter` | `bool hasExit(const Common::RandomSource &random) const` |
+| Added | [plugin/opal.cpp:281](../patches/engine/10-opal.patch#L368) | `Opal::Encounter` | `Common::Array<Neighbor> neighbors` |
+| Added | [plugin/opal.cpp:282](../patches/engine/10-opal.patch#L369) | `Opal::Encounter` | `Common::String prompt` |
+| Added | [plugin/opal.cpp:283](../patches/engine/10-opal.patch#L370) | `Opal::Encounter` | `uint resumePC = 0` |
+| Added | [plugin/opal.cpp:387](../patches/engine/10-opal.patch#L474) | `Opal::Encounter` | `bool scalar(uint token, int &number)` |
+| Added | [plugin/opal.cpp:301](../patches/engine/10-opal.patch#L388) | `Opal::Encounter` | `int32 selected = 0` |
+| Added | [plugin/opal.cpp:303](../patches/engine/10-opal.patch#L390) | `Opal::Encounter` | `Neighbor *selectedClan()` |
+| Added | [plugin/opal.cpp:380](../patches/engine/10-opal.patch#L467) | `Opal::Encounter` | `int thanes = 0` |
+| Added | [plugin/opal.cpp:383](../patches/engine/10-opal.patch#L470) | `Opal::Encounter` | `const int32 *variables = nullptr` |
 
 ## Opal hunting and clan state
 
@@ -1897,16 +1902,16 @@ Read current resources again at response time. Derive the best ring hunt score, 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1805](../patches/engine/10-opal.patch#L1892) | `Opal::Campaign` | `int huntScore() const` |
-| Added | [plugin/opal.cpp:1114](../patches/engine/10-opal.patch#L1201) | `Opal::Campaign` | `bool lateStart = false` |
-| Added | [plugin/opal.cpp:2966](../patches/engine/10-opal.patch#L3053) | `Opal::Component` | `void readClanState(Encounter &trial) const` |
-| Added | [plugin/opal.cpp:545](../patches/engine/10-opal.patch#L632) | `Opal::Encounter` | `bool contest(Common::RandomSource &random, int score, int difficulty)` |
-| Added | [plugin/opal.cpp:372](../patches/engine/10-opal.patch#L459) | `Opal::Encounter` | `int food = 0` |
-| Added | [plugin/opal.cpp:374](../patches/engine/10-opal.patch#L461) | `Opal::Encounter` | `int hunt = 0` |
-| Added | [plugin/opal.cpp:376](../patches/engine/10-opal.patch#L463) | `Opal::Encounter` | `int injured = 0` |
-| Added | [plugin/opal.cpp:377](../patches/engine/10-opal.patch#L464) | `Opal::Encounter` | `bool lateCampaign = false` |
-| Added | [plugin/opal.cpp:373](../patches/engine/10-opal.patch#L460) | `Opal::Encounter` | `int magic = 0` |
-| Added | [plugin/opal.cpp:375](../patches/engine/10-opal.patch#L462) | `Opal::Encounter` | `int margin = 0` |
+| Added | [plugin/opal.cpp:2330](../patches/engine/10-opal.patch#L2417) | `Opal::Campaign` | `int huntScore() const` |
+| Added | [plugin/opal.cpp:1180](../patches/engine/10-opal.patch#L1267) | `Opal::Campaign` | `bool lateStart = false` |
+| Added | [plugin/opal.cpp:3498](../patches/engine/10-opal.patch#L3585) | `Opal::Component` | `void readClanState(Encounter &trial) const` |
+| Added | [plugin/opal.cpp:603](../patches/engine/10-opal.patch#L690) | `Opal::Encounter` | `bool contest(Common::RandomSource &random, int score, int difficulty)` |
+| Added | [plugin/opal.cpp:373](../patches/engine/10-opal.patch#L460) | `Opal::Encounter` | `int food = 0` |
+| Added | [plugin/opal.cpp:375](../patches/engine/10-opal.patch#L462) | `Opal::Encounter` | `int hunt = 0` |
+| Added | [plugin/opal.cpp:377](../patches/engine/10-opal.patch#L464) | `Opal::Encounter` | `int injured = 0` |
+| Added | [plugin/opal.cpp:378](../patches/engine/10-opal.patch#L465) | `Opal::Encounter` | `bool lateCampaign = false` |
+| Added | [plugin/opal.cpp:374](../patches/engine/10-opal.patch#L461) | `Opal::Encounter` | `int magic = 0` |
+| Added | [plugin/opal.cpp:376](../patches/engine/10-opal.patch#L463) | `Opal::Encounter` | `int margin = 0` |
 
 ## Nested returns in v2
 
@@ -1926,10 +1931,10 @@ Load counts and strings by ID, stage two supported grants, enumerate distinct ow
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1169](../patches/engine/10-opal.patch#L1256) | `Opal::Campaign` | `int treasure[121] = {}` |
-| Added | [plugin/opal.cpp:1173](../patches/engine/10-opal.patch#L1260) | `Opal::Campaign` | `Common::String treasureList(int &count, int row = 0) const` |
-| Added | [plugin/opal.cpp:1171](../patches/engine/10-opal.patch#L1258) | `Opal::Campaign` | `Common::String treasureName[121], treasureDescription[121]` |
-| Added | [plugin/opal.cpp:320](../patches/engine/10-opal.patch#L407) | `Opal::Encounter` | `Common::Array<int> grants` |
+| Added | [plugin/opal.cpp:1236](../patches/engine/10-opal.patch#L1323) | `Opal::Campaign` | `int treasure[121] = {}` |
+| Added | [plugin/opal.cpp:1240](../patches/engine/10-opal.patch#L1327) | `Opal::Campaign` | `Common::String treasureList(int &count, int row = 0) const` |
+| Added | [plugin/opal.cpp:1238](../patches/engine/10-opal.patch#L1325) | `Opal::Campaign` | `Common::String treasureName[121], treasureDescription[121]` |
+| Added | [plugin/opal.cpp:321](../patches/engine/10-opal.patch#L408) | `Opal::Encounter` | `Common::Array<int> grants` |
 
 ## Opal triggers and news
 
@@ -1939,17 +1944,17 @@ Stage variable writes, rewards and departures. Queue signed delays by deadline, 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1210](../patches/engine/10-opal.patch#L1297) | `Opal::Campaign` | `int due(int when)` |
-| Added | [plugin/opal.cpp:1198](../patches/engine/10-opal.patch#L1285) | `Opal::Campaign` | `void schedule(const Encounter::Trigger &request)` |
-| Added | [plugin/opal.cpp:1168](../patches/engine/10-opal.patch#L1255) | `Opal::Campaign` | `Common::Array<Encounter::Trigger> scheduled` |
-| Added | [plugin/opal.cpp:3060](../patches/engine/10-opal.patch#L3147) | `Opal::Component` | `void commitResponse(Encounter &trial)` |
-| Added | [plugin/opal.cpp:315](../patches/engine/10-opal.patch#L402) | `Opal::Encounter` | `struct Trigger { int id; int delay; }` |
-| Added | [plugin/opal.cpp:286](../patches/engine/10-opal.patch#L373) | `Opal::Encounter` | `int casualty = 0` |
-| Added | [plugin/opal.cpp:288](../patches/engine/10-opal.patch#L375) | `Opal::Encounter` | `bool news = false` |
-| Added | [plugin/opal.cpp:562](../patches/engine/10-opal.patch#L649) | `Opal::Encounter` | `bool number(uint &pc, int &v, uint depth = 0)` |
-| Added | [plugin/opal.cpp:287](../patches/engine/10-opal.patch#L374) | `Opal::Encounter` | `int speaker = 0` |
-| Added | [plugin/opal.cpp:319](../patches/engine/10-opal.patch#L406) | `Opal::Encounter` | `Common::Array<Trigger> triggers` |
-| Added | [plugin/opal.cpp:321](../patches/engine/10-opal.patch#L408) | `Opal::Encounter` | `Common::HashMap<uint, int> writes` |
+| Added | [plugin/opal.cpp:1277](../patches/engine/10-opal.patch#L1364) | `Opal::Campaign` | `int due(int when)` |
+| Added | [plugin/opal.cpp:1265](../patches/engine/10-opal.patch#L1352) | `Opal::Campaign` | `void schedule(const Encounter::Trigger &request)` |
+| Added | [plugin/opal.cpp:1235](../patches/engine/10-opal.patch#L1322) | `Opal::Campaign` | `Common::Array<Encounter::Trigger> scheduled` |
+| Added | [plugin/opal.cpp:3612](../patches/engine/10-opal.patch#L3699) | `Opal::Component` | `void commitResponse(Encounter &trial)` |
+| Added | [plugin/opal.cpp:316](../patches/engine/10-opal.patch#L403) | `Opal::Encounter` | `struct Trigger { int id; int delay; }` |
+| Added | [plugin/opal.cpp:287](../patches/engine/10-opal.patch#L374) | `Opal::Encounter` | `int casualty = 0` |
+| Added | [plugin/opal.cpp:289](../patches/engine/10-opal.patch#L376) | `Opal::Encounter` | `bool news = false` |
+| Added | [plugin/opal.cpp:626](../patches/engine/10-opal.patch#L713) | `Opal::Encounter` | `bool number(uint &pc, int &v, uint depth = 0)` |
+| Added | [plugin/opal.cpp:288](../patches/engine/10-opal.patch#L375) | `Opal::Encounter` | `int speaker = 0` |
+| Added | [plugin/opal.cpp:320](../patches/engine/10-opal.patch#L407) | `Opal::Encounter` | `Common::Array<Trigger> triggers` |
+| Added | [plugin/opal.cpp:322](../patches/engine/10-opal.patch#L409) | `Opal::Encounter` | `Common::HashMap<uint, int> writes` |
 
 ## Opal escort choices and leaders
 
@@ -1959,17 +1964,17 @@ Suspend an answer for troop counts, confirmation and optional leader selection. 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:3305](../patches/engine/10-opal.patch#L3392) | `Opal::Component` | `int32 _sortOrder = 3` |
-| Added | [plugin/opal.cpp:283](../patches/engine/10-opal.patch#L370) | `Opal::Encounter` | `const Council *council = nullptr` |
-| Added | [plugin/opal.cpp:285](../patches/engine/10-opal.patch#L372) | `Opal::Encounter` | `int departed = 0` |
-| Added | [plugin/opal.cpp:291](../patches/engine/10-opal.patch#L378) | `Opal::Encounter` | `int escortBonus = 0` |
-| Added | [plugin/opal.cpp:298](../patches/engine/10-opal.patch#L385) | `Opal::Encounter` | `int farmers = 0` |
-| Added | [plugin/opal.cpp:295](../patches/engine/10-opal.patch#L382) | `Opal::Encounter` | `int32 foot = 0` |
-| Added | [plugin/opal.cpp:299](../patches/engine/10-opal.patch#L386) | `Opal::Encounter` | `int horses = 0` |
-| Added | [plugin/opal.cpp:290](../patches/engine/10-opal.patch#L377) | `Opal::Encounter` | `int limit = 0` |
-| Added | [plugin/opal.cpp:296](../patches/engine/10-opal.patch#L383) | `Opal::Encounter` | `int32 mounted = 0` |
-| Added | [plugin/opal.cpp:284](../patches/engine/10-opal.patch#L371) | `Opal::Encounter` | `Common::Array<int> people` |
-| Added | [plugin/opal.cpp:289](../patches/engine/10-opal.patch#L376) | `Opal::Encounter` | `int picker = 1` |
+| Added | [plugin/opal.cpp:3857](../patches/engine/10-opal.patch#L3944) | `Opal::Component` | `int32 _sortOrder = 3` |
+| Added | [plugin/opal.cpp:284](../patches/engine/10-opal.patch#L371) | `Opal::Encounter` | `const Council *council = nullptr` |
+| Added | [plugin/opal.cpp:286](../patches/engine/10-opal.patch#L373) | `Opal::Encounter` | `int departed = 0` |
+| Added | [plugin/opal.cpp:292](../patches/engine/10-opal.patch#L379) | `Opal::Encounter` | `int escortBonus = 0` |
+| Added | [plugin/opal.cpp:299](../patches/engine/10-opal.patch#L386) | `Opal::Encounter` | `int farmers = 0` |
+| Added | [plugin/opal.cpp:296](../patches/engine/10-opal.patch#L383) | `Opal::Encounter` | `int32 foot = 0` |
+| Added | [plugin/opal.cpp:300](../patches/engine/10-opal.patch#L387) | `Opal::Encounter` | `int horses = 0` |
+| Added | [plugin/opal.cpp:291](../patches/engine/10-opal.patch#L378) | `Opal::Encounter` | `int limit = 0` |
+| Added | [plugin/opal.cpp:297](../patches/engine/10-opal.patch#L384) | `Opal::Encounter` | `int32 mounted = 0` |
+| Added | [plugin/opal.cpp:285](../patches/engine/10-opal.patch#L372) | `Opal::Encounter` | `Common::Array<int> people` |
+| Added | [plugin/opal.cpp:290](../patches/engine/10-opal.patch#L377) | `Opal::Encounter` | `int picker = 1` |
 | Added | [plugin/opal.cpp:41](../patches/engine/10-opal.patch#L128) | `Opal::Person` | `Common::String name, portrait, deityName, biography, skillText` |
 | Added | [plugin/opal.cpp:42](../patches/engine/10-opal.patch#L129) | `Opal::Person` | `int status = 0` |
 
@@ -1981,13 +1986,13 @@ Record the four household and livestock totals at founding and on departure from
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1503](../patches/engine/10-opal.patch#L1590) | `Opal::Campaign` | `int lastCattle = 0` |
-| Added | [plugin/opal.cpp:1504](../patches/engine/10-opal.patch#L1591) | `Opal::Campaign` | `int lastHorses = 0` |
-| Added | [plugin/opal.cpp:1502](../patches/engine/10-opal.patch#L1589) | `Opal::Campaign` | `int lastPopulation = 0` |
-| Added | [plugin/opal.cpp:1505](../patches/engine/10-opal.patch#L1592) | `Opal::Campaign` | `int lastSheep = 0` |
-| Added | [plugin/opal.cpp:1269](../patches/engine/10-opal.patch#L1356) | `Opal::Campaign` | `Common::String recapWords[25]` |
-| Added | [plugin/opal.cpp:1507](../patches/engine/10-opal.patch#L1594) | `Opal::Campaign` | `void recordHoldings()` |
-| Added | [plugin/opal.cpp:1515](../patches/engine/10-opal.patch#L1602) | `Opal::Campaign` | `void summarizeHoldings()` |
+| Added | [plugin/opal.cpp:2014](../patches/engine/10-opal.patch#L2101) | `Opal::Campaign` | `int lastCattle = 0` |
+| Added | [plugin/opal.cpp:2015](../patches/engine/10-opal.patch#L2102) | `Opal::Campaign` | `int lastHorses = 0` |
+| Added | [plugin/opal.cpp:2013](../patches/engine/10-opal.patch#L2100) | `Opal::Campaign` | `int lastPopulation = 0` |
+| Added | [plugin/opal.cpp:2016](../patches/engine/10-opal.patch#L2103) | `Opal::Campaign` | `int lastSheep = 0` |
+| Added | [plugin/opal.cpp:1336](../patches/engine/10-opal.patch#L1423) | `Opal::Campaign` | `Common::String recapWords[25]` |
+| Added | [plugin/opal.cpp:2018](../patches/engine/10-opal.patch#L2105) | `Opal::Campaign` | `void recordHoldings()` |
+| Added | [plugin/opal.cpp:2026](../patches/engine/10-opal.patch#L2113) | `Opal::Campaign` | `void summarizeHoldings()` |
 
 ## Opal divination
 
@@ -1997,13 +2002,13 @@ Select a ring specialist or rank candidates by Custom for the law god. For a dei
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1170](../patches/engine/10-opal.patch#L1257) | `Opal::Campaign` | `int lore[16] = {}` |
-| Added | [plugin/opal.cpp:293](../patches/engine/10-opal.patch#L380) | `Opal::Encounter` | `bool inspired = false` |
-| Added | [plugin/opal.cpp:593](../patches/engine/10-opal.patch#L680) | `Opal::Encounter` | `int lawSpeaker(Common::RandomSource &random) const` |
-| Added | [plugin/opal.cpp:294](../patches/engine/10-opal.patch#L381) | `Opal::Encounter` | `int lore[16] = {}` |
-| Added | [plugin/opal.cpp:636](../patches/engine/10-opal.patch#L723) | `Opal::Encounter` | `int ringExpert(uint32 mask, int skill) const` |
-| Added | [plugin/opal.cpp:292](../patches/engine/10-opal.patch#L379) | `Opal::Encounter` | `int ritualBonus = 0` |
-| Added | [plugin/opal.cpp:657](../patches/engine/10-opal.patch#L744) | `Opal::Encounter` | `bool ritualTest(uint &pc, Common::RandomSource &random)` |
+| Added | [plugin/opal.cpp:1237](../patches/engine/10-opal.patch#L1324) | `Opal::Campaign` | `int lore[16] = {}` |
+| Added | [plugin/opal.cpp:294](../patches/engine/10-opal.patch#L381) | `Opal::Encounter` | `bool inspired = false` |
+| Added | [plugin/opal.cpp:657](../patches/engine/10-opal.patch#L744) | `Opal::Encounter` | `int lawSpeaker(Common::RandomSource &random) const` |
+| Added | [plugin/opal.cpp:295](../patches/engine/10-opal.patch#L382) | `Opal::Encounter` | `int lore[16] = {}` |
+| Added | [plugin/opal.cpp:700](../patches/engine/10-opal.patch#L787) | `Opal::Encounter` | `int ringExpert(uint32 mask, int skill) const` |
+| Added | [plugin/opal.cpp:293](../patches/engine/10-opal.patch#L380) | `Opal::Encounter` | `int ritualBonus = 0` |
+| Added | [plugin/opal.cpp:721](../patches/engine/10-opal.patch#L808) | `Opal::Encounter` | `bool ritualTest(uint &pc, Common::RandomSource &random)` |
 
 ## Opal age cohorts and births
 
@@ -2013,12 +2018,12 @@ Count independent trials against a scaled probability. Fed adults can add newbor
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1865](../patches/engine/10-opal.patch#L1952) | `Opal::Campaign` | `void addBirths(int count)` |
-| Added | [plugin/opal.cpp:1494](../patches/engine/10-opal.patch#L1581) | `Opal::Campaign` | `int ages[15] = {}` |
-| Added | [plugin/opal.cpp:1495](../patches/engine/10-opal.patch#L1582) | `Opal::Campaign` | `int births = 0` |
-| Added | [plugin/opal.cpp:1873](../patches/engine/10-opal.patch#L1960) | `Opal::Campaign` | `void initiate()` |
-| Added | [plugin/opal.cpp:1496](../patches/engine/10-opal.patch#L1583) | `Opal::Campaign` | `int initiations = 0` |
-| Added | [plugin/opal.cpp:1856](../patches/engine/10-opal.patch#L1943) | `Opal::Campaign` | `int successes(int count, double rate)` |
+| Added | [plugin/opal.cpp:2390](../patches/engine/10-opal.patch#L2477) | `Opal::Campaign` | `void addBirths(int count)` |
+| Added | [plugin/opal.cpp:2005](../patches/engine/10-opal.patch#L2092) | `Opal::Campaign` | `int ages[15] = {}` |
+| Added | [plugin/opal.cpp:2006](../patches/engine/10-opal.patch#L2093) | `Opal::Campaign` | `int births = 0` |
+| Added | [plugin/opal.cpp:2398](../patches/engine/10-opal.patch#L2485) | `Opal::Campaign` | `void initiate()` |
+| Added | [plugin/opal.cpp:2007](../patches/engine/10-opal.patch#L2094) | `Opal::Campaign` | `int initiations = 0` |
+| Added | [plugin/opal.cpp:2381](../patches/engine/10-opal.patch#L2468) | `Opal::Campaign` | `int successes(int count, double rate)` |
 
 ## Opal markets and craft production
 
@@ -2028,15 +2033,15 @@ Read starting trade relations and industries. Sort partners by name and resolve 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1489](../patches/engine/10-opal.patch#L1576) | `Opal::Campaign` | `int crafted = 0` |
-| Added | [plugin/opal.cpp:2096](../patches/engine/10-opal.patch#L2183) | `Opal::Campaign` | `void holdMarket(int season)` |
-| Added | [plugin/opal.cpp:1491](../patches/engine/10-opal.patch#L1578) | `Opal::Campaign` | `int8 industries[7] = {}` |
-| Added | [plugin/opal.cpp:2071](../patches/engine/10-opal.patch#L2158) | `Opal::Campaign` | `void makeGoods()` |
-| Added | [plugin/opal.cpp:1270](../patches/engine/10-opal.patch#L1357) | `Opal::Campaign` | `Common::String marketNames[3]` |
-| Added | [plugin/opal.cpp:2065](../patches/engine/10-opal.patch#L2152) | `Opal::Campaign` | `int marketSize() const` |
-| Added | [plugin/opal.cpp:1487](../patches/engine/10-opal.patch#L1574) | `Opal::Campaign` | `Common::Array<Encounter::Neighbor> partners` |
-| Added | [plugin/opal.cpp:1490](../patches/engine/10-opal.patch#L1577) | `Opal::Campaign` | `int profit = 0` |
-| Added | [plugin/opal.cpp:1486](../patches/engine/10-opal.patch#L1573) | `Opal::Campaign` | `Common::String relationPhrases[6]` |
+| Added | [plugin/opal.cpp:2000](../patches/engine/10-opal.patch#L2087) | `Opal::Campaign` | `int crafted = 0` |
+| Added | [plugin/opal.cpp:2621](../patches/engine/10-opal.patch#L2708) | `Opal::Campaign` | `void holdMarket(int season)` |
+| Added | [plugin/opal.cpp:2002](../patches/engine/10-opal.patch#L2089) | `Opal::Campaign` | `int8 industries[7] = {}` |
+| Added | [plugin/opal.cpp:2596](../patches/engine/10-opal.patch#L2683) | `Opal::Campaign` | `void makeGoods()` |
+| Added | [plugin/opal.cpp:1337](../patches/engine/10-opal.patch#L1424) | `Opal::Campaign` | `Common::String marketNames[3]` |
+| Added | [plugin/opal.cpp:2590](../patches/engine/10-opal.patch#L2677) | `Opal::Campaign` | `int marketSize() const` |
+| Added | [plugin/opal.cpp:1998](../patches/engine/10-opal.patch#L2085) | `Opal::Campaign` | `Common::Array<Encounter::Neighbor> partners` |
+| Added | [plugin/opal.cpp:2001](../patches/engine/10-opal.patch#L2088) | `Opal::Campaign` | `int profit = 0` |
+| Added | [plugin/opal.cpp:1997](../patches/engine/10-opal.patch#L2084) | `Opal::Campaign` | `Common::String relationPhrases[6]` |
 
 ## Opal farming and rations
 
@@ -2046,23 +2051,23 @@ Reset annual counters on departure from the first Sea turn and simulate the arri
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:2127](../patches/engine/10-opal.patch#L2214) | `Opal::Campaign` | `void advanceEconomy()` |
-| Added | [plugin/opal.cpp:2111](../patches/engine/10-opal.patch#L2198) | `Opal::Campaign` | `void breedHerds()` |
-| Added | [plugin/opal.cpp:1920](../patches/engine/10-opal.patch#L2007) | `Opal::Campaign` | `void eatFood(int amount)` |
-| Added | [plugin/opal.cpp:1498](../patches/engine/10-opal.patch#L1585) | `Opal::Campaign` | `int eaten = 0` |
-| Added | [plugin/opal.cpp:2029](../patches/engine/10-opal.patch#L2116) | `Opal::Campaign` | `void feedClan()` |
-| Added | [plugin/opal.cpp:1893](../patches/engine/10-opal.patch#L1980) | `Opal::Campaign` | `int fieldWorkers() const` |
-| Added | [plugin/opal.cpp:1828](../patches/engine/10-opal.patch#L1915) | `Opal::Campaign` | `double grainYield(double labor) const` |
-| Added | [plugin/opal.cpp:1914](../patches/engine/10-opal.patch#L2001) | `Opal::Campaign` | `void harvestFood(int amount)` |
-| Added | [plugin/opal.cpp:1904](../patches/engine/10-opal.patch#L1991) | `Opal::Campaign` | `int harvestShare() const` |
-| Added | [plugin/opal.cpp:1492](../patches/engine/10-opal.patch#L1579) | `Opal::Campaign` | `Common::String outlook[4]` |
-| Added | [plugin/opal.cpp:1500](../patches/engine/10-opal.patch#L1587) | `Opal::Campaign` | `int oxen = 0` |
-| Added | [plugin/opal.cpp:1499](../patches/engine/10-opal.patch#L1586) | `Opal::Campaign` | `int planting = 0` |
-| Added | [plugin/opal.cpp:1497](../patches/engine/10-opal.patch#L1584) | `Opal::Campaign` | `int produced = 0` |
-| Added | [plugin/opal.cpp:1501](../patches/engine/10-opal.patch#L1588) | `Opal::Campaign` | `int quality = 0` |
-| Added | [plugin/opal.cpp:1493](../patches/engine/10-opal.patch#L1580) | `Opal::Campaign` | `Common::RandomSource seasonRandom{"opal-seasons"}` |
-| Added | [plugin/opal.cpp:2052](../patches/engine/10-opal.patch#L2139) | `Opal::Campaign` | `void spoilFood()` |
-| Added | [plugin/opal.cpp:1488](../patches/engine/10-opal.patch#L1575) | `Opal::Campaign` | `int spoiled = 0` |
+| Added | [plugin/opal.cpp:2652](../patches/engine/10-opal.patch#L2739) | `Opal::Campaign` | `void advanceEconomy()` |
+| Added | [plugin/opal.cpp:2636](../patches/engine/10-opal.patch#L2723) | `Opal::Campaign` | `void breedHerds()` |
+| Added | [plugin/opal.cpp:2445](../patches/engine/10-opal.patch#L2532) | `Opal::Campaign` | `void eatFood(int amount)` |
+| Added | [plugin/opal.cpp:2009](../patches/engine/10-opal.patch#L2096) | `Opal::Campaign` | `int eaten = 0` |
+| Added | [plugin/opal.cpp:2554](../patches/engine/10-opal.patch#L2641) | `Opal::Campaign` | `void feedClan()` |
+| Added | [plugin/opal.cpp:2418](../patches/engine/10-opal.patch#L2505) | `Opal::Campaign` | `int fieldWorkers() const` |
+| Added | [plugin/opal.cpp:2353](../patches/engine/10-opal.patch#L2440) | `Opal::Campaign` | `double grainYield(double labor) const` |
+| Added | [plugin/opal.cpp:2439](../patches/engine/10-opal.patch#L2526) | `Opal::Campaign` | `void harvestFood(int amount)` |
+| Added | [plugin/opal.cpp:2429](../patches/engine/10-opal.patch#L2516) | `Opal::Campaign` | `int harvestShare() const` |
+| Added | [plugin/opal.cpp:2003](../patches/engine/10-opal.patch#L2090) | `Opal::Campaign` | `Common::String outlook[4]` |
+| Added | [plugin/opal.cpp:2011](../patches/engine/10-opal.patch#L2098) | `Opal::Campaign` | `int oxen = 0` |
+| Added | [plugin/opal.cpp:2010](../patches/engine/10-opal.patch#L2097) | `Opal::Campaign` | `int planting = 0` |
+| Added | [plugin/opal.cpp:2008](../patches/engine/10-opal.patch#L2095) | `Opal::Campaign` | `int produced = 0` |
+| Added | [plugin/opal.cpp:2012](../patches/engine/10-opal.patch#L2099) | `Opal::Campaign` | `int quality = 0` |
+| Added | [plugin/opal.cpp:2004](../patches/engine/10-opal.patch#L2091) | `Opal::Campaign` | `Common::RandomSource seasonRandom{"opal-seasons"}` |
+| Added | [plugin/opal.cpp:2577](../patches/engine/10-opal.patch#L2664) | `Opal::Campaign` | `void spoilFood()` |
+| Added | [plugin/opal.cpp:1999](../patches/engine/10-opal.patch#L2086) | `Opal::Campaign` | `int spoiled = 0` |
 
 ## Cropped scrolling images
 
@@ -2083,12 +2088,12 @@ Average local region anchors translated to map coordinates by owner. Read clanCe
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1556](../patches/engine/10-opal.patch#L1643) | `Opal::Campaign` | `Common::Point centers[45]` |
-| Added | [plugin/opal.cpp:1555](../patches/engine/10-opal.patch#L1642) | `Opal::Campaign` | `Common::Array<Encounter::Neighbor> knownClans` |
-| Added | [plugin/opal.cpp:1271](../patches/engine/10-opal.patch#L1358) | `Opal::Campaign` | `Common::String noCaravans` |
-| Added | [plugin/opal.cpp:1560](../patches/engine/10-opal.patch#L1647) | `Opal::Campaign` | `void loadCenters(Common::File &kit)` |
-| Added | [plugin/opal.cpp:3309](../patches/engine/10-opal.patch#L3396) | `Opal::Component` | `bool _trade = false` |
-| Added | [plugin/opal.cpp:3310](../patches/engine/10-opal.patch#L3397) | `Opal::Component` | `bool _tribeNames = false` |
+| Added | [plugin/opal.cpp:2067](../patches/engine/10-opal.patch#L2154) | `Opal::Campaign` | `Common::Point centers[45]` |
+| Added | [plugin/opal.cpp:2066](../patches/engine/10-opal.patch#L2153) | `Opal::Campaign` | `Common::Array<Encounter::Neighbor> knownClans` |
+| Added | [plugin/opal.cpp:1338](../patches/engine/10-opal.patch#L1425) | `Opal::Campaign` | `Common::String noCaravans` |
+| Added | [plugin/opal.cpp:2071](../patches/engine/10-opal.patch#L2158) | `Opal::Campaign` | `void loadCenters(Common::File &kit)` |
+| Added | [plugin/opal.cpp:3861](../patches/engine/10-opal.patch#L3948) | `Opal::Component` | `bool _trade = false` |
+| Added | [plugin/opal.cpp:3862](../patches/engine/10-opal.patch#L3949) | `Opal::Component` | `bool _tribeNames = false` |
 
 ## Opal fractional news effects
 
@@ -2098,10 +2103,10 @@ Keep a fractional word alongside the floored campaign variable. Stage a fraction
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1235](../patches/engine/10-opal.patch#L1322) | `Opal::Campaign` | `uint16 fractions[1411] = {}` |
-| Added | [plugin/opal.cpp:383](../patches/engine/10-opal.patch#L470) | `Opal::Encounter` | `const uint16 *fractions = nullptr` |
-| Added | [plugin/opal.cpp:297](../patches/engine/10-opal.patch#L384) | `Opal::Encounter` | `int kingship = 0` |
-| Added | [plugin/opal.cpp:384](../patches/engine/10-opal.patch#L471) | `Opal::Encounter` | `Common::HashMap<uint, uint16> remainders` |
+| Added | [plugin/opal.cpp:1302](../patches/engine/10-opal.patch#L1389) | `Opal::Campaign` | `uint16 fractions[1411] = {}` |
+| Added | [plugin/opal.cpp:384](../patches/engine/10-opal.patch#L471) | `Opal::Encounter` | `const uint16 *fractions = nullptr` |
+| Added | [plugin/opal.cpp:298](../patches/engine/10-opal.patch#L385) | `Opal::Encounter` | `int kingship = 0` |
+| Added | [plugin/opal.cpp:385](../patches/engine/10-opal.patch#L472) | `Opal::Encounter` | `Common::HashMap<uint, uint16> remainders` |
 
 ## Opal health changes
 
@@ -2111,11 +2116,11 @@ Apply recovery before feeding. On a short main ration distribute deaths across a
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1926](../patches/engine/10-opal.patch#L2013) | `Opal::Campaign` | `void adjustPatrols()` |
-| Added | [plugin/opal.cpp:1938](../patches/engine/10-opal.patch#L2025) | `Opal::Campaign` | `int changeHealth(int count, int from, int to)` |
-| Added | [plugin/opal.cpp:1225](../patches/engine/10-opal.patch#L1312) | `Opal::Campaign` | `uint32 productionMask = 0` |
-| Added | [plugin/opal.cpp:1990](../patches/engine/10-opal.patch#L2077) | `Opal::Campaign` | `void recoverHealth()` |
-| Added | [plugin/opal.cpp:2002](../patches/engine/10-opal.patch#L2089) | `Opal::Campaign` | `void shortRation(int shortage)` |
+| Added | [plugin/opal.cpp:2451](../patches/engine/10-opal.patch#L2538) | `Opal::Campaign` | `void adjustPatrols()` |
+| Added | [plugin/opal.cpp:2463](../patches/engine/10-opal.patch#L2550) | `Opal::Campaign` | `int changeHealth(int count, int from, int to)` |
+| Added | [plugin/opal.cpp:1292](../patches/engine/10-opal.patch#L1379) | `Opal::Campaign` | `uint32 productionMask = 0` |
+| Added | [plugin/opal.cpp:2515](../patches/engine/10-opal.patch#L2602) | `Opal::Campaign` | `void recoverHealth()` |
+| Added | [plugin/opal.cpp:2527](../patches/engine/10-opal.patch#L2614) | `Opal::Campaign` | `void shortRation(int shortage)` |
 
 ## Opal script variables
 
@@ -2125,8 +2130,8 @@ Convert the incoming value to an integer, tag slots 33, 99 and 100 as clan refer
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:2361](../patches/engine/10-opal.patch#L2448) | `Opal` | `struct VariableWrite : DynamicValueWriteIntegerHelper<int32>` |
-| Added | [plugin/opal.cpp:2362](../patches/engine/10-opal.patch#L2449) | `Opal::VariableWrite` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr slot)` |
+| Added | [plugin/opal.cpp:2890](../patches/engine/10-opal.patch#L2977) | `Opal` | `struct VariableWrite : DynamicValueWriteIntegerHelper<int32>` |
+| Added | [plugin/opal.cpp:2891](../patches/engine/10-opal.patch#L2978) | `Opal::VariableWrite` | `static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr slot)` |
 
 ## Opal barter
 
@@ -2136,10 +2141,10 @@ Read local surpluses from the founding records. Score the returning leader again
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1272](../patches/engine/10-opal.patch#L1359) | `Opal::Campaign` | `struct Market { Common::String plural; int surplus[4] = {}; }` |
-| Added | [plugin/opal.cpp:1377](../patches/engine/10-opal.patch#L1464) | `Opal::Campaign` | `Common::String barter(Caravan c)` |
-| Added | [plugin/opal.cpp:1353](../patches/engine/10-opal.patch#L1440) | `Opal::Campaign` | `Common::String describeCargo(const int *amount) const` |
-| Added | [plugin/opal.cpp:1276](../patches/engine/10-opal.patch#L1363) | `Opal::Campaign` | `Market markets[27]` |
+| Added | [plugin/opal.cpp:1339](../patches/engine/10-opal.patch#L1426) | `Opal::Campaign` | `struct Market { Common::String plural; int surplus[4] = {}; Common::Array<int> items; }` |
+| Added | [plugin/opal.cpp:1469](../patches/engine/10-opal.patch#L1556) | `Opal::Campaign` | `Common::String barter(Caravan c)` |
+| Added | [plugin/opal.cpp:1445](../patches/engine/10-opal.patch#L1532) | `Opal::Campaign` | `Common::String describeCargo(const int *amount) const` |
+| Added | [plugin/opal.cpp:1344](../patches/engine/10-opal.patch#L1431) | `Opal::Campaign` | `Market markets[27]` |
 
 ## Opal caravan dispatch and return
 
@@ -2149,15 +2154,70 @@ Validate the signed −6 order and reserve the leader, guards, mounts and cargo.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [plugin/opal.cpp:1277](../patches/engine/10-opal.patch#L1364) | `Opal::Campaign` | `struct Caravan { int leader, target, goal, size, mounted, foot, due; bool snowbound = false; int cargo[4] = {}; }` |
-| Added | [plugin/opal.cpp:1285](../patches/engine/10-opal.patch#L1372) | `Opal::Campaign` | `Common::String caravanStatus() const` |
-| Added | [plugin/opal.cpp:1282](../patches/engine/10-opal.patch#L1369) | `Opal::Campaign` | `Common::Array<Caravan> caravans` |
-| Added | [plugin/opal.cpp:1297](../patches/engine/10-opal.patch#L1384) | `Opal::Campaign` | `void moveEscort(const Caravan &c, int direction)` |
-| Added | [plugin/opal.cpp:1283](../patches/engine/10-opal.patch#L1370) | `Opal::Campaign` | `Common::String outbound[2], tradeWords[13]` |
-| Added | [plugin/opal.cpp:1435](../patches/engine/10-opal.patch#L1522) | `Opal::Campaign` | `void returnCaravan()` |
-| Added | [plugin/opal.cpp:1308](../patches/engine/10-opal.patch#L1395) | `Opal::Campaign` | `bool sendCaravan()` |
-| Added | [plugin/opal.cpp:466](../patches/engine/10-opal.patch#L553) | `Opal::Encounter` | `Common::String destination` |
-| Added | [plugin/opal.cpp:472](../patches/engine/10-opal.patch#L559) | `Opal::Encounter` | `bool loadWords(int number)` |
+| Added | [plugin/opal.cpp:1345](../patches/engine/10-opal.patch#L1432) | `Opal::Campaign` | `struct Caravan { int leader, target, goal, size, mounted, foot, due; bool snowbound = false; bool passed = false; int item = 0; int cargo[4] = {}; }` |
+| Added | [plugin/opal.cpp:1355](../patches/engine/10-opal.patch#L1442) | `Opal::Campaign` | `Common::String caravanStatus() const` |
+| Added | [plugin/opal.cpp:1352](../patches/engine/10-opal.patch#L1439) | `Opal::Campaign` | `Common::Array<Caravan> caravans` |
+| Added | [plugin/opal.cpp:1367](../patches/engine/10-opal.patch#L1454) | `Opal::Campaign` | `void moveEscort(const Caravan &c, int direction)` |
+| Added | [plugin/opal.cpp:1353](../patches/engine/10-opal.patch#L1440) | `Opal::Campaign` | `Common::String outbound[2], tradeWords[13]` |
+| Added | [plugin/opal.cpp:1911](../patches/engine/10-opal.patch#L1998) | `Opal::Campaign` | `void returnCaravan()` |
+| Added | [plugin/opal.cpp:1378](../patches/engine/10-opal.patch#L1465) | `Opal::Campaign` | `bool sendCaravan()` |
+| Added | [plugin/opal.cpp:487](../patches/engine/10-opal.patch#L574) | `Opal::Encounter` | `Common::String destination` |
+| Added | [plugin/opal.cpp:493](../patches/engine/10-opal.patch#L580) | `Opal::Encounter` | `bool loadWords(int number)` |
+
+## Opal interactive news
+
+Preserve an intercepted order while the trader bargains, fights, protects the load or abandons it. Charge losses against the escort without replacement. Requeue surviving cargo once, bypassing a second interception. Continue after a final result finishes the scene. Measure newsResponseH at width 244.
+
+**Regression** - King of Dragon Pass. [Protect the goods](king-of-dragon-pass.md#the-interrupted-order) and compare the receipt with the original load.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:1620](../patches/engine/10-opal.patch#L1707) | `Opal::Campaign` | `void escortLoss(Encounter &r, int count, bool wound)` |
+| Added | [plugin/opal.cpp:1528](../patches/engine/10-opal.patch#L1615) | `Opal::Campaign` | `Caravan interrupted = {}` |
+| Added | [plugin/opal.cpp:1588](../patches/engine/10-opal.patch#L1675) | `Opal::Campaign` | `void prepareAmbush(const Caravan &c, Encounter &r, int attacker)` |
+| Added | [plugin/opal.cpp:1646](../patches/engine/10-opal.patch#L1733) | `Opal::Campaign` | `void resolveAmbush(Encounter &r, int action)` |
+| Added | [plugin/opal.cpp:469](../patches/engine/10-opal.patch#L556) | `Opal::Encounter` | `int opposition = 0` |
+
+## Opal treasure transactions
+
+Resolve a one-based owned row to a treasure ID. Draw from the shared founding pool for partner stock. Resume a bid with the saved clan, preserving both currencies until agreement. Apply exchanges and accepted or renegotiated sales to both inventories. Chief generation and exceptional redirects are incomplete.
+
+**Regression** - King of Dragon Pass. Compare [buy, swap and sell](king-of-dragon-pass.md#treasure-orders) after returning to Trade.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:1743](../patches/engine/10-opal.patch#L1830) | `Opal::Campaign` | `void nameTreasure(Encounter &r, int id, uint key, uint article)` |
+| Added | [plugin/opal.cpp:1756](../patches/engine/10-opal.patch#L1843) | `Opal::Campaign` | `void prepareTreasure(const Caravan &c, Encounter &r)` |
+| Added | [plugin/opal.cpp:1819](../patches/engine/10-opal.patch#L1906) | `Opal::Campaign` | `void resolveTreasure(Encounter &r, int action, bool resume)` |
+| Added | [plugin/opal.cpp:1529](../patches/engine/10-opal.patch#L1616) | `Opal::Campaign` | `Common::Array<int> treasurePool` |
+| Added | [plugin/opal.cpp:1734](../patches/engine/10-opal.patch#L1821) | `Opal::Campaign` | `static int treasureValue(int id)` |
+| Added | [plugin/opal.cpp:470](../patches/engine/10-opal.patch#L557) | `Opal::Encounter` | `int offered = 0, price = 0` |
+
+## Opal mission contests
+
+Choose the leader skill or skill pair. Include favors and applicable campaign adjustments in the opposed roll. A successful route proposal sets the relationship and inserts a single sorted partner. A failed one can still pay out.
+
+**Regression** - King of Dragon Pass. [A fourth trading partner](king-of-dragon-pass.md#permanent-routes) changes the market tier.
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:1531](../patches/engine/10-opal.patch#L1618) | `Opal::Campaign` | `int missionSkill(const Caravan &c, int op) const` |
+| Added | [plugin/opal.cpp:1544](../patches/engine/10-opal.patch#L1631) | `Opal::Campaign` | `bool negotiate(const Caravan &c, Encounter &report, int difficulty, int bonus, bool route)` |
+| Added | [plugin/opal.cpp:1565](../patches/engine/10-opal.patch#L1652) | `Opal::Campaign` | `void negotiateRoute(const Caravan &c, Encounter &report)` |
+
+## Opal mission dialogue
+
+Read lines and response labels from the scene word table. Keep action numbers when optional responses are absent. Resolve named substitutions and pronouns, selecting slash-delimited variants with a separate random stream.
+
+**Regression** - King of Dragon Pass. Compare [interactive news and negotiations](king-of-dragon-pass.md#the-road-to-market).
+
+| Change | Source | Scope | Signature or declaration |
+| --- | --- | --- | --- |
+| Added | [plugin/opal.cpp:1189](../patches/engine/10-opal.patch#L1276) | `Opal::Campaign` | `Common::RandomSource wordingRandom{"opal-wording"}` |
+| Added | [plugin/opal.cpp:472](../patches/engine/10-opal.patch#L559) | `Opal::Encounter` | `void addLine(uint ref, Common::String &text)` |
+| Added | [plugin/opal.cpp:468](../patches/engine/10-opal.patch#L555) | `Opal::Encounter` | `Common::HashMap<uint, Common::String> labels` |
+| Added | [plugin/opal.cpp:481](../patches/engine/10-opal.patch#L568) | `Opal::Encounter` | `void offerChoice(uint action, uint ref)` |
+| Added | [plugin/opal.cpp:467](../patches/engine/10-opal.patch#L554) | `Opal::Encounter` | `Common::RandomSource *phrasing = nullptr` |
 
 ## Regression evidence
 

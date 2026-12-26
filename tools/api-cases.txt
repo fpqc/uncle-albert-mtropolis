@@ -1341,3 +1341,38 @@ plugin/opal.cpp Opal::Campaign::returnCaravan
 plugin/opal.cpp Opal::Campaign::sendCaravan
 plugin/opal.cpp Opal::Encounter::destination
 plugin/opal.cpp Opal::Encounter::loadWords
+
+## Opal interactive news
+Preserve an intercepted order while the trader bargains, fights, protects the load or abandons it. Charge losses against the escort without replacement. Requeue surviving cargo once, bypassing a second interception. Continue after a final result finishes the scene. Measure newsResponseH at width 244.
+King of Dragon Pass. [Protect the goods](king-of-dragon-pass.md#the-interrupted-order) and compare the receipt with the original load.
+plugin/opal.cpp Opal::Campaign::escortLoss
+plugin/opal.cpp Opal::Campaign::interrupted
+plugin/opal.cpp Opal::Campaign::prepareAmbush
+plugin/opal.cpp Opal::Campaign::resolveAmbush
+plugin/opal.cpp Opal::Encounter::opposition
+
+## Opal treasure transactions
+Resolve a one-based owned row to a treasure ID. Draw from the shared founding pool for partner stock. Resume a bid with the saved clan, preserving both currencies until agreement. Apply exchanges and accepted or renegotiated sales to both inventories. Chief generation and exceptional redirects are incomplete.
+King of Dragon Pass. Compare [buy, swap and sell](king-of-dragon-pass.md#treasure-orders) after returning to Trade.
+plugin/opal.cpp Opal::Campaign::nameTreasure
+plugin/opal.cpp Opal::Campaign::prepareTreasure
+plugin/opal.cpp Opal::Campaign::resolveTreasure
+plugin/opal.cpp Opal::Campaign::treasurePool
+plugin/opal.cpp Opal::Campaign::treasureValue
+plugin/opal.cpp Opal::Encounter::offered
+
+## Opal mission contests
+Choose the leader skill or skill pair. Include favors and applicable campaign adjustments in the opposed roll. A successful route proposal sets the relationship and inserts a single sorted partner. A failed one can still pay out.
+King of Dragon Pass. [A fourth trading partner](king-of-dragon-pass.md#permanent-routes) changes the market tier.
+plugin/opal.cpp Opal::Campaign::missionSkill
+plugin/opal.cpp Opal::Campaign::negotiate
+plugin/opal.cpp Opal::Campaign::negotiateRoute
+
+## Opal mission dialogue
+Read lines and response labels from the scene word table. Keep action numbers when optional responses are absent. Resolve named substitutions and pronouns, selecting slash-delimited variants with a separate random stream.
+King of Dragon Pass. Compare [interactive news and negotiations](king-of-dragon-pass.md#the-road-to-market).
+plugin/opal.cpp Opal::Campaign::wordingRandom
+plugin/opal.cpp Opal::Encounter::addLine
+plugin/opal.cpp Opal::Encounter::labels
+plugin/opal.cpp Opal::Encounter::offerChoice
+plugin/opal.cpp Opal::Encounter::phrasing

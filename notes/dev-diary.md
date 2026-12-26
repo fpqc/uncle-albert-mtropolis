@@ -1204,3 +1204,19 @@ The first instruction in the news script picks the speaker from a variable. We'd
 Then I tried buying all the cattle the Anzarni could spare. They had 31. We sent 80 goods, spent 25 and got 55 back. I went straight back with another 80 to see whether the cows had magically grown back. The Anzarni declined the offer.
 
 My favorite trip was the shortest. We loaded the wagons in Dark Season and immediately got caught in an avalanche. All 50 cows came home. The [caravan trace](king-of-dragon-pass.md#a-caravan-comes-home) separates the ordinary clicks from the assisted start I used to reach winter. We still owe those guards a proper ambush test. All seven games reached startup on the Windows build.
+
+## December 26, 2026 — The price of a flute
+
+The Jenestni offered us Voriof's Flute. I dragged the cattle slider up to 146 and clicked Proceed. The player stopped.
+
+The clue was a pair of numbers. When the meeting opened, the selected clan was 19. When the bidding panel closed, the selection was zero. We'd asked the panel to remember who we were visiting while it was busy counting cows. The caravan itself still knew. I took the destination from the order and ran the trip again. This time there were 146 fewer cattle and a flute next to Blacktail the Bull.
+
+I also tried offering them Blacktail. In one run we swapped him for the flute. In another we asked for money. They offered 35. Karendra talked them up to 55, at which point the game credited the deal to a rare diplomatic talent named 2146566154. That's Karendra's ID with the bits that tell the script she's a person. I fixed the lookup and she got her name back.
+
+Out on the road, the first successful defense ended with Karendra going back to bargain with the outlaws she'd just defeated. It turns out that clicking Proceed and picking the first answer both reached the same piece of code. The original player keeps track of whether the conversation has already ended. Ours does now too.
+
+I tried the other three answers with the same escort. Fighting brought the cattle home with a wounded party. Running away saved the people but cost us the load. Bargaining cost 15 cows. I waited for the receipt. Sure enough, the Jenestni bought the other 35.
+
+The most satisfying result was a single word on the Trade screen. We got the Greenwings to sign on as our fourth partner, went home and looked under Market. Where it used to say Annual, it said Seasonal.
+
+The [trade replay](king-of-dragon-pass.md#trade-replay) gives the seeds and checks. This work mostly lives in Opal, so the [editor coverage count](authoring-coverage.md) stays where it was. There's still work to do on hostile clans, injuries and special treasures.

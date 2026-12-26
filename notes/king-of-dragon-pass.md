@@ -361,3 +361,40 @@ Ghidra, Windows x86 Opal.r32 MD5 `cea51ef139fa9dc7e435bcc4cc122177`, RVAs in hex
 ### Limits
 
 The player services a due caravan before requesting random news when the report slot is free. This models ordinary trips and the immediate weather return. Check simultaneous news and annual boundaries against retail. The ambush fork near the start of 3c2fc (138/143 and 3f602), lost leaders, route negotiation, treasure orders, unusual prices and partner blessings, gossip and subsequent diplomatic effects remain open. No risk of ambush is simulated yet. The UI can spend a turn on an unsupported order. No campaign saves or retail comparison in this pass.
+
+## The road to market
+
+This supersedes the ambush, route and treasure limits in [A caravan comes home](#a-caravan-comes-home). The implementation covers the following Windows paths in the GOG original. The executable evidence below is static Ghidra analysis, with offsets relative to the x86 Opal.r32 image (MD5 `cea51ef139fa9dc7e435bcc4cc122177`). The scene positions are absolute offsets in scenes.dat (MD5 `eb95fd2411d3a935c4491b70a23bd97c`), followed by word indices within a scene. All play observations are from ScummVM. No comparison with a running retail player this round.
+
+### The interrupted order
+
+* At 3c2fc compare the sum of foot and mounted guards minus variable 80 with a d10. A strictly smaller value can intercept a caravan. The second test uses 04a89 (feuding relations) and a d9. The usual independent attackers lead to 138 at 0x7e35e. A clan attack leads to 143 at 0x821be with the attacker in slot 99. The original transfers the captured assets to the attacking clan. Only the player side of the loss is modeled so far. Which feuds are eligible, raider weighting and special overrides still need verification.
+* 3f602 copies nine words of 32 bits and exports the guards to decimal slots 87/89, cargo to 85/130/88/131 and the treasure to 162. 62f dispatches to 3e8ff. It requeues the **remaining** cargo with delay −50, which suppresses a second roll on this leg. The player represents that as an immediately due, already defended order. There is no second purchase of cargo.
+* 138 offers passage at 0x71 only for material cargo. Its other choices start at 0xd7, 0x196 and 0x1e6. Keep their identities when the passage option is missing or a failed negotiation removes it. 71ac5 and 72dfe draw deaths and wounds without replacement from the remaining escort. 789a0 resolves the leader tests. Effects on the leader's personal health and special equipment are incomplete.
+* The original posts type −12. Returning 1 produced a missing art banner because the game tried to load a picture into the full-screen story scene. The correct destination is f16682, interactiveNews. SceneServer.newsresponseh at 9030c measures a 244-pixel column. At 91a2d Continue calls 8e5da. A final Proceed must finish the script. Treating it as another response sent a successful defender back to bargain with the same outlaws.
+
+### Treasure orders
+
+* Buy writes 512 to goal 7. Sell writes 1024 with a **one-based list row** in variable 20. 3f6f4 enumerates owned IDs, reserves one at departure and 3c2fc returns it before the meeting. The ordinary clan negotiation is scene 100 at 0x67f6e. The offer is a separate transaction from the travel.
+* 949d3 reads the global pool. At decimal 13727 in default.Opal (MD5 `9d607d0591dd734c510676bb5e554515`) the BE16 count is 19, followed by 120 quantities matching 94803. 75d4e, 94a75 and 94aff fill an understocked partner and select an item. Preserve remaining stock between meetings. 7253b assigns price modifiers. 768eb determines the article. Read names and explanations through the installed plug-in's tables.
+* At word 0x1c0, 675 → 74181 → 7348b opens picker 16 and returns result 4. The player writes cattle and goods to 85 and 88, then clears SceneServer.value before Continue. A diagnostic logged destination 19 before the picker and value 0 after it. Reusing this value for the destination stopped the first purchase. Restore the destination from the order. Decline, swap and sell are at 0x2a7, 0x2b8 and 0x386. A sale opens Accept, Decline and, if funds permit, Dicker. Rebind the tagged person on later responses to avoid displaying a raw integer instead of the trader's name.
+* This is a bounded translation of the three mission scripts using the existing response, news, text and resource interfaces. It does not implement all their opcodes for unrelated scenes. Rival chiefs are not generated, so the optional name is omitted. Partner personalities, advice, duck traders, unique treasure redirections (910), some bargaining modifiers and later use of the acquired items still need work.
+
+### Permanent routes
+
+Goal 1 takes scene 136 at 0x7cee2 through word 0x1c. 044e9 and 0493d split the signed favor balance. 0eed0 reads the relation word at +28. d200 adds the last five signed industry bytes, including negative values at founding. 6c83f filters existing partners. The script reduces difficulty for fewer than four partners, then 62546 also adds variable 0x135 to the acting die. 5fca4 returns zero for a nonpositive die. Raising the opposing die to one made some starting negotiations impossible. The true branch writes a221 at word 0x7a. Update both the relation and the sorted partner list used for the route overlay, market tier and craft capacity. An unsuccessful proposal can still earn a small profit. A positive goods delta alone cannot prove success.
+
+### Trade replay
+
+Use the original Windows files with the debug input driver or the Windows playtest. Start a new clan, Skip All and Play. Open Trade, then Mission without preselecting a partner. Select a destination in the Mission list and send the order. Advance with the Food action from [the previous trace](#a-caravan-comes-home). For automated verification we used fixed seeds, ordinary clicks and fresh profiles, with no mission injection, forced outcomes or edits to the original files.
+
+| Seed | Order | What to check |
+| --- | --- | --- |
+| 16 | Greenwing, Establish Route | Eonislara obtained agreement. In Fire the alphabetized Trade list had four partners, Greenwing could be selected, and the market read Seasonal. Close Mission, take another action and return to Trade. All four and Seasonal persisted. |
+| 93 | Jenestni, medium cattle for food, three riders and three foot, Protect | The panel named the outlaws and offered four actions. Proceed returned to Food. One order took 50 cattle out. The defense changed food from 467 to 551 with no second cattle charge. The next action displayed Karendra's receipt for 84 bushels. The food screen includes normal rations. |
+| 93 | Jenestni, Buy Treasure | On the earlier diagnostic the slider wrote 146 cattle and zero goods. The final replay reduced cattle from 751 to 605. Both Blacktail and Voriof's Flute appeared in Trade. |
+| 93 | Jenestni, Sell Treasure | Select the selling checkbox once. Blacktail highlights automatically. An early run accepted 35 goods. Dicker on the final run raised the price to 55 and returned to Trade with 221 goods and no bull. A separate diagnostic exchanged the bull for the flute and left only the flute. |
+
+Three more fresh seed 93 trips used the same 3/3 escort. Bargaining cost 15 cattle and the receipt showed 35 traded for 58 food. Attacking produced a wound report and returned all 50 cattle (755 after the action). Saving the party abandoned the load (705 after the action). Both returned to management. The injury text alone does not establish that the leader's wound persists.
+
+The original year-end music warning still appears during founding. The four final traces showed no other MiniScript errors. The intermediate two-year assisted travelers check still reached Sea 1332 with 827 people, 151 cattle, 1212 food and 261 goods. The production build passed seven isolated Windows startups. These tests do not establish retail odds, coverage of every consequence, persistence across process restarts or full playability.

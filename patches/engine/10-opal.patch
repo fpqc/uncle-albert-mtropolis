@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,3346 @@
+@@ -0,0 +1,3898 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -356,6 +356,7 @@
 +	struct Neighbor {
 +		int id;
 +		int attitude;
++		int tradePenalty;
 +		int tribute;
 +		int favors;
 +		bool allied;
@@ -550,6 +551,26 @@
 +		return false;
 +	}
 +
++	Common::RandomSource *phrasing = nullptr;
++	Common::HashMap<uint, Common::String> labels;
++	int opposition = 0;
++	int offered = 0, price = 0;
++
++	void addLine(uint ref, Common::String &text) {
++		Common::String line;
++		if (readText(ref, line)) {
++			if (!text.empty())
++				text += ' ';
++			text += line;
++		}
++	}
++
++	void offerChoice(uint action, uint ref) {
++		Choice choice = {0, action, Common::String()};
++		if (readText(ref, choice.label))
++			choices.push_back(choice);
++	}
++
 +	Common::String destination;
 +
 +	bool load(int number) {
@@ -584,7 +605,8 @@
 +		if (size > 2000 || size > (words.size() - ref) * 2)
 +			return false;
 +		Common::String parsed;
-+		int gender = 0;
++		int gender = !destination.empty() && council && speaker > 0 && (uint)speaker <= council->members.size() ?
++				council->members[speaker - 1].gender : 0;
 +		for (uint i = 0; i < size; ++i) {
 +			byte ch = words[ref + i / 2] >> (i & 1 ? 0 : 8);
 +			if (ch == 1 && i + 2 < size) {
@@ -593,7 +615,16 @@
 +					++i;
 +					key = (key << 8) | byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
 +				}
-+				if (key == 0xc521 && !destination.empty())
++				if (key == 0x8b21 && id == 100 && parsed.hasSuffix(", ") && i + 1 < size &&
++						byte(words[ref + (i + 1) / 2] >> ((i + 1) & 1 ? 0 : 8)) == ',') {
++					parsed.deleteLastChar();
++					parsed.deleteLastChar();
++					++i;
++				} else if (labels.contains(key))
++					parsed += labels[key];
++				else if (key == 0xbb49 && gender)
++					continue;
++				else if (key == 0xc521 && !destination.empty())
 +					parsed += destination;
 +				else if (key == 0x4021 && selectedClan())
 +					parsed += selectedClan()->name;
@@ -613,6 +644,33 @@
 +					return false;
 +				continue;
 +			}
++			if (!destination.empty() && ch == 2 && i + 1 < size) {
++				// Counted slash-separated alternatives bounded by 02.
++				++i;
++				uint count = byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
++				if (!count)
++					return false;
++				uint take = phrasing ? phrasing->getRandomNumber(count - 1) : 0;
++				uint index = 0;
++				while (++i < size) {
++					byte c = words[ref + i / 2] >> (i & 1 ? 0 : 8);
++					if (c == 2)
++						break;
++					if (c == '/')
++						++index;
++					else if (index == take)
++						parsed += c == 0xd5 ? '\'' : (char)c;
++				}
++				if (i == size)
++					return false;
++				continue;
++			}
++			if (!destination.empty() && ch >= 3 && ch <= 8 && gender) {
++				const char *male[] = {"His", "his", "He", "he", "him", "him"};
++				const char *female[] = {"Her", "her", "She", "she", "her", "her"};
++				parsed += gender == 1 ? male[ch - 3] : female[ch - 3];
++				continue;
++			}
 +			if (ch == 4 || ch == 6) {
 +				if (gender != 1 && gender != 2)
 +					return false;
@@ -630,6 +688,12 @@
 +	// 62546, normal opposed test. Equal dice reroll, except two
 +	// one-sided dice. The caller commits the margin with the response.
 +	bool contest(Common::RandomSource &random, int score, int difficulty) {
++		if (difficulty <= 0) {
++			// 62546 treats two invalid dice as a success by one. 5fca4
++			// returns zero for an invalid opposing die.
++			margin = score > 1 ? random.getRandomNumberRng(1, score) : 1;
++			return true;
++		}
 +		if (score == 1 && difficulty == 1) {
 +			margin = 1;
 +			return random.getRandomBit() != 0;
@@ -1173,6 +1237,8 @@
 +			result.setInt(choices.size());
 +		else if (attrib == "response" && index > 0 && (uint)index <= choices.size())
 +			result.setString(choices[index - 1].label);
++		else if (attrib == "newsresponseh")
++			result.setInt(index > 0 && (uint)index <= choices.size() ? height(choices[index - 1].label, 244) : 0);
 +		else if (attrib == "responseheight")
 +			result.setInt(index > 0 && (uint)index <= choices.size() ? height(choices[index - 1].label, 194) : 0);
 +		else if (attrib == "recommendations" && index > 0 && index <= 7) {
@@ -1207,6 +1273,7 @@
 +	int lastRandom = 0;
 +	int requestedAt = -1;
 +	Common::RandomSource sceneRandom{"opal-scenes"};
++	Common::RandomSource wordingRandom{"opal-wording"};
 +	Common::Array<uint16> conditions;
 +	Common::Array<uint16> cooldowns;
 +	Common::Array<uint16> visits;
@@ -1359,11 +1426,14 @@
 +	struct Market {
 +		Common::String plural;
 +		int surplus[4] = {};
++		Common::Array<int> items;
 +	};
 +	Market markets[27];
 +	struct Caravan {
 +		int leader, target, goal, size, mounted, foot, due;
 +		bool snowbound = false;
++		bool passed = false;
++		int item = 0;
 +		int cargo[4] = {};
 +	};
 +	Common::Array<Caravan> caravans;
@@ -1405,20 +1475,39 @@
 +				markets[c.target].plural.empty() || c.leader <= 0 || (uint)c.leader > council.members.size() ||
 +				council.members[c.leader - 1].status || !nobles || c.size < 1 || c.size > 3 ||
 +				c.mounted < 0 || c.mounted > MIN<int>(warriors, horses) || c.foot < 0 || c.foot > farmers ||
-+				variables[20] || (c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
-+				((c.goal >> 1) & c.goal & 0xaa))
++				(c.goal != 1 && !(c.goal & 0x600) && ((c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
++				((c.goal >> 1) & c.goal & 0xaa))))
 +			return false;
++		if (c.goal == 1) {
++			for (const auto &partner : partners)
++				if (partner.id == c.target)
++					return false;
++		}
++		if (c.goal & 0x600) {
++			if ((c.goal & ~0x600) || variables[20] < 0 || ((c.goal & 0x400) != 0) != (variables[20] > 0))
++				return false;
++			int row = variables[20];
++			if (row > 0) {
++				for (int id = 1; id <= 120; ++id)
++					if (treasure[id] > 0 && !--row) {
++						c.item = id;
++						break;
++					}
++				if (!c.item)
++					return false;
++			}
++		}
 +		const int limits[] = {25, 25, 20, 4};
 +		int *stock[] = {&cattle, &food, &goods, &horses};
 +		int total = 0;
 +		for (int i = 0; i < 4; ++i) {
-+			if (c.goal & (4 << (2 * i))) {
++			if (!(c.goal & 0x600) && (c.goal & (4 << (2 * i)))) {
 +				int available = *stock[i] - (i == 3 ? c.mounted : 0);
 +				c.cargo[i] = CLIP(available, 0, limits[i] << (c.size - 1));
 +				total += c.cargo[i];
 +			}
 +		}
-+		if (!total)
++		if (!total && c.goal != 1 && !(c.goal & 0x600))
 +			return false;
 +		// Dark Season can turn a mission around immediately (news 140).
 +		if (tick % 11 / 2 == 3) {
@@ -1428,10 +1517,13 @@
 +				c.due = tick;
 +			}
 +		}
++		if (c.item)
++			--treasure[c.item];
 +		moveEscort(c, -1);
 +		for (int i = 0; i < 4; ++i)
 +			*stock[i] -= c.cargo[i];
 +		caravans.push_back(c);
++
 +		debug(2, "Opal caravan out tick %d target %d leader %d guards %d/%d stock %d/%d/%d/%d population %d",
 +				tick, c.target, c.leader, c.mounted, c.foot, cattle, food, goods, horses, population);
 +		return true;
@@ -1470,7 +1562,7 @@
 +		int score = (p.skills[1] + ((p.deities & 0x8000) && hasBlessing(20, 3, 3) ? 25 : 0)) / 100;
 +		score += (p.position > 0) + hasBlessing(9, 4, 3);
 +		Encounter check;
-+		bool win = check.contest(sceneRandom, score, c.target == 23 ? 5 : 4);
++		bool win = check.contest(sceneRandom, score + variables[0x135], c.target == 23 ? 5 : 4);
 +		int value = c.cargo[0] + c.cargo[1] / 2 + c.cargo[2] + 4 * c.cargo[3];
 +		value += variables[0x9e] * c.cargo[0] / 100;
 +		value += variables[0x187] * value / 100;
@@ -1519,6 +1611,390 @@
 +		return tradeWords[0] + describeCargo(c.cargo) + tradeWords[6] + describeCargo(bought) + ".";
 +	}
 +
++	// 3f602 saves the interrupted mission separately from the ordinary queue.
++	Caravan interrupted = {};
++	Common::Array<int> treasurePool;
++
++	int missionSkill(const Caravan &c, int op) const {
++		const Person &p = council.members[c.leader - 1];
++		int score = p.skills[1];
++		if (op == 0x63f)
++			score = p.skills[2];
++		else if (op == 0x643)
++			score = (p.skills[1] + p.skills[2]) / 2;
++		else if (op == 0x64b)
++			score = (p.skills[2] + p.skills[4]) / 2;
++		return (score + ((p.deities & 0x8000) && hasBlessing(20, 3, 3) ? 25 : 0)) / 100;
++	}
++
++	// The negotiation uses 9921 and 9a21 (favors due and owed).
++	bool negotiate(const Caravan &c, Encounter &report, int difficulty, int bonus, bool route) {
++		if (!report.selectedClan())
++			return false;
++		const Encounter::Neighbor &clan = *report.selectedClan();
++		bonus += MAX(0, clan.favors);
++		difficulty += MAX(0, -clan.favors) + clan.tradePenalty;
++		if (route) {
++			int crafts = 0;
++			for (int i = 2; i < 7; ++i)
++				crafts += industries[i];
++			bonus += clan.attitude / 15 + crafts + (variables[45] == variables[33]);
++			difficulty += (crafts == 0);
++			if (partners.size() < 4)
++				difficulty -= variables[0x135];
++			bonus += (treasure[91] > 0) + variables[0xeb];
++		} else
++			bonus += 2 * hasBlessing(9, 1, 0) + hasBlessing(20, 2, 2) + variables[0x4cd];
++
++		return report.contest(sceneRandom, missionSkill(c, 0x63e) + bonus + variables[0x135], difficulty);
++	}
++
++	void negotiateRoute(const Caravan &c, Encounter &report) {
++		bool success = negotiate(c, report, sceneRandom.getRandomNumberRng(2, 3), 0, true);
++		bool profitMade = success || report.contest(sceneRandom, missionSkill(c, 0x63e) + variables[0x135] +
++				2 * hasBlessing(9, 1, 0) + hasBlessing(20, 2, 2) + variables[0x4cd], sceneRandom.getRandomNumberRng(1, 3));
++		Encounter::Neighbor &clan = *report.selectedClan();
++		if (success && !clan.trading) {
++			clan.trading = true;
++			uint row = 0;
++			while (row < partners.size() && partners[row].name < clan.name)
++				++row;
++			partners.insert_at(row, clan);
++			for (Encounter::Neighbor &other : knownClans)
++				if (other.id == clan.id)
++					other.trading = true;
++		}
++		int change = sceneRandom.getRandomNumberRng(c.size, success ? 5 : MAX(c.size, report.margin));
++		goods = MAX(0, goods + (profitMade ? change : -change));
++		report.addLine(success ? 0x3a2 : profitMade ? 0x40a : 0x43d, report.caption);
++		report.readText(success ? 0x3ce : 0x3ea, report.history);
++	}
++
++	// Only reached for a mission that was actually intercepted. 138 is
++	// independent bandits. 143 substitutes the attacking clan in slot 99.
++	void prepareAmbush(const Caravan &c, Encounter &r, int attacker) {
++		interrupted = c;
++		r.news = false;
++		r.readText(r.words[3], r.music);
++		variables[99] = attacker ? 0x7ff30000 | attacker : 0;
++		int band = sceneRandom.getRandomBit();
++		if (attacker) {
++			r.labels[0xc563] = markets[attacker].plural;
++			for (const auto &n : r.neighbors)
++				if (n.id == attacker) {
++					r.labels[0x4063] = n.name;
++					r.opposition = n.feuding ? 2 : 0;
++				}
++		} else {
++			r.readText(band ? 0x254 : 0x237, r.labels[0x400f]);
++			r.opposition = variables[80] > 5;
++		}
++		r.readText(attacker ? 0x222 : band ? 0x259 : 0x23c, r.history);
++		r.addLine(attacker ? 0x1dc : 0x271, r.caption);
++		if (!attacker)
++			r.addLine(r.opposition ? 0x2bd : 0x2b1, r.caption);
++		if (c.item)
++			r.addLine(attacker ? 0x207 : 0x2c5, r.caption);
++		r.addLine(attacker ? 0x217 : 0x2d5, r.caption);
++		if (c.cargo[0] + c.cargo[1] + c.cargo[2] + c.cargo[3])
++			r.offerChoice(1, attacker ? 0x240 : 0x2e0);
++		r.offerChoice(2, attacker ? 0x37f : 0x437);
++		r.offerChoice(3, attacker ? 0x5d9 : 0x6e0);
++		r.offerChoice(4, attacker ? 0x752 : 0x85c);
++	}
++
++	// 71ac5 and 72dfe draw from the remaining escort without replacement.
++	void escortLoss(Encounter &r, int count, bool wound) {
++		int foot = variables[87], riders = variables[89];
++		int lost[2] = {};
++		while (count-- > 0 && foot + riders > 0) {
++			if ((int)sceneRandom.getRandomNumberRng(1, foot + riders) <= foot) {
++				--foot;
++				++lost[0];
++			} else {
++				--riders;
++				++lost[1];
++			}
++		}
++		variables[87] = foot;
++		variables[89] = riders;
++		variables[wound ? 124 : 121] = lost[0];
++		variables[wound ? 128 : 125] = lost[1];
++		r.farmerDelta -= lost[0];
++		r.thanes -= lost[1];
++		if (wound) {
++			r.injured += lost[1];
++			households[1][3] += lost[0];
++			wounded += lost[0];
++			population += lost[0];
++		}
++	}
++
++	void resolveAmbush(Encounter &r, int action) {
++		Caravan c = interrupted;
++		r.writes[0x4049] = 0x7ff20000 | c.leader;
++		bool clan = r.id == 143;
++		int difficulty = action <= 2 ? sceneRandom.getRandomNumberRng(1, 3) + 3 : action == 3 ? 4 : 3;
++		const int skills[] = {0, 0x63e, 0x63f, 0x643, 0x64b};
++		bool won = r.contest(sceneRandom, missionSkill(c, skills[action]) + variables[0x135], difficulty + r.opposition);
++		bool resume = won && action != 4;
++		bool abandon = !resume;
++		if (action == 1 && !won) {
++			r.addLine(clan ? 0x313 : 0x3a0, r.outcome);
++			r.addLine(clan ? 0x365 : 0x41d, r.history);
++			r.resultCode = 3;
++			return;
++		}
++		if (action == 1) {
++			r.addLine(clan ? 0x251 : 0x2f1, r.outcome);
++			int kind = c.cargo[2] ? 2 : c.cargo[3] ? 3 : c.cargo[0] ? 0 : 1;
++			int price = kind == 2 ? variables[284] : kind == 3 ? 4 : variables[283];
++			if (kind == 1) {
++				price /= MAX(1, variables[300]);
++				r.writes[0x4018] = price;
++			}
++			const uint toll[] = {0x336, 0x33a, 0x32a, 0x331};
++			const uint raid[] = {0x2a1, 0x2a7, 0x28a, 0x29a};
++			r.addLine(clan ? raid[kind] : toll[kind], r.outcome);
++			c.cargo[kind] = MAX(0, c.cargo[kind] - price);
++			r.addLine(clan ? 0x2b1 : 0x33e, r.outcome);
++			r.addLine(clan ? 0x2eb : 0x378, r.history);
++		} else if (action == 2 && won) {
++			r.addLine(clan ? 0x38f : 0x448, r.outcome);
++			r.addLine(clan ? 0x3eb : 0x49a, r.outcome);
++			r.addLine(clan ? 0x432 : 0x4e1, r.history);
++		} else if (action == 2) {
++			r.addLine(clan ? 0x449 : 0x559, r.outcome);
++			r.addLine(clan ? 0x498 : 0x5a9, r.outcome);
++			abandon = r.margin > 3;
++			if (abandon) {
++				r.addLine(c.mounted + c.foot <= r.margin ? (clan ? 0x51e : 0x62b) : (clan ? 0x53c : 0x649), r.outcome);
++				r.addLine(clan ? 0x555 : 0x662, r.outcome);
++				escortLoss(r, r.margin, false);
++			} else {
++				r.addLine(clan ? 0x588 : 0x695, r.outcome);
++				r.cattle += c.cargo[0];
++				r.food += c.cargo[1];
++				r.goods += c.cargo[2];
++				r.horses += c.cargo[3];
++			}
++			escortLoss(r, r.margin, true);
++			r.addLine(abandon ? (clan ? 0x572 : 0x67f) : (clan ? 0x5b7 : 0x6c4), r.history);
++		} else if (action == 3) {
++			if (!won) {
++				escortLoss(r, 1, false);
++				escortLoss(r, r.margin, true);
++				r.addLine(clan ? 0x68b : 0x795, r.outcome);
++				r.addLine(clan ? 0x6c7 : 0x7d1, r.outcome);
++				r.addLine(r.margin == 1 ? (clan ? 0x6de : 0x7e8) : (clan ? 0x6e4 : 0x7ee), r.outcome);
++			}
++			r.addLine(won ? (clan ? 0x5e7 : 0x6ee) : (clan ? 0x6e9 : 0x7f3), r.outcome);
++			r.addLine(won ? (clan ? 0x66f : 0x778) : (clan ? 0x72f : 0x839), r.history);
++		} else {
++			if (!won) {
++				r.writes[0x4018] = r.margin + 1;
++				escortLoss(r, r.margin + 1, true);
++				r.addLine(clan ? 0x7d5 : 0x8df, r.outcome);
++			}
++			r.addLine(won ? (clan ? 0x761 : 0x86b) : (clan ? 0x833 : 0x93e), r.outcome);
++			r.addLine(won ? (clan ? 0x7b3 : 0x8bd) : (clan ? 0x862 : 0x96d), r.history);
++		}
++		if (!clan && action != 1 && (action != 2 || won || abandon))
++			variables[80] += resume ? -1 : 1;
++		if (abandon && c.item)
++			--treasure[c.item];
++		if (resume) {
++			// 62f -> 3e8ff. Do not pay for the cargo or check for bandits again.
++			c.passed = true;
++			c.due = tick;
++			if (c.item)
++				--treasure[c.item];
++			moveEscort(c, -1);
++			r.horses -= c.mounted;
++			r.thanes -= c.mounted;
++			caravans.insert_at(0, c);
++		}
++	}
++
++	// 633 (75d4e) draws from the common pool if the other clan has
++	// fewer than two treasures. 634 (7253b) adjusts the asking price.
++	static int treasureValue(int id) {
++		switch (id) {
++		case 7: case 69: return 1;
++		case 21: case 24: case 82: case 118: case 97: return -3;
++		case 42: case 95: return -1;
++		default: return 0;
++		}
++	}
++
++	void nameTreasure(Encounter &r, int id, uint key, uint article) {
++		r.labels[key] = treasureName[id];
++		switch (id) {
++		case 3: case 13: case 25: case 26: case 28: case 29: case 30: case 31:
++		case 32: case 48: case 53: case 54: case 57: case 58: case 59: case 60:
++		case 61: case 78: case 81: case 102: case 109: case 110: case 112: case 113:
++			r.labels[article] = " ";
++			break;
++		default:
++			r.labels[article] = " the ";
++		}
++	}
++
++	void prepareTreasure(const Caravan &c, Encounter &r) {
++		interrupted = c;
++		Market &market = markets[c.target];
++		auto &items = market.items;
++		if (items.size() < 2 && !treasurePool.empty()) {
++			uint index = sceneRandom.getRandomNumber(treasurePool.size() - 1);
++			items.push_back(treasurePool[index]);
++			treasurePool.remove_at(index);
++		}
++		Common::Array<int> eligible;
++		for (int id : items)
++			if (id != 14 && id != 13 && id != 22 && id != 39 && id != 94 && id != 116)
++				eligible.push_back(id);
++		if (eligible.empty()) {
++			items.push_back(97);
++			eligible.push_back(97);
++		}
++		int offered = eligible[sceneRandom.getRandomNumber(eligible.size() - 1)];
++		r.offered = offered;
++		r.news = false;
++		r.readText(r.words[1], r.picture);
++		r.variant = 1;
++		for (uint pc = 4; pc + 10 < 0x107; pc += 11) {
++			if (r.words[pc] != 0x440 || r.words[pc + 3] < 0x4000 || r.words[pc + 3] >= 0x4583)
++				break;
++			bool match = variables[r.words[pc + 3] - 0x4000] == (0x7ff30000 | c.target);
++			if (match)
++				r.readText(r.words[pc + 10], r.picture);
++			if (r.words[pc + 11] == 0x203) {
++				if (match)
++					r.variant = r.words[pc + 12];
++				pc += 2;
++			}
++		}
++		nameTreasure(r, offered, 0x4014, 0x401a);
++		r.labels[0x4017] = treasureDescription[offered];
++		// Other clans do not yet have generated nobles. Suppress the
++		// missing appositive instead of calling their chief by the clan name.
++		r.readText(0x6d8, r.music);
++		r.addLine(0x57e, r.caption);
++		if (c.item == 14) {
++			r.addLine(0x595, r.caption);
++			r.addLine(0x5ba, r.caption);
++			r.addLine(0x5d9, r.history);
++			interrupted.item = 0;
++		} else if (c.item) {
++			r.addLine(0x614, r.caption);
++			r.addLine(0x639, r.caption);
++			r.addLine(0x64f, r.history);
++		} else {
++			r.addLine(0x672, r.caption);
++			r.addLine(0x6a3, r.history);
++		}
++		r.addLine(0x6c4, r.caption);
++		if (goods + cattle > 0)
++			r.offerChoice(1, 0x6df);
++		r.offerChoice(2, 0x793);
++		if (interrupted.item) {
++			r.offerChoice(3, 0x7ae);
++			r.offerChoice(4, 0x8f5);
++		}
++	}
++
++	void resolveTreasure(Encounter &r, int action, bool resume) {
++		const Caravan &c = interrupted;
++		// SceneServer.value is reset by the bid picker. Keep the original destination.
++		r.selected = c.target;
++		r.writes[0x4049] = 0x7ff20000 | c.leader;
++		int other = r.offered;
++		Market &market = markets[c.target];
++		int theirs = treasureValue(other);
++		int ours = treasureValue(c.item);
++		bool give = false, take = false;
++		int cash = MAX(0, market.surplus[2] + 15);
++		if (action == 1) {
++			if (!resume) {
++				r.picker = 16;
++				r.resultCode = 4;
++				r.readText(0x6e6, r.prompt);
++				variables[85] = variables[88] = 0;
++				return;
++			}
++			int cows = CLIP<int>(variables[85], 0, MAX(0, r.cattle));
++			int payment = CLIP<int>(variables[88], 0, MAX(0, r.goods));
++			int bid = cows + payment + cows * variables[158] / 100;
++			bid += bid * variables[391];
++			int offset = 5 * theirs;
++			int difficulty = sceneRandom.getRandomNumberRng(1, 4) + 2 + MAX(0, theirs) +
++					(bid < 50 + offset) + 2 * (bid < 40 + offset);
++			if (bid >= 31 + offset && negotiate(c, r, difficulty, bid > 90 + offset, false)) {
++				take = true;
++				r.cattle -= cows;
++				r.goods -= payment;
++				market.surplus[0] += cows;
++				market.surplus[2] += payment;
++			}
++			r.addLine(take ? 0x6f5 : 0x715, r.outcome);
++			if (!take)
++				r.addLine(0x729, r.outcome);
++			r.addLine(take ? 0x70a : 0x783, r.history);
++		} else if (action == 2) {
++			r.addLine(0x79e, r.history);
++		} else if (action == 3) {
++			int difficulty = sceneRandom.getRandomNumberRng(1, 4) + 1 + MAX(0, theirs) + MAX(0, -ours);
++			int bonus = MAX(0, -theirs) + MAX(0, ours) + (variables[391] > 0);
++			give = take = negotiate(c, r, difficulty, bonus, false);
++			r.addLine(take ? 0x7c4 : 0x810, r.outcome);
++			r.addLine(take ? 0x7d9 : 0x7f4, r.history);
++		} else if (action == 4) {
++			int low = 5 + ours + (variables[391] > 0);
++			r.price = MIN<int>(cash, 25 + sceneRandom.getRandomNumberRng(low, 10));
++			r.writes[0x4010] = r.price;
++			r.caption.clear();
++			r.addLine(0x8fc, r.caption);
++			if (cash == r.price)
++				r.addLine(0x92e, r.caption);
++			r.outcome = r.caption;
++			r.choices.clear();
++			r.offerChoice(5, 0x94d);
++			r.offerChoice(6, 0x963);
++			if (cash > r.price)
++				r.offerChoice(7, 0x984);
++			r.resultCode = 3;
++			return;
++		} else if (action == 6) {
++			r.addLine(0x969, r.history);
++		} else if (action == 5 || action == 7) {
++			give = true;
++			if (action == 7) {
++				bool raised = negotiate(c, r, sceneRandom.getRandomNumberRng(1, 4) + 1, variables[391] > 0, false);
++				int delta = raised ? MIN(25 + ours, r.margin * 5) : -2 * r.margin;
++				r.price = CLIP(r.price + delta, 1, cash);
++				r.writes[0x4010] = r.price;
++				r.addLine(raised ? 0x989 : 0x9b5, r.outcome);
++				r.addLine(raised ? 0x9a4 : 0xa1b, r.history);
++			} else
++				r.addLine(0x952, r.history);
++			r.goods += r.price;
++			market.surplus[2] -= r.price;
++		}
++		if (take) {
++			for (uint i = 0; i < market.items.size(); ++i) {
++				if (market.items[i] == other) {
++					market.items.remove_at(i);
++					++treasure[other];
++					break;
++				}
++			}
++		}
++		if (give) {
++			--treasure[c.item];
++			market.items.push_back(c.item);
++		}
++	}
++
 +	void returnCaravan() {
 +		if (pending || caravans.empty() || caravans.front().due > tick)
 +			return;
@@ -1529,14 +2005,33 @@
 +		report.neighbors = encounter.neighbors;
 +		report.destination = markets[c.target].plural;
 +		report.selected = c.target;
++		if (!report.selectedClan())
++			return;
 +		report.speaker = c.leader;
 +		report.variables = variables;
++		report.phrasing = &wordingRandom;
 +		report.writes[0x4049] = 0x7ff20000 | c.leader;
++		for (int i = 0; i < 3; ++i)
++			report.morale[i] = encounter.morale[i];
++		bool ambush = !c.snowbound && !c.passed && c.foot + c.mounted - variables[80] < (int)sceneRandom.getRandomNumberRng(1, 10);
++		int attacker = 0;
++		if (ambush) {
++			Common::Array<int> enemies;
++			for (const auto &n : report.neighbors)
++				if (n.feuding && n.id != c.target)
++					enemies.push_back(n.id);
++			if (sceneRandom.getRandomNumberRng(1, 9) < enemies.size())
++				attacker = enemies[sceneRandom.getRandomNumber(enemies.size() - 1)];
++		}
 +		// Scene 136, standard exchange branch. Validate the report
 +		// before consuming the mission. Never reroll during presentation.
-+		if (c.snowbound) {
-+			for (int i = 0; i < 3; ++i)
-+				report.morale[i] = encounter.morale[i];
++		if (c.item)
++			nameTreasure(report, c.item, 0x40a2, 0x4001);
++		if (ambush) {
++			if (!report.loadWords(attacker ? 143 : 138))
++				return;
++			prepareAmbush(c, report, attacker);
++		} else if (c.snowbound) {
 +			if (!report.loadWords(140) || !report.run(0, &sceneRandom))
 +				return;
 +			variables[24] = report.writes[0x4018];
@@ -1544,15 +2039,22 @@
 +			food += c.cargo[1];
 +			goods += c.cargo[2];
 +			horses += c.cargo[3];
++		} else if (c.goal & 0x600) {
++			if (!report.loadWords(100) || report.words.size() <= 0xa1b)
++				return;
++			prepareTreasure(c, report);
 +		} else if (!report.loadWords(136) || report.words.size() <= 0xa8 ||
 +				report.words[0x11] != 0x211 || report.words[0xa5] != 0x211 || report.words[0xa7] != 0x212 ||
 +				report.words[0xa6] + 2u >= report.words.size() || report.words[report.words[0xa6]] != 3 ||
 +				report.words[report.words[0xa6] + 1] != 0x0140 || report.words[report.words[0xa6] + 2] >> 8 != 0x9f ||
 +				!report.readText(report.words[3], report.music) ||
 +				!report.readText(report.words[0x12], report.caption) ||
-+				!report.readText(report.words[0xa8], report.history))
++				(c.goal != 1 && !report.readText(report.words[0xa8], report.history)))
 +			return;
 +		moveEscort(c, 1);
++		if (c.item)
++			++treasure[c.item];
++		variables[162] = c.item ? 0x7ff50000 | c.item : 0;
 +		variables[73] = 0x7ff20000 | c.leader;
 +		variables[33] = 0x7ff30000 | c.target;
 +		variables[87] = c.foot;
@@ -1560,7 +2062,16 @@
 +		if (!c.snowbound) {
 +			variables[418] = c.size;
 +			variables[186] = c.goal;
-+			report.caption += " " + barter(c);
++			variables[85] = c.cargo[0];
++			variables[130] = c.cargo[1];
++			variables[88] = c.cargo[2];
++			variables[131] = c.cargo[3];
++			if (!ambush && !(c.goal & 0x600)) {
++				if (c.goal == 1)
++					negotiateRoute(c, report);
++				else
++					report.caption += " " + barter(c);
++			}
 +		}
 +		debug(2, "Opal caravan back tick %d stock %d/%d/%d/%d population %d",
 +				tick, cattle, food, goods, horses, population);
@@ -1708,6 +2219,18 @@
 +		}
 +		if (f.pos() != 12863 || quality != 7)
 +			return false;
++		// CTreasureList globals, 949d3. Remaining quantities are shared.
++		f.seek(13727);
++		uint remaining = f.readUint16BE();
++		for (int id = 1; id <= 120; ++id) {
++			int count = f.readUint16BE();
++			if (count > 1)
++				return false;
++			if (count)
++				treasurePool.push_back(id);
++		}
++		if (treasurePool.size() != remaining)
++			return false;
 +		// First clan's relation map. Each record includes the key, opinion
 +		// and a final contact flag. Only ordinary clans qualify as neighbors.
 +		const uint offsets[] = {20738, 21859, 22990, 24117, 25242, 26371, 27500, 28622, 29746, 30877,
@@ -1734,6 +2257,8 @@
 +			f.skip(2);
 +			if (!f.readUint16BE())
 +				continue;
++			f.seek(18086 + 39 * i + 30); // cf21, relation +28
++			clan.tradePenalty = f.readSint16BE();
 +			f.seek(offsets[i] + 46);
 +			if (f.readUint16BE() == 2)
 +				continue;
@@ -2281,6 +2806,10 @@
 +		for (int n = 1; n <= 120; ++n) {
 +			treasureName[n] = indexed(0x100d64, n);
 +			treasureDescription[n] = indexed(0x100f44, n);
++			for (Common::String *text : {&treasureName[n], &treasureDescription[n]})
++				for (uint i = 0; i < text->size(); ++i)
++					if ((byte)(*text)[i] == 0xd5)
++						text->setChar('\'', i);
 +		}
 +		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0, 0xc06f8, 0xc0710};
 +		noCaravans = stringAt(0xf2e90);
@@ -2454,6 +2983,7 @@
 +		int32 number = converted.getInt();
 +		if (slot == 33 || slot == 99 || slot == 100)
 +			number = number > 0 && number < int(ARRAYSIZE(game.centers)) ? 0x7ff30000 | number : 0;
++
 +		game.variables[slot] = number;
 +		game.fractions[slot] = 0;
 +		return kMiniscriptInstructionOutcomeContinue;
@@ -2690,9 +3220,11 @@
 +				result.setInt((_game->tick % 11) / 2 + 1);
 +			else if (attrib == "firstturn")
 +				result.setInt((_game->tick % 11 + 1) & 1);
-+			else if (attrib == "scenetype")
-+				result.setInt(_game->pending ? (_game->encounter.news ? -2 : 1) : -1);
-+			else if (attrib == "nextscene")
++			else if (attrib == "scenetype") {
++				const Encounter &scene = _game->encounter;
++				bool interactiveNews = !scene.destination.empty() && (scene.id == 138 || scene.id == 143);
++				result.setInt(!_game->pending ? -1 : scene.news ? -2 : interactiveNews ? -12 : 1);
++			} else if (attrib == "nextscene")
 +				result.setInt(_game->pending ? _game->encounter.id : 0);
 +			else if (attrib == "priorityscene")
 +				result.setInt(0); // No priority queue yet.
@@ -3080,6 +3612,19 @@
 +	MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value) {
 +		int32 slot;
 +		Encounter &enc = _game->encounter;
++		// Interactive news sends Continue even after displaying the final
++		// outcome. 91a2d -> 8e5da clears the result and resumes at END.
++		if ((enc.id == 138 || enc.id == 143) && !enc.destination.empty() && enc.resultCode == 1) {
++			Runtime *runtime = thread->getRuntime();
++			Event done;
++			if (!runtime->getProject()->findAuthorMessage("SceneDone", done) || !runtime->getActiveMainScene())
++				return kMiniscriptInstructionOutcomeFailed;
++			enc.resultCode = 0;
++			enc.choices.clear();
++			Common::SharedPtr<MessageProperties> props(new MessageProperties(done, DynamicValue(), getSelfReference()));
++			runtime->queueMessage(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false)));
++			return kMiniscriptInstructionOutcomeContinue;
++		}
 +		bool resume = enc.resultCode == 4;
 +		if (resume)
 +			slot = enc.response;
@@ -3107,7 +3652,14 @@
 +		}
 +		if (resume && enc.picker == 21)
 +			pc = enc.words[pc + (enc.selected ? 0 : 1)];
-+		if (!trial.run(pc, &probe)) {
++		if (!trial.destination.empty() && trial.id == 100) {
++
++			_game->resolveTreasure(trial, enc.choices[slot - 1].number, resume);
++		} else if (!trial.destination.empty() && (trial.id == 138 || trial.id == 143)) {
++			_game->resolveAmbush(trial, enc.choices[slot - 1].number);
++			if (trial.resultCode == 3)
++				trial.choices.remove_at(slot - 1);
++		} else if (!trial.run(pc, &probe)) {
 +			warning("Opal: unsupported response %d in scene %d", slot, enc.id);
 +			// Keep the preview interactive. Discard the entire failed transaction.
 +			trial = enc;
@@ -3133,7 +3685,7 @@
 +			commitResponse(trial);
 +		enc = trial;
 +		_game->pending = trial.resultCode == 3;
-+		if (trial.resultCode < 2) {
++		if (trial.resultCode < 2 && trial.destination.empty()) {
 +			int next = _game->due(_game->tick);
 +			if (next)
 +				prepareEncounter(next);
