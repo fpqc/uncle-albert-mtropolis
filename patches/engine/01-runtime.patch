@@ -1534,7 +1534,19 @@
  	runtime->getVThread().pushCoroutine<VisualElementConsumeCommandCoroutine>(this, runtime, msg);
  	return kVThreadReturn;
  }
-@@ -9233,6 +10021,10 @@
+@@ -9105,6 +9893,11 @@
+ }
+ 
+ bool VisualElement::isMouseInsideDrawableArea(int32 relativeX, int32 relativeY) const {
++	// An empty Display Bitmap draws no pixels over the controls behind it.
++	auto display = displayedBitmap.lock();
++	if (display && (!display->pixels || display->pixels->empty()))
++		return false;
++
+ 	if (relativeX < _rect.left || relativeX >= _rect.right || relativeY < _rect.top || relativeY >= _rect.bottom)
+ 		return false;
+ 
+@@ -9233,6 +10026,10 @@
  }
  
  bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1545,7 +1557,7 @@
  	if (attrib == "visible") {
  		result.setBool(_visible);
  		return true;
-@@ -9266,11 +10058,19 @@
+@@ -9266,11 +10063,19 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1565,7 +1577,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
-@@ -9383,12 +10183,12 @@
+@@ -9383,12 +10188,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -1584,7 +1596,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9472,8 +10272,24 @@
+@@ -9472,8 +10277,24 @@
  }
  #endif
  
@@ -1610,7 +1622,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10299,11 @@
+@@ -9483,8 +10304,11 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -1624,7 +1636,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9498,7 +10317,7 @@
+@@ -9498,7 +10322,7 @@
  
  	_name = name;
  	_guid = guid;
@@ -1633,7 +1645,7 @@
  	_directToScreen = ((elementFlags & Data::ElementFlags::kNotDirectToScreen) == 0);
  	_streamLocator = streamLocator;
  	_sectionID = sectionID;
-@@ -9513,6 +10332,35 @@
+@@ -9513,6 +10337,35 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  	return kMiniscriptInstructionOutcomeFailed;
@@ -1669,7 +1681,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -9638,6 +10486,7 @@
+@@ -9638,6 +10491,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1677,7 +1689,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10501,9 @@
+@@ -9652,6 +10506,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -1687,7 +1699,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9681,6 +10533,18 @@
+@@ -9681,6 +10538,18 @@
  	}
  
  	return kMiniscriptInstructionOutcomeContinue;
@@ -1706,7 +1718,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
-@@ -10100,16 +10964,44 @@
+@@ -10100,16 +10969,44 @@
  		return true;
  	}
  
@@ -1752,7 +1764,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10316,7 +11208,8 @@
+@@ -10316,7 +11213,8 @@
  VariableModifier::VariableModifier(const Common::SharedPtr<VariableStorage> &storage) : _storage(storage) {
  }
  
@@ -1762,7 +1774,7 @@
  }
  
  bool VariableModifier::isVariable() const {
-@@ -10334,6 +11227,21 @@
+@@ -10334,6 +11232,21 @@
  
  const Common::SharedPtr<VariableStorage> &VariableModifier::getStorage() const {
  	return _storage;

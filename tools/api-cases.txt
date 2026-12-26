@@ -315,8 +315,9 @@ plugin/hoologic.h Hoologic::BitmapVariableModifier::varGetValue
 plugin/hoologic.h Hoologic::BitmapVariableModifier::getBitmapSlot
 
 ## Bitmap capture and compositing
-Resolve the visual owner and allocate a shared result immediately. Queue a weak capture for drawing. Pass the runtime through the drawing helpers so a pending one-shot export sees the active palette after capture. Include pending owners even when hidden. After normal compositing copy the clipped bounds for a non-direct owner. Disable cancels pending work. The renderer also follows display replacements and draws overrides.
+Resolve the visual owner and allocate a shared result immediately. Queue a weak capture for drawing. Pass the runtime through the drawing helpers so a pending one-shot export sees the active palette after capture. Include pending owners even when hidden. After normal compositing copy the clipped bounds for a non-direct owner. Disable cancels pending work. The renderer also follows display replacements and draws overrides. An active empty display suppresses the owner's normal draw and lets input reach the controls underneath.
 Album camera. Capture near a screen edge, copy in the same message chain and verify both see the completed pixels on redraw.
+runtime.cpp VisualElement::isMouseInsideDrawableArea
 runtime.h VisualElement::pendingCapture
 plugin/hoologic.cpp Hoologic::getVisualOwner
 plugin/hoologic.cpp Hoologic::CaptureBitmapModifier::load

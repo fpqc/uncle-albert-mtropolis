@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 640 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 641 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -163,4 +163,4 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Retail folder comparison](notes/find-the-word.md#retail-photo-comparison). Test pocket drags, Delete, replacement, restart, decorative tops and the supplied picture. Verify archive fallback, blank override and replacement precedence.
 - [x] Compare [World Works engineers](notes/owner-and-cursor.md#world-works-engineers-on-windows-95) through the first answer at normal speed. Both moved in both players.
 - [x] Check [256-color retail photography](notes/find-the-word.md#photographs-on-windows-95). Complete BMPs, identical unpanned pixels, replacement and independent page selections. No rearrangement or deletion with tested gestures.
-- [ ] Explain [cold restore with a missing print](notes/find-the-word.md#reopening-without-the-selected-print). Green tab then pocket one recovers the waterfall in ScummVM.
+- [x] Fix [cold restore with a missing print](notes/find-the-word.md#an-empty-display-covers-the-pockets). Click one directly, turn forward and back, check the intact control and all six startups.

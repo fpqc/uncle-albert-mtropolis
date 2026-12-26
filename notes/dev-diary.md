@@ -1004,3 +1004,15 @@ The trace looked alarming. I counted 51 pairs of warnings. The waiting movie kee
 The [Windows 95 darkroom](find-the-word.md#photographs-on-windows-95) gave me back exactly one palette. The first print had yellow flowers in the corner because I'd panned the camera. I filed it in two and left the sample in one. For the second shot I kept my hands off the pan control. All 91,728 pixels matched ScummVM. Even the two files differed by just one byte in a header field.
 
 Then I took the notebook to a fresh installation without its second picture. Windows 95 offered me the remaining pocket. ScummVM showed a black page until I clicked the green tab. Both notebooks still said two, then one. Putting the print back brought the waterfall back on both players. That gives us a [small repeatable restore problem](find-the-word.md#reopening-without-the-selected-print) without another trip through the developing baths.
+
+## The pocket was there all along
+
+I thought I needed to persuade the journal to open the selector when a picture was missing. The [message trace](find-the-word.md#an-empty-display-covers-the-pockets) had a better answer. The first pocket had already received Element Show. The big picture was sitting on top of it.
+
+The Windows plug-in skips its pixel copy when there is no bitmap. ScummVM drew the owner's black rectangle instead. I stopped that draw and there was the waterfall poking out of its folder. Then I clicked it. Nothing happened. The log said I'd just clicked the empty photograph.
+
+The second change lets the mouse through too. The same click went to the folder, opened the waterfall and survived a trip to the next spread and back. The intact notebook still opened directly on the picture. Neither change knows the game's name. All six games launched from the same Windows build.
+
+I also went back through the [World Works footage](owner-and-cursor.md#did-the-wait-loop). Each engineer moves away from a pose and returns to it repeatedly in both players. That answers the question about the loop continuing during this wait. I'd need closer timing evidence to judge the join.
+
+One last trap. Leave the missing picture selected, turn to the next spread and come back. Now there's a waterfall where the missing picture was. I thought I'd found a second bug until [Windows 95 did exactly the same thing](find-the-word.md#turning-back-without-choosing). A failed read can leave the last good image in the slot. Clearing it would have broken the match.

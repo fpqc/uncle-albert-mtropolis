@@ -1308,7 +1308,7 @@
  				if (visualElement->isDirectToScreen())
  					directBucket.push_back(item);
  				else
-@@ -261,13 +261,47 @@
+@@ -261,13 +261,51 @@
  	return a.sceneStackDepth < b.sceneStackDepth;
  }
  
@@ -1322,7 +1322,11 @@
 +static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
 +	auto *element = item.element;
 +	auto display = element->displayedBitmap.lock();
-+	if (display && display->pixels && !display->pixels->empty()) {
++	// An active Display Bitmap replaces the owner's draw even when the
++	// bitmap is empty. Leave the layers underneath visible until it fills.
++	if (display && (!display->pixels || display->pixels->empty()))
++		element->bitmapOverride.reset();
++	else if (display) {
 +		if (element->bitmapOverride != display->pixels) {
 +			Common::Rect rect = element->getRelativeRect();
 +			rect.setWidth(display->pixels->w);
@@ -1338,7 +1342,7 @@
 +	if (element->isVisible() && element->bitmapOverride) {
 +		const auto &image = element->bitmapOverride;
 +		surface.blitFrom(*image, origin);
-+	} else if (element->isVisible())
++	} else if (!display && element->isVisible())
 +		element->render(mainWindow);
 +
 +	auto capture = element->pendingCapture.lock();
@@ -1363,7 +1367,7 @@
  }
  
  void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
-@@ -311,10 +345,10 @@
+@@ -311,10 +349,10 @@
  			*outSkipped = false;
  
  		for (Common::Array<RenderItem>::const_iterator it = normalBucket.begin(), itEnd = normalBucket.end(); it != itEnd; ++it)
@@ -1376,7 +1380,7 @@
  
  		for (const IPostEffect *postEffect : runtime->getPostEffects())
  			postEffect->renderPostEffect(*mainWindow->getSurface());
-@@ -430,6 +464,22 @@
+@@ -430,6 +468,22 @@
  	}
  }
  
@@ -1399,7 +1403,7 @@
  static void safeCopyRectToSurface(Graphics::ManagedSurface &surface, const Graphics::ManagedSurface &srcSurface, int destX, int destY, const Common::Rect &subRect) {
  	if (subRect.width() == 0 || subRect.height() == 0)
  		return;
-@@ -457,10 +507,21 @@
+@@ -457,10 +511,21 @@
  	case SceneTransitionTypes::kRandomDissolve:
  		runDissolveTransition<DissolveOrderedDitherRandomGenerator>(surface, oldFrame, newFrame, (currentTime - startTime) * 255 / duration);
  		break;
