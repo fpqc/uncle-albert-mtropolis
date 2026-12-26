@@ -709,8 +709,13 @@ plugin/ftts_data.h Data::FTTS::SparkleModifier::unknown8Int
 runtime.h IPostEffect::useImageMask
 
 ## Painter and writable cels
-Read the Windows revision 1 brush table. Select paintbrush by name or index and sourcepane by one-based number. During a drag copy masked pixels from a horizontal color pane into the element’s private canvas.
+Read the Windows revision 1 brush table. Select paintbrush by name or index and sourcepane by one-based number. During a drag copy masked pixels from a horizontal color pane into the element’s private canvas. A write to paintEntirePane queues a one-based source pane for the next rendered cel. Copy the complete viewport without changing the brush or the selected paint color. Ignore out-of-range panes.
 Choose red in Painting and drag over the portrait. Look for shaded red under the brush and intact source pixels.
+runtime.h VisualElement::queuePaintPane
+elements.h MToonElement::queuePaintPane
+elements.h MToonElement::_pendingPaintPane
+plugin/hoologic.cpp Hoologic::PainterModifier::paintEntirePane
+plugin/hoologic.h Hoologic::PainterModifier::paintEntirePane
 elements.cpp MToonElement::getPaintCanvas
 elements.h MToonElement::_paintCanvas
 elements.h MToonElement::getPaintCanvas
@@ -808,7 +813,7 @@ elements.cpp TextLabelElement::writeRefAttribute
 elements.h TextLabelElement::_editable
 
 ## Keyboard control characters
-Supply Backspace, Return and Escape as single-byte characters. A scoped messenger policy pairs Backspace and Return for the Fairy Tale Windows journal.
+Encode printable keys as Windows-1252 in Windows projects and Mac Roman otherwise. Supply Backspace, Return and Escape as single-byte characters. A scoped messenger policy pairs Backspace and Return for the Fairy Tale Windows journal.
 Type abc, Backspace, d, Return, ef. Check abd and ef on separate lines.
 hacks.h GameQuirks::pairedControlKeyMessenger
 modifiers.cpp KeyboardMessengerModifier::checkKeyEventTrigger

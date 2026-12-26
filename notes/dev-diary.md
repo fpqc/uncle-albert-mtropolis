@@ -1016,3 +1016,29 @@ The second change lets the mouse through too. The same click went to the folder,
 I also went back through the [World Works footage](owner-and-cursor.md#did-the-wait-loop). Each engineer moves away from a pose and returns to it repeatedly in both players. That answers the question about the loop continuing during this wait. I'd need closer timing evidence to judge the join.
 
 One last trap. Leave the missing picture selected, turn to the next spread and come back. Now there's a waterfall where the missing picture was. I thought I'd found a second bug until [Windows 95 did exactly the same thing](find-the-word.md#turning-back-without-choosing). A failed read can leave the last good image in the slot. Clearing it would have broken the match.
+
+## The portrait that locked the paintbox
+
+The fairy let me pick another portrait, and then she took away every brush. I clicked the palette and the trace said MouseShield. I clicked the exit and got MouseShield again.
+
+One instruction before the game hands back the mouse, it tells Painter to [paint an entire pane](fairy-tale.md#picture-switching). We had implemented individual brush strokes and missed that operation. The Windows plug-in remembers the requested pane until draw time. That delay matters when a script is changing the picture underneath it. On Windows 95 the portrait came back clean. With the new operation the same thing happened in ScummVM and the controls kept working.
+
+The last spread of the journal turned up another surprise. I could erase a line break and get the text back after a restart, but the accents in café ñ were wrong. Windows keyboard messages were handing a Windows field Mac Roman bytes. [The new notebook check](alienwriter.md#last-spread-and-extended-input) follows the characters all the way into the save and back onto pages 71–72.
+
+## One hundred and ninety questions
+
+I got the second question wrong on purpose. The question stayed put. Then I used the game's own answer list to drive the three buttons. At [question 190](fairy-tale.md#trivia-through-rollover) the counter went back to zero so quickly that the replay started answering the next round. The trace caught both writes.
+
+The hard Jigsaw gave me a more visual test. I turned on the faint picture hint and matched the loose pieces to it. The game accepted all 24 drops. In the Theater I tried interrupting one clip with another and flipping the booklet while a movie played. All six clips started.
+
+## Finally naming the save
+
+In Architecture my earlier driver could pick a slot for me. That proved the construction could survive a restart, but skipped the part where a player actually chooses the slot. This time I fed input to [ScummVM's own dialogs](architecture.md#real-save-and-print-dialogs). I called the save tower. It contained one blue square.
+
+I moved it, shrank it and restored it. The original square returned exactly where I'd left it. I also cancelled a print, then accepted one. One PDF appeared, containing the same pixels as the bitmap export.
+
+## The atlas that wasn't
+
+Two books were still missing from the Attic. I kept getting fairy dust and jigsaw pictures from a plant by the waterfall. The [reward script](fairy-tale.md#both-attic-books) rolls for a room first, checks whether you've been there, then rolls for an item. Even a plant that has just given you a book can give you smoke.
+
+Eventually the log showed the Queen Mab cue. I checked the save. No Queen Mab flag. The game calls it bAtlas. I quit, loaded the notebook twice and panned in opposite directions. Both books were there. I turned all the way to page 84 in one and page 16 in the other.

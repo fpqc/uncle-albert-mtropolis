@@ -266,7 +266,18 @@
  		break;
  	case Common::KEYCODE_LEFT:
  		resolvedType = kArrowLeft;
-@@ -2473,6 +2590,9 @@
+@@ -2443,7 +2560,9 @@
+ 			bool isQuestion = (keyEvt.ascii == '?');
+ 			uint32 uchar = keyEvt.ascii;
+ 			Common::U32String u(uchar);
+-			outCharStr = u.encode(Common::kMacRoman);
++			// Windows keyboard messengers compare the project byte with
++			// the same byte they forward to text fields.
++			outCharStr = u.encode(runtime->getProject()->getPlatform() == kProjectPlatformWindows ? Common::kWindows1252 : Common::kMacRoman);
+ 
+ 			// STUPID HACK PLEASE FIX ME: ScummVM has no way of just telling us that the character mapping failed,
+ 			// so we have to check if it encoded "?"
+@@ -2473,6 +2592,9 @@
  	DynamicValue charStrValue;
  	charStrValue.setString(charStr);
  	_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
@@ -276,7 +287,7 @@
  }
  
  void KeyboardMessengerModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
-@@ -2857,6 +2977,9 @@
+@@ -2857,6 +2979,9 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -286,7 +297,7 @@
  	return Modifier::readAttribute(thread, result, attrib);
  }
  
-@@ -3045,6 +3168,13 @@
+@@ -3045,6 +3170,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -300,7 +311,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3472,7 @@
+@@ -3342,7 +3474,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -309,7 +320,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3587,7 @@
+@@ -3457,7 +3589,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -318,7 +329,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3730,9 @@
+@@ -3600,6 +3732,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;

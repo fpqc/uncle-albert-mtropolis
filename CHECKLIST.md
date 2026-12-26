@@ -25,7 +25,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 641 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 646 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -149,15 +149,20 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 ## Additional Windows targets
 
 - [x] [Fairy Tale](notes/fairy-tale.md) launch, butterfly motion, panning, stones mismatch, Jigsaw win, two-color painting and frame change, stage customization and Trivia question advance. Earlier four launch checks passed on the same binary.
-- [ ] Finish stones and Great Escape, exercise remaining activities, audit painting reset and printing, compare effects and audible playback against retail.
+- [x] [Painting reset, hard Jigsaw, movie clips and Trivia](notes/fairy-tale.md#painting-keyboard-and-activity-checks). All 24 drops, six clips started and 190 correct answers through rollover. Windows 95 portrait reset confirmed.
+- [x] [Final journal spread](notes/alienwriter.md#last-spread-and-extended-input), backspace across Return, Western accents and cold load.
+- [x] [Both Attic book rewards](notes/fairy-tale.md#both-attic-books) collected and reopened after quitting. Navigate Folio, Dictionary and Facts.
+- [ ] Compare effects, brush cadence and audible playback with retail.
 - [x] [Fun with Architecture](notes/architecture.md) project palette, 66 book pages, nine Help screens, all 45 shape IDs through save, clear and restore, Alt duplication, BMP export and assisted editable save and restore across processes. All six titles reached startup on the same Windows build.
 - [x] [Zoom and printing](notes/zoom-print.md). Trace three button reveals. Match the PDF image to the BMP for construction, Painting and Set Builder. Recheck all six startups.
-- [ ] Compare Architecture intro timing and sound against retail. Check slot selection and PDF confirmation by hand.
+- [x] [Architecture dialogs and intro](notes/architecture.md#real-save-and-print-dialogs). Exercise real slot selection, transform then restore, Cancel and Save in the PDF prompt. PCem reveal sequence checked.
+- [ ] Compare Architecture frame timing and sound, including the construction sound reference. Physical keyboard, mouse and printer review remains optional.
 - [x] [AlienWriter journal](notes/alienwriter.md). Test typing, corrections, word wrap, deactivation, page turns, PDF and BMP output, authored quit and two cold launches. Check an entry beyond the 250-character split.
 - [x] [Find the Word](notes/find-the-word.md). Solve two boards twice, check wrong and repeated guesses, reverse drags and exit. Exercise all four List Builder programs by diagnostic scene entry. Verify six Windows startups.
 - [x] [Beck rewards and all ten boards](notes/find-the-word.md#unlock-all-ten-boards). Verify the unlock cap, 160 accepted words, rollover and a cold resume on board two. Add a local save and trace checker.
 - [x] [Concentration and Houdini](notes/find-the-word.md#attic-concentration). Clear 20, 30 and 42 stones. Verify the matte hit fix, win both acts on all three difficulties and launch all six titles.
-- [ ] Compare the word-game limit scene and matte behavior with retail. Compare the Windows control key pair with retail and check the journal limits.
+- [x] Launch all six titles on 9ca02c508481 and compare the regenerated series with the build source.
+- [ ] Compare the word-game limit scene and matte behavior with retail. Compare the Windows control key pair and overflow with retail.
 - [x] [Darkroom and journal](notes/find-the-word.md#capturing-a-photograph). Develop a print, file it and reopen it with only the named picture and notebook. Compare displayed pixels.
 - [x] [Empty pockets](notes/find-the-word.md#empty-journal-pockets), 24-bit colors, independent selections, replacement, cold restore and missing-file recovery. Delete left the file intact.
 - [x] [Retail folder comparison](notes/find-the-word.md#retail-photo-comparison). Test pocket drags, Delete, replacement, restart, decorative tops and the supplied picture. Verify archive fallback, blank override and replacement precedence.

@@ -60,3 +60,15 @@ These are assisted input traces at 640×480 on a Windows build with dummy video 
 | FWA1041.MPL | — | 68a9f8d8e839324541cbec438a1e0db3ea84cfe01b52c03adf5991e0b236c190 |
 | RESOURCE/KEYSTATE.R95 | 20f0 | 6c7ef99b2218b7f4ace996559a713d18acdc3c65e28f8296ca9e8b70bba378e7 |
 | RESOURCE/BITMAP.R95 | 9c20 | 16295d3c8ac51c93cf9555b434f6f9f96cb370e3bf82904fcd9a5953a2278132 |
+
+## Real save and print dialogs
+
+Windows MTPLAY95 with the media hashes above. The first isolated desktop trial did not advance the unsupported-game warning with window messages. A second private test build supplied mouse and keyboard events via the SDL event source. It used the real warning, save, restore and print dialogs with disposable storage. No slot chooser bypass, forced confirmation or changes to the game files. This is automated UI evidence. Physical input and printer hardware were not tested.
+
+1. Start anyway, wait for MainMenu, click construction (425,215), drag (250,411) to (300,198). Click tower (64,315), left chest (242,171) and helmet (414,295). Click New Save, type tower and click OK. The resulting architecture.001 had 38,504 bytes.
+2. Move the piece to the right and operate the four controls at X 22 and 64, Y 151 and 194. The blue square became smaller and moved. Tower, right chest (399,175) and helmet (415,297) brought up Restore game with slot 1 named tower. Selecting it restored the 32-pixel square at (268,168) instead of the 16-pixel square at (396,220).
+3. Camera (65,354), disk (242,171), right helmet (414,295) wrote a BMP. Choose printer (395,166) instead. Click Cancel in the PDF prompt, repeat and click Save. There was one PDF. The complete 640 × 392 RGB buffer decoded from the BMP occurred byte for byte in the PDF.
+
+### Windows 95 intro
+
+PCem v16, Windows 95, Pentium 150, indexed 640 × 480. A disposable guest ran MTPLAY95.EXE with the matching project and RESOURCE folder. In the recorded sequence the Voyager title faded to the blueprint, the book and house appeared, then Credits, Help and Quit grew into place together. In consecutive guest samples 176–178 the three controls went from absent through partial size to their settled size. ScummVM's scene sequence and [Zoom geometry](zoom-print.md) agree with that order. Sample spacing was about a third of a host second and the emulator sometimes ran below full speed. The trace cannot verify 20 individual steps or audio timing.

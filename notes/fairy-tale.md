@@ -68,3 +68,38 @@ Exact range lookup runs first. `HackSuites::addFairyTaleQuirks` handles five obs
 The supplied Voyager image has MTPLAY95 and MTPLAY31 directories. Only the Windows 95 variant was exercised. FWA1041.MPL is 50,695,771 bytes, SHA-256 68a9f8d8e839324541cbec438a1e0db3ea84cfe01b52c03adf5991e0b236c190. The existing unstable mtropolis:architecture target detected the MTPLAY95 directory. Input reached MainMenu 4ffad and clicking (220,160) reached TOC 122c6e, but the captured frames were black. The log also reports unsupported transitions. The [follow-up investigation](architecture.md) traced this to the initial project palette and verified the book and construction tools.
 
 See [Find the Word](find-the-word.md) for the route from Beck, how to drag across the tiles and how to unlock all ten boards and verify a full cycle. The [Attic matching game](find-the-word.md#attic-concentration) also passed all three sizes.
+
+## Painting, keyboard and activity checks
+
+English Windows v1.0c. The tests used real game input through a separate automated driver. The driver reads the active scene and trace. It does not set the player's puzzle state. [Keyboard and journal details](alienwriter.md#last-spread-and-extended-input) cover the other engine change.
+
+### Picture switching
+
+1. Paint a diagonal in red. Click the fairy at (37,94), then the third thumbnail at (508,106). Before the fix the new portrait appeared, yet every subsequent swatch and canvas click landed on MouseShield 36268.
+2. In FT_1.MPL, React to MUI 3ca62 writes pPainting.object.painter.paintEntirePane at 0x2a1b1. The next constant is 1. Failure aborts the script before GEN_MouseShieldOff (900/34) at 0x2a237. The image had changed because the cel assignment already ran.
+3. In the x86 PAINTER.R95 identified above, Ghidra setter RVA 26ae compares the property at RVA 80c0. A positive in-range integer queues the zero-based index at +52 hex, writes mode 3 at +3a and requests an update. Draw callback 2d03 handles mode 3 by offsetting a source row by the pane index times its width, copying one viewport width per row and advancing by source pitch. This operation is independent of the selected brush.
+4. PainterModifier::paintEntirePane queues the one-based pane via VisualElement::queuePaintPane. MToonElement::render consumes it after selecting the current cel. Validate against the decoded strip before copying to the private canvas. The current implementation covers the horizontal Windows layout. Recheck vertical layouts, malformed writes and rapid strokes separately.
+
+Click the fairy again, then the original at (432,94). The RGB crop [320,545) × [50,387) changed from SHA-256 prefix 114dfed2a to 732619948 with the stroke, then e917fd271 for the other portrait and back to 114dfed2a. PCem on Windows 95, 640 × 480 × 8, also returned to a clean original after switching. In ScummVM choose the blank thumbnail (346,88), draw from (400,140) to (500,280) with (214,264), then retrace with (128,444). The blank crop went from 6a4ae8534 to cf1db5904 and back. The close control worked. On the final build, reselecting the same portrait after the red stroke also returned to 114dfed2a. That test isolates a full-pane repaint without a cel change.
+
+### Other activities
+
+- **Hard Jigsaw.** In 4651e click (280,439) then the picture hint (208,387). A private matcher compared 52 × 52 interiors of the shuffled tiles to the hint using normalized correlation and a one-to-one assignment. Drag the pieces to X 170 + 60 column, Y 150 + 60 row, starting at zero. All 24 drops produced Good and 4711e relayed JIG_WonPuzzle. This is an assisted solution of one shuffle.
+- **Theater.** Click the center poster at (312,300). In 42f38 click the left thumbnail (213,345) twice to start and stop. Start the right clip (395,340), turn at (491,454) while playing and select both thumbnails on each of the other two spreads. All six showed movie frames. The red X returned to the theater. Full durations and sound synchronization remain unchecked.
+- **Books.** With the unlocked Beck notebook, click the open book on the desk in Joseph's Room. In 45a2a the July entry led to 41, Contents returned to 1 and (610,460) advanced through all 34 spreads to 67–68. The shelf hotspots 3a1a0 and 369bb move with the panorama. Dictionary 44ac2 reached 55–56 by tab and 73–74 by turning. Fairy Facts 41504 reached all 45 odd page indices through 89. These checks establish navigation, not editorial correctness. Attic objects 365a4 and 3d442 remained hidden after two short Beck collection runs. The [longer route](#both-attic-books) unlocked both.
+
+### Trivia through rollover
+
+On the English Windows project enter the theater, pan left to Set Builder and select the question mark (604,430). The first question appeared in 45482. A correct click at (165,430) advanced. A wrong click at the same position on the second question produced Triv_AnsMade false and left the index at 1. A later correct answer advanced again.
+
+For a private replay, decode FT_2.MPX Proc PE 43464 at 0x596da0e. It initializes iCurrQuest 41ef8 from GS.triv.iQuestCount and constructs liAnsByID 419e9. The serialized list name starts at 0x596d544. Check the count at +26 and read the 190 tagged integers at +30 (little-endian uint16 type 1, uint32 value). FT_1.MPL 42ab8 at 0x3e7a1 compares the entry at iCurrQuest + 1 to the clicked button's iID and sends 900/174. Use the current entry to choose X 165, 320 or 473 at Y 430 after the mouse shield clears. Allow time for Sparkle and speech. Space skips sound.
+
+This was an answer-assisted run from a new profile on the 293 diagnostic build. It did not write game state. The integer trace advanced from 0 through 190 without gaps. Both 190 and the reset to 0 occur in the same dispatch before 40f23 asks for another question. The driver continued eight questions into a second cycle before being stopped. The test covers rollover, not a saved score or an independent knowledge test. No answer table is distributed.
+
+### Both Attic books
+
+Use the Windows save from the final journal test or visit the Attic through the upstairs window, then return to the Beck using the flowers at (291,438). Find a responsive plant. The flowers at (107,328) worked on this run. Click the raised item at (107,251), wait for its response and dismiss speech. Smoke after an earlier success does not mean the plant is exhausted.
+
+FT_1.MPL 0xea7e, modifier 40cd4, rolls one of five categories and checks lbVisited. Category 2 rolls one of three Attic rewards. When missing, the first choice selects cel 3 for World of Fairies. The second can give a jigsaw picture. The third selects cel 15 for Queen Mab. The FT_2.MPX click handler at 0x47ce97 (3bc55) writes girlsroom.bWorldBook at 0x47db94 or girlsroom.bAtlas at 0x47f090. The name Atlas is misleading. Look for worldbookicon.aiff and mabbookicon.aiff Play messages, then check the flags. Both changed from zero to one in the authored notebook. No random seed, award or scene was forced.
+
+Return to the Attic and quit normally. On separate cold loads pan left to atticworldbook.pct (365a4, Y 324) and right to atticmabbook.pct (3d442, Y 360). Both were visible. They open World Book 4263b and Story Book 4383f. Turn at (608,461). The X position of a book depends on the pan. The page traces 46485 and 45330 covered all 42 and eight spreads respectively. The last screenshots showed pages 83–84 and 15–16.

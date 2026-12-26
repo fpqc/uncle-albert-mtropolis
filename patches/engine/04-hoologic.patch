@@ -1,10 +1,11 @@
 --- a/engines/mtropolis/plugin/hoologic.cpp
 +++ b/engines/mtropolis/plugin/hoologic.cpp
-@@ -21,12 +21,99 @@
+@@ -21,12 +21,100 @@
  
  #include "mtropolis/plugin/hoologic.h"
  #include "mtropolis/plugins.h"
 -
++#include "mtropolis/miniscript.h"
 +#include "mtropolis/render.h"
 +
 +#include "graphics/managed_surface.h"
@@ -102,7 +103,7 @@
  }
  
  BitmapVariableModifier::~BitmapVariableModifier() {
-@@ -68,18 +155,50 @@
+@@ -68,18 +156,50 @@
  }
  
  bool CaptureBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::CaptureBitmapModifier &data) {
@@ -155,7 +156,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -102,15 +221,120 @@
+@@ -102,15 +222,120 @@
  ImportBitmapModifier::~ImportBitmapModifier() {
  }
  
@@ -277,7 +278,7 @@
  	return kVThreadReturn;
  }
  
-@@ -138,18 +362,68 @@
+@@ -138,18 +363,68 @@
  }
  
  bool DisplayBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::DisplayBitmapModifier &data) {
@@ -348,7 +349,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -173,14 +447,70 @@
+@@ -173,14 +448,70 @@
  }
  
  bool ScaleBitmapModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::ScaleBitmapModifier &data) {
@@ -421,7 +422,7 @@
  	return kVThreadReturn;
  }
  
-@@ -207,15 +537,172 @@
+@@ -207,15 +538,172 @@
  SaveBitmapModifier::~SaveBitmapModifier() {
  }
  
@@ -595,7 +596,7 @@
  	return kVThreadReturn;
  }
  
-@@ -242,15 +729,45 @@
+@@ -242,15 +730,45 @@
  PrintBitmapModifier::~PrintBitmapModifier() {
  }
  
@@ -642,7 +643,7 @@
  	return kVThreadReturn;
  }
  
-@@ -278,18 +795,80 @@
+@@ -278,18 +796,95 @@
  }
  
  bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data) {
@@ -659,10 +660,25 @@
 +MiniscriptInstructionOutcome PainterModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
 +	if (attrib == "paintbrush")
 +		DynamicValueWriteFuncHelper<PainterModifier, &PainterModifier::setBrush, true>::create(this, result);
++	else if (attrib == "paintentirepane")
++		DynamicValueWriteFuncHelper<PainterModifier, &PainterModifier::paintEntirePane, true>::create(this, result);
 +	else if (attrib == "sourcepane")
 +		DynamicValueWriteIntegerHelper<int32>::create(&_pane, result);
 +	else
 +		return Modifier::writeRefAttribute(thread, result, attrib);
++	return kMiniscriptInstructionOutcomeContinue;
++}
++
++MiniscriptInstructionOutcome PainterModifier::paintEntirePane(MiniscriptThread *thread, const DynamicValue &value) {
++	int32 pane;
++	if (!value.roundToInt(pane))
++		return kMiniscriptInstructionOutcomeFailed;
++	if (pane > 0) {
++		if (VisualElement *owner = getVisualOwner(this)) {
++			owner->queuePaintPane(pane);
++			thread->getRuntime()->setSceneGraphDirty();
++		}
++	}
 +	return kMiniscriptInstructionOutcomeContinue;
 +}
 +
@@ -725,7 +741,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -313,6 +892,22 @@
+@@ -313,6 +908,22 @@
  }
  
  bool KeyStateModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data) {
@@ -876,16 +892,17 @@
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
-@@ -189,6 +241,8 @@
+@@ -189,6 +241,9 @@
  public:
  	PainterModifier();
  	~PainterModifier();
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
++	MiniscriptInstructionOutcome paintEntirePane(MiniscriptThread *thread, const DynamicValue &value);
 +	MiniscriptInstructionOutcome setBrush(MiniscriptThread *thread, const DynamicValue &value);
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data);
  
-@@ -203,6 +257,12 @@
+@@ -203,6 +258,12 @@
  #endif
  
  private:
@@ -898,7 +915,7 @@
  	Common::SharedPtr<Modifier> shallowClone() const override;
  	const char *getDefaultName() const override;
  };
-@@ -213,6 +273,7 @@
+@@ -213,6 +274,7 @@
  	~KeyStateModifier();
  
  	bool load(const PlugInModifierLoaderContext &context, const Data::Hoologic::KeyStateModifier &data);

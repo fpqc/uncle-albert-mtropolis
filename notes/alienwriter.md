@@ -32,4 +32,12 @@ The private test player automated mouse and key events and accepted the PDF conf
 
 ## Remaining scope
 
-The [word puzzle and List Builder](find-the-word.md) account for the other six programs. All ten records now have execution evidence, including four through diagnostic navigation. The interpreter handles bounded backward loops. It does not implement general ACod scheduling or external code loading. Check full-page overflow, deleting back across a line break, extended characters and the 36th entry against the original runtime.
+The [word puzzle and List Builder](find-the-word.md) account for the other six programs. All ten records now have execution evidence, including four through diagnostic navigation. The interpreter handles bounded backward loops. It does not implement general ACod scheduling or external code loading. Compare full-page overflow, line joins, extended characters and the 36th entry with the original runtime. The following tests cover ScummVM.
+
+## Last spread and extended input
+
+From the first spread turn left (38,439) to entry 36, pages 71–72. On a blank text page enter ab, Return, c, Backspace twice and d. Deactivate, turn right to 1 and left again. The field reads abd. Quit via the game and restart. The same entry and text returned. Testing on a blank spread avoids 44bb1 (FT_2.MPX 0x3f2743f) sending the player to Mush when both a picture and text are present.
+
+Windows KeyboardMessengerModifier::checkKeyEventTrigger had encoded printable input as Mac Roman. A diagnostic driver delivering Unicode key values 233 and 241 reproduced incorrect glyphs in the Windows field. Windows now uses Windows-1252 for the message byte and comparison. Mac Roman remains the default on the other path. The diagnostic driver supplies key events directly, so this does not exercise physical keyboard layouts. The check covers Western Windows text, not other Windows code pages.
+
+Type café ñ, deactivate, turn forward and back, quit and cold load again. The field rendered both accents and the local named save contained 63 61 66 e9 20 f1 at decimal offset 876. That offset is for this notebook only. No save conversion was needed.

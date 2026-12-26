@@ -2005,11 +2005,12 @@
  	void setVisible(Runtime *runtime, bool visible);
  
  	bool isDirectToScreen() const;
-@@ -2866,6 +2907,12 @@
+@@ -2866,6 +2907,13 @@
  
  	void setRelativeRect(const Common::Rect &rect);
  
 +	// Optional mutable viewport for paint plug-ins. The underlying cel stays immutable.
++	virtual void queuePaintPane(int32 pane) {}
 +	virtual Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) { return nullptr; }
 +	Common::WeakPtr<BitmapSlot> pendingCapture;
 +	Common::WeakPtr<BitmapSlot> displayedBitmap;
@@ -2018,7 +2019,7 @@
  	// The cached absolute origin is from the last time the element was rendered.
  	// Do not rely on it mid-frame.
  	const Common::Point &getCachedAbsoluteOrigin() const;
-@@ -2915,18 +2962,23 @@
+@@ -2915,18 +2963,23 @@
  	bool loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID);
  
  	MiniscriptInstructionOutcome scriptSetDirect(MiniscriptThread *thread, const DynamicValue &dest);
@@ -2042,7 +2043,7 @@
  	MiniscriptInstructionOutcome scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
-@@ -2967,8 +3019,10 @@
+@@ -2967,8 +3020,10 @@
  	bool _directToScreen;
  	bool _visible;
  	bool _visibleByDefault;
@@ -2053,7 +2054,7 @@
  	uint16 _layer;
  
  	int16 _topLeftBevelShading;
-@@ -3046,6 +3100,9 @@
+@@ -3046,6 +3101,9 @@
  	virtual bool isVariable() const;
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
@@ -2063,7 +2064,7 @@
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
  
-@@ -3128,11 +3185,13 @@
+@@ -3128,11 +3186,13 @@
  
  	virtual bool isVariable() const override;
  	virtual bool isListVariable() const;
@@ -2077,7 +2078,7 @@
  
  	virtual bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) = 0;
  	virtual void varGetValue(DynamicValue &dest) const = 0;
-@@ -3158,6 +3217,10 @@
+@@ -3158,6 +3218,10 @@
  
  protected:
  	Common::SharedPtr<VariableStorage> _storage;
