@@ -1070,3 +1070,39 @@ plugin/opal.cpp Opal::Person::god
 plugin/opal.cpp Opal::Person::picture
 plugin/opal.cpp Opal::Person::position
 plugin/opal.cpp Opal::Person::skills
+
+## Opal encounter preview
+Read one counted OSL program requested through boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and a single delayed trigger. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
+King of Dragon Pass. Request 646, compare both adoption outcomes, ask a question then decline. Unsupported responses must leave population unchanged.
+elements.cpp SoundElement::readAttribute
+plugin/opal.cpp Opal::Campaign::encounter
+plugin/opal.cpp Opal::Campaign::pending
+plugin/opal.cpp Opal::Campaign::preview
+plugin/opal.cpp Opal::Campaign::scheduledID
+plugin/opal.cpp Opal::Campaign::scheduledTick
+plugin/opal.cpp Opal::Component::respond
+plugin/opal.cpp Opal::Encounter
+plugin/opal.cpp Opal::Encounter::Advice
+plugin/opal.cpp Opal::Encounter::Choice
+plugin/opal.cpp Opal::Encounter::advice
+plugin/opal.cpp Opal::Encounter::assignAdvice
+plugin/opal.cpp Opal::Encounter::childDelta
+plugin/opal.cpp Opal::Encounter::choices
+plugin/opal.cpp Opal::Encounter::delay
+plugin/opal.cpp Opal::Encounter::farmerDelta
+plugin/opal.cpp Opal::Encounter::followup
+plugin/opal.cpp Opal::Encounter::height
+plugin/opal.cpp Opal::Encounter::history
+plugin/opal.cpp Opal::Encounter::id
+plugin/opal.cpp Opal::Encounter::load
+plugin/opal.cpp Opal::Encounter::morale
+plugin/opal.cpp Opal::Encounter::outcome
+plugin/opal.cpp Opal::Encounter::read
+plugin/opal.cpp Opal::Encounter::readText
+plugin/opal.cpp Opal::Encounter::recommendations
+plugin/opal.cpp Opal::Encounter::response
+plugin/opal.cpp Opal::Encounter::resultCode
+plugin/opal.cpp Opal::Encounter::run
+plugin/opal.cpp Opal::Encounter::speech
+plugin/opal.cpp Opal::Encounter::variant
+plugin/opal.cpp Opal::Encounter::words

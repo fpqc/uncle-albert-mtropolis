@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,964 @@
+@@ -0,0 +1,1301 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -107,6 +107,7 @@
 + */
 +
 +#include "common/file.h"
++#include "common/config-manager.h"
 +#include "common/events.h"
 +#include "common/system.h"
 +#include "graphics/font.h"
@@ -320,12 +321,270 @@
 +	}
 +};
 +
++// Counted big-endian OSL programs. PCs and text references are word offsets.
++struct Encounter {
++	struct Choice {
++		uint16 target;
++		uint number;
++		Common::String label;
++	};
++	Common::Array<uint16> words;
++	Common::Array<Choice> choices;
++	Common::String picture, music, caption, history;
++	int id = 0;
++	int variant = 0;
++	int response = 0;
++	int resultCode = 0;
++	Common::String outcome;
++	int morale[3] = {};
++	int childDelta = 0;
++	int farmerDelta = 0;
++	int followup = 0;
++	int delay = 0;
++	struct Advice {
++		uint32 mask;
++		uint level;
++		uint type;
++		uint ref;
++		uint recommended;
++	};
++	Common::Array<Advice> advice;
++	Common::String speech[7];
++	uint recommendations[7] = {};
++
++	void assignAdvice(const Council &council) {
++		// First match deity masks. For skill advice, use the highest
++		// qualifying threshold for the strongest unassigned adviser.
++		for (const Advice &line : advice) {
++			if (line.type != 'R')
++				continue;
++			for (int j = 0; j < 7; ++j) {
++				int idInRing = council.ring[j];
++				if (idInRing > 0 && (uint)idInRing <= council.members.size() && speech[j].empty() &&
++						(council.members[idInRing - 1].deities & line.mask) && readText(line.ref, speech[j])) {
++					recommendations[j] = line.recommended;
++					break;
++				}
++			}
++		}
++		for (uint skill = 1; skill <= 7; ++skill) {
++			int best = -1;
++			int score = 0;
++			for (int j = 0; j < 7; ++j) {
++				int idInRing = council.ring[j];
++				if (idInRing <= 0 || (uint)idInRing > council.members.size() || !speech[j].empty())
++					continue;
++				int value = council.members[idInRing - 1].skills[skill - 1];
++				if (score < value) {
++					best = j;
++					score = value;
++				}
++			}
++			uint threshold = 0;
++			for (const Advice &line : advice) {
++				if (best >= 0 && line.type == 'S' && line.mask == skill && line.level > threshold &&
++						line.level * 100 <= (uint)score && readText(line.ref, speech[best])) {
++					recommendations[best] = line.recommended;
++					threshold = line.level;
++				}
++			}
++		}
++	}
++
++	bool load(int number) {
++		Common::File f;
++		if (!f.open("scenes.dat") || f.readUint32BE() != 0xc0bb8391)
++			return false;
++		int count = f.readUint16BE();
++		if (number <= 0 || number > count || !f.seek(4 * number + 4))
++			return false;
++		uint32 offset = f.readUint32BE();
++		int64 end = number == count ? f.size() : f.readUint32BE();
++		if (end > f.size() || offset < 8u + count * 4u || !f.seek(offset))
++			return false;
++		uint size = f.readUint16BE();
++		if (!size || size > 0x43de || offset + 2LL + size * 2 != end)
++			return false;
++		words.resize(size);
++		for (uint i = 0; i < size; ++i)
++			words[i] = f.readUint16BE();
++		id = number;
++		return !f.err() && !f.eos() && run(0);
++	}
++
++	bool readText(uint ref, Common::String &out) const {
++		if (ref >= words.size() || (ref & 0xf000) == 0x4000)
++			return false;
++		uint size = words[ref++];
++		if (size > 2000 || size > (words.size() - ref) * 2)
++			return false;
++		Common::String parsed;
++		for (uint i = 0; i < size; ++i) {
++			byte ch = words[ref + i / 2] >> (i & 1 ? 0 : 8);
++			if (ch == 1 || ch == 2 || !ch)
++				return false; // Dynamic substitutions need the variable resolver.
++			parsed += ch == 0xd5 ? '\'' : ch == 0xd2 || ch == 0xd3 ? '"' : (char)ch;
++		}
++		out = parsed;
++		return true;
++	}
++
++	bool run(uint pc, Common::RandomSource *random = nullptr) {
++		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
++			uint op = words[pc++];
++			if (op == 0x400)
++				return true;
++			if (pc >= words.size())
++				return false;
++			if (op == 0x205 && random && pc + 6 <= words.size() && words[pc + 2] == 0x860 && words[pc + 4] == 0x840) {
++				// Trigger with a random positive season delay plus an offset.
++				int low = words[pc + 1] - 0x1000;
++				int high = words[pc + 3] - 0x1000;
++				int add = words[pc + 5] - 0x1000;
++				if (low < 1 || high < low || high >= 0x800 || add < 0 || add >= 0x800 || followup)
++					return false;
++				followup = words[pc];
++				if (!followup || followup == 0xffff)
++					return false;
++				delay = random->getRandomNumberRng(low, high) + add;
++				pc += 6;
++			} else if (op == 0xa02) {
++				resultCode = 3;
++			} else if (op == 0x402) {
++				uint dest = words[pc++];
++				if (dest != 0xffff)
++					pc = dest;
++			} else if (op == 0x440 && pc + 3 <= words.size() && random &&
++					(words[pc + 1] == 0x803 || words[pc + 1] == 0x802) && (words[pc + 2] >> 12) == 1) {
++				uint var = words[pc++];
++				bool add = words[pc++] == 0x803;
++				int delta = (words[pc++] ^ 0x800) - 0x1800;
++				if (!add)
++					delta = -delta;
++				if (var == 0x9000 && delta >= 0)
++					childDelta += delta;
++				else if (var == 0x9800 && delta >= 0)
++					farmerDelta += delta;
++				else if (var >= 0xb500 && var <= 0xb700 && !(var & 0xff))
++					morale[(var - 0xb500) >> 8] += delta;
++				else
++					return false;
++			} else if (op == 0x440 && pc + 6 <= words.size()) {
++				uint var = words[pc++], cmp = words[pc++], imm = words[pc++];
++				if ((var & 0xff) || var < 0xb500 || var > 0xb700 || (cmp < 0x832 || cmp > 0x834) ||
++						(imm >> 12) != 1 || words[pc++] != 0x404)
++					return false;
++				int lhs = morale[(var - 0xb500) >> 8];
++				int rhs = (int)(imm ^ 0x800) - 0x1800;
++				bool pass = cmp == 0x832 ? lhs > rhs : cmp == 0x833 ? lhs < rhs : lhs >= rhs;
++				uint dest = words[pc + (pass ? 0 : 1)];
++				pc = dest == 0xffff ? pc + 2 : dest;
++			} else if (op == 0x203)
++				variant = words[pc++];
++			else if (op == 0x250 && pc + 9 <= words.size() && advice.size() < 30) {
++				Advice line = {(uint32(words[pc]) << 16) | words[pc + 1], words[pc + 2], words[pc + 6], words[pc + 8], words[pc + 5]};
++				advice.push_back(line);
++				pc += 9;
++			} else if (op >= 0x221 && op <= 0x229 && pc + 2 <= words.size()) {
++				Choice choice;
++				choice.target = words[pc++];
++				choice.number = op & 15;
++				if ((op & 15) != choices.size() + 1 || choice.target >= words.size() || !readText(words[pc++], choice.label))
++					return false;
++				choices.push_back(choice);
++			} else if (op == 0x201 || op == 0x202 || (op >= 0x211 && op <= 0x213)) {
++				Common::String text;
++				if (!readText(words[pc++], text))
++					return false;
++				if (op == 0x201)
++					music = text;
++				if (op == 0x202)
++					picture = text;
++				if (op == 0x211 || op == 0x213)
++					(response ? outcome : caption) += text;
++				if (op == 0x212 || op == 0x213)
++					history += text;
++			} else
++				return false;
++		}
++		return false;
++	}
++
++	static int height(const Common::String &text, int width) {
++		const Graphics::Font *font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
++		Common::Array<Common::String> lines;
++		font->wordWrapText(text, width, lines);
++		return lines.size() * font->getFontHeight();
++	}
++
++	bool read(DynamicValue &result, const Common::String &attrib, int index) const {
++		if (attrib == "backgroundpos")
++			result.setInt(variant);
++		else if (attrib == "done" || attrib == "winlose")
++			result.setInt(0);
++		else if (attrib == "result")
++			result.setInt(resultCode);
++		else if (attrib == "resulttext")
++			result.setString(outcome);
++		else if (attrib == "resultheight")
++			result.setInt(height(outcome, 210));
++		else if (attrib == "whatchoice")
++			result.setInt(response);
++		else if (attrib == "text")
++			result.setString(caption);
++		else if (attrib == "textheight")
++			result.setInt(height(caption, 210));
++		else if (attrib == "textscrolls")
++			result.setInt(0);
++		else if (attrib == "backgroundhght") {
++			int total = 20 + height(caption, 210);
++			for (const Choice &choice : choices)
++				total += height(choice.label, 194) + 3;
++			result.setInt(CLIP((total + 24) / 25 * 25, 225, MAX(325, index)));
++		} else if (attrib == "picture")
++			result.setString(picture);
++		else if (attrib == "music")
++			result.setString(music);
++		else if (attrib == "caption")
++			result.setString(caption);
++		else if (attrib == "captionheight")
++			result.setInt(height(caption, 210));
++		else if (attrib == "responsecount")
++			result.setInt(choices.size());
++		else if (attrib == "response" && index > 0 && (uint)index <= choices.size())
++			result.setString(choices[index - 1].label);
++		else if (attrib == "responseheight")
++			result.setInt(index > 0 && (uint)index <= choices.size() ? height(choices[index - 1].label, 194) : 0);
++		else if (attrib == "recommendations" && index > 0 && index <= 7) {
++			uint mask = 0;
++			for (uint codes = recommendations[index - 1]; codes; codes /= 10)
++				for (uint i = 0; i < choices.size(); ++i)
++					if (choices[i].number == codes % 10)
++						mask |= 1u << i;
++			result.setInt(mask);
++		} else if (attrib == "hasadvice")
++			result.setInt(!advice.empty());
++		else if (attrib == "advicetext" && index > 0 && index <= 7)
++			result.setString(speech[index - 1]);
++		else if (attrib == "adviceheight" && index > 0 && index <= 7)
++			result.setInt(height(speech[index - 1], 175));
++		else
++			return false;
++		return true;
++	}
++};
++
 +// Only the original GOG starting snapshot is mapped. Save games have
 +// variable-length sections before the player clan and need a full reader.
 +struct Campaign {
 +	int tick = 0;
 +	int32 prefs[2] = {0, 3};
 +	Council council;
++	Encounter encounter;
++	bool pending = false;
++	int preview = 0;
++	int scheduledID = 0;
++	int scheduledTick = 0;
 +	byte known[100] = {};
 +	byte spellMap[100] = {};
 +	int wildlandFloor = 0;
@@ -433,6 +692,9 @@
 +		innerPatrol = f.readUint16BE();
 +		f.seek(34407);
 +		kingship = f.readUint16BE();
++		f.seek(34457);
++		for (int &v : encounter.morale)
++			v = f.readSint16BE();
 +		f.seek(34463);
 +		uint length = f.readUint16BE();
 +		name = f.readString(0, length);
@@ -727,6 +989,8 @@
 +		}
 +		if (!_game->valid)
 +			return Modifier::readAttribute(thread, result, attrib);
++		if (_type == "SceneServer" && _game->encounter.read(result, attrib, 0))
++			return true;
 +		if (_type == "GameServer") {
 +			if (attrib == "year")
 +				result.setInt(_game->tick / 11);
@@ -735,9 +999,11 @@
 +			else if (attrib == "firstturn")
 +				result.setInt((_game->tick % 11 + 1) & 1);
 +			else if (attrib == "scenetype")
-+				result.setInt(-1);
-+			else if (attrib == "priorityscene" || attrib == "nextscene")
-+				result.setInt(0); // No queued scenes until the native event system is implemented.
++				result.setInt(_game->pending ? 1 : -1);
++			else if (attrib == "nextscene")
++				result.setInt(_game->pending ? _game->encounter.id : 0);
++			else if (attrib == "priorityscene")
++				result.setInt(0); // No priority queue yet.
 +			else
 +				return Modifier::readAttribute(thread, result, attrib);
 +			return true;
@@ -793,6 +1059,8 @@
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
++			if (_type == "SceneServer" && _game->encounter.read(result, attrib, i))
++				return true;
 +			const Council &council = _game->council;
 +			if (_type == "PersonServer" && i > 0 && (uint)i <= council.members.size()) {
 +				const Person &p = council.members[i - 1];
@@ -931,13 +1199,59 @@
 +				Common::computeStreamMD5AsString(file) != "cea51ef139fa9dc7e435bcc4cc122177")
 +			return kMiniscriptInstructionOutcomeFailed;
 +		_game->council.generate(file, *thread->getRuntime()->getRandom(), _game->variables[170], _game->answers[0] == 1 ? 5 : 15);
++		_game->pending = false;
++		_game->preview = ConfMan.getInt("boot_param");
 +		_game->ready = true;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value) {
++		int32 slot;
++		Encounter &enc = _game->encounter;
++		if (!value.roundToInt(slot) || slot <= 0 || (uint)slot > enc.choices.size())
++			return kMiniscriptInstructionOutcomeFailed;
++		Encounter trial = enc;
++		trial.response = slot;
++		trial.outcome.clear();
++		trial.resultCode = 0;
++		if (!trial.run(enc.choices[slot - 1].target, thread->getRuntime()->getRandom())) {
++			warning("Opal: unsupported response %d in scene %d", slot, enc.id);
++			// Keep the preview interactive. Discard the entire failed transaction.
++			trial = enc;
++			trial.outcome = "ScummVM: This choice is not implemented yet. Please choose another.";
++			trial.resultCode = 3;
++		} else if (trial.resultCode == 3)
++			trial.choices.remove_at(slot - 1);
++		if (!trial.resultCode && !trial.outcome.empty())
++			trial.resultCode = 1;
++		const char *name = trial.resultCode == 3 ? "SceneContinues" : trial.resultCode == 1 ? "SceneFinal" : "SceneDone";
++		Runtime *runtime = thread->getRuntime();
++		Event event;
++		if (!runtime->getProject()->findAuthorMessage(name, event) || !runtime->getActiveMainScene())
++			return kMiniscriptInstructionOutcomeFailed;
++		_game->children += trial.childDelta;
++		_game->farmers += trial.farmerDelta;
++		_game->households[1][0] += trial.farmerDelta;
++		_game->population += trial.childDelta + trial.farmerDelta;
++		trial.childDelta = trial.farmerDelta = 0;
++		if (trial.followup) {
++			int seasons = trial.delay % 5;
++			int time = _game->tick % 11 + seasons * 2;
++			_game->scheduledID = trial.followup;
++			_game->scheduledTick = _game->tick + trial.delay / 5 * 11 + seasons * 2 + (time >= 11);
++			trial.followup = 0;
++		}
++		enc = trial;
++		_game->pending = trial.resultCode == 3;
++		Common::SharedPtr<MessageProperties> props(new MessageProperties(event, DynamicValue(), getSelfReference()));
++		Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false));
++		runtime->queueMessage(dispatch);
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
 +	MiniscriptInstructionOutcome advancing(MiniscriptThread *thread, const DynamicValue &value) {
 +		// This notification precedes the separate turn commit. Do not
-+		// advance the calendar twice. Encounter generation is pending.
++		// advance the calendar twice. Random selection is pending.
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
 +		return kMiniscriptInstructionOutcomeContinue;
@@ -946,6 +1260,25 @@
 +	MiniscriptInstructionOutcome advanceTurn(MiniscriptThread *thread, const DynamicValue &value) {
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
++		// An explicit boot parameter requests an isolated scene after
++		// founding. Do not substitute a test scene for the random queue.
++		int next = _game->preview;
++		_game->preview = 0;
++		if (_game->scheduledID && _game->scheduledTick <= _game->tick + 1) {
++			next = _game->scheduledID;
++			_game->scheduledID = 0;
++		}
++		if (next > 0) {
++			Encounter trial;
++			for (int i = 0; i < 3; ++i)
++				trial.morale[i] = _game->encounter.morale[i];
++			if (trial.load(next) && !trial.choices.empty()) {
++				trial.assignAdvice(_game->council);
++				_game->encounter = trial;
++				_game->pending = true;
++			} else
++				warning("Opal: unsupported encounter %d", next);
++		}
 +		++_game->tick;
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -969,7 +1302,11 @@
 +				return kMiniscriptInstructionOutcomeContinue;
 +			}
 +		}
-+		if (_type == "SceneServer" && attrib == "debugfile") {
++		if (_type == "SceneServer" && attrib == "doresponse") {
++			DynamicValueWriteFuncHelper<Component, &Component::respond, true>::create(this, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "SceneServer" && (attrib == "debugfile" || attrib == "initialize" || attrib == "completed" || attrib == "resetresult")) {
 +			DynamicValueWriteDiscardHelper::create(result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}

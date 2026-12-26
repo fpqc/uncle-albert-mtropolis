@@ -1086,3 +1086,17 @@ Then I nearly sent an emissary to beg for food. I found a routine in Opal that p
 The [encounter reader](king-of-dragon-pass.md#encounter-programs) can now follow one such program through five choices and sixteen pieces of advice. I tried a bad mood and the founding clan's actual mood. Each picked a different piece of advice halfway through. This happened outside the game. The next job is to make the answers count in play.
 
 The council and farming checks used automated clicks. The clean Windows player passed startup checks for all seven games. No campaign saves yet.
+
+## The woman behind the parchment
+
+I thought the game had loaded the wrong picture. There was a room, a pair of feet and five answers to a question nobody had asked.
+
+The asset log disagreed. The picture was right. We had put the parchment on top of the woman and child. And the script that should have introduced them had stopped to ask how tall a line of text was.
+
+Moving the panel and answering that question got us [our first playable encounter](king-of-dragon-pass.md#encounter-playtest). I asked why the woman was an outlaw. She answered. When I came back there were four choices left. The game keeps a permanent number for each answer, but the buttons and the council's recommendations have to be numbered again after one disappears.
+
+I tried three endings. Turning them away left 769 people. Taking in the child gave us 770. Adopting both gave us 771. I played the last and first routes on to Fire Season. Same cattle, same food, two people apart.
+
+There is still one answer I can't give her. Sending her to another clan requires a list of neighbors and a way to resume the story after choosing one. For now ScummVM explains the gap and lets you choose again.
+
+I requested this event by number and used automated clicks. The ordinary game still needs its random event queue. The separate Windows encounter launcher uses the same clean build as regular play. All seven games reached their startup scenes.

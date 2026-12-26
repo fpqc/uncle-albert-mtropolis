@@ -937,10 +937,17 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2607,14 @@
+@@ -2021,6 +2607,21 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "lineheight" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 && !_macFontID) {
++		const Graphics::Font *font = _fontFamilyName.empty() ? nullptr : FontMan.getFontByName(_fontFamilyName.c_str());
++		if (!font)
++			font = FontMan.getFontByUsage(_fontFamilyName.empty() ? Graphics::FontManager::kGUIFont : getDefaultUsageForNamedFont(_fontFamilyName, _size));
++		result.setInt(font->getFontHeight());
++		return true;
++	}
 +	if (attrib == "linecount") {
 +		result.setInt(countLines());
 +		return true;
@@ -952,7 +959,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2646,10 @@
+@@ -2052,6 +2653,10 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -963,7 +970,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2690,7 @@
+@@ -2092,6 +2697,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -971,7 +978,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2701,113 @@
+@@ -2102,10 +2708,113 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1086,7 +1093,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2831,23 @@
+@@ -2129,9 +2838,23 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1110,7 +1117,7 @@
  			if (!font)
  				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
  		} else if (_macFontID != 0) {
-@@ -2184,28 +2900,29 @@
+@@ -2184,28 +2907,29 @@
  			break;
  		}
  
@@ -1147,7 +1154,7 @@
  
  					if (isWhitespace) {
  						if (!prevWasWhitespace) {
-@@ -2256,6 +2973,19 @@
+@@ -2256,6 +2980,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1167,7 +1174,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2318,12 +3048,20 @@
+@@ -2318,12 +3055,20 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
@@ -1190,7 +1197,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3092,7 @@
+@@ -2354,6 +3099,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1198,7 +1205,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3102,16 @@
+@@ -2363,26 +3109,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1235,7 +1242,7 @@
  	return true;
  }
  
-@@ -2434,6 +3163,10 @@
+@@ -2434,6 +3170,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1246,7 +1253,18 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2725,10 +3458,9 @@
+@@ -2444,6 +3184,10 @@
+ }
+ 
+ bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "asset" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
++		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
++		return true;
++	}
+ 	if (attrib == "loop") {
+ 		result.setBool(_loop);
+ 		return true;
+@@ -2725,10 +3469,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {

@@ -1,6 +1,6 @@
 # King of Dragon Pass on mTropolis 2
 
-The English Windows GOG **original** now plays a [limited first season](#first-season) from the supplied default clan. The population, livestock, food, magic and calendar respond to ordinary input. The [council](#council-and-advice) now gives limited advice. Encounters and campaign saves are missing. Keep retail saves separate. Other screens can show sample data or fail.
+The English Windows GOG **original** now plays a [limited first season](#first-season) from the supplied default clan. The population, livestock, food, magic and calendar respond to ordinary input. The [council](#council-and-advice) now gives limited advice. Try [one encounter](#encounter-playtest) explicitly. Random encounters and campaign saves are missing. Keep retail saves separate. Other screens can show sample data or fail.
 
 ## Build and play
 
@@ -33,7 +33,7 @@ Ghidra, Windows x86 LE32 MPLUGINS/Opal.r32, 1,937,408 bytes, SHA-256 93bec3f66ab
 | GameServer 86b7b5 at 170a5c | 554b0, read 55a7f, write 5697f | Session preferences start at 0 and 3. The kit retains ten answers and applies a subset at initialization. |
 | ClanServer 86eb56 at 170ab2 | 49420, read 4999a, write 4c821 | Name read, write and indexed access. Compare alphabet conversion at ec20. |
 | EnviroServer 170b08 | 50cc0 | windows and macintosh flags |
-| SceneServer 170b4f and PersonServer 170bfe | 90a20 and 7a210 | Numeric OSL reads and ignored diagnostic output on the scene server. Person server loads only. |
+| SceneServer 170b4f and PersonServer 170bfe | 90a20 and 7a210 | Partial scene, advice, choice and person properties. See the encounter playtest. |
 | KODP5182.mxx MapFunks 152c991 and TransMod 5b303 | 582d0 and 93290 | Load only |
 
 bootProject registers this kit only for the Windows boot ID. Check tagged event pairs where present. Mercury DoubleClick, Repeater and Counter accept observed sizes only. Event effects remain absent. HotText revision 4 now loads for the spiral controls. See below.
@@ -80,7 +80,7 @@ The following comes from the same GOG x86 Ghidra export as above. Addresses are 
 - ClanServer.initialize selects advice through fca0 and fcd3. Food 1 (142c5), Population 5 (112b7) and Sacred Time 7 (1df9b) have initial responses for cattle shortage, morale, health or reserve. Other cases use the five no-expertise responses from 0f970. The chief stands in for the chosen speaker on morale and reserve. This is partial selection, not the full personality and priority system. Advice height (4999a to 018c7) uses a 175-pixel wrap and the current GUI fallback font. Check balloons 65c660 at 0xe64e6 and 62c796 at 0xe7db4 against original Erasmus metrics later.
 - Magic caps at 38410 call 4394c and 27500. Test each deity bit against the union across the ring. Two worshippers of one god give one bonus. Diplomacy can draw on two distinct bits. Later tribal modifiers and temporary restrictions are unverified.
 
-In two input-assisted Windows runs the faces changed between clans. In the second, Crops allowed two allocations. Two Crops and one Herds left four reserve points. All seven seats received clicks and the chief's Population reply described morale. Food showed a harvest estimate of 842 with the second Crops point. The two livestock actions still reached Fire with 543 cattle and 2,207 food. The text lineHeight test and year-end music asset assignment still report errors. No retail comparison of this run.
+In two input-assisted Windows runs the faces changed between clans. In the second, Crops allowed two allocations. Two Crops and one Herds left four reserve points. All seven seats received clicks and the chief's Population reply described morale. Food showed a harvest estimate of 842 with the second Crops point. The two livestock actions still reached Fire with 543 cattle and 2,207 food. The subsequent encounter build resolves lineHeight. Year-end music asset assignment still reports an error. No retail comparison of this run.
 
 ### Encounter programs
 
@@ -96,8 +96,26 @@ python -B tools/opal-scenes.py Y:\games\KoDP\scenes.dat 646 --scalar 0xb500 -1
 - 8db0f and 8e4c4 load a counted program and start at word zero. 67a3c, 6675c and 6311b run BE words. 667ff reads counted string references. 62f1d registers 0x22n choices with a target PC and label. 66054 implements jumps. 62ded reads 0x250 advice records. The inspector stops at unknown operations, with no search for opcodes inside text.
 - Example 646 at 0x16a508 has 1,763 words. It registers responses 1 to 5 at word PCs 15, 66, 77, 115 and 140. 66d6f to 6e8c0 uses the current clan for low byte zero. Selectors 35 to 37 call 0ec00, 277b0 and 277d0 for offsets 104, 106 and 108. 06bba reads these just before the name. At decimal 34457 the template gives signed 2, 1, 1. Comparisons 834 and 833 (68099, 5349a, 5338c) test mood against zero. The template takes the advice at 212, a negative test takes 231. Both reach 16 advice records and return at 331. Response five sets field 212 hex with 20 bytes and returns at 142. Responses one through four stop at 205, a02, 440 and 205 hex. This is a decoder test, not an encounter seen in play.
 
+### Encounter playtest
+
+This is an **opt-in** Windows experiment. Add `--boot-param=646` before the game target in the launch command. This is a decimal program ID. Without a boot parameter, ordinary play still has no random encounters. Use a new game, Skip All, Play, Proceed and allocate one each to Crops and Herds. Proceed and make the first livestock transaction as described above. The event appears with 638 cattle and 2,112 food. Test each ending from a separate new game. The text panel should be on the right, leaving the woman and child visible on the left.
+
+The player reads a single program from your scenes.dat. It does not contain the encounter text, illustrations or a special rule for this scene. The option requests it at the founding turn commit. It becomes visible on the next checkOtherScenes. The native queue still needs the actual random selection logic. In particular 8bbfb chooses the earliest item, 8e266 resolves a random request on a consuming read, and 8d6ee proposes scene IDs, tests eligibility, prior use and repeats, and injects special proposals on some attempts. Picking uniformly among the decodable scripts would change the distribution.
+
+- KODP5182.mxx script 2f7e2f at 0x471cd reads priorityscene, nextscene and scenetype. Type 1 sends 6cc0a7 at 0x477b1 through SceneServer.initialize and music. The preview prepares the scene at queue time. The script setter itself currently has no work to do.
+- Program 646 uses 202 for the picture, 203 for placement, 201 for music, 211 for displayed text, 212 for history and 213 for both. See 6311b, 62fe3, 8b629 and 8b584. The player's history buffer does not yet feed a persistent saga. The initial panel had five answers and no question. Script 75056a at 0x329be88 needs lineHeight before fetching text. Script 2ce4556 at 0x3295700 needs backgroundHght to place the panel. Matching asset 74f9e3 confirmed the picture was already correct. Layout approximates 9030c with the fallback font. Long scrolling panels still need work.
+- 8c11e and 8b76a assign advice. The first implementation uses deity masks (R) and skill thresholds (S), omitting trait, individual and tie-breaking rules. 8eea5 turns decimal recommendation digits into a bit set over the active answers. The same advice may recommend several answers.
+- Script 74f40b at 0x3287e60 writes doResponse. 8a03d indexes the remaining choices from one. 8d189 marks the selected record inactive, runs its PC and calls 8bb39. 8fca8 binds named messages and 8e908 dispatches the result. The player queues SceneDone, SceneFinal or SceneContinues from the server to the active main scene. A02 sets result 3 via 75b63. A nonempty display result normally means 1. History alone means 0.
+- Compare 68099, 53540, 5338c, 5349a. Operators 832, 833 and 834 mean greater than, less than and greater than or equal. 803 adds and 802 subtracts through 52113, 52940 and 70413. Selector 9000 counts children via 424e1 and 43b63. 9800 counts active farmers via 0e8b0 and 0ee70. Only positive demographic changes are implemented. Totals change, age cohorts and subsequent morale text do not yet track these changes.
+- Both adoption paths schedule 0x2b6. 205 via 661ff takes a season delay. Here 860 rolls from one through six and 840 adds 65. The preview stores one due tick, without a complete queue, the years of simulation or a verified follow-up. Do not interpret a successful adoption as a playable multi-year campaign.
+
+#### Input-assisted results
+
+- Adopting both initially failed on 832. With greater-than decoded, the result showed and the population rose from 769 to 771. Closing the result and repeating the livestock action reached Fire with 771.
+- Asking about outlawry produced a reply. Proceed returned to four choices, with the used question gone. Declining returned directly to Food. The second livestock action reached Fire with 769. Both routes showed 543 cattle and 2,207 food.
+- Adopting the girl alone raised population to 770 in the preceding diagnostic build. Referring the visitors to another clan needs the clan picker. This unsupported instruction now displays a ScummVM notice and permits another selection. Tested the referral before the question and decline. No population change on rejection.
+- Gameplay checks used diagnostic mouse input. Production passed seven isolated 65-second startup checks. There was no retail comparison or full replay. The optional boot parameter is required to reproduce these encounter paths.
+
 ### Next investigation
 
-Trace the queue consumer and the SceneServer bindings before exposing a nonzero nextscene. Implement variable reads and writes, expression evaluation, substitution and outcomes. Use 646 as an isolated test, never force it into an ordinary campaign. Of 58 unconditional programs with the template, 56 currently stop at 440 and one at 61f. Only 646 finishes setup in the inspector. Compare a naturally selected first event and its consequences with retail. Then cover consumption, annual effects, neighbors, recruitment lists and map overlays. Keep saves disabled until a complete state can round-trip.
-
-The production build passed 65-second isolated startup checks on all seven titles. The separate diagnostic build supplied the gameplay input. The [API register](implementation-api.md) covers the verified patch series.
+Resolve the other-clan list and prompt used by response three at PC 77 (664, 609, 68e). Trace the controlled script suspension, choice and resume. Decode variable assignments and expressions used by the other random programs. Then implement native queue selection, cooldowns and outcome scheduling. Compare the first naturally selected encounter with retail. Finish consumption, annual effects, neighbors, recruitment and map overlays before saves.

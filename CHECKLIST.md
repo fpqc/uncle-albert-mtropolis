@@ -179,5 +179,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Generate regular candidates and fill seven seats](notes/king-of-dragon-pass.md#council-and-advice). Verify different faces on fresh starts, topic changes, deity allocation bonuses and two livestock actions through Fire.
 - [x] [Inspect the encounter directory](notes/king-of-dragon-pass.md#encounter-programs) and trace the five options of 646 offline. Test the founding mood and a negative input.
 - [ ] Finish candidate growth, chief exceptions, Reorganize, personality and topic choices, remaining answers and Tutorial. Compare with retail. Resolve lineHeight and music warnings.
-- [ ] Resolve the random request in play, evaluate conditions, display choices and verify consequences. The inspector covers only a subset of OSL.
+- [x] [Opt-in encounter 646](notes/king-of-dragon-pass.md#encounter-playtest). Display story, advice and choices. Verify a question, both adoptions and decline. Return to Fire with different population totals.
+- [ ] Implement the referral and clan picker. Complete conditions, natural random selection, follow-up scheduling and broader OSL execution. Verify against retail.
 - [ ] Implement encounters, food consumption, annual changes, neighbors, map overlays and remaining kit behavior. Verify later seasons and a save round trip.
