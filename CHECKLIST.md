@@ -187,5 +187,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [All four divinations in 477](notes/king-of-dragon-pass.md#divination) via 476. Compare officiants, magic costs, jewelry and outcome text on the same seed.
 - [x] Verify [478 through ordinary seasonal progression](notes/king-of-dragon-pass.md#a-year-on-the-clock) with intervening 646 and Sacred Time. Check the year-end comparison and the new baseline at the next Sacred Time. Confirm Population and Saga in Sea 1332. Seven clean Windows starts and engine comparison passed.
 - [ ] Compare divination against retail including myth gains, rare officiant fallbacks and pronouns. Check special delays, priority, richer expressions, treasure effects and remaining eligibility checks.
-- [ ] Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
-- [ ] Finish encounter coverage, food consumption, annual changes, neighbors, map overlays and remaining kit behavior. Verify later seasons and a save round trip.
+- [x] [Reconcile two Sacred Time reports](notes/king-of-dragon-pass.md#feeding-the-clan) with food production, meals, spoilage, births, initiations, crafts and market income. Check the three starting partners, delayed news and Sea 1332 households.
+- [ ] Check starvation, recruitment modifiers, blessing sources, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
+- [ ] Finish encounter coverage, neighbor changes, trade routes, map centering and overlays and remaining kit behavior. Verify later seasons and a save round trip.

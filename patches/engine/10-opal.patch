@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,2406 @@
+@@ -0,0 +1,2733 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -356,6 +356,10 @@
 +	struct Neighbor {
 +		int id;
 +		int attitude;
++		int tribute;
++		bool allied;
++		bool feuding;
++		bool marked;
 +		Common::String name;
 +	};
 +	Common::Array<Neighbor> neighbors;
@@ -1281,7 +1285,24 @@
 +	byte buildings[21][21] = {};
 +	Common::String name;
 +	Common::String recap;
-+	Common::String recapWords[9];
++	Common::String recapWords[25];
++	Common::String marketNames[3];
++	Common::String relationPhrases[4];
++	Common::Array<Encounter::Neighbor> partners;
++	int spoiled = 0;
++	int crafted = 0;
++	int profit = 0;
++	int8 industries[7] = {};
++	Common::String outlook[4];
++	Common::RandomSource seasonRandom{"opal-seasons"};
++	int ages[15] = {};
++	int births = 0;
++	int initiations = 0;
++	int produced = 0;
++	int eaten = 0;
++	int planting = 0;
++	int oxen = 0;
++	int quality = 0;
 +	int lastPopulation = 0;
 +	int lastCattle = 0;
 +	int lastHorses = 0;
@@ -1294,17 +1315,35 @@
 +		lastSheep = sheep;
 +	}
 +
-+	// 86b5c, the population and livestock paragraph. Leave the birth,
-+	// initiation and food paragraphs out until their counters exist.
++	// 86b5c uses separate counters for births, initiations and changes in holdings.
 +	void summarizeHoldings() {
 +		auto change = [&](int delta) {
 +			return Common::String::format("%d", ABS(delta)) + recapWords[delta < 0 ? 0 : 1];
 +		};
 +		int people = population - lastPopulation;
 +		int mounts = horses - lastHorses;
-+		recap = recapWords[2] + change(people) + recapWords[ABS(people) == 1 ? 3 : 4] +
++		if (births)
++			recap = Common::String::format("%d ", births) + recapWords[births == 1 ? 10 : 11] + recapWords[12];
++		else
++			recap = recapWords[9];
++		if (initiations) {
++			recap += recapWords[13];
++			if (initiations == 1)
++				recap += recapWords[14];
++			else
++				recap += Common::String::format("%d", initiations) + recapWords[15];
++		}
++		recap += recapWords[2] + change(people) + recapWords[ABS(people) == 1 ? 3 : 4] +
 +				change(cattle - lastCattle) + recapWords[5] + change(mounts) +
 +				recapWords[ABS(mounts) == 1 ? 6 : 7] + change(sheep - lastSheep) + recapWords[8];
++		recap += recapWords[16] + Common::String::format("%d", produced) + recapWords[17] +
++				Common::String::format("%d", eaten) + recapWords[18];
++		if (spoiled)
++			recap += Common::String::format(" %d", spoiled) + recapWords[19];
++		auto value = [&](int amount) {
++			return Common::String::format("%d ", amount) + recapWords[amount == 1 ? 21 : 22] + recapWords[23];
++		};
++		recap += recapWords[20] + value(crafted) + recapWords[24] + value(profit);
 +	}
 +	// default.Opal.txt begins with Ancient Lore, then 1329.
 +	static const int kFirstYear = 1328;
@@ -1328,7 +1367,7 @@
 +		loadDirectory();
 +		f.seek(18);
 +		tick = f.readUint16BE();
-+		int harvest = f.readUint16BE();
++		quality = f.readUint16BE();
 +		if (f.readUint16BE() != ARRAYSIZE(variables))
 +			return false;
 +		for (int32 &number : variables) {
@@ -1340,7 +1379,7 @@
 +			uint size = f.readUint16BE();
 +			f.skip(size);
 +		}
-+		if (f.pos() != 12863 || harvest != 7)
++		if (f.pos() != 12863 || quality != 7)
 +			return false;
 +		// First clan's relation map. Each record includes the key, opinion
 +		// and a final contact flag. Only ordinary clans qualify as neighbors.
@@ -1351,7 +1390,20 @@
 +			Encounter::Neighbor clan;
 +			clan.id = f.readUint16BE();
 +			clan.attitude = f.readSint16BE();
-+			f.skip(33);
++			// The map iterator points at the key, two bytes before
++			// CRelation. Trade and the name marker are at +12 and +13.
++			f.skip(4);
++			clan.allied = f.readSint16BE() > 0;
++			clan.feuding = f.readSint16BE() > 0;
++			bool trade = f.readByte() != 0;
++			clan.marked = f.readByte() != 0;
++			f.skip(13);
++			int outgoing = f.readSint16BE();
++			int incoming = 0;
++			for (int j = 0; j < 3; ++j)
++				incoming += f.readSint16BE();
++			clan.tribute = outgoing > 0 ? -1 : incoming > 0 ? 1 : 0;
++			f.skip(2);
 +			if (!f.readUint16BE())
 +				continue;
 +			f.seek(offsets[i] + 46);
@@ -1363,14 +1415,22 @@
 +			uint length = f.readUint16BE();
 +			clan.name = f.readString(0, length);
 +			encounter.neighbors.push_back(clan);
++			if (trade) {
++				uint row = 0;
++				while (row < partners.size() && partners[row].name < clan.name)
++					++row;
++				partners.insert_at(row, clan);
++			}
 +		}
 +		f.seek(15326);
 +		barley = f.readUint16BE();
 +		f.seek(15329);
 +		cattle = f.readUint16BE();
 +		f.seek(15339);
-+		for (int i = 0; i < 15; ++i)
-+			children += f.readUint16BE();
++		for (int &cohort : ages) {
++			cohort = f.readUint16BE();
++			children += cohort;
++		}
 +		population = children;
 +		// Active, absent, sick and wounded counts by occupation.
 +		const uint positions[] = {15375, 15389, 15413, 15421, 18035, 20116};
@@ -1442,6 +1502,8 @@
 +		f.seek(20708);
 +		for (int i = 1; i <= 15; ++i)
 +			lore[i] = f.readSint16BE();
++		f.seek(18067);
++		f.read(industries, sizeof(industries));
 +		f.seek(18065);
 +		magic = f.readUint16BE();
 +		if (f.err() || f.eos())
@@ -1489,13 +1551,17 @@
 +
 +	// Starting land quality is unity. Later changes to the land, treasures
 +	// and yearly omens require the rest of the seasonal simulation.
-+	int expectedHarvest() const {
-+		double labor = farmers < cropland * 5 / 2 ? farmers / double(cropland * 5 / 2) : 1.0;
++	double grainYield(double labor) const {
 +		bool fertile = hasBlessing(6, 2, 1);
 +		double grain = barley * 7.2 * (fertile ? 1.05 : 1.0);
 +		grain += (wheat * 7.2 + rye * 5.6) * (fertile ? 1.025 : 1.0);
 +		int bonus = 4 * allocated[1] + (hasBlessing(5, 4, 3) ? 3 : 0) + (hasBlessing(15, 2, 1) ? 3 : 0);
-+		return int(grain * cropland * 0.01 * labor * (1.0 + bonus * 0.01) + 0.5);
++		return grain * cropland * 0.01 * labor * (1.0 + bonus * 0.01);
++	}
++
++	int expectedHarvest() const {
++		int need = cropland * 5 / 2;
++		return int(grainYield(need > farmers && need > 0 ? farmers / double(need) : 1.0) + 0.5);
 +	}
 +
 +	int expectedHerds() const {
@@ -1510,6 +1576,218 @@
 +		if (!(templeMask & (1 << 14)))
 +			game *= 0.8;
 +		return int(game * (hasBlessing(14, 1, 1) ? 1.1 : 1.0) + 0.5);
++	}
++
++	// 612a7 runs one trial per person or animal, with a 15-bit cutoff.
++	int successes(int count, double rate) {
++		int cutoff = int(rate * 32768);
++		int result = 0;
++		for (int i = 0; i < count; ++i)
++			if (int(seasonRandom.getRandomNumber(32767)) < cutoff)
++				++result;
++		return result;
++	}
++
++	void addBirths(int count) {
++		ages[0] += count;
++		births += count;
++		children += count;
++		population += count;
++	}
++
++	// 36315 tests the two occupation limits once before the whole cohort.
++	void initiate() {
++		initiations = ages[14];
++		for (int age = 14; age > 0; --age)
++			ages[age] = ages[age - 1];
++		ages[0] = 0;
++		children -= initiations;
++		const bool recruitHunters = hunters < wildland / 4;
++		const bool recruitCraftsmen = craftsmen < int(partners.size()) * 4;
++		for (int i = 0; i < initiations; ++i) {
++			int roll = seasonRandom.getRandomNumberRng(1, 100);
++			int group = roll < 4 ? 4 : roll < 20 && recruitHunters ? 3 : roll < 30 && recruitCraftsmen ? 0 : 1;
++			++households[group][0];
++		}
++		craftsmen = households[0][0];
++		farmers = households[1][0];
++		hunters = households[3][0];
++		nobles = households[4][0];
++	}
++
++	// 344a2 divides available labor between fields and livestock.
++	int fieldWorkers() const {
++		int fields = cropland * 5 / 2;
++		int required = fields + cattle / 28 + horses / 25 + pigs / 56 + sheep / 140;
++		int available = farmers + households[5][0] * 3 / 4;
++		if (hasBlessing(3, 2, 1))
++			available += farmers / 10;
++		return available < required && required > 0 ? available * fields / required : fields;
++	}
++
++	// 31160 and 34f51. The estimate only looks at current staffing.
++	// Actual yield also depends on work and teams supplied during Sea.
++	int harvestShare() const {
++		if (cropland < 1)
++			return 0;
++		double labor = MIN(1.0, MIN(planting / (5.0 * cropland), oxen / (2.0 * cropland)));
++		int need = cropland * 5 / 2;
++		labor *= MIN(1.0, fieldWorkers() / double(need));
++		double weather = quality == 7 ? 1.5 : quality == 1 ? 0.5 : 0.8 + quality / 20.0;
++		return int(grainYield(labor) * weather + 0.5) / 2;
++	}
++
++	void harvestFood(int amount) {
++		if (food < 30000)
++			food += amount;
++		produced += amount;
++	}
++
++	void eatFood(int amount) {
++		int taken = MIN<int>(MAX<int>(0, food), amount);
++		eaten += taken;
++		food -= taken;
++	}
++
++	// 31e25 charges the main ration first. A shortage prevents the
++	// ordinary birth roll. Starvation deaths and sickness are still open.
++	void feedClan() {
++		int ration = (population + 5) / 11;
++		bool fed = food >= ration;
++		eatFood(ration);
++		if (fed && variables[0xd0] < 1) {
++			double rate = 0.07 / 11 + allocated[0] * 0.0015;
++			if (hasBlessing(6, 1, 0))
++				rate += 0.002;
++			if (hasBlessing(19, 2, 0))
++				rate -= 0.0015;
++			addBirths(successes(population - children, rate));
++		}
++		for (int group : {4, 2}) {
++			int total = 0;
++			for (int count : households[group])
++				total += count;
++			eatFood((total + 2) / 5);
++		}
++	}
++
++	// 33b6a applies storage losses to what remains after all rations.
++	void spoilFood() {
++		double rate = 0.16;
++		if (treasure[68] > 0)
++			rate -= 0.045;
++		if (hasBlessing(6, 4, 2))
++			rate -= 0.045;
++		if (hasBlessing(14, 3, 2))
++			rate -= 0.025;
++		int loss = MAX(0, int(food * rate / 11));
++		food -= loss;
++		spoiled += loss;
++	}
++
++	int marketSize() const {
++		return partners.empty() ? 0 : partners.size() < 4 ? 1 : partners.size() < 8 ? 2 : 3;
++	}
++
++	// 3474f and 31e25. Inventory changes also include upkeep, whereas
++	// the year-end craft counter records only the gross production.
++	void makeGoods() {
++		double output = 0;
++		for (int i = 0; i < industries[0]; ++i)
++			output += 0.8 + seasonRandom.getRandomNumberRng(1, 3) / 10.0;
++		for (int i = 0; i < industries[1]; ++i)
++			output += seasonRandom.getRandomNumberRng(1, 20) / 10.0;
++		for (uint i = 2; i < ARRAYSIZE(industries); ++i) {
++			if (industries[i] > 0) {
++				int roll = 0;
++				for (int die = 0; die < 3; ++die)
++					roll += seasonRandom.getRandomNumberRng(1, 8);
++				output += (roll - 2) / 10.0;
++			}
++		}
++		int capacity = int(partners.size()) * 4;
++		int amount = int(output * (capacity + (craftsmen - capacity) / 3.0) * (1.0 + variables[0x224] / 100.0) / 11);
++		crafted += amount;
++		goods += MAX(0, amount);
++		double wool = sheep * 0.015 * (treasure[92] > 0 ? 1.5 : 1.0);
++		goods += int((wool + cattle * 0.005 + horses * 0.004 + pigs * 0.0015 + hunters * 0.5) / 11);
++		goods = MAX(0, int(goods - (warriors + households[2][1] + households[2][2] + households[2][3]) / 11.0));
++	}
++
++	// 34f87 receives the incoming season on its first turn. Only the
++	// starting trade routes are modeled. Losing a route is still open.
++	void holdMarket(int season) {
++		int size = marketSize();
++		if (!size || (size == 1 && season != 2))
++			return;
++		int dice = allocated[8] + (size == 3 ? 4 : 1);
++		if (hasBlessing(9, 2, 1))
++			dice += seasonRandom.getRandomNumberRng(1, 2);
++		int total = 0;
++		for (int die = 0; die < dice; ++die)
++			total += seasonRandom.getRandomNumberRng(1, size == 1 ? 12 : 3);
++		total = int(total * (1.0 + variables[0xf7] / 100.0));
++		goods += total;
++		profit += total;
++	}
++
++	void breedHerds() {
++		const bool fewSheep = sheep < population;
++		double bonus = allocated[4] * 0.0015;
++		double cattleRate = 0.009 + (fewSheep ? 0.0 : bonus) + variables[0x9b] * 0.001;
++		double horseRate = 0.0045 + bonus - variables[0x501] * 0.01;
++		if (variables[0xb1] > 0)
++			horseRate += 0.04;
++		cattle += successes(cattle, cattleRate + (hasBlessing(17, 2, 0) ? 0.005 : 0.0));
++		horses += successes(horses, horseRate + (hasBlessing(5, 1, 0) ? 0.005 : 0.0));
++		if (pigs < 30000)
++			pigs += successes(pigs, 0.009 + bonus + (hasBlessing(6, 3, 3) ? 0.005 : 0.0));
++		sheep += successes(sheep, 0.027 + allocated[4] * 0.002 + (fewSheep ? bonus : 0.0) + (treasure[1] > 0 ? 0.001 : 0.0));
++	}
++
++	// 5f413 calls the player before increasing the clock. 7f11c uses
++	// the departing turn for resets, 31e25 the arriving turn for work.
++	void advanceEconomy() {
++		if (tick % 11 == 0) {
++			recordHoldings();
++			produced = eaten = births = initiations = 0;
++			spoiled = crafted = profit = 0;
++		}
++		int turn = (tick + 1) % 11;
++		if (turn < 2) {
++			planting += fieldWorkers();
++			int teams = int(cattle * 0.33);
++			oxen += hasBlessing(3, 1, 0) ? teams * 5 / 4 : teams;
++		} else if (turn == 2) {
++			++planting;
++		} else if (turn == 4 || turn == 5) {
++			harvestFood(harvestShare());
++		} else if (turn == 8) {
++			oxen = 0;
++		} else if (turn == 10) {
++			initiate();
++			planting = 0;
++		}
++		harvestFood(expectedHerds() / 11);
++		int hunt = expectedHunting();
++		if (hunt >= 11)
++			harvestFood(hunt / 11);
++		else if (int(seasonRandom.getRandomNumberRng(1, 11)) <= hunt)
++			harvestFood(1);
++		makeGoods();
++		feedClan();
++		spoilFood();
++		if (turn == 0 || turn == 8)
++			breedHerds();
++		if (!(turn & 1))
++			holdMarket(turn / 2 + 1);
++		if (turn == 6) {
++			int previous = quality;
++			quality = seasonRandom.getRandomNumberRng(1, 7);
++			if (quality <= variables[0x135] && previous <= variables[0x135])
++				quality = seasonRandom.getRandomNumberRng(1, 7);
++			forecast = outlook[quality == 1 ? 0 : quality == 7 ? 1 : 2 + seasonRandom.getRandomBit()];
++		}
 +	}
 +
 +	bool loadSettlement() {
@@ -1529,16 +1807,31 @@
 +			return stringAt(table.readUint32LE() - 0x10000000);
 +		};
 +		// The first two strings start with a printf conversion. Use only
-+		// the suffix, and drop the paragraph break before the first line.
-+		const uint32 recapOffsets[] = {0xf0a1b, 0xf0a27, 0xf3902, 0xf3910, 0xf391c, 0xf3928, 0xf393c, 0xf394c, 0xf395c};
++		// the suffix. All remaining fragments include their own spacing.
++		const uint32 recapOffsets[] = {0xf0a1b, 0xf0a27, 0xf3900, 0xf3910, 0xf391c, 0xf3928, 0xf393c, 0xf394c, 0xf395c,
++			0xf3888, 0xf38ac, 0xf38a0, 0xf38b8, 0xf38c0, 0xf38d0, 0xf38e8, 0xf3984, 0xf3994, 0xf39a0,
++			0xf39b4, 0xf39d0, 0xf39f4, 0xf39ec, 0xf39f8, 0xf3a0c};
 +		for (uint i = 0; i < ARRAYSIZE(recapOffsets); ++i)
 +			recapWords[i] = stringAt(recapOffsets[i]);
 +		for (int n = 1; n <= 120; ++n) {
 +			treasureName[n] = indexed(0x100d64, n);
 +			treasureDescription[n] = indexed(0x100f44, n);
 +		}
-+		// Only the initial harvest outlook is modeled.
-+		forecast = stringAt(0xf30ac);
++		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0};
++		for (uint i = 0; i < ARRAYSIZE(phrases); ++i) {
++			relationPhrases[i] = stringAt(phrases[i]);
++			for (char &c : relationPhrases[i])
++				if ((byte)c == 0xd5)
++					c = 39;
++		}
++		marketNames[0] = stringAt(0xc09c8);
++		marketNames[1] = stringAt(0xc09bc);
++		marketNames[2] = stringAt(0xc09b4);
++		outlook[0] = stringAt(0xf306c);
++		outlook[1] = stringAt(0xf30ac);
++		outlook[2] = stringAt(0xf30f0);
++		outlook[3] = stringAt(0xf3128);
++		forecast = outlook[1];
 +		for (int i = 0; i < 3; ++i)
 +			typeNames[i] = stringAt(0xc0748) + indexed(0xbf570, i);
 +		typeText = typeNames[clanType];
@@ -1874,6 +2167,22 @@
 +			return true;
 +		}
 +		if (_type == "ClanServer") {
++			if (attrib == "marketsizetext") {
++				result.setString(_game->marketNames[MAX(1, _game->marketSize()) - 1]);
++				return true;
++			}
++			if (attrib == "trademarkettext") {
++				Common::String names;
++				for (const Encounter::Neighbor &clan : _game->partners) {
++					if (!names.empty())
++						names += '\r';
++					names += clan.name;
++					if (clan.marked)
++						names += " ~";
++				}
++				result.setString(names);
++				return true;
++			}
 +			if (attrib == "treasuretext" || attrib == "treasurecount") {
 +				int count;
 +				Common::String list = _game->treasureList(count);
@@ -2000,6 +2309,25 @@
 +					result.setInt(0);
 +				else
 +					return Modifier::readAttributeIndexed(thread, result, attrib, index);
++				return true;
++			}
++			// 03c69 mode zero omits the name and biography. An ordinary
++			// trading partner can legitimately have an empty description.
++			if (_type == "ClanServer" && attrib == "shortinfo") {
++				for (const Encounter::Neighbor &clan : _game->encounter.neighbors) {
++					if (clan.id != i)
++						continue;
++					Common::String summary;
++					if (clan.tribute)
++						summary += _game->relationPhrases[clan.tribute < 0 ? 0 : 1];
++					if (clan.feuding || clan.allied)
++						summary += _game->relationPhrases[clan.feuding ? 2 : 3];
++					result.setString(summary);
++					return true;
++				}
++			}
++			if (_type == "ClanServer" && attrib == "tradeclan" && i > 0 && uint(i) <= _game->partners.size()) {
++				result.setInt(_game->partners[i - 1].id);
 +				return true;
 +			}
 +			if (_type == "ClanServer" && attrib == "treasureexplain" && i > 0) {
@@ -2138,7 +2466,6 @@
 +		_game->nobles = _game->households[4][0] = nobles;
 +		_game->pending = false;
 +		_game->preview = ConfMan.getInt("boot_param");
-+		_game->recordHoldings();
 +		_game->ready = true;
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -2273,6 +2600,7 @@
 +			_game->variables[0x11] = trial.margin;
 +		trial.margin = 0;
 +		_game->goods = trial.goods;
++		_game->ages[0] += trial.childDelta;
 +		_game->children += trial.childDelta;
 +		_game->farmers += trial.farmerDelta;
 +		_game->households[1][0] += trial.farmerDelta;
@@ -2338,11 +2666,10 @@
 +					--years;
 +		if (next > 0)
 +			prepareEncounter(next);
++		_game->advanceEconomy();
 +		++_game->tick;
 +		if (_game->tick % 11 == 10)
 +			_game->summarizeHoldings();
-+		else if (_game->tick % 11 == 0)
-+			_game->recordHoldings();
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +

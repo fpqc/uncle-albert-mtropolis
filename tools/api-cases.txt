@@ -1217,7 +1217,7 @@ plugin/opal.cpp Opal::Person::skillText
 plugin/opal.cpp Opal::Person::status
 
 ## Opal Sacred Time comparison
-Record the four household and livestock totals at founding and on entry to Sea. On entry to Sacred Time, replace the founding text with signed changes from that baseline, using the matched plug-in strings. Births, initiations and food accounting remain open.
+Record the four household and livestock totals at founding and on departure from the first Sea turn. On entry to Sacred Time, replace the founding text with signed changes from that baseline, using the matched plug-in strings. Append births, initiations, food and goods from separate counters.
 King of Dragon Pass. Complete ten actions, compare the report with the actual losses and proceed into Sea 1331.
 plugin/opal.cpp Opal::Campaign::lastCattle
 plugin/opal.cpp Opal::Campaign::lastHorses
@@ -1237,3 +1237,47 @@ plugin/opal.cpp Opal::Encounter::lore
 plugin/opal.cpp Opal::Encounter::ringExpert
 plugin/opal.cpp Opal::Encounter::ritualBonus
 plugin/opal.cpp Opal::Encounter::ritualTest
+
+## Opal age cohorts and births
+Count independent trials against a scaled probability. Fed adults can add newborns to the youngest of fifteen cohorts. At Sacred Time shift the cohorts and assign the oldest to households using recruitment limits sampled before the first assignment. Initiation leaves the total unchanged.
+King of Dragon Pass. Check the [children and household totals](king-of-dragon-pass.md#feeding-the-clan) across Sacred Time.
+plugin/opal.cpp Opal::Campaign::addBirths
+plugin/opal.cpp Opal::Campaign::ages
+plugin/opal.cpp Opal::Campaign::births
+plugin/opal.cpp Opal::Campaign::initiate
+plugin/opal.cpp Opal::Campaign::initiations
+plugin/opal.cpp Opal::Campaign::successes
+
+## Opal markets and craft production
+Read starting trade relations and industries. Sort partners by name and resolve their one-based selection to a clan. Build the short tribute and feud or alliance summary. Partner count sets the market schedule and craft capacity. Record gross craft output and market profit separately from changes in stock.
+King of Dragon Pass. Open Trade and select Jenestni. Compare annual market income with the [year-end report](king-of-dragon-pass.md#feeding-the-clan).
+plugin/opal.cpp Opal::Campaign::crafted
+plugin/opal.cpp Opal::Campaign::holdMarket
+plugin/opal.cpp Opal::Campaign::industries
+plugin/opal.cpp Opal::Campaign::makeGoods
+plugin/opal.cpp Opal::Campaign::marketNames
+plugin/opal.cpp Opal::Campaign::marketSize
+plugin/opal.cpp Opal::Campaign::partners
+plugin/opal.cpp Opal::Campaign::profit
+plugin/opal.cpp Opal::Campaign::relationPhrases
+
+## Opal farming and rations
+Reset annual counters on departure from the first Sea turn and simulate the arriving turn. Accumulate workers and draft teams, apply weather and labor to the two Earth harvests, add hunting and herd food, charge available rations and spoil remaining stores. Breed livestock in Sea and Storm. Roll the next forecast in Dark. Seasonal draws use a separate random stream.
+King of Dragon Pass. Follow the [two-year route](king-of-dragon-pass.md#feeding-the-clan). Slaughter changes stores directly and never increments production.
+plugin/opal.cpp Opal::Campaign::advanceEconomy
+plugin/opal.cpp Opal::Campaign::breedHerds
+plugin/opal.cpp Opal::Campaign::eatFood
+plugin/opal.cpp Opal::Campaign::eaten
+plugin/opal.cpp Opal::Campaign::feedClan
+plugin/opal.cpp Opal::Campaign::fieldWorkers
+plugin/opal.cpp Opal::Campaign::grainYield
+plugin/opal.cpp Opal::Campaign::harvestFood
+plugin/opal.cpp Opal::Campaign::harvestShare
+plugin/opal.cpp Opal::Campaign::outlook
+plugin/opal.cpp Opal::Campaign::oxen
+plugin/opal.cpp Opal::Campaign::planting
+plugin/opal.cpp Opal::Campaign::produced
+plugin/opal.cpp Opal::Campaign::quality
+plugin/opal.cpp Opal::Campaign::seasonRandom
+plugin/opal.cpp Opal::Campaign::spoilFood
+plugin/opal.cpp Opal::Campaign::spoiled

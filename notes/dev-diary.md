@@ -1166,3 +1166,15 @@ I had been using the slaughter button to pass the seasons. Fair enough.
 I kept going to the next Sacred Time. The report counted one fewer person. The seven had gone the previous year. This was our volunteer. In Sea 1332 I could still turn back to his name in the Saga.
 
 The travelers arrived early by explicit preview. The two years after that used ordinary turns in a diagnostic build. The [test route](king-of-dragon-pass.md#a-year-on-the-clock) records what the annual simulation still leaves out. Seven fresh-profile Windows starts passed.
+
+## Twenty children go missing every year
+
+I went back to the slaughter button. Last time I used it as a clock. This time I had to account for the meat.
+
+The clan ate 781 bushels, produced 1,323 and lost 167 to spoilage. The stockpile still looked awfully generous. Following the button in Ghidra explained why. When I slaughter cattle, the game puts the food straight into storage. The people writing the annual report give the farmers absolutely no credit for my clicking.
+
+The population gave me a nicer way to check the books. We started with 306 children. The report announced 24 babies. I opened Population and found 310 children. The founding file has fifteen little rows of twenty, and the oldest row had just joined the adults. I could count them on the other side of the ledger.
+
+A year later we had 27 births and only 26 more people. I knew who the missing man was this time. The news about our volunteer had arrived in Earth season.
+
+The [two-year test and Ghidra notes](king-of-dragon-pass.md#feeding-the-clan) use a fixed seed and the travelers preview. The seasons ran normally. We can now see the three trading partners and their market income, although clicking a partner still leaves the map in the wrong place. All seven games passed fresh Windows starts. Famine and saving remain open.
