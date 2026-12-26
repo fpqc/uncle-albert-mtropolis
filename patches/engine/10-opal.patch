@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,701 @@
+@@ -0,0 +1,964 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -107,6 +107,11 @@
 + */
 +
 +#include "common/file.h"
++#include "common/events.h"
++#include "common/system.h"
++#include "graphics/font.h"
++#include "graphics/fontman.h"
++#include "common/random.h"
 +#include "common/md5.h"
 +#include "mtropolis/modifiers.h"
 +#include "mtropolis/modifier_factory.h"
@@ -116,12 +121,211 @@
 +namespace MTropolis {
 +namespace Opal {
 +
++struct Person {
++	Common::String name, portrait, deityName;
++	int age = 0;
++	int gender = 0;
++	int position = 0;
++	int god = 0;
++	uint32 deities = 0;
++	int best = 0;
++	int skills[7] = {}; // hundredths
++
++	Common::String picture(char size) const {
++		return portrait + (age < 17 ? "tMT" : age < 30 ? "yMT" : age > 55 ? "oMT" : "mMT") + size;
++	}
++};
++
++struct Council {
++	Common::Array<Person> members;
++	Common::String advice[7];
++	Common::String fallback[5], health, morale, shortage[2], reserve, lowMagic;
++	int ring[7] = {};
++	// The same deity contributes once even if two advisers worship it.
++	int magicBonus(int category) const {
++		uint32 mask = 0;
++		for (int id : ring)
++			if (id > 0 && (uint)id <= members.size())
++				mask |= members[id - 1].deities;
++		switch (category) {
++		case 1:
++		case 4: return (mask & 0x10) != 0;
++		case 2: return (mask & 0x48) != 0;
++		case 3: return ((mask & 0x200) != 0) + ((mask & 0x800) != 0);
++		case 5: return (mask & 0x20000) != 0;
++		case 6: return (mask & 0x4000) != 0;
++		case 7: return (mask & 0x800) != 0;
++		case 9: return (mask & 0x200) != 0;
++		case 10: return (mask & 0xc0120) != 0;
++		default: return 0;
++		}
++	}
++
++	void generate(Common::File &file, Common::RandomSource &random, int difficulty, int patron) {
++		auto roll = [&](int sides) { return (int)random.getRandomNumber(sides - 1) + 1; };
++		auto text = [&](uint32 rva) {
++			file.seek(rva - 0x2400);
++			Common::String str = file.readString(0, 1024);
++			for (char &c : str) {
++				if ((byte)c == 0xd5)
++					c = 39;
++			}
++			return str;
++		};
++		auto indexed = [&](uint32 rva, int i) {
++			file.seek(rva + i * 4 - 0x2400);
++			return text(file.readUint32LE() - 0x10000000);
++		};
++		const uint32 responses[] = {0xc0c40, 0xc0c64, 0xc0c80, 0xc0ca0, 0xc0cb8};
++		for (int i = 0; i < 5; ++i)
++			fallback[i] = text(responses[i]);
++		health = text(0xc1b30);
++		morale = text(0xc1700);
++		shortage[0] = text(0xc4828);
++		shortage[1] = text(0xc4804);
++		reserve = text(0xce3a8);
++		lowMagic = text(0xce34c);
++		const uint32 profiles[] = {0xf0ca8, 0xf0d18, 0xf0db8, 0xf0e38, 0xf0ea8, 0xf0f08, 0xf0fa8, 0xf1028, 0xf1098, 0xf1108, 0xf11c8};
++		bool used[67] = {};
++		bool names[2][145] = {};
++		bool trickster = false;
++		members.clear();
++		difficulty = CLIP(difficulty, 0, 3);
++		for (int i = 0; i < 24 - difficulty * 2; ++i) {
++			Person p;
++			int art = roll(67) - 1;
++			int role;
++			for (;;) {
++				file.seek(0xf11c8 - 0x2400 + art * 8 + 6);
++				role = file.readUint16LE();
++				if (!used[art] && (role != 9 || !trickster))
++					break;
++				art = (art + 1) % 67;
++			}
++			used[art] = true;
++			trickster |= role == 9;
++			file.seek(0xf11c8 - 0x2400 + art * 8);
++			int sex = file.readUint16LE();
++			p.portrait = text(file.readUint32LE() - 0x10000000);
++			bool female = sex == 'F';
++			p.gender = female ? 2 : 1;
++			int total = female ? 47 : 145;
++			int index = roll(total) - 1;
++			while (names[female][index])
++				index = (index + 1) % total;
++			names[female][index] = true;
++			p.name = indexed(female ? 0xf1630 : 0xf13e8, index);
++			bool alternate = female && role == 4 && roll(4) == 1;
++			if (alternate)
++				role = 10;
++			const uint32 base = profiles[role - 1];
++			int count = (profiles[role] - base) / 16 - 1;
++			int row = roll(count) - 1;
++			for (int j = 0; j < count; ++j) {
++				file.seek(base - 0x2400 + row * 16);
++				int kind = file.readUint16LE();
++				if (kind == 'e' || kind == sex)
++					break;
++				row = (row + 1) % count;
++			}
++			uint32 gods = file.readUint32LE();
++			uint32 other = file.readUint32LE();
++			if (other) {
++				int choice = roll(gods == 0x8000 || gods == 0x40 ? 3 : 2);
++				gods = choice == 3 ? gods | other : choice == 2 ? other : gods;
++			}
++			if (role == 1)
++				gods = female ? 0x40 : 1u << patron;
++			if (role == 2 && (gods & (female ? 0x8008 : 0x20040)))
++				gods = female ? 0x40 : 8;
++			if ((role == 6 || role == 7) && !female && patron == 5 && (gods == 32 || gods == 32768))
++				gods = gods == 32 ? 32768 : 32;
++			if (role == 10 && female)
++				gods = alternate ? 0x100 : 0x80000;
++			p.deities = gods;
++			p.god = (gods & 0x8000) ? 15 : (gods & 0x40) ? 6 : 0;
++			for (int j = 1; j <= 20; ++j) {
++				if (j != 6 && j != 15 && (gods & (1u << j))) {
++					p.god = j;
++					break;
++				}
++			}
++			p.deityName = p.god ? indexed(0xf555c, p.god) : text(0xf28a0);
++			file.seek(base - 0x2400 + row * 16 + 10);
++			int primary = file.readUint16LE() - 1;
++			int secondary = file.readUint16LE() - 1;
++			int weak = file.readUint16LE() - 1;
++			for (int &v : p.skills)
++				v = 170 + roll(4) * 10;
++			p.skills[primary] = 300 + roll(10) * 10;
++			p.skills[secondary] = 240 + roll(6) * 10;
++			p.skills[weak] = 100;
++			p.age = 16 + roll(6);
++			int years = roll(8) - difficulty;
++			for (int j = 0; j < years; ++j) {
++				++p.age;
++				int gain = roll(10);
++				if (gain <= 3) {
++					for (int &v : p.skills)
++						v += gain == 3 ? 2 : 4;
++				} else if (gain == 4)
++					p.skills[primary] += 8;
++				else if (gain == 5)
++					p.skills[roll(7) - 1] += 3;
++			}
++			if (roll(3) == 1)
++				p.age = MIN(60, p.age + 20 + roll(10));
++			for (int j = 1; j < 7; ++j)
++				if (p.skills[j] > p.skills[p.best])
++					p.best = j;
++			members.push_back(p);
++		}
++		bool skills[7] = {}, gods[21] = {};
++		for (int slot = 0; slot < 7; ++slot) {
++			int candidate = -1;
++			for (uint j = 0; j < members.size(); ++j) {
++				const Person &p = members[j];
++				if (p.position)
++					continue;
++				if (candidate < 0)
++					candidate = j;
++				if (p.skills[p.best] >= 300 && (slot == 0 ? p.best == 4 : !skills[p.best] && !gods[p.god])) {
++					candidate = j;
++					break;
++				}
++			}
++			Person &p = members[candidate];
++			p.position = slot + 1;
++			skills[p.best] = gods[p.god] = true;
++			ring[slot] = candidate + 1;
++		}
++	}
++
++	void advise(int scene, Common::RandomSource &random, int population, int cattle, int magic) {
++		// Initial clan only. Personality, injuries and advanced advice are pending.
++		for (int j = 0; j < 7; ++j) {
++			advice[j] = fallback[random.getRandomNumber(4)];
++			if (ring[j] <= 0 || (uint)ring[j] > members.size())
++				continue;
++			const Person &p = members[ring[j] - 1];
++			if (scene == 7 && j == 0 && magic > 0)
++				advice[j] = magic == 1 ? lowMagic : reserve;
++			else if (scene == 5 && j == 0)
++				advice[j] = morale;
++			else if (scene == 5 && p.god == 4)
++				advice[j] = health;
++			else if (scene == 1 && (int64)cattle * 6 < population * 5 && p.skills[0] >= 200)
++				advice[j] = shortage[random.getRandomNumber(1)];
++		}
++	}
++};
++
 +// Only the original GOG starting snapshot is mapped. Save games have
 +// variable-length sections before the player clan and need a full reader.
 +struct Campaign {
 +	int tick = 0;
 +	int32 prefs[2] = {0, 3};
-+	int ring[7] = {};
++	Council council;
 +	byte known[100] = {};
 +	byte spellMap[100] = {};
 +	int wildlandFloor = 0;
@@ -238,7 +442,7 @@
 +		pastures = f.readUint16BE();
 +		pigs = f.readUint16BE();
 +		f.seek(34526);
-+		for (int &member : ring)
++		for (int &member : council.ring)
 +			member = f.readSint16BE();
 +		f.seek(34645);
 +		f.read(known, sizeof(known));
@@ -509,6 +713,10 @@
 +	}
 +
 +	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override {
++		if (_type == "EnviroServer" && attrib == "modifier") {
++			result.setBool((g_system->getEventManager()->getModifierState() & (Common::KBD_ALT | Common::KBD_SHIFT | Common::KBD_CTRL)) != 0);
++			return true;
++		}
 +		if (_type == "EnviroServer" && attrib == "macintosh") {
 +			result.setBool(thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformMacintosh);
 +			return true;
@@ -585,8 +793,46 @@
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
++			const Council &council = _game->council;
++			if (_type == "PersonServer" && i > 0 && (uint)i <= council.members.size()) {
++				const Person &p = council.members[i - 1];
++				if (attrib == "picturem" || attrib == "picturel" || attrib == "picturee")
++					result.setString(p.picture(attrib.lastChar()));
++				else if (attrib == "deitym" || attrib == "deitye")
++					result.setString(p.deityName + (attrib == "deitym" ? "M" : "E"));
++				else if (attrib == "name")
++					result.setString(p.name);
++				else if (attrib == "namee" || attrib == "namel" || attrib == "namen")
++					result.setString(p.name + (attrib == "namee" ? "E" : attrib == "namel" ? "l" : "Q"));
++				else if (attrib == "age")
++					result.setInt(p.age);
++				else if (attrib == "gender")
++					result.setInt(p.gender);
++				else if (attrib == "ringposition")
++					result.setInt(p.position);
++				else if (attrib == "isonring")
++					result.setInt(p.position != 0);
++				else if (attrib == "isavailable" || attrib == "isalive" || attrib == "ishealthy" || attrib == "ishome")
++					result.setInt(1);
++				else if (attrib == "king" || attrib == "issick" || attrib == "iswounded")
++					result.setInt(0);
++				else
++					return Modifier::readAttributeIndexed(thread, result, attrib, index);
++				return true;
++			}
++			if (_type == "ClanServer" && i >= 1 && i <= 7 && attrib == "adviceheight") {
++				const Graphics::Font *font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
++				Common::Array<Common::String> lines;
++				font->wordWrapText(council.advice[i - 1], 175, lines);
++				result.setInt(MAX<int>(1, lines.size()) * font->getFontHeight());
++				return true;
++			}
++			if (_type == "ClanServer" && i >= 1 && i <= 7 && attrib == "advicetext") {
++				result.setString(council.advice[i - 1]);
++				return true;
++			}
 +			if (_type == "ClanServer" && attrib == "ringmember" && i >= 1 && i <= 7) {
-+				result.setInt(_game->ring[i - 1]);
++				result.setInt(_game->council.ring[i - 1]);
 +				return true;
 +			}
 +			if (_type == "ClanServer" && _temple >= 1 && _temple <= 20 && i >= 1 && i <= 5) {
@@ -617,12 +863,12 @@
 +					return true;
 +				}
 +				if (attrib == "maxmagic") {
-+					// No tribal categories at founding. Ring bonuses still need people.
++					// No tribal categories at founding.
 +					int limit = i <= 10 ? 1 : 0;
 +					if ((_game->clanType == 0 && (i == 1 || i == 2 || i == 5 || i == 7)) ||
 +							(_game->clanType == 2 && i == 10))
 +						limit = 0;
-+					result.setInt(limit);
++					result.setInt(limit + council.magicBonus(i));
 +					return true;
 +				}
 +			}
@@ -658,6 +904,14 @@
 +		return Modifier::readAttributeIndexed(thread, result, attrib, index);
 +	}
 +
++	MiniscriptInstructionOutcome selectAdvice(MiniscriptThread *thread, const DynamicValue &value) {
++		int32 topic;
++		if (!value.roundToInt(topic))
++			return kMiniscriptInstructionOutcomeFailed;
++		_game->council.advise(topic, *thread->getRuntime()->getRandom(), _game->population, _game->cattle, _game->magic);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
 +	MiniscriptInstructionOutcome initialize(MiniscriptThread *thread, const DynamicValue &value) {
 +		int32 mode;
 +		if (!value.roundToInt(mode) || mode != 0 || !_game->valid)
@@ -672,6 +926,11 @@
 +			_game->variables[134] = _game->answers[3];
 +		if (_game->answers[6])
 +			_game->variables[174] = _game->answers[6];
++		Common::File file;
++		if (!file.open(Common::Path("MPLUGINS/Opal.r32")) ||
++				Common::computeStreamMD5AsString(file) != "cea51ef139fa9dc7e435bcc4cc122177")
++			return kMiniscriptInstructionOutcomeFailed;
++		_game->council.generate(file, *thread->getRuntime()->getRandom(), _game->variables[170], _game->answers[0] == 1 ? 5 : 15);
 +		_game->ready = true;
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -694,6 +953,10 @@
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
 +		if (_type == "ClanServer" && attrib == "name") {
 +			DynamicValueWriteStringHelper::create(&_game->name, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "ClanServer" && attrib == "initialize") {
++			DynamicValueWriteFuncHelper<Component, &Component::selectAdvice, true>::create(this, result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "GameServer" && attrib == "initialize") {

@@ -400,6 +400,25 @@
  				thread->error("Unable to read object attribute '" + attrib + "'");
  				return kMiniscriptInstructionOutcomeFailed;
  			}
+@@ -1594,6 +1777,18 @@
+ 				return kMiniscriptInstructionOutcomeFailed;
+ 			}
+ 		} break;
++	case DynamicValueTypes::kString: {
++			// v2 projects can inspect element.asset.name. Our elements return
++			// the asset name itself, so resolve only registered project assets.
++			const Project *project = thread->getRuntime()->getProject();
++			uint32 id;
++			if (attrib == "name" && project && project->getRuntimeVersion() >= kRuntimeVersion200 &&
++					project->getAssetIDByName(valueSrcDest.getString(), id)) {
++				valueSrcDest.setString(project->getAssetNameByID(id));
++				break;
++			}
++		}
++		// fall through
+ 	default:
+ 		thread->error("Unable to read attribute '" + attrib + "' from rvalue");
+ 		return kMiniscriptInstructionOutcomeFailed;
 --- a/engines/mtropolis/miniscript.h
 +++ b/engines/mtropolis/miniscript.h
 @@ -301,7 +301,9 @@

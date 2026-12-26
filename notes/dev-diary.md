@@ -1072,3 +1072,17 @@ Then the faces went away. The starting file has seven vacant seats. [Opal genera
 Meanwhile I spent two magic points, moved the planting sliders and tried the same livestock transaction twice. The first drag took 112 cattle. The same distance on the smaller herd took 95. We arrived in Fire Season with 543 cattle and 2,207 food. Opening the spiral menu used to stop the player cold. This time I could close it and check that the numbers had stuck.
 
 The [first-season test](king-of-dragon-pass.md#first-season) used automated mouse input. The separate clean Windows build reached startup scenes in all seven games. Encounters, consumption, council advice and saves are still missing, so the totals describe the transactions alone.
+
+## Seven people, one face
+
+The first time the council came back, all seven people had the same face. Their names were different. So were their gods. I had spent quite a while working out how the game picks people, and now it looked as though it had picked the same man seven times.
+
+The portrait script was asking a perfectly reasonable question before changing the picture. Which picture am I showing now? ScummVM had already given it the name. The script asked for the name of that name, got an error and stopped before it could change the face.
+
+With [the lookup fixed](king-of-dragon-pass.md#council-and-advice), I got seven different faces. The next clan could spend two points on Crops. I took the offer. The harvest estimate went from 812 to 842. The chief advised me to keep some magic in reserve, then told me about morale on the Population screen. Some of the others are still much too fond of saying they have nothing to add.
+
+Then I nearly sent an emissary to beg for food. I found a routine in Opal that puts 82 in the queue. Scene 82 really does deal with asking for food. But the original programmer left a description in the queue dump. In that field, 82 means pick a random event.
+
+The [encounter reader](king-of-dragon-pass.md#encounter-programs) can now follow one such program through five choices and sixteen pieces of advice. I tried a bad mood and the founding clan's actual mood. Each picked a different piece of advice halfway through. This happened outside the game. The next job is to make the answers count in play.
+
+The council and farming checks used automated clicks. The clean Windows player passed startup checks for all seven games. No campaign saves yet.

@@ -1005,7 +1005,6 @@ plugin/opal.cpp Opal::Campaign::population
 plugin/opal.cpp Opal::Campaign::prefs
 plugin/opal.cpp Opal::Campaign::ready
 plugin/opal.cpp Opal::Campaign::recap
-plugin/opal.cpp Opal::Campaign::ring
 plugin/opal.cpp Opal::Campaign::sick
 plugin/opal.cpp Opal::Campaign::spellMap
 plugin/opal.cpp Opal::Campaign::templeMask
@@ -1047,3 +1046,27 @@ plugin/opal.cpp Opal::Campaign::wheat
 plugin/opal.cpp Opal::Campaign::wildland
 plugin/opal.cpp Opal::Campaign::wildlandFloor
 plugin/opal.cpp Opal::Component::resource
+
+## Opal council generation and advice
+Generate regular candidates from the matched Windows plug-in tables. Track one-based seat and person IDs, paired deities, age, portrait names and seven skills in hundredths. Select a provisional ring, count deity bonuses once and prepare limited advice per topic. The v2 asset.name lookup resolves a registered asset name. See [evidence and approximations](king-of-dragon-pass.md#council-and-advice).
+King of Dragon Pass. Start twice, compare all seven faces, inspect the magic limits and click through the seats before and after Proceed. Verify the same people remain through Fire.
+plugin/opal.cpp Opal::Campaign::council
+plugin/opal.cpp Opal::Component::selectAdvice
+plugin/opal.cpp Opal::Council
+plugin/opal.cpp Opal::Council::advice
+plugin/opal.cpp Opal::Council::advise
+plugin/opal.cpp Opal::Council::fallback
+plugin/opal.cpp Opal::Council::generate
+plugin/opal.cpp Opal::Council::magicBonus
+plugin/opal.cpp Opal::Council::members
+plugin/opal.cpp Opal::Council::ring
+plugin/opal.cpp Opal::Person
+plugin/opal.cpp Opal::Person::age
+plugin/opal.cpp Opal::Person::best
+plugin/opal.cpp Opal::Person::deities
+plugin/opal.cpp Opal::Person::deityName
+plugin/opal.cpp Opal::Person::gender
+plugin/opal.cpp Opal::Person::god
+plugin/opal.cpp Opal::Person::picture
+plugin/opal.cpp Opal::Person::position
+plugin/opal.cpp Opal::Person::skills
