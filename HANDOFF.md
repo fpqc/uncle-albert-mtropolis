@@ -2,6 +2,10 @@
 
 The patch target is ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with the World Broke restoration at `722e066` as a regression reference. All three English Windows Albert games have reached their endings with input assistance. The latest addition is the Windows 95 edition of Fun with Architecture. Keep the developer detectors separate from the engine patches.
 
+## Manual coverage and regression rerun
+
+No engine change. See [palette count](notes/authoring-coverage.md) and [six-game checks](notes/phase-5-regressions.md#six-game-player). Private .private/depart/cases307.py and end307.py use diag302. clue308 used a copy of voy194/five202, play188.py and leaf308.py. The first driver in clues307 closed with its launcher during the intro, so keep the player process alive separately. Frame 25 shows the clue, 27 the chest and 30 the flipped map. Audio probes in .private/fairy229/audio309.py through audio311.py used out302. Prefer fixed duration and read only after closing. Keep the live playtests unchanged. The single-build Album run and listening checks remain open.
+
 ## Activity and dialog sweep
 
 Current public player 9ca02c508481. Private .private/depart/out302, diagnostic diag302 and source .private/fairy229/src. The five local preview folders use this build. All six startup checks passed. See [Fairy Tale](notes/fairy-tale.md#painting-keyboard-and-activity-checks), [journal](notes/alienwriter.md#last-spread-and-extended-input) and [Architecture](notes/architecture.md#real-save-and-print-dialogs). Read-only baseline runs are listed below.

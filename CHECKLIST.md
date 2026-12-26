@@ -104,7 +104,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Mexico, Caracas and the complete map](notes/fresh-notebooks.md#mexico-and-the-last-two-pieces). Timed lights assisted. Entered the known combination.
 - [x] [Make the blue elixir](notes/fresh-notebooks.md#the-lab-remembers-fewer-ingredients-than-it-draws) after a failed mix in the same process.
 - [x] [Voyage from a fresh notebook through Hollywood](notes/fresh-notebooks.md#one-drop-of-oil). No river bypass or boiler oil. Robot oiled.
-- [ ] Repeat the optional Caracas clue route on this stack from the five-piece notebook.
+- [x] [Repeat the optional Caracas clue route](notes/phase-5-regressions.md#the-clue-before-the-lock) from the five-piece notebook. Four feeds, displayed digits, chest and sixth placement on the six-game player.
+- [x] [Repeat all 15 cold restores, all three assisted endings and check for non-silent output in all six games](notes/phase-5-regressions.md#six-game-player). Listening and synchronization checks remain open.
 - [x] [All eleven out, blue jewel and nine canoe photographs](notes/fresh-notebooks.md#eleven-out-in-one-round) from the fresh Island notebook.
 - [x] [River crossing, recorded phrase and telescope](notes/fresh-notebooks.md#river-to-the-recorder) to Cliffs.
 - [x] [Second fragment and laboratory](notes/fresh-notebooks.md#two-fragments-and-an-open-grate), all three forest prints and two fitted pieces.

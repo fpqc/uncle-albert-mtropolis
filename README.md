@@ -2,7 +2,7 @@
 
 This experimental patch set lets one Windows x64 build of ScummVM run six English Windows titles. You’ll need your own game files.
 
-**[Build the player](memories.md#build-the-windows-x64-player) · [Launch a game](memories.md#one-player-four-directories) · [Development diary](notes/dev-diary.md)**
+**[Build the player](memories.md#build-the-windows-x64-player) · [Launch a game](memories.md#one-player-four-directories) · [Development diary](notes/dev-diary.md) · [Engine coverage](notes/authoring-coverage.md)**
 
 ## Games and setup
 

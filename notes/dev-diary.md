@@ -1042,3 +1042,13 @@ I moved it, shrank it and restored it. The original square returned exactly wher
 Two books were still missing from the Attic. I kept getting fairy dust and jigsaw pictures from a plant by the waterfall. The [reward script](fairy-tale.md#both-attic-books) rolls for a room first, checks whether you've been there, then rolls for an item. Even a plant that has just given you a book can give you smoke.
 
 Eventually the log showed the Queen Mab cue. I checked the save. No Queen Mab flag. The game calls it bAtlas. I quit, loaded the notebook twice and panned in opposite directions. Both books were there. I turned all the way to page 84 in one and page 16 in the other.
+
+## Counting the buttons
+
+How much of mTropolis have we got? I opened the original editor's quick reference and counted the buttons. Logic and Effects came out at [32 of 33](authoring-coverage.md). Gradient is the empty seat. The editor gives MiniScript one button. Behind it are twenty built-in functions in 1.1, a language, and most of the ways I've learned to be wrong about a game.
+
+The toucan is a good example. A timer and a boundary detector would each have earned a tick on that list while the bird was flying ten thousand pixels off the page, restarting the same timer over and over.
+
+I went back to the notebook where I'd taken a shortcut and dialed the combination from the guide. This time I put on the green record, got the beetle running and caught the bird. Four trips across the logs later I could [read the digits on the leaf](phase-5-regressions.md#the-clue-before-the-lock). The map accepted the last piece and turned over.
+
+All fifteen old checkpoints gave back control. All three Albert endings passed from late saves. Three games appeared silent on my first audio check. Two just needed longer. The third was sitting at a warning asking me whether I wanted to play.

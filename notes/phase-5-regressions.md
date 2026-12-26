@@ -111,3 +111,28 @@ Seed 45 cleared on a new --alternate-a trial after the targeting correction. The
 ### Remaining coverage
 
 None of the three ending runs began at a new notebook. Carry these checks into continuous runs, verify audio with real output, repeat save cycles across title-specific transitions and retain the [human timing review](human-playtest.md). No production engine changes or new game assets in this checkpoint.
+
+## Six-game player
+
+Player 9ca02c508481, English Windows, after the Painter and keyboard changes. Ran tools/albert-regression.py with the diagnostic build and isolated copies of the checkpoints listed above. All seven Album, four Voyage and four Island restore cases passed the page release check. These are 15 notebook states, some sharing a destination.
+
+All three [assisted endings](#ending-routes) passed on the same build. Album returned after treasure, Voyage reached the last frame of reel five and Island finished film5.mov and reached 10a153. The Island run used the Triceratops checkpoint from the pack. Album and Voyage used private late saves. These runs began at checkpoints.
+
+Separately ran the regular player on clean profiles with SDL video set to dummy and sound routed to the disk driver. Counted 64 KiB blocks containing more than 16 distinct byte values, then discarded the temporary raw files. Check after the process exits because the Windows driver can lock the output. The first read attempted during playback failed. The closed files were readable.
+
+| Title | Blocks with signal |
+| --- | ---: |
+| World Broke | 177 |
+| Album | 31 |
+| Voyage | 53 |
+| Island | 28 |
+| Fairy Tale | 29 |
+| Architecture | 18 |
+
+The first 13 seconds gave zeros for World Broke and Voyage. Both produced signal on 95-second repeats. Architecture stayed at the unsupported-game warning even after 95 seconds. With enable_unsupported_game_warning=false in the disposable configuration it reached MainMenu and produced signal in a 48-second test. Durations differ. Only the presence of changing samples matters here. No listening, synchronization or particular sound cue claim.
+
+### The clue before the lock
+
+Loaded the fresh Voyage route's [five-piece notebook](fresh-notebooks.md#mexico-and-the-last-two-pieces) in a separate process. Normal speed, automated pointer and live position feedback. Followed the [Archives and Caracas steps](phase-4-gameplay.md#caracas). Let the drawer open fully and pick up the scarab at its actual position. The first partial pull exposed only part of the beetle. On return the green disc had to be centered a second time. Put the scarab on the belt and clicked the bird at (431,106). Timer 2e5c8 sent 1903 at 03:56:13. Reached 1a3a56.
+
+An early rock drag during narration had no effect. Retried at (161,266) after the portrait cleared. Guided the leaf by the [earlier waypoints](phase-4-gameplay.md#the-toucan-and-the-boundary-flag). At 03:57:43, 03:58:20, 03:58:44 and 03:59:07 the caterpillar's 3dd72 sent 2113 to 1de48. The spider also uses 2113, so the event number alone would overcount. Read 0762 down the leaf before entering any digits. At 03:59:30 the lock script 12a41 sent Play with the open label to 1a2e5. Moved the bottle and parchment into the margin, went to a297b and dragged from (599,333) to (323,232). At 04:00:17 the placement check consumed 1566. The map flipped to the Easter Island clue. No forced victory or game-data changes.
