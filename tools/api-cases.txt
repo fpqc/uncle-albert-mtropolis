@@ -1394,3 +1394,23 @@ plugin/opal.cpp Opal::Campaign::trailZones
 For a nonempty list, return the index of the earliest due caravan, preserving send order for ties. GameServer.priorityScene peeks for negative remaining time. GameServer.nextScene can deliver an eligible order at zero or earlier when no report is pending. A resumed order has delay −50.
 King of Dragon Pass. [Protect Blacktail with a second mission underway](king-of-dragon-pass.md#one-bull-and-two-caravans). Proceed should open bargaining before the turn changes.
 plugin/opal.cpp Opal::Campaign::firstCaravan
+
+## Opal disputed treasure
+Return a one-based claim selector for the four marked items when the destination is their recorded owner. Return zero otherwise. Scene 910 removes the item from the order and clears the claim. Duck clans refuse ordinary treasure deals through scene 101.
+King of Dragon Pass. Check the [two exceptional reports](king-of-dragon-pass.md#exceptional-treasure-reports) against normal negotiation.
+plugin/opal.cpp Opal::Campaign::treasureClaim
+
+## Opal clan names on the map
+Writing clanCenter stores a local pick point. Reading it still computes the requested clan center. With a surface, draw the names about their centers when clanNames is enabled. Without one, test the saved point against the same widths and return the first hit, home last, or −1.
+King of Dragon Pass. [Click Jenestni and empty terrain](king-of-dragon-pass.md#clicking-a-name-on-the-trade-map).
+plugin/opal.cpp Opal::Component::_clanNames
+plugin/opal.cpp Opal::Component::_mapClick
+plugin/opal.cpp Opal::Component::mapLabels
+
+## Opal scheduled reports and missions
+Assign sequence numbers across both collections. A scheduled search returns the array size on a miss. Compare eligible entries by time then sequence and prepare the winner only when the previous report is finished.
+King of Dragon Pass. [Reverse the order of a same-turn receipt and news](king-of-dragon-pass.md#a-receipt-and-a-scheduled-report) and verify both appear exactly once.
+plugin/opal.cpp Opal::Campaign::firstScheduled
+plugin/opal.cpp Opal::Campaign::nextIsMission
+plugin/opal.cpp Opal::Campaign::nextSequence
+plugin/opal.cpp Opal::Component::prepareDue

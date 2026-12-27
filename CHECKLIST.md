@@ -194,8 +194,11 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Defend a caravan, buy, exchange, sell and bargain for treasures, establish a fourth trade route](notes/king-of-dragon-pass.md#trade-replay). Verify inventories, delayed receipt and the Seasonal market after another action.
 - [x] [Test two roads and a wounded trader](notes/king-of-dragon-pass.md#replaying-the-two-roads). Check named attackers, initial credit, cargo return, temporary replacement and recovery.
 - [x] [Resolve defended and captured treasure with overlapping orders](notes/king-of-dragon-pass.md#testing-two-orders). Check sale, refusal, escape and both independent receipts.
-- [ ] Compare retail ownership after defense, enemy casualties, unique and duck treasure branches, partner personalities, exceptional pricing and collisions with non-mission reports. Check Trade map clicks (5aae9b3), map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
-- [ ] Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
+- [x] [Draw and select clan names](notes/king-of-dragon-pass.md#clicking-a-name-on-the-trade-map). Test a miss, a partner, home, recentering and Routes.
+- [x] [Test a Duck refusal and a disputed treasure](notes/king-of-dragon-pass.md#exceptional-treasure-reports) with private setup. [Reverse the order of a receipt and scheduled news](notes/king-of-dragon-pass.md#a-receipt-and-a-scheduled-report) at the same due time.
+- [ ] Reach Duck contact and contested item acquisition through play. Verify all four claimants, retail ownership after defense, enemy casualties, partner personalities, exceptional pricing and year-end event collisions. Check map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
+- [x] [Repeat the two-year travelers route](notes/king-of-dragon-pass.md#regression-after-queue-changes), overlapping traders and seven Windows starts after changing report order.
+- [ ] Resolve the seven skipped proposals on that route, starting with 1234. Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
 

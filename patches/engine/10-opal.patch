@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,4006 @@
+@@ -0,0 +1,4120 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -406,6 +406,7 @@
 +	struct Trigger {
 +		int id;
 +		int delay;
++		uint sequence;
 +	};
 +	Common::Array<Trigger> triggers;
 +	Common::Array<int> grants;
@@ -1085,7 +1086,7 @@
 +				}
 +				if (delay < -2048 || delay > 4095)
 +					return false;
-+				triggers.push_back(Trigger{target, delay});
++				triggers.push_back(Trigger{target, delay, 0});
 +			} else if (op == 0xa02) {
 +				resultCode = 3;
 +			} else if (op == 0x402) {
@@ -1322,6 +1323,7 @@
 +		}
 +		return 0;
 +	}
++	uint nextSequence = 0;
 +	Common::Array<Encounter::Trigger> scheduled;
 +	int treasure[121] = {};
 +	int lore[16] = {};
@@ -1358,17 +1360,22 @@
 +			int position = tick % 11 + 1 + delay % 5 * 2;
 +			delay = delay / 5 * 11 + delay % 5 * 2 + (position >= 11);
 +		}
-+		if (request.id <= (int)cooldowns.size()) {
++		if (request.id > 0 && request.id <= (int)cooldowns.size()) {
 +			cooldowns[request.id - 1] = 0x7fff;
-+			scheduled.push_back(Encounter::Trigger{request.id, tick + delay});
++			scheduled.push_back(Encounter::Trigger{request.id, tick + delay, nextSequence++});
 +		}
 +	}
 +
-+	int due(int when) {
++	uint firstScheduled(int when) const {
 +		uint first = scheduled.size();
 +		for (uint i = 0; i < scheduled.size(); ++i)
 +			if (scheduled[i].delay <= when && (first == scheduled.size() || scheduled[i].delay < scheduled[first].delay))
 +				first = i;
++		return first;
++	}
++
++	int due(int when) {
++		uint first = firstScheduled(when);
 +		if (first == scheduled.size())
 +			return 0;
 +		int id = scheduled[first].id;
@@ -1431,9 +1438,10 @@
 +		int surplus[4] = {};
 +		Common::Array<int> items;
 +	};
-+	Market markets[27];
++	Market markets[33];
 +	struct Caravan {
 +		int leader, target, goal, size, mounted, foot, due;
++		uint sequence = 0;
 +		bool snowbound = false;
 +		bool passed = false;
 +		int item = 0;
@@ -1526,6 +1534,7 @@
 +		moveEscort(c, -1);
 +		for (int i = 0; i < 4; ++i)
 +			*stock[i] -= c.cargo[i];
++		c.sequence = nextSequence++;
 +		caravans.push_back(c);
 +
 +		debug(2, "Opal caravan out tick %d target %d leader %d guards %d/%d stock %d/%d/%d/%d population %d",
@@ -1834,6 +1843,7 @@
 +			moveEscort(c, -1);
 +			r.horses -= c.mounted;
 +			r.thanes -= c.mounted;
++			c.sequence = nextSequence++;
 +			caravans.push_back(c);
 +		}
 +	}
@@ -2085,6 +2095,28 @@
 +		return first;
 +	}
 +
++	// 3c2fc: a marked owner takes back its own treasure (scene 910).
++	// Other destinations, including owners of a different item, trade normally.
++	int treasureClaim(const Caravan &c) const {
++		const int items[] = {105, 118, 30, 34};
++		for (uint i = 0; i < ARRAYSIZE(items); ++i)
++			if (c.item == items[i] && variables[948 + i] == (0x7ff30000 | c.target))
++				return i + 1;
++		return 0;
++	}
++
++	// Missions and scheduled programs share one insertion order in 8bbfb.
++	bool nextIsMission(int when) const {
++		if (caravans.empty())
++			return false;
++		const Caravan &c = caravans[firstCaravan()];
++		if (c.due > when)
++			return false;
++		const uint i = firstScheduled(when);
++		return i == scheduled.size() || c.due < scheduled[i].delay ||
++				(c.due == scheduled[i].delay && c.sequence < scheduled[i].sequence);
++	}
++
 +	void returnCaravan() {
 +		if (pending || caravans.empty())
 +			return;
@@ -2109,6 +2141,7 @@
 +		bool ambush = !c.snowbound && !c.passed &&
 +				(c.foot + c.mounted - variables[80] < (int)sceneRandom.getRandomNumberRng(1, 10) || variables[420]);
 +		int attacker = ambush ? trailAttacker(c.target, report.neighbors) : 0;
++		const int claim = !ambush && !c.snowbound ? treasureClaim(c) : 0;
 +		// Scene 136, standard exchange branch. Validate the report
 +		// before consuming the mission. Never reroll during presentation.
 +		if (c.item)
@@ -2125,6 +2158,29 @@
 +			food += c.cargo[1];
 +			goods += c.cargo[2];
 +			horses += c.cargo[3];
++		} else if (claim || ((c.goal & 0x600) && (c.target == 31 || c.target == 32))) {
++			if (!report.loadWords(claim ? 910 : 101) || report.words.size() < 4 ||
++					!report.readText(report.words[3], report.music))
++				return;
++			report.labels[0x40b4] = "\r";
++			if (claim) {
++				nameTreasure(report, c.item, 0x4018, 0x4001);
++				report.addLine(0x7e, report.caption);
++				report.addLine(0xf7, report.caption);
++				if (report.caption.empty())
++					return;
++				// 63b transfers the in-transit item directly to the claimant.
++				markets[c.target].items.push_back(c.item);
++				variables[952] = claim;
++				variables[947 + claim] = variables[945] = 0;
++				variables[24] = 0x7ff50000 | c.item;
++			} else {
++				// 0ea60: both duck clans refuse the transaction.
++				report.addLine(0x1b, report.caption);
++				if (report.caption.empty())
++					return;
++			}
++			variables[159] = 0;
 +		} else if (c.goal & 0x600) {
 +			if (!report.loadWords(100) || report.words.size() <= 0xa1b)
 +				return;
@@ -2138,7 +2194,7 @@
 +				(c.goal != 1 && !report.readText(report.words[0xa8], report.history)))
 +			return;
 +		moveEscort(c, 1);
-+		if (c.item)
++		if (c.item && !claim)
 +			++treasure[c.item];
 +		variables[162] = c.item ? 0x7ff50000 | c.item : 0;
 +		variables[73] = 0x7ff20000 | c.leader;
@@ -2319,10 +2375,13 @@
 +		if (treasurePool.size() != remaining)
 +			return false;
 +		// First clan's relation map. Each record includes the key, opinion
-+		// and a final contact flag. Only ordinary clans qualify as neighbors.
++		// and a final contact flag. Duck traders also require contact.
 +		const uint offsets[] = {20738, 21859, 22990, 24117, 25242, 26371, 27500, 28622, 29746, 30877,
-+			32003, 33128, 34257, 35384, 36519, 37646, 38775, 39902, 41028, 42152, 43275, 44406, 45532, 46660, 47788};
++			32003, 33128, 34257, 35384, 36519, 37646, 38775, 39902, 41028, 42152, 43275, 44406, 45532, 46660, 47788,
++			0, 0, 0, 0, 53399, 54526};
 +		for (uint i = 0; i < ARRAYSIZE(offsets); ++i) {
++			if (!offsets[i])
++				continue;
 +			f.seek(18086 + 39 * i);
 +			Encounter::Neighbor clan;
 +			clan.id = f.readUint16BE();
@@ -2349,7 +2408,7 @@
 +			f.seek(18086 + 39 * i + 25);
 +			clan.tradePenalty = f.readSint16BE();
 +			f.seek(offsets[i] + 46);
-+			if (f.readUint16BE() == 2)
++			if (f.readUint16BE() == 2 && clan.id != 31 && clan.id != 32)
 +				continue;
 +			if (f.readUint16BE() != clan.id)
 +				return false;
@@ -2732,7 +2791,7 @@
 +		variables[0xef] = deaths;
 +		variables[0xf0] = shortage - deaths;
 +		encounter.morale[0] -= deaths;
-+		schedule(Encounter::Trigger{0x47, -1});
++		schedule(Encounter::Trigger{0x47, -1, 0});
 +	}
 +
 +	void feedClan() {
@@ -3164,20 +3223,54 @@
 +		}
 +	}
 +
++	int mapLabels(Graphics::ManagedSurface *surface, Common::Point origin) const {
++		int picked = -1;
++		const Graphics::Font *font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
++		auto label = [&](int id, const Common::String &name) {
++			const Common::Point center = _game->centers[id];
++			if (center == Common::Point() || name.empty())
++				return;
++			const int width = font->getStringWidth(name);
++			if (!surface) {
++				if (picked == -1 && ABS(center.x - _mapClick.x) <= width / 2 && ABS(center.y - _mapClick.y) <= 5)
++					picked = id;
++				return;
++			}
++			const int x = origin.x + center.x - width / 2;
++			const int y = origin.y + center.y - font->getFontHeight() / 2;
++			if (x > surface->w || x + width < 0 || y > surface->h || y + font->getFontHeight() < 0)
++				return;
++			const uint32 halo = surface->format.RGBToColor(222, 206, 165);
++			for (int dy = -1; dy <= 1; ++dy)
++				for (int dx = -1; dx <= 1; ++dx)
++					if (dx || dy)
++						font->drawString(surface, name, x + dx, y + dy, width, halo);
++			font->drawString(surface, name, x, y, width, surface->format.RGBToColor(0, 0, 0));
++		};
++		for (const auto &clan : _game->encounter.neighbors)
++			label(clan.id, clan.name);
++		label(1, _game->name);
++		return picked;
++	}
++
 +	bool drawGraphic(Window *window, const Common::Rect &bounds, const Common::Point &offset) const override {
-+		if (_type == "MapFunks" && _trade) {
++		if (_type == "MapFunks") {
 +			Common::Rect clip = bounds.findIntersectingRect(Common::Rect(window->getWidth(), window->getHeight()));
 +			if (clip.isEmpty())
 +				return true;
 +			Graphics::ManagedSurface surface(*window->getSurface(), clip);
 +			const Common::Point origin(bounds.left - clip.left + offset.x, bounds.top - clip.top + offset.y);
 +			const Common::Point home = origin + _game->centers[1];
-+			for (const Encounter::Neighbor &clan : _game->partners) {
-+				if (clan.id < 1 || clan.id >= int(ARRAYSIZE(_game->centers)) || _game->centers[clan.id] == Common::Point())
-+					continue;
-+				const Common::Point dest = origin + _game->centers[clan.id];
-+				surface.drawLine(home.x, home.y, dest.x, dest.y, window->getPixelFormat().RGBToColor(0, 0, 0));
++			if (_trade) {
++				for (const Encounter::Neighbor &clan : _game->partners) {
++					if (clan.id < 1 || clan.id >= int(ARRAYSIZE(_game->centers)) || _game->centers[clan.id] == Common::Point())
++						continue;
++					const Common::Point dest = origin + _game->centers[clan.id];
++					surface.drawLine(home.x, home.y, dest.x, dest.y, window->getPixelFormat().RGBToColor(0, 0, 0));
++				}
 +			}
++			if (_clanNames)
++				mapLabels(&surface, origin);
 +			return true;
 +		}
 +		if (_type != "TransMod" || _text.empty())
@@ -3277,8 +3370,15 @@
 +	}
 +
 +	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override {
-+		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames")) {
-+			result.setBool(attrib == "trade" ? _trade : _tribeNames);
++		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames" || attrib == "clannames")) {
++			result.setBool(attrib == "trade" ? _trade : attrib == "clannames" ? _clanNames : _tribeNames);
++			return true;
++		}
++		if (_type == "MapFunks" && attrib == "clan") {
++			// 58ecb tests name rectangles in relation order, then home.
++			int picked = mapLabels(nullptr, Common::Point());
++			debug(2, "Opal map point %d,%d clan %d", _mapClick.x, _mapClick.y, picked);
++			result.setInt(picked);
 +			return true;
 +		}
 +		if (_type == "MapFunks" && attrib == "clancenter") {
@@ -3324,12 +3424,12 @@
 +			} else if (attrib == "nextscene") {
 +				// 55a7f -> 8e266(1). Proceed can request the next mission
 +				// again before a turn is committed, without another advancing.
-+				_game->returnCaravan();
++				prepareDue();
 +				result.setInt(_game->pending ? _game->encounter.id : 0);
 +			} else if (attrib == "priorityscene") {
 +				// 8e266(0) only peeks. Delay zero is ready but not urgent.
-+				result.setInt(!_game->pending && !_game->caravans.empty() &&
-+						_game->caravans[_game->firstCaravan()].due < _game->tick);
++				result.setInt(!_game->pending && (_game->nextIsMission(_game->tick - 1) ||
++						_game->firstScheduled(_game->tick - 1) < _game->scheduled.size()));
 +			} else
 +				return Modifier::readAttribute(thread, result, attrib);
 +			return true;
@@ -3340,7 +3440,7 @@
 +				return true;
 +			}
 +			if (attrib == "caravans") {
-+				// 80e6f. No outgoing missions until SendMission is implemented.
++				// 80e6f lists the destinations of outstanding missions.
 +				result.setString(_game->caravanStatus());
 +				return true;
 +			}
@@ -3793,11 +3893,8 @@
 +			commitResponse(trial);
 +		enc = trial;
 +		_game->pending = trial.resultCode == 3;
-+		if (trial.resultCode < 2 && trial.destination.empty()) {
-+			int next = _game->due(_game->tick);
-+			if (next)
-+				prepareEncounter(next);
-+		}
++		if (trial.resultCode < 2 && trial.destination.empty())
++			prepareDue();
 +		Common::SharedPtr<MessageProperties> props(new MessageProperties(event, DynamicValue(), getSelfReference()));
 +		Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false));
 +		runtime->queueMessage(dispatch);
@@ -3859,6 +3956,15 @@
 +			_game->appendHistory(_game->tick / 11, trial.history);
 +	}
 +
++	void prepareDue() {
++		if (_game->pending)
++			return;
++		if (_game->nextIsMission(_game->tick))
++			_game->returnCaravan();
++		else if (int next = _game->due(_game->tick))
++			prepareEncounter(next);
++	}
++
 +	void prepareEncounter(int next) {
 +		Encounter trial;
 +		trial.neighbors = _game->encounter.neighbors;
@@ -3883,11 +3989,12 @@
 +		// advance the calendar twice. Queue once per odd tick outside year end.
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
-+		_game->returnCaravan();
++		prepareDue();
 +		if ((_game->tick & 1) && (_game->tick + 1) % 11 != 10 && !_game->pending &&
 +				_game->requestedAt != _game->tick && !_game->preview) {
 +			_game->requestedAt = _game->tick;
-+			prepareEncounter(_game->due(_game->tick + 1));
++			if (!_game->nextIsMission(_game->tick + 1))
++				prepareEncounter(_game->due(_game->tick + 1));
 +		}
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -3897,10 +4004,10 @@
 +			return kMiniscriptInstructionOutcomeFailed;
 +		// An explicit boot parameter requests an isolated scene after
 +		// founding. Do not substitute a test scene for the random queue.
-+		_game->returnCaravan();
++		prepareDue();
 +		int next = _game->preview;
 +		_game->preview = 0;
-+		if (!next && !_game->pending)
++		if (!next && !_game->pending && !_game->nextIsMission(_game->tick + 1))
 +			next = _game->due(_game->tick + 1);
 +		if (_game->tick % 11 == 10)
 +			for (uint16 &years : _game->cooldowns)
@@ -3918,8 +4025,13 @@
 +	}
 +
 +	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override {
-+		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames")) {
-+			DynamicValueWriteBoolHelper::create(attrib == "trade" ? &_trade : &_tribeNames, result);
++		if (_type == "MapFunks" && attrib == "clancenter") {
++			// 5a655 writes a pick point. Reads still return geographic centers.
++			DynamicValueWritePointHelper::create(&_mapClick, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "MapFunks" && (attrib == "trade" || attrib == "tribenames" || attrib == "clannames")) {
++			DynamicValueWriteBoolHelper::create(attrib == "trade" ? &_trade : attrib == "clannames" ? &_clanNames : &_tribeNames, result);
 +			thread->getRuntime()->setSceneGraphDirty();
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
@@ -4053,6 +4165,8 @@
 +	int32 _color = 0;
 +	int _scroll = 0;
 +	bool _wrap = true;
++	Common::Point _mapClick;
++	bool _clanNames = true;
 +	bool _trade = false;
 +	bool _tribeNames = false;
 +	Common::SharedPtr<Campaign> _game;

@@ -1244,3 +1244,17 @@ The other surprise was how impatient the game is. As soon as you hit Proceed it 
 At the end of those two trips we had either 195 goods or 165 goods and a bull. And the other trader? Both times he turned up with exactly 114 bushels of food. [Here are the two trips](king-of-dragon-pass.md#testing-two-orders).
 
 We've put [Maisy's Playhouse](https://github.com/NostalgiaRealm/Maisys-Playhouse) next on the [roadmap](../CHECKLIST.md) after Dragon Pass. The plan is to use its decompilation to compare the 2.0 player systematically while keeping our implementation independent.
+
+## December 26, 2026 — Aim for the name
+
+I clicked the Trade map by accident after selling a bull. The game complained that I couldn't write to a clan's center. Fair enough. I hadn't meant to move the village.
+
+It turns out the original player uses the same property for two different jobs. Ask for a clan's center and you get coordinates. Write a point there and you're asking the map to remember where the mouse landed. It then measures the names and checks which one you hit. We had drawn the roads and forgotten the signs.
+
+[Jenestni now has a clickable name](king-of-dragon-pass.md#clicking-a-name-on-the-trade-map). Clicking bare ground gives us a clean miss. I panned south to Undaroli and switched the routes off. The names stayed put.
+
+I also tried to sell a human treasure to the Rune Ducks. They sent it back. The Jenestni had a different objection to the Torc of Honor. They said it was theirs and kept it. [Both trips needed help setting up](king-of-dragon-pass.md#exceptional-treasure-reports). The founding clan hasn't met the Ducks and doesn't start with that torc.
+
+For the queue test I arranged for a famine report to arrive at the same time as a caravan full of food. Reversing the order in which I scheduled the reports reversed the order in which they appeared. Even with 690 bushels in stock the messenger solemnly announced that we were starving. That particular bit of bad news was entirely my fault.
+
+The [two-year replay](king-of-dragon-pass.md#regression-after-queue-changes) finished with all 827 people accounted for, right down to the last cow and bushel. It still skipped seven encounters. That list gives us a good place to start digging next.

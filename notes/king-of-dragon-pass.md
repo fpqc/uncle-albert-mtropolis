@@ -452,3 +452,32 @@ The old player waited for another turn notification. After Proceed the project r
 4. Seed 93, send two ordinary cattle-for-food orders in succession, first Jenestni and then Greenwing. Independent receipts showed 114 and 130 bushels. In a separate 3/3 Jenestni run, defending against outlaws now opened the 84-bushel receipt directly after Proceed, still in Sea, with 705 cattle and 551 food.
 
 The map is a separate issue. A redundant click at 600,255 after Accept hit the Trade map and raised a clanCenter write error in 5aae9b3 at 0x1ab390b. The sale had already committed. The founding music warning persists. Neither the static trace nor these runs establish the retail outcome for every item, hidden special effect or collision between mission and non-mission reports.
+
+## Clicking a name on the Trade map
+
+These notes use the same original Windows x86 Opal.r32 (MD5 cea51ef139fa9dc7e435bcc4cc122177) and data hashes as [Who is on the road?](#who-is-on-the-road). Addresses are RVAs. Ghidra gives the native call paths. Screens and click traces are from ScummVM.
+
+The error in KODP5182.mxx at 0x1ab390b (5aae9b3) came from assuming that reading and writing clanCenter referred to the same point. MapFunks 5a655 stores the point for the next hit test at +0x26/+0x28. The getter 58ecb still computes the center of the requested clan. Its separate clan property tests the stored point against **names**, with contacted clans in relation order and home last. A miss returns −1. This is why clicking anywhere inside a territory would have given the wrong result.
+
+The initializer near 586c0 turns on clan names by default. 593ef draws the map, 5a8c1 draws eight light offsets behind a label and 5b37f measures the name. We use the ScummVM GUI font for drawing and measuring, with the original inclusive five pixels above and below each center. Typeface, individual ink colors and the old viewport edge strips remain approximate. The clanNames toggle is distinct from tribeNames.
+
+From a new game, open Trade without selecting a partner. At (600,255) the stored point was (627,536), a miss with no error. At (480,171) the point was (507,452), clan 19. The project posted setClickedClan to tradeList 733f9c and underlined Jenestni. At (501,236) the point was (528,517), clan 1. The test used the original project and ordinary clicks.
+
+## Exceptional treasure reports
+
+Follow 3c2fc after the ambush test. In scenes.dat (MD5 eb95fd2411d3a935c4491b70a23bd97c) both alternatives use the bad news music and the returning speaker, without opening the bid picker.
+
+* 0ea60 checks IDs 31 and 32. Their default.Opal records start at 53399 and 54526, with type 2, names Rune Duck and Marsh Duck. Their contact words are initially zero. Scene 101 at 0x69688 refuses the exchange. No sale, no pool draw, no loss of the offered item.
+* Items 105, 118, 30 and 34 correspond in order to tagged clan slots 948–951. Only a matching destination takes precedence over ordinary trade. Scene 900 at 0x25299c has the setup writes, for example 0x252ac4, and 909 at 0x2544d2 can clear them. The slots are initially empty. 3c2fc sets selector 952 to 1–4 and queues 910 at 0x255ef6. Word 0x64 builds the article, 0x7e and 0xf7 are the text offsets. Opcode 63b via 6311b → 7651b adds to the claimant (028b1) and removes from the player (072b8). We transfer directly from the order, clear that claim and reset 945. The complete acquisition stories and later item effects are still open.
+
+**Assisted tests.** In a private build only, admit the two Duck records as contacted. For a Greenwing sale, substitute target 31 on the outbound order. For a Jenestni sale, substitute item 105 on the outbound order and mark clan 19 in variable 948. These substitutions occur after removing the original item at dispatch. They exercise arrival, not acquisition or the cost of dispatch. Use seed 93, default guards and a Food action. Scene 101 named the Rune Ducks and returned one Blacktail. Scene 910 named the Torc of Honor and Jenestni, showed the trader's second paragraph and left the destination with one item. Trade showed an empty player inventory. The longer news panel closes at (431,440). No contact overrides, seeded claims or item substitutions ship.
+
+## A receipt and a scheduled report
+
+The two collections now share an insertion counter. At the current tick, compare the earliest scheduled program and earliest mission by due time, then by sequence. This implements the strict comparison of 8bbfb across both types. A priority query checks for overdue work without consuming it. A next-scene read can claim a due entry when the previous panel is finished. The one-turn lookahead must not take a scheduled event past a higher-ranked mission.
+
+**Assisted tie test.** In private memory, insert scene 71 with exactly the order's due time. Use seed 93, Jenestni, cattle for food. Insert the report before the small caravan and after the large one. The small order showed 71 then 136 (25 cattle for 56 food). The large order showed 136 (100 cattle for 228 food) then 71. Closing the second panel in each run returned to Fire. Each report appeared once. Scene 71 was deliberately queued with full food stocks for its simple dismissal path. The experiment says nothing about whether a famine should have occurred. Random proposals, other mission types and every possible year boundary are outside this check.
+
+### Regression after queue changes
+
+Without the forced contacts, orders or queue entries, the overlapping refusal route still returned 114 food with Blacktail at home. On the seed 93 travelers preview (476 requested early), 355 recorded inputs reached Sea 1332 with 827 people, 151 cattle, 1212 food, 261 goods and nine magic. The delayed escort report appeared in Earth 1331. Both treasures remained. The same seven unsupported random proposals were skipped (1234, 1187, 1032, 1035, 1402, 432 and 1202) and the same music warnings appeared as on the prior trace. This checks the supported path, not a complete campaign. The production player started all seven games in separate Windows profiles.
