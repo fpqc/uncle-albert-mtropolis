@@ -208,7 +208,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Defeat Aroka and release Heler](notes/king-of-dragon-pass.md#two-kinds-of-proceed) on the kinstrife branch and return to management. Repeat Storm Tribe independently on the same build.
 - [x] [Found a tribe](notes/king-of-dragon-pass.md#einarth-arrives) through the reputation reward, invite three clans, settle the moot and check the membership and name after restarting in Fire 1333.
 - [x] [Elect a neighboring king](notes/king-of-dragon-pass.md#the-first-king), see the successful rites, check a deferred save and restore the royal clan.
-- [ ] Nominate a member of our clan, check other speakers and succession, implement annual obligations and test victory. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
+- [x] [Elect Orlev](notes/king-of-dragon-pass.md#orlev-stands-for-election), check two losing bids, pass the rites, save and restore the ruler. Replay [two annual duties](notes/king-of-dragon-pass.md#the-price-of-a-promise) under Hengall through Sacred Time.
+- [ ] Check other speakers, the failed rites, succession, active sacrifices and victory via [the ending signal](notes/king-of-dragon-pass.md#the-ending-signal). Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
 - [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests and later tribal politics.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse

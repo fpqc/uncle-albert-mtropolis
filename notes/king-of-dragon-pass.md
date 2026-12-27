@@ -705,3 +705,41 @@ The original Save script interprets −1 as failure. In Fire 1333, 640 ran and 6
 Four more actions reached Storm. 329 at 0xb073a (annual obligations) rejected 9e03 at word 179. Check remote goods and the following 736 before treating the clan's resources as accurate. 1037 at 0x2aaee6 also skipped. The rival election route, our own nominee, the other speakers, the royal failure branch, later reigns and victory remain open.
 
 Using the same [function count](#how-much-of-opal-can-we-measure), player 585 had about 63/282 (22.3%), 605 had 74/282 (26.2%) and 615 has 76/282 (27.0%). The two new entries are the aggregate counters. The reproduced Trickster result bypassed the alternate speech contest that consumes them, so they still need a gameplay check.
+
+### Orlev stands for election
+
+Windows GOG original, same hashes. New route from before the Anzarni meeting. Follow the successful moot to 663 and choose the first answer. At 59 the game builds its own shortlist.
+
+* 721 via 7779c selects the highest score in a list, keeping the first tie. 713 uses 4326a with −2. 7e561 maps 1–7 to the seven skills and 15 to 7d9b4. The preview uses available nobles and estimates the latter from three base skills. Add the chief, war leader and lawspeaker. 44a42 → 41ac8 prefers the ring for the war leader and falls back to the clan. The implementation uses the principal Combat and Leadership terms in 7e7d2. Cult and blessing bonuses still need work.
+* Store these as people, suppress duplicates and run 403 on a snapshot. The filter at CB removes worshippers matching either 80 or 10. The existing 66a picker can take the resulting set in 4010 instead of its former inline threshold expression. This is an encounter-local list limited to 64 IDs. Seven portraits appeared. Choose Orlev in the second row and confirm. His ID came back tagged 7ff2000f.
+* The next question (675) distributes gifts. 138 goods across three other clans is 46 each. Their cattle and goods are separate from ours. 06bba reads +c and +62 from record offsets 6 and 78. Later 329 and 332 also use food at 74. Keep those book balances in the campaign. The foreign economy and the market's long-term supply response remain incomplete.
+* At 115, 677 via 74120 asks for picker 19. 8ea3a sums foot and mounted like picker 28. KODP5182.mxx 75693b at 0x32c0b19 asks for a non-indexed muster. 4999a calls 43740(5), which excludes the craftsmen's half before applying the clan coefficient. Reuse the existing strength estimate. Initially the slider retained the previous gift amount. Now it starts at zero and offers up to 201 foot and seven weaponthanes here.
+* With 138 goods, bring 114 foot, appoint the candidate himself and watch him lose to the Greenwing. A second run with 250 goods and the war leader speaking also lost. 727bd scores the gifts. At 72863 the x86 arithmetic adds half the horses (double at b87b0) to cattle and goods, truncates and divides by the adjusted divisor. The score rises at 1, 4, 8, 15 and 22 units. The condition at 1d5 checks whether five times mounted plus foot exceeds 75.
+
+For the winning run offer **164 goods**, bring 114 foot and let Orlev speak. At 4015 the base skill was 300 with a modifier of six against difficulty four. After the vote, ED22 names the local ruler and the royal clan is 1. 716 offers a different list than Hengall saw. Enjoying the occasion reached the unsupported death path at word 267. Dismiss the warning and lend magic instead. Orlev completed the rites, the script queued three events and the dead warriors returned. Promise to do better. In Earth 1333 save at 888 people, 133 goods, 424 food and 16 magic. Cold load and save again. The 311 bytes starting at DIP4 matched, including person 15, clan 1, the Orlevi name and the remote stocks. Older versions load with the starting remote stocks. These are experimental ScummVM checkpoints.
+
+### The price of a promise
+
+After the foreign king route, advance through Earth. 329 (0xb073a) charges 36 goods per contributing clan on the Namolding branch. This led to a call to 736, not another invoice. 71ef0 → 38b1d checks the chosen spell via 3b882, invoking 39268 only if that check succeeds. The shipped state in this run already had the crop benefit. The next effect tried was unknown. We support this early return, leaving the sacrifice itself unimplemented. 682 via 7870b supplies a special fraction 7fff. 661ff schedules by ticks until year end via 37500. It's unrelated to a normal season count.
+
+In 1037 (0x2aaee6), 70f uses an extended mask and 6c8 calls 6aafa → 30cb0, relation byte +c. Korlaman of the Kardarvi accuses one of us of belonging to a Chaos cult. Choose our own divination and then have the ring question the clan. The second choice now occupies the first row. The trace ends this encounter in Dark 1333 with 899 people. Later invite the visitor to the market in 545 and choose Hospitality in 546.
+
+
+In Storm advance once more. 332 at 0xb0d36 reached 736 at D5 and initially stopped. The spell name table at d8198 has a blank at 65. The effect table d84b8 used by 3b882 has Sureshot at that index. Use the knowledge byte for the effect. The replay from Dark then committed 332 through word 228 at tick 14672. The unrelated Pause - MMusic warning remains at Sacred Time. Active sacrifice effects, other promises and later years need testing.
+
+### How much of Opal?
+
+Count distinct explicit function cases in the Windows x86 dispatch at 6311b from 608 through 74b. Compare with handlers in the encounter interpreter, counting ranges once per number. Exclude data fields, control statements, skill ranges dispatched separately and mTropolis itself. Count an opcode once if some original call form has an implementation. That includes limited behavior such as the unknown-effect return of 736.
+
+| Windows preview | Functions reached out of 282 | Share |
+| --- | ---: | ---: |
+| 585 | 63 | 22.3% |
+| 605 | 74 | 26.2% |
+| 615 | 76 | 27.0% |
+| 629 | 81 | 28.7% |
+
+The five additions are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
+
+### The ending signal
+
+9030c reads winlose via 924d0, a signed word at scene +722. Follow the write at 76cc0 back through 74bb8 to function 72b. Export labels around these addresses disagree with the executable instructions. Check the call sites. In scenes.dat 1329 requests +1, 1271 and 1272 request +2 and +3, and 1330 requests −1. Winning the vote and passing the rites have yet to produce any of these results.

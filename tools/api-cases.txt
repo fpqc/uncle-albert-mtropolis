@@ -1584,3 +1584,15 @@ plugin/opal.cpp Opal::Encounter::clanBits
 plugin/opal.cpp Opal::Encounter::diplomacy
 plugin/opal.cpp Opal::Encounter::initialGroups
 plugin/opal.cpp Opal::Encounter::storeClans
+
+## Opal annual duties
+Supply the next year boundary in ticks and a cult mask for rites that cannot run because the selected effect is unknown. Defer unsupported sacrifices instead of fabricating their effects.
+King of Dragon Pass. [The price of a promise](king-of-dragon-pass.md#the-price-of-a-promise).
+plugin/opal.cpp Opal::Encounter::unavailableRites
+plugin/opal.cpp Opal::Encounter::yearEnd
+
+## Opal nominees
+Build a set of eligible people, rank candidates, add officeholders and filter a snapshot by cult. Prefer a ring member for the war leader. Special skill and war leader scoring are approximate.
+King of Dragon Pass. [Orlev stands for election](king-of-dragon-pass.md#orlev-stands-for-election).
+plugin/opal.cpp Opal::Encounter::nobleLists
+plugin/opal.cpp Opal::Encounter::warLeader

@@ -1328,3 +1328,13 @@ We backed the Anzarni because they had the strongest fighting force. Who should 
 I checked which button I had clicked. Then I checked the number of the person it had picked. In our clan, the same person qualified for both jobs. The script actually asks whether the speaker is the trickster before it bothers to roll for eloquence. The Anzarni lost. [Hengall of the Namolding became king](king-of-dragon-pass.md#the-first-king). I tried it again. Same speech, same king.
 
 After the celebration the game told me I was out of disk space. It was the dead warriors. They were waiting for an answer, and the preview can't save a conversation halfway through. It now tells you there's an event to finish. We heard them out, saved, quit and loaded. Hengall's clan still held the throne. Getting somebody from our own clan up there is a different problem.
+
+### Orlev speaks for himself
+
+The tribe finally let me put a name forward. Seven faces, including Orlev. I gave the other clans 138 goods. Then the game asked me to choose an escort and offered me 138 people. Suspiciously generous of those goods to volunteer.
+
+The second slider needed the number of people the clan could muster. Once it had its own answer I sent 114 foot soldiers. We lost. I spent 250 goods and brought in the war leader to do the talking. We lost again.
+
+[Orlev won with 164 goods](king-of-dragon-pass.md#orlev-stands-for-election) and a speech of his own. Lending him magic saw him through the rites. I saved and restarted. The tribe still had its name and the king still had his.
+
+I went back to the winter under Hengall too. The annual reckoning had stopped at a blank in a list of spell names. In the list of effects the same spot means Sureshot. Reading the right list got us through [the winter bill](king-of-dragon-pass.md#the-price-of-a-promise). Now I know where to look for [the game's actual victory signal](king-of-dragon-pass.md#the-ending-signal). The crown alone hasn't produced it.
