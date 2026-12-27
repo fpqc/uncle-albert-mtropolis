@@ -738,6 +738,7 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 615 | 76 | 27.0% |
 | 629 | 81 | 28.7% |
 | 641 | 89 | 31.6% |
+| 653, 661 and 669 | 89 | 31.6% |
 
 The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
@@ -787,3 +788,29 @@ From the same Fire 1334 checkpoint trade goods for cattle with Greenwing. Start 
 The live roll took Combat from 356 to 256 for person 12. A speculative run had even reached 156. Korlmhy got past Gagarth but lost to the troll. Protect the goods in the ambush and save in Earth 1334. A cold load and resave both held 256 at DIP6 + 4 + 2 × (11 × 7 + 2). Earlier public saves reconstruct unchanged skills from the founding data. This adds property support without adding a new encounter function to the percentage above. Encounter 876 still skipped on this branch.
 
 After the hearing, the improved route slaughtered pigs in Dark, traded with Greenwing and had 169 food, 910 people and 168 cattle in Sea 1334. No starvation on this repeat. The earlier court save and its cold resave matched for the first 515 bytes from DIP6. Slot 4e was 7ff20009 in both.
+
+### Two different penalties
+
+In the original Windows Opal plug-in identified above, 7f11c asks 272c0 for the departing season. In season six, 7f34a passes 157 and zero to 67e8a. The latter goes through 52eb2, which resets the fractional part as well. The preview used to carry the full penalty for repeated heroquests into subsequent years.
+
+There is also a missing link between the Sacred Time budget and the heroquest. 88669 uses 3b92f to store a signed byte and 27760 to read it back. The writer mirrors category 8 into E3 and category 11 into 28E. The game can spend the script balance independently. Copying it again on load would let a player spend the same magic twice. No additional save field is needed.
+
+In scenes.dat at 3fea60 (1426), inspect word F0 for the calculation of 406C. At 20C the ring test includes 40E3 minus 4157 again. Success adds three to 410D and schedules 1511. From 25B the script spends the magic and adds three to 4157 on either outcome. Only 157 resets with the year. The five-word program 1511 subtracts three from 10D separately.
+
+| Checkpoint in the replay | Repeat penalty 157 | Quest magic E3 | Delayed penalty 10D |
+| --- | ---: | ---: | ---: |
+| Sea 1334 before the fix | 3 | 0 | 3 |
+| Same winter and allocation on 661 code | 0 | 1 | 3 |
+| After trade and a small sheep slaughter, Fire 1334 | 0 | 1 | 0 |
+
+Restore the Dark 1333 arbitration save, slaughter pigs, send a large Greenwing caravan for cattle, take a small sheep action, close the trade report and assign one point to Quests. Save on reaching Sea. With Helpers and the kinstrife reward, Korlmhy got past entry and reached Gagarth and the troll. The previous run failed at entry. A second run left the point unspent, waited for 1511 at tick 14675 and saved in Fire. Evidence from private diagnostic replays of the seeded campaign, with the earlier assisted opening. The Windows release passed seven separate startup checks. These are property and calendar fixes outside the 282-case count.
+
+### The last roll
+
+* From Sea 1334 dispatch a large caravan to Greenwing, sell goods for cattle, take a small sheep action, close the report and save in Fire. Slaughter 508 sheep and 260 pigs. Trade again and save in Earth. The second stop has 912 people, 168 cattle and 149 food. Continue without reloading. The trader visit 876 is still skipped.
+* Send Korlmhy with helpers for protection from kinstrife. Pick the first answer about the brothers and the earlier Daga route. Beat the enemies for their trophies, read both fights and proceed. At 40041e (1430), word 1F0 starts the alternative to fighting the Dark Woman. The pair score 641 comes from 789a0 and 7d026. The named test was missing 65E. Share the modifiers from 7976f with the ring, including the EB and treasure checks. Both answers now led to Storm Bull in separate runs. The follow-up question on failing the second choice is unverified.
+* Do as Storm Bull says. At 402df6 (1433), Combat with the scripted modifier against difficulty 11 determines which result to show. On failure the preview stayed on Storm Bull. The next scene was rejected at word 30 because 719 had only been recognized for a missing companion in news. The quest uses the same command on an active person with a different boolean.
+* 771e6 walks the targets and calls 7d169 and 426fb. Both flag values remove the person from active service. Support a single ordinary participant, including an injured one. Mark status 17 once, clear the wound and seat, and use the existing population debit. Retain stable IDs in our saves. Royal succession, sets of people, special flags, native record removal and the distinction at +68 still need work.
+* In the replay, person 12 went from status zero to 17 on entering the final page. Close it and the caravan report. Save in Dark, restart and save again. Both the previous casualty and Korlmhy were still marked dead. Five eligible portraits remained in the leader picker. The repeat penalty was three and quest magic was zero.
+
+A reproducibility trap. Loading the Earth save and saving immediately from Population advanced the shared runtime random state by 15 draws and changed the advice text. The separate scene, wording and season seeds matched. Advice selection uses the runtime source, but the exact breakdown of those 15 draws is unverified. The Earth reload lost to Gagarth. Playing forward from Sea reproduced the Earth save payload and both fights. These are assisted replay observations in ScummVM. No original-runtime random parity claim.

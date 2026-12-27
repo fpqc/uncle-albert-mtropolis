@@ -1184,7 +1184,7 @@ plugin/opal.cpp Opal::Campaign::treasureName
 plugin/opal.cpp Opal::Encounter::grants
 
 ## Opal triggers and news
-Stage variable writes, rewards and departures. Queue signed delays by deadline, oldest due first. On news initialization apply supported arithmetic, magic and companion loss once. See [travelers](king-of-dragon-pass.md#travelers-and-news).
+Stage variable writes, rewards and departures. Queue signed delays by deadline, oldest due first. On news initialization apply supported arithmetic, magic and companion loss once. A terminal quest can also [remove a fallen participant](king-of-dragon-pass.md#the-last-roll) on initialization. Keep the ID, release the seat, clear wounds and mark status 17. Royal succession remains separate. See [travelers](king-of-dragon-pass.md#travelers-and-news).
 King of Dragon Pass. Preview 476 answer five for immediate 477. Advance the test clock to the escort deadline and check four magic gained for seven warriors.
 plugin/opal.cpp Opal::Campaign::due
 plugin/opal.cpp Opal::Campaign::schedule
@@ -1620,3 +1620,14 @@ King of Dragon Pass. [A shorter list of heroes](king-of-dragon-pass.md#a-shorter
 plugin/opal.cpp Opal::Council::describe
 plugin/opal.cpp Opal::Council::skillLabels
 plugin/opal.cpp Opal::Person::biography
+
+## Opal Sacred Time allocations
+Write the indexed ClanServer.stMagic amount as a signed byte. Slot 8 also sets script variable E3 and slot 11 sets 28E, clearing the fractional part. A quest can spend E3 independently of the allocation. Campaign::advanceEconomy clears the separate repeat penalty 157 when leaving Sacred Time.
+King of Dragon Pass. [Compare the two winters](king-of-dragon-pass.md#two-different-penalties) before attempting Orlanth and Aroka.
+plugin/opal.cpp Opal::MagicWrite
+plugin/opal.cpp Opal::MagicWrite::write
+
+## Opal opposed tests
+Return the modifier shared by ring and named tests. For 65E add EB and one for owning treasure 91. For 65F add EB, 223 and the leadership blessing. Other tests get zero from this helper. The caller handles skills and the script modifier.
+King of Dragon Pass. [The last roll](king-of-dragon-pass.md#the-last-roll) also exercises the second response to the Dark Woman.
+plugin/opal.cpp Opal::Encounter::testBonus

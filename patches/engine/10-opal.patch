@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6874 @@
+@@ -0,0 +1,6914 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -1607,6 +1607,19 @@
 +		return 0;
 +	}
 +
++	// 7976f applies the same test modifiers to a named subject and the ring.
++	int testBonus(uint test) const {
++		if (test == 0x65f)
++			return variables[0x223] + leadershipBonus + variables[0xeb];
++		if (test == 0x65e) {
++			for (int item : owned)
++				if (item == 91)
++					return variables[0xeb] + 1;
++			return variables[0xeb];
++		}
++		return 0;
++	}
++
 +	// 68099: addition binds more tightly than the score modifier.
 +	// Thus a gift can modify either side of an opposed test.
 +	bool ritualTest(uint &pc, Common::RandomSource &random) {
@@ -1653,16 +1666,14 @@
 +				writes[0x404e] = 0x7ff20000 | leader;
 +			if (skill == 0x646 && variables)
 +				modifier += variables[199];
-+			if (test == 0x65f && variables)
-+				modifier += variables[0x223] + leadershipBonus;
-+			if ((test == 0x65e || test == 0x65f) && variables)
-+				modifier += variables[0xeb];
++			if (variables)
++				modifier += testBonus(test);
 +			if (test == 0x65b)
 +				modifier += ritualBonus;
 +			for (int item : owned) {
 +				if ((skill == 0x647 && item == 56) || (skill == 0x646 && item == 84) || (skill == 0x640 && item == 9))
 +					++modifier;
-+				if ((test == 0x655 && item == 7) || (test == 0x657 && item == 96) || (test == 0x65e && item == 91))
++				if ((test == 0x655 && item == 7) || (test == 0x657 && item == 96))
 +					++modifier;
 +			}
 +			for (uint slot : {0x4268u, 0x4246u, 0x436eu}) {
@@ -1973,7 +1984,7 @@
 +				int test = words[pc + 5];
 +				pc += 6;
 +				if ((test != 0x64e && test != 0x651 && test != 0x652 && test != 0x655 && test != 0x657 &&
-+						test != 0x659 && test != 0x65c && test != 0x65f && test != 0x662) || !number(pc, difficulty, 0, random) ||
++						test != 0x659 && test != 0x65c && test != 0x65e && test != 0x65f && test != 0x662) || !number(pc, difficulty, 0, random) ||
 +						difficulty < 1 || difficulty > 32767 || pc >= words.size())
 +					return false;
 +				if (words[pc] == 0x836) {
@@ -1983,8 +1994,7 @@
 +				}
 +				if (pc + 3 > words.size() || words[pc++] != 0x404)
 +					return false;
-+				if (test == 0x65f)
-+					modifier += variables[0x223] + leadershipBonus + variables[0xeb];
++				modifier += testBonus(test);
 +				uint dest = words[pc + (contest(*random, score / 100 + modifier, difficulty) ? 0 : 1)];
 +				pc = dest == 0xffff ? pc + 2 : dest;
 +				continue;
@@ -2265,15 +2275,18 @@
 +				woundDuration = CLIP(woundDuration + 2 * amount, -32767, 32767);
 +				continue;
 +			}
-+			if (news && op == 0x719 && pc + 4 <= words.size() && words[pc] == 0x480 &&
-+					words[pc + 2] == 0x600 && words[pc + 3] == 0x481) {
++			// 771e6 -> 7d169, 426fb. Both flag values remove the
++			// person from active service. Keep the campaign's stable IDs.
++			if (op == 0x719 && pc + 4 <= words.size() && words[pc] == 0x480 &&
++					(words[pc + 2] == 0x600 || words[pc + 2] == 0x601) && words[pc + 3] == 0x481) {
 +				int person;
 +				if (!scalar(words[pc + 1], person))
 +					return false;
 +				if (person) {
 +					int idInClan = person & 0xffff;
 +					if (!council || (person & 0xffff0000) != 0x7ff20000 || !idInClan ||
-+							uint(idInClan) > council->members.size() || council->members[idInClan - 1].status != 1)
++							uint(idInClan) > council->members.size() || casualty || idInClan == diplomacy.ruler ||
++							council->members[idInClan - 1].status > 1)
 +						return false;
 +					casualty = idInClan;
 +				}
@@ -4835,6 +4848,11 @@
 +			produced = eaten = births = initiations = 0;
 +			spoiled = crafted = profit = 0;
 +		}
++		// 7f11c clears the accumulated heroquest penalty on leaving Sacred Time.
++		if (tick % 11 == 10) {
++			variables[0x157] = 0;
++			fractions[0x157] = 0;
++		}
 +		int turn = (tick + 1) % 11;
 +		if (turn < 2) {
 +			planting += fieldWorkers();
@@ -5481,6 +5499,25 @@
 +				enableWhen.type != Data::PlugInTypeTaggedValue::kEvent || disableWhen.type != Data::PlugInTypeTaggedValue::kEvent)
 +			return Data::kDataReadErrorReadFailed;
 +		return Data::kDataReadErrorNone;
++	}
++};
++
++// 88669 mirrors two allocations to OSL at assignment time. A quest can
++// spend the script balance without changing the Sacred Time allocation.
++struct MagicWrite : DynamicValueWriteIntegerHelper<int8> {
++	static MiniscriptInstructionOutcome write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr slot) {
++		Campaign &game = *static_cast<Campaign *>(objectRef);
++		int8 amount;
++		MiniscriptInstructionOutcome outcome = DynamicValueWriteIntegerHelper<int8>::write(thread, value, &amount, 0);
++		if (outcome != kMiniscriptInstructionOutcomeContinue)
++			return outcome;
++		game.allocated[slot - 1] = amount;
++		if (slot == 8 || slot == 11) {
++			uint index = slot == 8 ? 0xe3 : 0x28e;
++			game.variables[index] = amount;
++			game.fractions[index] = 0;
++		}
++		return outcome;
 +	}
 +};
 +
@@ -6584,6 +6621,7 @@
 +		if (trial.casualty > 0) {
 +			Person &p = _game->council.members[trial.casualty - 1];
 +			p.status = 17;
++			p.woundTicks = 0;
 +			p.position = 0;
 +			for (int &seat : _game->council.ring)
 +				if (seat == trial.casualty)
@@ -6886,7 +6924,9 @@
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "ClanServer" && attrib == "stmagic" && index.roundToInt(i) && i >= 1 && i <= 12) {
-+			DynamicValueWriteIntegerHelper<int32>::create(&_game->allocated[i - 1], result);
++			result.pod.objectRef = _game.get();
++			result.pod.ptrOrOffset = i;
++			result.pod.ifc = DynamicValueWriteInterfaceGlue<MagicWrite>::getInstance();
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "GameServer" && attrib == "answer" && index.roundToInt(i) && i >= 1 && i <= 10) {

@@ -1356,3 +1356,13 @@ The Greenwing priests accused the Anzarni tricksters of sending a plague their w
 In Opal a skill check leaves the name of the person who made it available to the very next line of dialogue. [Our witness was Randella](king-of-dragon-pass.md#who-testified). We heard her out, ruled for the priests and got the clan through winter without anyone starving.
 
 Meanwhile Gagarth hit Korlmhy so hard he knocked an entire point off his Combat. The quest script tried to subtract it and the preview refused the choice. I gave it the missing skill operation and tried again. Korlmhy got past Gagarth and lost to the troll. His [reduced Combat](king-of-dragon-pass.md#a-wound-and-a-lost-skill) survived a restart. I'd have liked a better result for Korlmhy, but it was a good test of the save.
+
+### A point of magic and a missing portrait
+
+The clan set aside a point of magic for Korlmhy. I could see it on the budget screen. The dragon could rest easy because the quest script saw zero.
+
+The original plug-in keeps [a second balance](king-of-dragon-pass.md#two-different-penalties) that the quest can spend. It also forgives repeat attempts at Sacred Time. A different penalty wears off later. We checked all three numbers by saving on either side of the new year and waiting until Fire season.
+
+Korlmhy finally got past Gagarth and the troll. Then the game appeared to freeze on a picture of Storm Bull. The next page had an instruction I thought we already supported. We'd used it to lose a companion in a background report. Here it was [the dragon killing our hero](king-of-dragon-pass.md#the-last-roll).
+
+The result page now opens. I saved the clan, restarted and went back to pick a leader. Where Korlmhy used to be, there was a blank square. The other five were still there. I went back to the earlier save.
