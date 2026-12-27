@@ -226,6 +226,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 - [x] Match the Windows detector pair against the linked v1.0.0 project headers and inventory the boot modifiers. See [the initial scan](notes/maisy.md).
 
-- [ ] Verify the existing detector with a full local copy. Test MediaCue 2 and empty SysInfo 1 before enabling the Bitmap kit.
+- [x] [Test the boot records and six scene samples](notes/maisy.md#loader-replay). Register Bitmap, load MediaCue 2 and SysInfo 1, and check empty, truncated and older records.
+- [ ] Verify the existing detector with a full local copy. Check startup, cue labels and the capture/print sequence in Gingerbread.
 - [ ] Use the [NostalgiaRealm project](https://github.com/NostalgiaRealm/Maisys-Playhouse) as a behavioral reference for the 2.0 runtime. Match player versions and trace shared engine calls systematically. Check uncertain behavior against the original player and keep the implementation independent. Keep third-party code, decompilation and assets out of this tree.
 - [ ] Reproduce launch, an activity and progress after reopening. Recheck existing games for shared engine changes.

@@ -62,7 +62,36 @@
  
 --- a/engines/mtropolis/boot.cpp
 +++ b/engines/mtropolis/boot.cpp
-@@ -3370,6 +3370,9 @@
+@@ -1158,6 +1158,7 @@
+ 	void bootOTSSWWin();
+ 
+ 
++	void bootMaisyWin();
+ 	void bootGeneric();
+ 	void bootUsingBootScript();
+ 
+@@ -1679,6 +1680,11 @@
+ 	addPlugIn(kPlugInThereware);
+ }
+ 
++void BootScriptContext::bootMaisyWin() {
++	addPlugIn(kPlugInStandard);
++	addPlugIn(kPlugInHoologic);
++}
++
+ void BootScriptContext::bootGeneric() {
+ 	addPlugIn(kPlugInStandard);
+ }
+@@ -2282,7 +2288,7 @@
+ 	// Maisy's Playhouse - Windows - English
+ 	{
+ 		MTBOOT_MAISY_WIN_EN,
+-		&BootScriptContext::bootGeneric
++		&BootScriptContext::bootMaisyWin
+ 	},
+ 	// The Magic School Bus Explores the World of Animals - Windows - English
+ 	{
+@@ -3370,6 +3376,9 @@
  		}
  	}
  
@@ -7086,6 +7115,15 @@
 +} // End of namespace MTropolis
 --- a/engines/mtropolis/plugin/standard_data.cpp
 +++ b/engines/mtropolis/plugin/standard_data.cpp
+@@ -70,7 +70,7 @@
+ }
+ 
+ DataReadErrorCode MediaCueMessengerModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 1)
++	if (prefix.plugInRevision != 1 && !(prefix.getRevision() == 2001 && prefix.plugInRevision == 2))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!enableWhen.load(reader) || !disableWhen.load(reader) || !sendEvent.load(reader)
 @@ -83,7 +83,7 @@
  }
  
@@ -7117,6 +7155,15 @@
  			PlugInTypeTaggedValue persistentFlag;
  			if (!persistentFlag.load(reader) || persistentFlag.type != PlugInTypeTaggedValue::kBoolean)
  				return kDataReadErrorReadFailed;
+@@ -182,7 +182,7 @@
+ }
+ 
+ DataReadErrorCode SysInfoModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 0)
++	if (prefix.plugInRevision != 0 && !(prefix.getRevision() == 2001 && prefix.plugInRevision == 1 && prefix.subObjectSize == 0))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	return kDataReadErrorNone;
 --- a/engines/mtropolis/plugins.h
 +++ b/engines/mtropolis/plugins.h
 @@ -40,6 +40,7 @@

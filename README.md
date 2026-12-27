@@ -24,6 +24,6 @@ The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-ga
 
 [Read the playtest guide](notes/human-playtest.md) and [download 15 checkpoints with photos](https://github.com/fpqc/uncle-albert-mtropolis/raw/refs/heads/main/playtesting/albert-checkpoints.zip). We’re especially interested in how Album’s timed puzzles feel at normal speed.
 
-[Maisy's Playhouse](notes/maisy.md) is our eighth target. Its Windows headers match the detector. The player still marks it unsupported.
+[Maisy's Playhouse](notes/maisy.md) is our eighth target. The loader reads all eight declared plug-in classes in a 691-record test. Full launch remains unverified and the detector still marks it unsupported.
 
 [Project checklist](CHECKLIST.md) · [Engine API](notes/implementation-api.md) · [Hacks](notes/implementation-api.md#hacks) · [Quirks](notes/implementation-api.md#quirks) · [Build guide, research and playthrough notes](memories.md)

@@ -94,7 +94,7 @@
  	if (lengthOfName > 0 && !reader.readTerminatedStr(name, lengthOfName))
  		return kDataReadErrorReadFailed;
  
-@@ -2035,9 +2050,16 @@
+@@ -2035,9 +2050,19 @@
  		subObjectSize -= lengthOfName;
  	}
  
@@ -105,7 +105,10 @@
 +		return kDataReadErrorReadFailed;
 +	subObjectSize -= headerSize;
 +
-+	if (_revision == 2001) {
++	// Empty 2.0 modifiers (e.g. SysInfo) end at the name. Only a
++	// nonempty payload repeats its revision. Its loader still decides
++	// whether the body may be empty.
++	if (_revision == 2001 && subObjectSize != 0) {
 +		uint16 payloadRevision;
 +		if (subObjectSize < 2 || !reader.readU16(payloadRevision) || payloadRevision != plugInRevision)
 +			return kDataReadErrorReadFailed;

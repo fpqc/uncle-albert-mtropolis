@@ -1404,3 +1404,11 @@ On a separate replay I went back for a [wedding we'd missed](king-of-dragon-pass
 In Earth 1343, Einarth came back. He said the deeds of the Turtle clan would be celebrated in verse. He also said our herds were small and nobody would put that in the sagas. I saved, quit, opened the book and read the last entry. There it was, in writing, right after the starvation report.
 
 The opening had help, and the simulation still has gaps. The date and verdict came from the original scripts. I replayed the last three turns from disk and got the same congratulations.
+
+### Two bytes too many
+
+Maisy gave us a test before we even had a room on screen. Her project declares eight kinds of plug-in object. We knew all eight names. I fed the Windows boot records through our reader one at a time. [136 of 578 failed](maisy.md#loader-replay).
+
+One hundred and thirty were media cues. Their version had changed, but every field we needed still lined up. The other six were system information objects. They had no body. We were demanding a second copy of the version number from the beginning of the next object.
+
+The Gingerbread scene had another surprise. A capture and a print command share a signal and refer to the same picture. We can now read them both. Seeing which one fires first is a job for the running game. The final check was 691 exact reads, including six activity samples. That is as far as this particular test can see.

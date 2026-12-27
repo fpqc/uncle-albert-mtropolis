@@ -897,7 +897,7 @@ plugin/ftts_data.h Data::FTTS::RubberBandModifier
 plugin/ftts_data.h Data::FTTS::RubberBandModifier::load
 
 ## Windows 2.0 records
-Read extended headers and counted strings, the extra compound field and repeated kit revision. Accept ObjRefP 3 and ListMod 5. Reject conflicting revisions.
+Read extended headers and counted strings, the extra compound field and the kit revision repeated in nonempty payloads. Accept ObjRefP 3 and ListMod 5. Reject conflicting revisions.
 King of Dragon Pass. Load project variables and check the initial clan name.
 data.cpp Data::CompoundVariableModifier::load
 data.cpp Data::DragMotionModifier::load
@@ -1637,3 +1637,15 @@ plugin/opal.cpp Opal::Encounter::testBonus
 Read a signed scalar, nonnegative fixed literal, grouped value, inclusive roll, minimum, maximum or quotient by a positive scalar. Advance the word cursor on success. Retain hundredths during the calculation, cap nesting and reject unknown operands. The skill setter applies the sign and the minimum of one.
 King of Dragon Pass. [A fraction of Combat](king-of-dragon-pass.md#a-fraction-of-combat) tests an injury from Daga and a margin-based loss fighting beside Storm Bull.
 plugin/opal.cpp Opal::Encounter::skillAmount
+
+## Windows 2.0 cue, system and printing records
+Boot Maisy with Standard and Hoo Logic under automatic version detection. The shared reader checks the repeated revision when a payload exists. Revision 2001 records may use MediaCue 2, empty SysInfo 1 and revision 1 of Bitmap Variable, Capture and Print. The loaders retain the existing typed fields. These checks cover decoding. Marker dispatch and actual print output remain unverified.
+Maisy's Playhouse. See [loader replay and negative controls](maisy.md#loader-replay).
+boot.cpp Boot::BootScriptContext::bootMaisyWin
+boot.cpp Boot::BootScriptContext::bootMaisyWin (declaration)
+boot.cpp Boot::Games::games
+plugin/hoologic_data.cpp Data::Hoologic::BitmapVariableModifier::load
+plugin/hoologic_data.cpp Data::Hoologic::CaptureBitmapModifier::load
+plugin/hoologic_data.cpp Data::Hoologic::PrintBitmapModifier::load
+plugin/standard_data.cpp Data::Standard::MediaCueMessengerModifier::load
+plugin/standard_data.cpp Data::Standard::SysInfoModifier::load
