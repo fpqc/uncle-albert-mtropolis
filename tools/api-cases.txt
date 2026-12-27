@@ -1575,8 +1575,8 @@ plugin/opal.cpp Opal::Encounter::patronMask
 plugin/opal.cpp Opal::Encounter::season
 
 ## Opal diplomacy and membership
-Decode a slot as empty, one clan or a set. Use the initial groups as a fallback. Stash changed memberships by slot and collapse to a scalar when one remains. Carry affiliations, obligations, the tribe name and members across responses and campaign saves.
-King of Dragon Pass. [The Orlevi moot](king-of-dragon-pass.md#the-orlevi-moot) tests membership on both sides of a restart.
+Decode a slot as empty, one clan or a set. Use the initial groups as a fallback. Stash changed memberships by slot and collapse to a scalar when one remains. Carry affiliations, obligations, the tribe name, membership and royal clan across responses and campaign saves. Resolve a foreign ruler through the royal clan and resume a nested question after its answer returns.
+King of Dragon Pass. [The Orlevi moot](king-of-dragon-pass.md#the-orlevi-moot) and [election](king-of-dragon-pass.md#the-first-king) test membership and kingship on both sides of a restart.
 plugin/opal.cpp Opal::Campaign::diplomacy
 plugin/opal.cpp Opal::Campaign::initialGroups
 plugin/opal.cpp Opal::Encounter::Diplomacy

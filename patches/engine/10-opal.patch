@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6340 @@
+@@ -0,0 +1,6422 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -114,6 +114,7 @@
 +#include "common/config-manager.h"
 +#include "common/events.h"
 +#include "common/system.h"
++#include "common/translation.h"
 +#include "graphics/font.h"
 +#include "graphics/managed_surface.h"
 +#include "graphics/fontman.h"
@@ -784,6 +785,8 @@
 +		int affiliations[33] = {};
 +		int obligations[33] = {};
 +		int created = 0;
++		int royalClan = 0;
++		int contributions[33] = {};
 +		uint32 members = 0;
 +		Common::String name;
 +		Common::HashMap<uint, uint32> groups;
@@ -849,6 +852,8 @@
 +			number = year;
 +		else if (token == 0xb300 && patronMask)
 +			number = patronMask;
++		else if (token == 0xee00 && tribe)
++			number = diplomacy.royalClan ? 0x7ff30000 | diplomacy.royalClan : 0;
 +		else if (token == 0xd400)
 +			number = tribe ? 0x7ff40000 | tribe : 0;
 +		else if ((token >> 8) == 0xa0 && clanFor(0x4000 | (token & 255)))
@@ -957,7 +962,10 @@
 +			bool negate = code[pc] == 0x60b;
 +			if (negate && ++pc == code.size())
 +				return false;
-+			if (pc + 4 <= code.size() && code[pc] == 0x6c7 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++			if (&code == &words && code[pc] >= 0x6c9 && code[pc] <= 0x6ce) {
++				if (!number(pc, a))
++					return false;
++			} else if (pc + 4 <= code.size() && code[pc] == 0x6c7 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
 +				// 6aa81 returns false for an independent clan.
 +				int clan;
 +				if (!scalar(code[pc + 2], clan) || (clan & 0xffff0000) != 0x7ff30000 ||
@@ -1042,6 +1050,9 @@
 +				if (pc + 4 <= code.size() && code[pc] == 0x608 && !code[pc + 3]) {
 +					b = int32((uint32(code[pc + 1]) << 16) | code[pc + 2]);
 +					pc += 4;
++				} else if (&code == &words && pc < code.size() && code[pc] >= 0x6c9 && code[pc] <= 0x6ce) {
++					if (!number(pc, b))
++						return false;
 +				} else if (pc >= code.size() || !scalar(code[pc++], b))
 +					return false;
 +				switch (op) {
@@ -1069,7 +1080,8 @@
 +	bool hasExit(const Common::RandomSource &random) const {
 +		for (uint i = 0; i < choices.size(); ++i) {
 +			Encounter trial = *this;
-+			trial.phrasing = nullptr;
++			Common::RandomSource phrasingProbe = phrasing ? *phrasing : random;
++			trial.phrasing = &phrasingProbe;
 +			trial.response = i + 1;
 +			Common::RandomSource probe = random;
 +			if (trial.run(choices[i].target, &probe) && (!trial.resultCode || (trial.resultCode == 3 && choices.size() > 1)))
@@ -1148,6 +1160,8 @@
 +					const Person &chief = council->members[council->ring[0] - 1];
 +					parsed += chief.name;
 +					gender = chief.gender;
++				} else if ((key >> 8) == 0xeb && nameGender(0x4000 | (key & 255))) {
++					parsed += nameGender(0x4000 | (key & 255)) == 1 ? "king" : "queen";
 +				} else if (key == 0x8b21 && selectedClan()) {
 +					Neighbor &clan = *selectedClan();
 +					if (!ensureChief(clan))
@@ -1269,9 +1283,17 @@
 +		if (depth > 10 || pc >= words.size())
 +			return false;
 +		uint token = words[pc++];
-+		if (token == 0x6c9 || token == 0x6ca || token == 0x6cb || token == 0x6cd) {
-+			// 693f7, 6c5ba, 6c647, 6c74d. Mean opinion, positive
-+			// and negative favors separately, and total trade penalty.
++		if (token >= 0x63d && token <= 0x64b && token != 0x645 && council &&
++				pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++			int tag;
++			if (!scalar(words[pc + 1], tag) || (tag & 0xffff0000) != 0x7ff20000 ||
++					!(tag & 0xffff) || (uint)(tag & 0xffff) > council->members.size())
++				return false;
++			v = council->members[(tag & 0xffff) - 1].skillScore(token) / 100;
++			pc += 3;
++		} else if (token >= 0x6c9 && token <= 0x6ce) {
++			// 693f7 averages opinion. 6c5ba/6c647 total favors by sign.
++			// 6c6d4, 6c74d and 6c7c6 read separate relation counters.
 +			Common::Array<int> ids;
 +			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, 0) ||
 +					pc >= words.size() || words[pc++] != 0x481)
@@ -1279,10 +1301,11 @@
 +			v = 0;
 +			for (int clanID : ids) {
 +				Neighbor *clan = neighbor(clanID);
-+				if (!clan)
++				if (!clan || clanID < 1 || clanID > 32)
 +					return false;
 +				v += token == 0x6c9 ? clan->attitude : token == 0x6ca ? MAX(0, clan->favors) :
-+						token == 0x6cb ? -MIN(0, clan->favors) : clan->tradePenalty;
++						token == 0x6cb ? -MIN(0, clan->favors) : token == 0x6cd ? clan->tradePenalty :
++						token == 0x6cc ? diplomacy.obligations[clanID] : diplomacy.contributions[clanID];
 +			}
 +			if (token == 0x6c9 && !ids.empty())
 +				v /= int(ids.size());
@@ -1324,10 +1347,7 @@
 +			int rhs;
 +			if (pc >= words.size())
 +				return false;
-+			if (words[pc] >= 0x6c9 && words[pc] <= 0x6cd) {
-+				if (!number(pc, rhs, depth + 1, dice))
-+					return false;
-+			} else if (words[pc] == 0x480) {
++			if ((words[pc] >= 0x6c9 && words[pc] <= 0x6ce) || words[pc] == 0x480) {
 +				if (!number(pc, rhs, depth + 1, dice))
 +					return false;
 +			} else if (dice && pc + 3 <= words.size() && words[pc + 1] == 0x860) {
@@ -1436,6 +1456,12 @@
 +						best = MAX(best, p.skillScore(skill) + ((p.deities & 0x8000) && inspired ? 25 : 0));
 +				}
 +			}
++			if (skill >= 0x4000 && skill < 0x4583) {
++				int score;
++				if (!scalar(skill, score) || score < 0 || score > 32767)
++					return false;
++				best = score * 100;
++			}
 +			if (skill == 0x640)
 +				best = ringCustom() * 100;
 +			if (skill == 0x646 && variables)
@@ -1489,7 +1515,10 @@
 +		if (start >= words.size())
 +			return false;
 +		uint branch = start;
-+		if (start + 3 <= words.size() && words[start] == 0x480 && words[start + 1] == 0x61d && words[start + 2] == 0x811)
++		if (start + 6 <= words.size() && words[start] == 0x710 && words[start + 1] == 0x480 &&
++				words[start + 3] == 0x481 && words[start + 4] == 0x831)
++			branch += 6;
++		else if (start + 3 <= words.size() && words[start] == 0x480 && words[start + 1] == 0x61d && words[start + 2] == 0x811)
 +			branch += 2;
 +		else if (words[start] == 0x738 || words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
 +				words[start] == 0x6e7 || words[start] == 0x6fc || words[start] == 0x6fd)
@@ -1640,6 +1669,15 @@
 +				diplomacy.created = last + 1;
 +				writes[words[pc]] = 0x7ff40000 | diplomacy.created;
 +				pc += 6;
++				continue;
++			}
++			if (op == 0x440 && pc + 3 <= words.size() && words[pc] == 0xee00 && words[pc + 1] == 0x800) {
++				int tag;
++				if (!tribe || !scalar(words[pc + 2], tag) || (tag & 0xffff0000) != 0x7ff30000 ||
++						!(tag & 0xffff) || (tag & 0xffff) > 32 || !(diplomacy.members & (1u << ((tag & 0xffff) - 1))))
++					return false;
++				diplomacy.royalClan = tag & 0xffff;
++				pc += 3;
 +				continue;
 +			}
 +			if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0xd4 && words[pc + 1] == 0x800) {
@@ -1797,6 +1835,25 @@
 +				pc += 3;
 +				continue;
 +			}
++			if (random && op == 0x440 && pc + 7 <= words.size() && words[pc] == 0x70f &&
++					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x404) {
++				int mask;
++				if (!scalar(words[pc + 2], mask))
++					return false;
++				uint dest = words[pc + (devotee(mask, *random) ? 5 : 6)];
++				pc = dest == 0xffff ? pc + 7 : dest;
++				continue;
++			}
++			if (random && op == 0x440 && pc + 9 <= words.size() && words[pc + 1] == 0x830 &&
++					words[pc + 2] == 0x70f && words[pc + 3] == 0x480 && words[pc + 5] == 0x481 && words[pc + 6] == 0x404) {
++				int mask, who;
++				if (!scalar(words[pc], who) || !scalar(words[pc + 4], mask))
++					return false;
++				int person = devotee(mask, *random);
++				uint dest = words[pc + (who == (person ? 0x7ff20000 | person : 0) ? 7 : 8)];
++				pc = dest == 0xffff ? pc + 9 : dest;
++				continue;
++			}
 +			if (random && op == 0x440 && pc + 9 <= words.size() && words[pc] == 0x70f &&
 +					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x811 &&
 +					words[pc + 6] == 0x404) {
@@ -1822,7 +1879,8 @@
 +				continue;
 +			}
 +			if (random && op == 0x440 && (words[pc] == 0x647 ||
-+					((words[pc] == 0x646 || words[pc] == 0x640 || words[pc] == 0x63e || words[pc] == 0x64a) && pc + 1 < words.size() && words[pc + 1] == 0x801))) {
++					((words[pc] == 0x646 || words[pc] == 0x640 || words[pc] == 0x63e || words[pc] == 0x64a ||
++					(words[pc] >= 0x4000 && words[pc] < 0x4583)) && pc + 1 < words.size() && words[pc + 1] == 0x801))) {
 +				if (!ritualTest(pc, *random))
 +					return false;
 +				continue;
@@ -2149,10 +2207,13 @@
 +					storeClans(target, bits);
 +					continue;
 +				}
-+				if (words[pc] == 0x8b21 && selectedClan()) {
-+					if (!ensureChief(*selectedClan()))
++				if (words[pc] == 0xed00 || ((words[pc] >> 8) == 0x8b && (words[pc] & 255))) {
++					// 954a8 delegates the foreign ruler's name to the royal clan.
++					Neighbor *chiefClan = words[pc] == 0xed00 ? neighbor(diplomacy.royalClan) :
++							clanFor(0x4000 | (words[pc] & 255));
++					if (!chiefClan || !ensureChief(*chiefClan))
 +						return false;
-+					names.values[target] = selectedClan()->chief;
++					names.values[target] = chiefClan->chief;
 +					number = 1;
 +					++pc;
 +				} else if (random && (words[pc] == 0x610 || words[pc] == 0x611 || words[pc] == 0x613 || words[pc] == 0x614)) {
@@ -2264,6 +2325,12 @@
 +					rebuilt = true;
 +				}
 +			} else if (op == 0xa01 && (rebuilt || !response) && !choices.empty()) {
++				// The answer routine returns to the instruction following A01.
++				if (rebuilt && pc < words.size() && words[pc] != 0x400) {
++					if (returnPCs.size() >= 9)
++						return false;
++					returnPCs.push_back(pc);
++				}
 +				// A replacement list can include an unnumbered subquestion.
 +				if (!outcome.empty() && !choices[0].number) {
 +					parentPrompt = caption;
@@ -3859,6 +3926,9 @@
 +			diplomacy.affiliations[i + 2] = f.readSint16BE();
 +			f.seek(18086 + 39 * i + 15);
 +			diplomacy.obligations[i + 2] = f.readSint16BE();
++			// 0a08a writes relation +26 as the last word before the date.
++			f.seek(18086 + 39 * i + 35);
++			diplomacy.contributions[i + 2] = f.readSint16BE();
 +			f.seek(18086 + 39 * i);
 +			Encounter::Neighbor clan;
 +			clan.id = f.readUint16BE();
@@ -4606,7 +4676,8 @@
 +		for (int state : _game.diplomacy.affiliations)
 +			changed |= state != 0;
 +		if (changed) {
-+			payload.writeUint32BE(MKTAG('D', 'I', 'P', '2'));
++			payload.writeUint32BE(MKTAG('D', 'I', 'P', '3'));
++			payload.writeByte(_game.diplomacy.royalClan);
 +			payload.writeUint32LE(_game.diplomacy.members);
 +			if (_game.diplomacy.name.size() > 255)
 +				return false;
@@ -4662,8 +4733,12 @@
 +		}
 +		if (payload.pos() < size) {
 +			uint32 format = payload.readUint32BE();
-+			if (format == MKTAG('D', 'I', 'P', '2')) {
++			if (format == MKTAG('D', 'I', 'P', '3') || format == MKTAG('D', 'I', 'P', '2')) {
++				uint royal = format == MKTAG('D', 'I', 'P', '3') ? payload.readByte() : 0;
 +				uint32 members = payload.readUint32LE();
++				if (royal > 32 || (royal && !(members & (1u << (royal - 1)))))
++					return false;
++				restored->diplomacy.royalClan = royal;
 +				uint length = payload.readByte();
 +				if (members && (!(members & 1) || !length || restored->variables[0x3c] <= 0x7ff40000 || restored->variables[0x3c] > 0x7ff47fff))
 +					return false;
@@ -5326,10 +5401,17 @@
 +			}
 +			if (attrib == "save" || attrib == "restore") {
 +				Runtime *runtime = thread->getRuntime();
++				// The original script interprets -1 as a disk error. A
++				// staged encounter isn't serializable from management yet.
++				if (attrib == "save" && (_game->pending || _game->beforePicker)) {
++					g_system->displayMessageOnOSD(_("Finish the pending event before saving."));
++					result.setInt(0);
++					return true;
++				}
 +				CampaignSave checkpoint(*_game, *runtime->getRandom());
 +				bool ok = false;
 +				if (attrib == "save") {
-+					if (_game->ready && !_game->pending && !_game->beforePicker)
++					if (_game->ready)
 +						ok = runtime->getSaveProvider()->promptSave(&checkpoint, nullptr);
 +				} else
 +					ok = runtime->getLoadProvider()->promptLoad(&checkpoint);

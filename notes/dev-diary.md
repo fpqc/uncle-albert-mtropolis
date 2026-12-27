@@ -1320,3 +1320,11 @@ Orlev got to name the tribe after himself. The Greenwing agreed to come to our m
 [After fixing the loop budget](king-of-dragon-pass.md#hunting-with-greenwing), we brought the Namolding and the Anzarni on board. Two of the three objected to what we'd promised the others. We made progress, talked ourselves back into trouble, then tried the eminently reasonable suggestion that everyone could leave if they hated it.
 
 That worked. The first attempt at writing it down in the clan history undid the entire vote. We knew how to create a tribe but couldn't put its name into a sentence. Now we can. I quit and loaded again. Four clans, 885 people in ours, and the name Orlevi survived. [Next comes the king](king-of-dragon-pass.md#the-orlevi-moot).
+
+### In defense of our candidate
+
+We backed the Anzarni because they had the strongest fighting force. Who should speak for them? I picked our lawspeaker. The game informed me that our trickster had just made an excellent speech about everything wrong with our candidate.
+
+I checked which button I had clicked. Then I checked the number of the person it had picked. In our clan, the same person qualified for both jobs. The script actually asks whether the speaker is the trickster before it bothers to roll for eloquence. The Anzarni lost. [Hengall of the Namolding became king](king-of-dragon-pass.md#the-first-king). I tried it again. Same speech, same king.
+
+After the celebration the game told me I was out of disk space. It was the dead warriors. They were waiting for an answer, and the preview can't save a conversation halfway through. It now tells you there's an event to finish. We heard them out, saved, quit and loaded. Hengall's clan still held the throne. Getting somebody from our own clan up there is a different problem.
