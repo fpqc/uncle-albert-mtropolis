@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,5821 @@
+@@ -0,0 +1,6340 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -385,6 +385,7 @@
 +struct Encounter {
 +	NamePool names;
 +	int year = 0;
++	int season = 0;
 +	int clanType = 0;
 +	int illness = 0;
 +	Common::HashMap<int, int> contacts;
@@ -450,7 +451,7 @@
 +		Common::String label;
 +	};
 +	Common::Array<uint16> words;
-+	Common::Array<Choice> choices;
++	Common::Array<Choice> choices, hidden;
 +	Common::String picture, music, caption, history;
 +	int id = 0;
 +	int variant = 0;
@@ -493,6 +494,7 @@
 +	int32 foot = 0;
 +	int32 mounted = 0;
 +	int kingship = 0;
++	int patronMask = 0;
 +	int farmers = 0;
 +	int horses = 0;
 +	int32 selected = 0;
@@ -537,7 +539,19 @@
 +		if (depth > 8 || pc >= words.size())
 +			return false;
 +		uint op = words[pc++];
-+		if (op == 0x68a || op == 0x68b || op == 0x68f) {
++		if (op >= 0x4000 && op < 0x4583) {
++			uint32 members;
++			if (!clanBits(op, members))
++				return false;
++			for (int bit = 0; bit < 32; ++bit)
++				if (members & (1u << bit))
++					ids.push_back(bit + 1);
++		} else if (op == 0x68d && (!tribe || diplomacy.members)) {
++			// 697b6 iterates fellow tribesmen, excluding the player.
++			for (int bit = 1; bit < 32; ++bit)
++				if (diplomacy.members & (1u << bit))
++					ids.push_back(bit + 1);
++		} else if (op == 0x68a || op == 0x68b || op == 0x68f) {
 +			for (const Neighbor &n : neighbors)
 +				if (op == 0x68b || (op == 0x68a ? n.kind == 1 : n.kind != 2 && n.marked))
 +					ids.push_back(n.id);
@@ -567,11 +581,11 @@
 +		if (pc < words.size() && words[pc] == 0x841) {
 +			if (++pc >= words.size())
 +				return false;
-+			Neighbor *omit = clanFor(words[pc++]);
-+			if (!omit)
++			int omit;
++			if (!scalar(words[pc++], omit) || (omit & 0xffff0000) != 0x7ff30000)
 +				return false;
 +			for (uint i = 0; i < ids.size(); ++i) {
-+				if (ids[i] == omit->id) {
++				if (ids[i] == (omit & 0xffff)) {
 +					ids.remove_at(i);
 +					break;
 +				}
@@ -593,12 +607,12 @@
 +			value = 0x7ff30000 | ids[random.getRandomNumber(ids.size() - 1)];
 +			return true;
 +		}
-+		int best = -10000;
++		int best = op == 0x69d ? 0 : -10000;
 +		for (int candidate : ids) {
 +			for (const Neighbor &n : neighbors) {
 +				if (candidate != n.id)
 +					continue;
-+				int score = n.strength;
++				int score = op == 0x699 ? n.favors : n.strength;
 +				if (op == 0x694)
 +					score = n.attitude - 1000 * (n.attitude <= 0) - 6000 * n.feuding + 5000 * n.allied - 50 * n.tradePenalty;
 +				else if (op == 0x6a4)
@@ -662,6 +676,9 @@
 +		int id;
 +		int delay;
 +		uint sequence;
++		bool raw;
++		Trigger(int scene = 0, int when = 0, uint order = 0, bool rawTicks = false)
++			: id(scene), delay(when), sequence(order), raw(rawTicks) {}
 +	};
 +	Common::Array<Trigger> triggers;
 +	Common::Array<int> grants;
@@ -731,6 +748,22 @@
 +	uint32 temples = 0;
 +	int innerPatrol = 0, outerPatrol = 0;
 +	Common::Array<uint> returnPCs;
++	struct Loop {
++		uint depth, resume, target, key;
++		uint32 members;
++	};
++	Common::Array<Loop> loops;
++	uint nextMember() {
++		Loop &loop = loops.back();
++		for (int bit = 0; bit < 32; ++bit) {
++			if (loop.members & (1u << bit)) {
++				loop.members &= ~(1u << bit);
++				writes[loop.key] = 0x7ff30000 | (bit + 1);
++				return loop.target;
++			}
++		}
++		return loop.resume;
++	}
 +	int offerings = 0;
 +	// Non-trading factions also have entries in the player's relation map.
 +	Common::HashMap<int, int> otherAttitudes;
@@ -745,13 +778,81 @@
 +				return &n.attitude;
 +		return otherAttitudes.contains(clan) ? &otherAttitudes[clan] : nullptr;
 +	}
++	// Tagged singleton clan values become bit sets on the second
++	// insertion. These previews cover the first 32 clans in the GOG data.
++	struct Diplomacy {
++		int affiliations[33] = {};
++		int obligations[33] = {};
++		int created = 0;
++		uint32 members = 0;
++		Common::String name;
++		Common::HashMap<uint, uint32> groups;
++	};
++	Diplomacy diplomacy;
++	const Common::HashMap<uint, uint32> *initialGroups = nullptr;
++
++	bool clanBits(uint key, uint32 &mask) {
++		int tag;
++		if (!scalar(key, tag))
++			return false;
++		if (tag == 0x7ffb0000 && diplomacy.groups.contains(key))
++			mask = diplomacy.groups[key];
++		else if (tag == 0x7ffb0000 && initialGroups && initialGroups->contains(key))
++			mask = (*initialGroups)[key];
++		else if (!tag)
++			mask = 0;
++		else if ((tag & 0xffff0000) == 0x7ff30000 && (tag & 0xffff) && (tag & 0xffff) <= 32)
++			mask = 1u << ((tag & 0xffff) - 1);
++		else
++			return false;
++		return true;
++	}
++
++	void storeClans(uint key, uint32 mask) {
++		diplomacy.groups.erase(key);
++		if (mask && (mask & (mask - 1))) {
++			diplomacy.groups[key] = mask;
++			writes[key] = 0x7ffb0000;
++		} else {
++			int tag = 0;
++			for (int bit = 0; bit < 32; ++bit)
++				if (mask & (1u << bit))
++					tag = 0x7ff30000 | (bit + 1);
++			writes[key] = tag;
++		}
++	}
++
 +	const int32 *variables = nullptr;
 +	const uint16 *fractions = nullptr;
 +	Common::HashMap<uint, uint16> remainders;
 +
 +	bool scalar(uint token, int &number) {
-+		if (token == 0xd400)
-+			number = tribe;
++		if ((token >> 8) == 0x94 || (token >> 8) == 0xac) {
++			int who;
++			if (scalar(0x4000 | (token & 255), who) && (who & 0xffff0000) == 0x7ff30000 &&
++					(who & 0xffff) >= 2 && ((who & 0xffff) <= 26 || (who & 0xffff) == 31 || (who & 0xffff) == 32)) {
++				if ((token >> 8) == 0x94) {
++					number = diplomacy.affiliations[who & 0xffff];
++					return true;
++				}
++				if (!clanFor(0x4000 | (token & 255))) {
++					number = 0;
++					return true;
++				}
++			}
++		}
++		if (token == 0x680 && season)
++			number = season < 3 ? 3 - season : 8 - season;
++		else if (token == 0x8b00 && council && council->ring[0] > 0)
++			number = 0x7ff20000 | council->ring[0];
++		else if (token == 0x686)
++			number = year;
++		else if (token == 0xb300 && patronMask)
++			number = patronMask;
++		else if (token == 0xd400)
++			number = tribe ? 0x7ff40000 | tribe : 0;
++		else if ((token >> 8) == 0xa0 && clanFor(0x4000 | (token & 255)))
++			number = clanFor(0x4000 | (token & 255))->feuding;
 +		else if (token == 0x9500 && !destination.empty())
 +			number = emissaryMagic;
 +		else if (token >= 0x8800 && (token & 0xff) == 0x21 && selectedClan()) {
@@ -764,6 +865,7 @@
 +			case 0x99: number = MAX(0, n.favors); break;
 +			case 0x9a: number = MAX(0, -n.favors); break;
 +			case 0x9f: number = n.allied; break;
++			case 0xa0: number = n.feuding; break;
 +			case 0xcf: number = n.tradePenalty; break;
 +			default: return false;
 +			}
@@ -855,7 +957,16 @@
 +			bool negate = code[pc] == 0x60b;
 +			if (negate && ++pc == code.size())
 +				return false;
-+			if (pc + 4 <= code.size() && (code[pc] == 0x6bf || code[pc] == 0x6c1 || code[pc] == 0x6c2 || code[pc] == 0x6c5) &&
++			if (pc + 4 <= code.size() && code[pc] == 0x6c7 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++				// 6aa81 returns false for an independent clan.
++				int clan;
++				if (!scalar(code[pc + 2], clan) || (clan & 0xffff0000) != 0x7ff30000 ||
++						!(clan & 0xffff) || (tribe && !diplomacy.members))
++					return false;
++				uint index = (clan & 0xffff) - 1;
++				a = index < 32 && (diplomacy.members & (1u << index));
++				pc += 4;
++			} else if (pc + 4 <= code.size() && (code[pc] == 0x6bf || code[pc] == 0x6c1 || code[pc] == 0x6c2 || code[pc] == 0x6c5) &&
 +					code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
 +				const Neighbor *clan = clanFor(code[pc + 2]);
 +				if (!clan)
@@ -882,9 +993,10 @@
 +				int item;
 +				if (!scalar(code[pc + 2], item) || item < 0 || item > 120)
 +					return false;
-+				a = !item && !owned.empty();
-+				for (int idInClan : owned)
-+					a |= item == idInClan;
++				a = item ? 0 : (int)owned.size();
++				if (item)
++					for (int idInClan : owned)
++						a |= item == idInClan;
 +				pc += 4;
 +			} else if (pc + 4 <= code.size() && code[pc] == 0x624 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
 +				int person;
@@ -927,7 +1039,10 @@
 +				a = !a;
 +			if (pc < code.size() && code[pc] >= 0x830 && code[pc] <= 0x835) {
 +				uint op = code[pc++];
-+				if (pc >= code.size() || !scalar(code[pc++], b))
++				if (pc + 4 <= code.size() && code[pc] == 0x608 && !code[pc + 3]) {
++					b = int32((uint32(code[pc + 1]) << 16) | code[pc + 2]);
++					pc += 4;
++				} else if (pc >= code.size() || !scalar(code[pc++], b))
 +					return false;
 +				switch (op) {
 +				case 0x830: pass = a == b; break;
@@ -1027,7 +1142,13 @@
 +					++i;
 +					key = (key << 8) | byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
 +				}
-+				if (key == 0x8b21 && selectedClan()) {
++				if (key == 0xd400 && !diplomacy.name.empty()) {
++					parsed += diplomacy.name;
++				} else if (key == 0x8b00 && council && council->ring[0] > 0 && (uint)council->ring[0] <= council->members.size()) {
++					const Person &chief = council->members[council->ring[0] - 1];
++					parsed += chief.name;
++					gender = chief.gender;
++				} else if (key == 0x8b21 && selectedClan()) {
 +					Neighbor &clan = *selectedClan();
 +					if (!ensureChief(clan))
 +						return false;
@@ -1046,6 +1167,8 @@
 +					parsed += destination;
 +				else if (key == 0xc521 && selectedClan())
 +					parsed += selectedClan()->plural;
++				else if ((key >> 8) == 0xc5 && clanFor(0x4000 | (key & 255)))
++					parsed += clanFor(0x4000 | (key & 255))->plural;
 +				else if (key >= 0x4000 && key < 0x4583 && clanFor(key))
 +					parsed += clanFor(key)->name;
 +				else if (writes.contains(key)) {
@@ -1146,7 +1269,29 @@
 +		if (depth > 10 || pc >= words.size())
 +			return false;
 +		uint token = words[pc++];
-+		if (token == 0x60c) {
++		if (token == 0x6c9 || token == 0x6ca || token == 0x6cb || token == 0x6cd) {
++			// 693f7, 6c5ba, 6c647, 6c74d. Mean opinion, positive
++			// and negative favors separately, and total trade penalty.
++			Common::Array<int> ids;
++			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, 0) ||
++					pc >= words.size() || words[pc++] != 0x481)
++				return false;
++			v = 0;
++			for (int clanID : ids) {
++				Neighbor *clan = neighbor(clanID);
++				if (!clan)
++					return false;
++				v += token == 0x6c9 ? clan->attitude : token == 0x6ca ? MAX(0, clan->favors) :
++						token == 0x6cb ? -MIN(0, clan->favors) : clan->tradePenalty;
++			}
++			if (token == 0x6c9 && !ids.empty())
++				v /= int(ids.size());
++		} else if (token == 0x748) {
++			// 68eb0 clears the fraction. Only nonnegative integer
++			// operands are supported in the arithmetic below.
++			if (!number(pc, v, depth + 1, dice) || v < 0)
++				return false;
++		} else if (token == 0x60c) {
 +			Common::Array<int> ids;
 +			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, 0) ||
 +					pc >= words.size() || words[pc++] != 0x481)
@@ -1179,7 +1324,10 @@
 +			int rhs;
 +			if (pc >= words.size())
 +				return false;
-+			if (words[pc] == 0x480) {
++			if (words[pc] >= 0x6c9 && words[pc] <= 0x6cd) {
++				if (!number(pc, rhs, depth + 1, dice))
++					return false;
++			} else if (words[pc] == 0x480) {
 +				if (!number(pc, rhs, depth + 1, dice))
 +					return false;
 +			} else if (dice && pc + 3 <= words.size() && words[pc + 1] == 0x860) {
@@ -1285,7 +1433,7 @@
 +				if (index > 0 && (uint)index <= council->members.size()) {
 +					const Person &p = council->members[index - 1];
 +					if (p.available())
-+						best = MAX(best, p.skills[skill == 0x646 ? 4 : 5] + ((p.deities & 0x8000) && inspired ? 25 : 0));
++						best = MAX(best, p.skillScore(skill) + ((p.deities & 0x8000) && inspired ? 25 : 0));
 +				}
 +			}
 +			if (skill == 0x640)
@@ -1341,18 +1489,35 @@
 +		if (start >= words.size())
 +			return false;
 +		uint branch = start;
-+		if (words[start] == 0x738 || words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
++		if (start + 3 <= words.size() && words[start] == 0x480 && words[start + 1] == 0x61d && words[start + 2] == 0x811)
++			branch += 2;
++		else if (words[start] == 0x738 || words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
 +				words[start] == 0x6e7 || words[start] == 0x6fc || words[start] == 0x6fd)
 +			++branch;
-+		else if (start + 4 <= words.size() && words[start] == 0x6c7 && words[start + 1] == 0x480 &&
-+				words[start + 2] == 0x4021 && words[start + 3] == 0x481)
++		else if (start + 4 <= words.size() && (words[start] == 0x6c7 || words[start] == 0x6be || words[start] == 0x6bd) && words[start + 1] == 0x480 &&
++				(words[start + 2] == 0x4021 || words[start + 2] == 0x4022) && words[start + 3] == 0x481)
 +			branch += 4;
++		else if (start + 3 <= words.size() && words[start] == 0x616 && words[start + 1] == 0x832)
++			branch += 3;
 +		else {
 +			// The comparison used by clan advice in the hunter encounters.
 +			const uint16 expr[] = {0x9a21, 0x840, 0xcf21, 0, 0x9921, 0x840, 0x480, 0x8521, 0x851, 0x100f, 0x481};
 +			for (uint16 part : expr) {
 +				if (branch >= words.size() || (part ? words[branch] != part : (words[branch] != 0x832 && words[branch] != 0x833)))
 +					return false;
++				++branch;
++			}
++		}
++		// A conditional line may combine the same unknown predicates
++		// with other tests. Only skip a straight expression ending in
++		// the exact one-line advice layout, never a statement or call.
++		if (branch < words.size() && (words[branch] == 0x810 || words[branch] == 0x811)) {
++			for (uint off = 0; off < 16 && branch < words.size(); ++off) {
++				uint token = words[branch];
++				if (token != 0x810 && token != 0x811 && token != 0x60b && token != 0x6ca &&
++					token != 0x6cd && token != 0x480 && token != 0x481 && token != 0x832 &&
++					token != 0x833 && token != 0x68d && (token < 0x4000 || token >= 0x4583))
++					break;
 +				++branch;
 +			}
 +		}
@@ -1365,14 +1530,57 @@
 +	}
 +
 +	bool run(uint pc, Common::RandomSource *random = nullptr) {
-+		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
++		for (uint step = 0; pc < words.size() && step < 33 * words.size(); ++step) {
 +			uint op = words[pc++];
++			// 630db and 679e4 toggle an existing numbered response.
++			if ((op & 0xfff0) == 0x230 || (op & 0xfff0) == 0x240) {
++				const uint code = op & 15;
++				bool hide = op < 0x240;
++				Common::Array<Choice> &from = hide ? choices : hidden;
++				Common::Array<Choice> &to = hide ? hidden : choices;
++				for (uint i = 0; i < from.size(); ++i) {
++					if (from[i].number != code)
++						continue;
++					uint at = 0;
++					while (at < to.size() && to[at].number < code)
++						++at;
++					to.insert_at(at, from[i]);
++					from.remove_at(i);
++					break;
++				}
++				continue;
++			}
++			if (op == 0x252) {
++				advice.clear();
++				continue;
++			}
++			if (op == 0x251) {
++				// 68f60 marks the advice block. We collect lines locally.
++				continue;
++			}
 +			if (op == 0x207) {
 +				cooldown = 9;
 +				continue;
 +			}
 +			// 6600e calls a routine. 67a3c keeps ten frames, including
 +			// the entry frame. A response list can interrupt a nested call.
++			if (op == 0x403 && pc + 3 <= words.size()) {
++				// 665e5 copies its source before iteration and calls the
++				// body once per item. Resume the caller after the last.
++				uint target = words[pc++], key = words[pc++], source = words[pc++];
++				if (target >= words.size() || key < 0x4000 || key >= 0x4583 ||
++						source < 0x4000 || source >= 0x4583 || returnPCs.size() >= 9)
++					return false;
++				uint32 members;
++				if (!clanBits(source, members))
++					return false;
++				if (members) {
++					loops.push_back(Loop{uint(returnPCs.size()), pc, target, key, members});
++					returnPCs.push_back(pc);
++					pc = nextMember();
++				}
++				continue;
++			}
 +			if (op == 0x401) {
 +				if (pc >= words.size())
 +					return false;
@@ -1388,6 +1596,13 @@
 +			if (op == 0x400) {
 +				if (returnPCs.empty())
 +					return true;
++				if (!loops.empty() && loops.back().depth + 1 == returnPCs.size()) {
++					if (loops.back().members) {
++						pc = nextMember();
++						continue;
++					}
++					loops.pop_back();
++				}
 +				pc = returnPCs.back();
 +				returnPCs.pop_back();
 +				continue;
@@ -1405,6 +1620,84 @@
 +			}
 +			if (pc >= words.size())
 +				return false;
++			// 6b761 -> 950b2 creates a named tribe. Only the first
++			// foundation in an independent campaign is modeled so far.
++			if (op == 0x440 && pc + 6 <= words.size() && words[pc] >= 0x4000 && words[pc] < 0x4583 &&
++					words[pc + 1] == 0x800 && words[pc + 2] == 0x6db && words[pc + 3] == 0x480 && words[pc + 5] == 0x481) {
++				if (tribe || !diplomacy.name.empty() || !names.values.contains(words[pc + 4]))
++					return false;
++				diplomacy.name = names.values[words[pc + 4]];
++				// The original starting table already reserves tribe 1
++				// in slot 3e. Allocate past the existing references.
++				if (!variables || diplomacy.name.empty())
++					return false;
++				int last = 0;
++				for (uint i = 0; i < 0x583; ++i)
++					if ((variables[i] & 0xffff0000) == 0x7ff40000)
++						last = MAX(last, variables[i] & 0xffff);
++				if (last >= 32767)
++					return false;
++				diplomacy.created = last + 1;
++				writes[words[pc]] = 0x7ff40000 | diplomacy.created;
++				pc += 6;
++				continue;
++			}
++			if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0xd4 && words[pc + 1] == 0x800) {
++				int tag, group;
++				if (!scalar(words[pc + 2], group) || group != (0x7ff40000 | diplomacy.created) || diplomacy.name.empty())
++					return false;
++				if (words[pc] == 0xd400) {
++					tribe = diplomacy.created;
++					writes[0x403c] = group;
++					diplomacy.members |= 1;
++				} else {
++					if (!scalar(0x4000 | (words[pc] & 255), tag) || (tag & 0xffff0000) != 0x7ff30000 ||
++							!(tag & 0xffff) || (tag & 0xffff) > 32)
++						return false;
++					diplomacy.members |= 1u << ((tag & 0xffff) - 1);
++				}
++				pc += 3;
++				continue;
++			}
++			if (op == 0x440 && pc + 7 <= words.size() && words[pc] == 0xd400 && words[pc + 1] == 0x830 &&
++					words[pc + 2] == 0x609 && words[pc + 4] == 0x404) {
++				Common::String text;
++				if (!readText(words[pc + 3], text))
++					return false;
++				uint target = words[pc + (text == diplomacy.name ? 5 : 6)];
++				pc = target == 0xffff ? pc + 7 : target;
++				continue;
++			}
++			if (op == 0x440 && pc + 5 <= words.size() && words[pc] >= 0x4000 && words[pc] < 0x4583 &&
++					words[pc + 1] == 0x800 && words[pc + 3] == 0x841 && diplomacy.groups.contains(words[pc + 2])) {
++				uint32 from, omit;
++				if (!clanBits(words[pc + 2], from) || !clanBits(words[pc + 4], omit))
++					return false;
++				storeClans(words[pc], from & ~omit);
++				pc += 5;
++				continue;
++			}
++			if (op == 0x440 && pc + 3 <= words.size() && words[pc] >= 0x4000 && words[pc] < 0x4583 &&
++					words[pc + 1] == 0x802 && diplomacy.groups.contains(words[pc + 2])) {
++				uint32 from, omit;
++				if (!clanBits(words[pc], from) || !clanBits(words[pc + 2], omit))
++					return false;
++				storeClans(words[pc], from & ~omit);
++				pc += 3;
++				continue;
++			}
++			if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0xb2 &&
++					(words[pc + 1] == 0x803 || words[pc + 1] == 0x802)) {
++				int who, amount;
++				if (!scalar(0x4000 | (words[pc] & 255), who) || (who & 0xffff0000) != 0x7ff30000 ||
++						!(who & 0xffff) || (who & 0xffff) > 32 || !scalar(words[pc + 2], amount) ||
++						amount < -32768 || amount > 32767)
++					return false;
++				int &owed = diplomacy.obligations[who & 0xffff];
++				owed = int16(owed + (words[pc + 1] == 0x803 ? amount : -amount));
++				pc += 3;
++				continue;
++			}
 +			if (random && op == 0x440 && words[pc] >= 0x63d && words[pc] <= 0x64b && words[pc] != 0x645 && pc + 8 <= words.size() &&
 +					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x801) {
 +				// 789a0: named participant, single skill or pair, opposed roll.
@@ -1438,9 +1731,19 @@
 +			if (random && op == 0x440 && pc + 5 <= words.size() && words[pc] == 0x60c) {
 +				int count, threshold;
 +				if (!number(pc, count) || pc + 5 > words.size() || words[pc++] != 0x834 ||
-+						!scalar(words[pc++], threshold) || words[pc++] != 0x404)
++						!scalar(words[pc++], threshold))
 +					return false;
-+				uint dest = words[pc + (count >= threshold ? 0 : 1)];
++				bool passed = count >= threshold;
++				if (words[pc] == 0x810) {
++					++pc;
++					bool tail;
++					if (!condition(words, pc, tail))
++						return false;
++					passed = passed && tail;
++				}
++				if (pc + 3 > words.size() || words[pc++] != 0x404)
++					return false;
++				uint dest = words[pc + (passed ? 0 : 1)];
 +				pc = dest == 0xffff ? pc + 2 : dest;
 +				continue;
 +			}
@@ -1455,6 +1758,18 @@
 +					selectedClan()->allied = value != 0;
 +				else
 +					selectedClan()->attitude = CLIP(value, -75, 75);
++				continue;
++			}
++			if (op == 0x440 && pc + 10 <= words.size() && words[pc] == 0x480 && words[pc + 1] == 0x6cb) {
++				int left, right;
++				if (!number(pc, left) || pc >= words.size())
++					return false;
++				uint cmp = words[pc++];
++				if ((cmp != 0x834 && cmp != 0x833) || !number(pc, right) || pc + 3 > words.size() || words[pc++] != 0x404)
++					return false;
++				bool ok = cmp == 0x834 ? left >= right : left < right;
++				uint dest = words[pc + (ok ? 0 : 1)];
++				pc = dest == 0xffff ? pc + 2 : dest;
 +				continue;
 +			}
 +			if (op == 0x440 && pc + 10 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x840 &&
@@ -1507,7 +1822,7 @@
 +				continue;
 +			}
 +			if (random && op == 0x440 && (words[pc] == 0x647 ||
-+					((words[pc] == 0x646 || words[pc] == 0x640) && pc + 1 < words.size() && words[pc + 1] == 0x801))) {
++					((words[pc] == 0x646 || words[pc] == 0x640 || words[pc] == 0x63e || words[pc] == 0x64a) && pc + 1 < words.size() && words[pc + 1] == 0x801))) {
 +				if (!ritualTest(pc, *random))
 +					return false;
 +				continue;
@@ -1577,6 +1892,31 @@
 +				// 53621 floors a fractional result on assignment to a short.
 +				kingship -= words[pc + 1] == 0x802 && words[pc + 5];
 +				pc += 6;
++				continue;
++			}
++			// Keep the low word of fixed-point additions and subtractions
++			// on OSL variables. 66090 reads 16 fractional bits. 53621
++			// floors a value only on transfer to integer storage.
++			if (op == 0x440 && pc + 6 <= words.size() && words[pc] >= 0x4000 && words[pc] < 0x4583 &&
++					(words[pc + 1] == 0x802 || words[pc + 1] == 0x803) && words[pc + 2] == 0x608 &&
++					!words[pc + 3] && !words[pc + 4] && fractions) {
++				uint target = words[pc];
++				int whole;
++				if (!scalar(target, whole) || whole < -32768 || whole > 32767)
++					return false;
++				int64 delta = words[pc + 5];
++				bool add = words[pc + 1] == 0x803;
++				pc += 6;
++				if (pc < words.size() && words[pc] == 0x850) {
++					int factor;
++					if (++pc >= words.size() || !scalar(words[pc++], factor) || factor < -32768 || factor > 32767)
++						return false;
++					delta *= factor;
++				}
++				int fraction = remainders.contains(target) ? remainders[target] : writes.contains(target) ? 0 : fractions[target - 0x4000];
++				int64 sum = int64(whole) * 65536 + fraction + (add ? delta : -delta);
++				remainders[target] = uint16(sum);
++				writes[target] = (sum - uint16(sum)) / 65536;
 +				continue;
 +			}
 +			if (news && op == 0x440 && pc + 6 <= words.size() && words[pc + 1] == 0x802 &&
@@ -1759,6 +2099,13 @@
 +					return false;
 +				grants.push_back(item);
 +				pc += 3;
++			} else if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0x94 && words[pc + 1] == 0x800) {
++				int tag, status;
++				if (!scalar(0x4000 | (words[pc] & 255), tag) || (tag & 0xffff0000) != 0x7ff30000 ||
++						!(tag & 0xffff) || (tag & 0xffff) > 32 || !scalar(words[pc + 2], status) || status < 0 || status > 2)
++					return false;
++				diplomacy.affiliations[tag & 0xffff] = status;
++				pc += 3;
 +			} else if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0xae && words[pc + 1] == 0x800) {
 +				int tag, value;
 +				if (!scalar(0x4000 | (words[pc] & 255), tag) || (tag & 0xffff0000) != 0x7ff30000 ||
@@ -1772,6 +2119,36 @@
 +				uint target = words[pc];
 +				pc += 2;
 +				names.values.erase(target);
++				diplomacy.groups.erase(target);
++				remainders.erase(target);
++				if (words[pc] == 0x68f || words[pc] == 0x68d || words[pc] == 0x68a || (random && words[pc] == 0x692)) {
++					Common::Array<int> members;
++					if (words[pc] == 0x692) {
++						// 6c125 samples a copy without replacement.
++						int count;
++						if (++pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, members, 0) ||
++								pc + 2 > words.size() || !scalar(words[pc++], count) || count < 0 || words[pc++] != 0x481)
++							return false;
++						if ((uint)count < members.size()) {
++							Common::Array<int> chosen;
++							while (count--) {
++								uint at = random->getRandomNumber(members.size() - 1);
++								chosen.push_back(members[at]);
++								members.remove_at(at);
++							}
++							members = chosen;
++						}
++					} else if (!clanSet(pc, members, 0))
++						return false;
++					uint32 bits = 0;
++					for (int member : members) {
++						if (member < 1 || member > 32)
++							return false;
++						bits |= 1u << (member - 1);
++					}
++					storeClans(target, bits);
++					continue;
++				}
 +				if (words[pc] == 0x8b21 && selectedClan()) {
 +					if (!ensureChief(*selectedClan()))
 +						return false;
@@ -1782,12 +2159,7 @@
 +					if (!chooseName(target, words[pc++], *random))
 +						return false;
 +					number = 1;
-+				} else if (words[pc] == 0x68d && tribe == 0 && pc + 7 <= words.size() && words[pc + 1] == 0x403 &&
-+						words[pc + 4] == target && words[pc + 5] == 0x402) {
-+					// No other clan can contribute to the tribe loop before a tribe exists.
-+					number = 0;
-+					pc = words[pc + 6];
-+				} else if (random && (words[pc] == 0x691 || words[pc] == 0x694 || words[pc] == 0x69d || words[pc] == 0x6a4)) {
++				} else if (random && (words[pc] == 0x691 || words[pc] == 0x694 || words[pc] == 0x699 || words[pc] == 0x69d || words[pc] == 0x6a4)) {
 +					if (!chooseClan(pc, number, *random))
 +						return false;
 +				} else if (random && words[pc] == 0x70f && pc + 4 <= words.size() &&
@@ -1806,8 +2178,10 @@
 +					number = (temples & mask) != 0;
 +					pc += 5;
 +				} else if (words[pc] == 0x609 && pc + 2 <= words.size()) {
-+					if (!readText(words[pc + 1], labels[target]))
++					Common::String literal;
++					if (!readText(words[pc + 1], literal))
 +						return false;
++					names.values[target] = literal;
 +					number = 0;
 +					pc += 2;
 +				} else if (news && council && pc + 5 <= words.size() && words[pc] == 0x721 &&
@@ -1857,6 +2231,14 @@
 +					selected = number & 0xffff;
 +			} else if (op == 0x205 && random && pc + 2 <= words.size()) {
 +				int target = words[pc++], delay;
++				// 661ff treats a half-season as a single tick.
++				if (pc + 4 <= words.size() && words[pc] == 0x608 && !words[pc + 1] && !words[pc + 2] && words[pc + 3] == 0x8000) {
++					if (!target || target == 0xffff)
++						return false;
++					triggers.push_back(Trigger{target, 1, 0, true});
++					pc += 4;
++					continue;
++				}
 +				if (!target || target == 0xffff || !number(pc, delay, 0, random))
 +					return false;
 +				if (delay < -2048 || delay > 4095)
@@ -1872,6 +2254,7 @@
 +				// 755ff -> 8e21f clears the option list. Re-entering the
 +				// declaration during a response builds a new set in place.
 +				choices.clear();
++				hidden.clear();
 +				if (!parentPrompt.empty()) {
 +					caption = parentPrompt;
 +					parentPrompt.clear();
@@ -1898,6 +2281,17 @@
 +				uint var = words[pc++];
 +				bool add = words[pc++] == 0x803;
 +				int delta;
++				if (var >= 0x4000 && var < 0x4583 && scalar(words[pc], delta) && (delta & 0xffff0000) == 0x7ff30000) {
++					// 54113 -> 53f85 stores the first member as a tagged scalar.
++					uint32 prior;
++					int member = delta & 0xffff;
++					if (!clanBits(var, prior) || !member || member > 32)
++						return false;
++					const uint32 bit = 1u << (member - 1);
++					storeClans(var, add ? prior | bit : prior & ~bit);
++					++pc;
++					continue;
++				}
 +				if (!number(pc, delta, 0, random) || delta < -32768 || delta > 32767)
 +					return false;
 +				if (!add)
@@ -1942,13 +2336,24 @@
 +					return false;
 +			} else if (op == 0x440 && pc + 6 <= words.size()) {
 +				bool pass;
-+				if (!condition(words, pc, pass) || pc + 3 > words.size() || words[pc++] != 0x404)
++				if (pc + 6 <= words.size() && words[pc + 1] == 0x830 && words[pc + 3] == 0x841 &&
++						words[pc + 5] == 0x404) {
++					int lhs, rhs;
++					if (!scalar(words[pc], lhs))
++						return false;
++					pc += 2;
++					if (!number(pc, rhs))
++						return false;
++					pass = lhs == rhs;
++				} else if (!condition(words, pc, pass))
++					return false;
++				if (pc + 3 > words.size() || words[pc++] != 0x404)
 +					return false;
 +				uint dest = words[pc + (pass ? 0 : 1)];
 +				pc = dest == 0xffff ? pc + 2 : dest;
 +			} else if (op == 0x203)
 +				variant = words[pc++];
-+			else if (op == 0x250 && pc + 9 <= words.size() && advice.size() < 30) {
++			else if (op == 0x250 && pc + 9 <= words.size() && advice.size() < 128) {
 +				Advice line = {(uint32(words[pc]) << 16) | words[pc + 1], words[pc + 2], words[pc + 6], words[pc + 8], words[pc + 5]};
 +				advice.push_back(line);
 +				pc += 9;
@@ -2063,6 +2468,8 @@
 +			result.setInt(choices.size());
 +		else if (attrib == "response" && index > 0 && (uint)index <= choices.size())
 +			result.setString(choices[index - 1].label);
++		else if (attrib == "wideresponseh")
++			result.setInt(index > 0 && (uint)index <= choices.size() ? height(choices[index - 1].label, 270) : 0);
 +		else if (attrib == "newsresponseh")
 +			result.setInt(index > 0 && (uint)index <= choices.size() ? height(choices[index - 1].label, 244) : 0);
 +		else if (attrib == "responseheight")
@@ -2180,18 +2587,40 @@
 +		return text;
 +	}
 +
++	Encounter::Diplomacy diplomacy;
++	Common::HashMap<uint, uint32> initialGroups;
++
 +	// 661ff converts positive season counts to ticks. Negative values
 +	// are already due and order consecutive scenes ahead of other work.
++	void scheduleTicks(int scene, int delay) {
++		if (scene > 0 && scene <= (int)cooldowns.size()) {
++			cooldowns[scene - 1] = 0x7fff;
++			scheduled.push_back(Encounter::Trigger{scene, tick + delay, nextSequence++});
++		}
++	}
++
++	// 5f6e6 calls the player clan's virtual +3c before proposing
++	// random scenes. 86317 -> 81490 uses raw ticks, not seasons.
++	void checkProphecy() {
++		if (tick / 11 <= 1330 || tribe > 0 || kingship <= variables[170] + 12 ||
++				variables[373] || visits.size() < 586 || visits[584 - 1])
++			return;
++		for (const auto &entry : scheduled)
++			if (entry.id == 583 || entry.id == 586)
++				return;
++		int scene = performed[6] ? 583 : 586;
++		if (scene == 586 && visits[scene - 1])
++			return;
++		scheduleTicks(scene, sceneRandom.getRandomNumberRng(2, 3));
++	}
++
 +	void schedule(const Encounter::Trigger &request) {
 +		int delay = request.delay;
-+		if (delay > 0) {
++		if (!request.raw && delay > 0) {
 +			int position = tick % 11 + 1 + delay % 5 * 2;
 +			delay = delay / 5 * 11 + delay % 5 * 2 + (position >= 11);
 +		}
-+		if (request.id > 0 && request.id <= (int)cooldowns.size()) {
-+			cooldowns[request.id - 1] = 0x7fff;
-+			scheduled.push_back(Encounter::Trigger{request.id, tick + delay, nextSequence++});
-+		}
++		scheduleTicks(request.id, delay);
 +	}
 +
 +	uint firstScheduled(int when) const {
@@ -3390,7 +3819,18 @@
 +			}
 +			fractions[&number - variables] = fraction;
 +			uint size = f.readUint16BE();
-+			f.skip(size);
++			// 61e4b reads an opaque string. 53a15 treats its storage
++			// as native bit words on x86. Only small clan sets fit here.
++			if (number == 0x7ffb0000 && size == 32) {
++				uint32 word = f.readUint32LE();
++				bool small = !(word & 1);
++				for (int i = 1; i < 8; ++i)
++					if (f.readUint32LE())
++						small = false;
++				if (small)
++					initialGroups[0x4000 + (&number - variables)] = word >> 1;
++			} else
++				f.skip(size);
 +		}
 +		if (f.pos() != 12863 || quality != 7)
 +			return false;
@@ -3414,6 +3854,11 @@
 +		for (uint i = 0; i < ARRAYSIZE(offsets); ++i) {
 +			if (!offsets[i])
 +				continue;
++			// 06bba, word +44. 6e8c0 case 14 via 712b0.
++			f.seek(offsets[i] + 62);
++			diplomacy.affiliations[i + 2] = f.readSint16BE();
++			f.seek(18086 + 39 * i + 15);
++			diplomacy.obligations[i + 2] = f.readSint16BE();
 +			f.seek(18086 + 39 * i);
 +			Encounter::Neighbor clan;
 +			clan.id = f.readUint16BE();
@@ -4157,6 +4602,28 @@
 +		if (!sync(s, _game, seed))
 +			return false;
 +		payload.write(_game.performed, sizeof(_game.performed));
++		bool changed = !_game.diplomacy.groups.empty() || _game.diplomacy.members != 0;
++		for (int state : _game.diplomacy.affiliations)
++			changed |= state != 0;
++		if (changed) {
++			payload.writeUint32BE(MKTAG('D', 'I', 'P', '2'));
++			payload.writeUint32LE(_game.diplomacy.members);
++			if (_game.diplomacy.name.size() > 255)
++				return false;
++			payload.writeByte(_game.diplomacy.name.size());
++			payload.writeString(_game.diplomacy.name);
++			for (int value : _game.diplomacy.obligations)
++				payload.writeSint16LE(value);
++			for (int state : _game.diplomacy.affiliations)
++				payload.writeByte(state);
++			payload.writeUint16LE(_game.diplomacy.groups.size());
++			for (uint key = 0x4000; key < 0x4583; ++key) {
++				if (_game.diplomacy.groups.contains(key)) {
++					payload.writeUint16LE(key);
++					payload.writeUint32LE(_game.diplomacy.groups[key]);
++				}
++			}
++		}
 +		if (payload.size() > kLimit)
 +			return false;
 +		stream->writeUint32BE(MKTAG('O', 'P', 'A', '1'));
@@ -4187,11 +4654,50 @@
 +		if (!restored->load() || !sync(s, *restored, seed))
 +			return false;
 +		// Early OPA1 saves predate heroquests and end before these flags.
-+		if (size - payload.pos() == sizeof(restored->performed)) {
++		if (payload.pos() <= size && size - payload.pos() >= int64(sizeof(restored->performed))) {
 +			payload.read(restored->performed, sizeof(restored->performed));
 +			for (byte flag : restored->performed)
 +				if (flag > 1)
 +					return false;
++		}
++		if (payload.pos() < size) {
++			uint32 format = payload.readUint32BE();
++			if (format == MKTAG('D', 'I', 'P', '2')) {
++				uint32 members = payload.readUint32LE();
++				uint length = payload.readByte();
++				if (members && (!(members & 1) || !length || restored->variables[0x3c] <= 0x7ff40000 || restored->variables[0x3c] > 0x7ff47fff))
++					return false;
++				if (members) {
++					restored->tribe = restored->diplomacy.created = restored->variables[0x3c] & 0xffff;
++					restored->diplomacy.members = members;
++				} else if (length)
++					return false;
++				for (uint i = 0; i < length; ++i) {
++					byte ch = payload.readByte();
++					if (!ch)
++						return false;
++					restored->diplomacy.name += char(ch);
++				}
++				for (int &value : restored->diplomacy.obligations)
++					value = payload.readSint16LE();
++			} else if (format != MKTAG('D', 'I', 'P', '1'))
++				return false;
++			for (int &state : restored->diplomacy.affiliations) {
++				state = payload.readByte();
++				if (state > 2)
++					return false;
++			}
++			uint count = payload.readUint16LE();
++			if (count > ARRAYSIZE(restored->variables))
++				return false;
++			for (uint i = 0; i < count; ++i) {
++				uint key = payload.readUint16LE();
++				uint32 members = payload.readUint32LE();
++				if (key < 0x4000 || key >= 0x4583 || restored->variables[key - 0x4000] != 0x7ffb0000 ||
++						restored->diplomacy.groups.contains(key) || !(members & (members - 1)))
++					return false;
++				restored->diplomacy.groups[key] = members;
++			}
 +		}
 +		if (payload.pos() != size || payload.eos())
 +			return false;
@@ -4953,7 +5459,7 @@
 +			else if (attrib == "kingship")
 +				result.setInt(_game->kingship);
 +			else if (attrib == "tribename")
-+				result.setString(Common::String());
++				result.setString(_game->diplomacy.name);
 +			else if (attrib == "population")
 +				result.setInt(_game->population);
 +			else if (attrib == "goods")
@@ -5309,6 +5815,7 @@
 +	void readClanState(Encounter &trial) const {
 +		trial.council = &_game->council;
 +		trial.kingship = _game->kingship;
++		trial.patronMask = 1 << (_game->answers[0] == 1 ? 5 : 15);
 +		trial.farmers = _game->farmers;
 +		trial.horses = _game->horses;
 +		trial.escortBonus = _game->hasBlessing(5, 2, 1) + _game->hasBlessing(5, 3, 2) +
@@ -5331,6 +5838,7 @@
 +		trial.otherAttitudes = _game->encounter.otherAttitudes;
 +		trial.population = _game->population;
 +		trial.year = _game->tick / 11;
++		trial.season = _game->tick % 11 / 2 + 1;
 +		trial.clanType = _game->clanType;
 +		trial.tribe = _game->tribe;
 +		trial.leadershipBonus = _game->hasBlessing(20, 2, 2);
@@ -5339,6 +5847,7 @@
 +		// A response refreshes live stock, but setup may have assigned names
 +		// or made contact already. Keep those changes until commit.
 +		if (!trial.id) {
++			trial.diplomacy = _game->diplomacy;
 +			trial.names = _game->names;
 +			trial.contacts = _game->contacts;
 +		}
@@ -5350,6 +5859,7 @@
 +			if (_game->treasure[id] > 0)
 +				trial.owned.push_back(id);
 +		trial.offerings = _game->offerings;
++		trial.initialGroups = &_game->initialGroups;
 +		trial.variables = _game->variables;
 +		trial.fractions = _game->fractions;
 +		for (int i = 0; i < 3; ++i)
@@ -5583,6 +6093,8 @@
 +		trial.childDelta = trial.farmerDelta = 0;
 +		_game->names = trial.names;
 +		if (trial.destination.empty()) {
++			_game->diplomacy = trial.diplomacy;
++			_game->tribe = trial.tribe;
 +			_game->contacts = trial.contacts;
 +		}
 +		if (trial.illness) {
@@ -5626,16 +6138,22 @@
 +		// 8db0f -> 6708d. Ordinary scenes start with empty locals.
 +		// These are staged like other writes until the scene is accepted.
 +		if (!trial.news && kind != 0xfff5) {
-+			for (uint slot = 1; slot <= 26; ++slot)
++			for (uint slot = 1; slot <= 26; ++slot) {
 +				trial.writes[0x4000 + slot] = 0;
++				trial.diplomacy.groups.erase(0x4000 + slot);
++				trial.names.values.erase(0x4000 + slot);
++			}
++			trial.diplomacy.groups.erase(0x4081);
 +			trial.writes[0x4081] = 0;
 +		}
 +		// 8e792 maps FFF5 to a silent program. Run at delivery, without
 +		// requiring choices or replacing the active picture and speaker.
 +		if (kind == 0xfff5) {
 +			trial.news = true;
-+			if (trial.loadWords(next) && trial.run(0) && !trial.resultCode && trial.choices.empty() &&
++			Common::RandomSource rng = _game->sceneRandom;
++			if (trial.loadWords(next) && trial.run(0, &rng) && !trial.resultCode && trial.choices.empty() &&
 +					trial.caption.empty() && trial.history.empty()) {
++				_game->sceneRandom = rng;
 +				commitResponse(trial);
 +				_game->encounter.neighbors = trial.neighbors;
 +				_game->encounter.otherAttitudes = trial.otherAttitudes;
@@ -5671,6 +6189,7 @@
 +		// advance the calendar twice. Queue once per odd tick outside year end.
 +		if (!_game->ready)
 +			return kMiniscriptInstructionOutcomeFailed;
++		_game->checkProphecy();
 +		prepareDue();
 +		if ((_game->tick & 1) && (_game->tick + 1) % 11 != 10 && !_game->pending &&
 +				_game->requestedAt != _game->tick && !_game->preview) {

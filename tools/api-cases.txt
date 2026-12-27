@@ -1084,7 +1084,6 @@ plugin/opal.cpp Opal::Encounter::Choice
 plugin/opal.cpp Opal::Encounter::advice
 plugin/opal.cpp Opal::Encounter::assignAdvice
 plugin/opal.cpp Opal::Encounter::childDelta
-plugin/opal.cpp Opal::Encounter::choices
 plugin/opal.cpp Opal::Encounter::farmerDelta
 plugin/opal.cpp Opal::Encounter::height
 plugin/opal.cpp Opal::Encounter::history
@@ -1554,3 +1553,34 @@ plugin/opal.cpp Opal::Encounter::innerPatrol
 plugin/opal.cpp Opal::Encounter::questRecord
 plugin/opal.cpp Opal::Encounter::woundTarget
 plugin/opal.cpp Opal::Person::skillScore
+
+## Opal prophecy
+Check eligibility on advancing, before selecting a random proposal. Queue a scene with a raw tick delay and a stable sequence number. The prophecy checks the year, tribe, score, history, flags and quest record.
+King of Dragon Pass. [Einarth arrives](king-of-dragon-pass.md#einarth-arrives) after the reputation reward.
+plugin/opal.cpp Opal::Campaign::checkProphecy
+plugin/opal.cpp Opal::Campaign::scheduleTicks
+
+## Opal set iteration
+Snapshot a group when entering a loop. Assign its next one-based member to the iterator before each call and unwind to the same caller after the final member.
+King of Dragon Pass. [Counting clans](king-of-dragon-pass.md#hunting-with-greenwing) after each agreement.
+plugin/opal.cpp Opal::Encounter::Loop
+plugin/opal.cpp Opal::Encounter::loops
+plugin/opal.cpp Opal::Encounter::nextMember
+
+## Opal negotiation context
+Preserve original response numbers when hiding or showing a choice. Supply the patron bit mask and season number to the encounter interpreter. The current patron mapping is approximate.
+King of Dragon Pass. [The changing moot choices](king-of-dragon-pass.md#the-orlevi-moot).
+plugin/opal.cpp Opal::Encounter::hidden
+plugin/opal.cpp Opal::Encounter::patronMask
+plugin/opal.cpp Opal::Encounter::season
+
+## Opal diplomacy and membership
+Decode a slot as empty, one clan or a set. Use the initial groups as a fallback. Stash changed memberships by slot and collapse to a scalar when one remains. Carry affiliations, obligations, the tribe name and members across responses and campaign saves.
+King of Dragon Pass. [The Orlevi moot](king-of-dragon-pass.md#the-orlevi-moot) tests membership on both sides of a restart.
+plugin/opal.cpp Opal::Campaign::diplomacy
+plugin/opal.cpp Opal::Campaign::initialGroups
+plugin/opal.cpp Opal::Encounter::Diplomacy
+plugin/opal.cpp Opal::Encounter::clanBits
+plugin/opal.cpp Opal::Encounter::diplomacy
+plugin/opal.cpp Opal::Encounter::initialGroups
+plugin/opal.cpp Opal::Encounter::storeClans

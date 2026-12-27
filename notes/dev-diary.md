@@ -1308,3 +1308,15 @@ I took the same clan back to Fire season to try the dragon instead. Korlmhy tore
 The game has [two different ways to say Proceed](king-of-dragon-pass.md#two-kinds-of-proceed). One closes a finished story. The other hands control back to the storyteller. We were trying to choose answer number one on a page with no questions.
 
 Now Proceed brings out Heler, the rain god trapped inside Aroka. We made it back to Earth season with five magic left. I ran the cube route again alongside this one. Same starting save, same clan, same dead warriors waiting at home. Eighteen magic left on that branch, and a start on making a tribe.
+
+## December 27, 2026
+
+### The meeting that lasted exactly 59 instructions
+
+I went back to the cube and asked for a better reputation instead of a blessing. This time, a few chores later, Einarth Milk-Eyes showed up and suggested we put a tribe together. In the interests of scientific reproducibility I can report that our chores consisted of slaughtering livestock.
+
+Orlev got to name the tribe after himself. The Greenwing agreed to come to our moot. Then silence. The game had sent a tiny program to count the clans. It had 59 words. Our interpreter gave it 59 steps. I had apparently expected it to count everybody without going round the loop more than once.
+
+[After fixing the loop budget](king-of-dragon-pass.md#hunting-with-greenwing), we brought the Namolding and the Anzarni on board. Two of the three objected to what we'd promised the others. We made progress, talked ourselves back into trouble, then tried the eminently reasonable suggestion that everyone could leave if they hated it.
+
+That worked. The first attempt at writing it down in the clan history undid the entire vote. We knew how to create a tribe but couldn't put its name into a sentence. Now we can. I quit and loaded again. Four clans, 885 people in ours, and the name Orlevi survived. [Next comes the king](king-of-dragon-pass.md#the-orlevi-moot).

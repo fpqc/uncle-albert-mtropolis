@@ -206,7 +206,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Reject a damaged payload before campaign replacement and replay an earlier caravan slot. Verify the Anzarni saga entry.
 - [x] [Complete The Making of the Storm Tribe](notes/king-of-dragon-pass.md#the-making-of-the-storm-tribe) with Korlmhy, see the meeting, answer the dead warriors and restore the blessing. Replay to Sea 1332 with the new curse encounter.
 - [x] [Defeat Aroka and release Heler](notes/king-of-dragon-pass.md#two-kinds-of-proceed) on the kinstrife branch and return to management. Repeat Storm Tribe independently on the same build.
-- [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests, tribe formation and victory.
+- [x] [Found a tribe](notes/king-of-dragon-pass.md#einarth-arrives) through the reputation reward, invite three clans, settle the moot and check the membership and name after restarting in Fire 1333.
+- [ ] Complete the [king election](notes/king-of-dragon-pass.md#the-orlevi-moot), royal rites and subsequent victory checks. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
+- [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests and later tribal politics.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
 
