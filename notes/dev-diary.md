@@ -1286,3 +1286,25 @@ I had two clues. The one face still there belonged to Orlev. The person I had se
 The [expedition script](king-of-dragon-pass.md#why-only-one-portrait-stayed) deliberately clears six seats to give the envoy the floor. The name tag it handed the portrait code was a long number. The original reader only looks at the bottom half. That put Karendra in the right chair. Getting everybody else back took a second discovery. The plug-in clears an expedition flag when the scene is over. Our player had been ignoring that message.
 
 Now the seven come home, the Anzarni appear among our allies, and they still remember the deal after a restart. I also sent the Oak Tree clan 43 goods. Their chief refused them. For once I was delighted to be turned down. I could watch the [four return instructions](king-of-dragon-pass.md#the-first-alliance) execute and count every last gift back into the storehouse.
+
+### How many tribes can a cube belong to?
+
+Korlmhy went into the God Time to learn how to bring the clans together. I tried making a legal argument to a cube. The cube pointed out that it wasn't a tribe.
+
+I had spent some time getting that argument to show up at all. A number from roll call at the start of the ritual had followed Korlmhy into the next story. By the time Korlmhy met the cube, two of the options had disappeared. The original plug-in clears a little scratch space between scenes. Once we did too, poetry was back on the table.
+
+I let a private copy of the interpreter explore the choices, then took the same saved clan through [the whole quest](king-of-dragon-pass.md#the-making-of-the-storm-tribe) with the mouse and the search code removed. Korlmhy hit the cube. On one attempt Korlmhy's hand broke. On the successful attempt they both did.
+
+When the clans finally assembled I couldn't see them. The game had loaded a full screen painting, converted every pixel to the right color and marked every single one transparent. Fixing one bit in the shared renderer brought the meeting back.
+
+We came home with a blessing toward founding a tribe. The first people to meet us were dead warriors with a complaint about how we'd been treating them. We promised to do better. I saved, quit, loaded the clan again and checked that the gods still owed us the favor.
+
+## December 27, 2026
+
+### Please select one of these zero options
+
+I took the same clan back to Fire season to try the dragon instead. Korlmhy tore Aroka apart. The game showed the painting and the story. I clicked Proceed. The button vanished. We stood there admiring the dragon.
+
+The game has [two different ways to say Proceed](king-of-dragon-pass.md#two-kinds-of-proceed). One closes a finished story. The other hands control back to the storyteller. We were trying to choose answer number one on a page with no questions.
+
+Now Proceed brings out Heler, the rain god trapped inside Aroka. We made it back to Earth season with five magic left. I ran the cube route again alongside this one. Same starting save, same clan, same dead warriors waiting at home. Eighteen magic left on that branch, and a start on making a tribe.

@@ -1557,3 +1557,22 @@
  	case SceneTransitionTypes::kSlide:
  	case SceneTransitionTypes::kPush: {
  			uint32 directionalOffset = 0;
+@@ -538,6 +603,9 @@
+ void convert32To16(Graphics::ManagedSurface &destSurface, const Graphics::ManagedSurface &srcSurface) {
+ 	const Graphics::PixelFormat srcFmt = srcSurface.format;
+ 	const Graphics::PixelFormat destFmt = destSurface.format;
++	// Cached images are opaque. A zero high bit in an ARGB1555
++	// destination makes a subsequent managed blit skip every pixel.
++	const uint16 opaque = destFmt.ARGBToColor(255, 0, 0, 0);
+ 
+ 	assert(srcFmt.bytesPerPixel == 4);
+ 	assert(destFmt.bytesPerPixel == 2);
+@@ -570,7 +638,7 @@
+ 			r = quantize8To5UShort(r, ditherOffset);
+ 			g = quantize8To5UShort(g, ditherOffset);
+ 			b = quantize8To5UShort(b, ditherOffset);
+-			destRow[x] = (r << destFmt.rShift) | (g << destFmt.gShift) | (b << destFmt.bShift);
++			destRow[x] = opaque | (r << destFmt.rShift) | (g << destFmt.gShift) | (b << destFmt.bShift);
+ 		}
+ 	}
+ }

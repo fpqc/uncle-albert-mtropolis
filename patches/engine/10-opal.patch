@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,5330 @@
+@@ -0,0 +1,5821 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -132,6 +132,26 @@
 +	Common::String name, portrait, deityName, biography, skillText;
 +	int status = 0;
 +	int woundTicks = 0;
++
++	int skillScore(uint op) const {
++		switch (op) {
++		case 0x63d: return skills[0];
++		case 0x63e: return skills[1];
++		case 0x63f: return skills[2];
++		case 0x640: return skills[3];
++		case 0x641: return (skills[1] + skills[4]) / 2;
++		case 0x642: return (skills[1] + skills[3]) / 2;
++		case 0x643: return (skills[1] + skills[2]) / 2;
++		case 0x644: return (skills[0] + skills[6]) / 2;
++		case 0x646: return skills[4];
++		case 0x647: return skills[5];
++		case 0x648: return skills[6];
++		case 0x649: return (skills[3] + skills[4]) / 2;
++		case 0x64a: return (skills[5] + skills[4]) / 2;
++		case 0x64b: return (skills[2] + skills[4]) / 2;
++		default: return 0;
++		}
++	}
 +
 +	bool available() const { return !status && !woundTicks; }
 +	int age = 0;
@@ -446,7 +466,7 @@
 +		bool marked;
 +		int type, kind, strength;
 +		int traits[4] = {};
-+		int herd = 0, allocation = 0;
++		int herd = 0, allocation = 0, population = 0;
 +		Common::String name, plural, chief;
 +		int chiefGender = 0;
 +	};
@@ -468,6 +488,7 @@
 +	int escortBonus = 0;
 +	int ritualBonus = 0;
 +	bool inspired = false;
++	bool protection = false;
 +	int lore[16] = {};
 +	int32 foot = 0;
 +	int32 mounted = 0;
@@ -520,14 +541,21 @@
 +			for (const Neighbor &n : neighbors)
 +				if (op == 0x68b || (op == 0x68a ? n.kind == 1 : n.kind != 2 && n.marked))
 +					ids.push_back(n.id);
-+		} else if (op == 0x6a6 || op == 0x6af || op == 0x6b3 || op == 0x6bb) {
++		} else if (op == 0x6a6 || op == 0x6ab || op == 0x6a7 || op == 0x6af || op == 0x6b3 || op == 0x6bb) {
 +			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, depth + 1) ||
 +					pc >= words.size() || words[pc++] != 0x481)
 +				return false;
++			// 698b1 reads the recent attack vector at +14e. Both
++			// vectors are empty in this founding state. Raids are not
++			// simulated yet, so no clan has a qualifying record.
++			if (op == 0x6a7) {
++				ids.clear();
++				return true;
++			}
 +			for (uint i = ids.size(); i > 0; --i) {
 +				for (const Neighbor &n : neighbors) {
 +					if (n.id == ids[i - 1]) {
-+						bool keep = op == 0x6a6 ? n.allied : op == 0x6af ? n.feuding : op == 0x6b3 ? !n.feuding : n.type == 0;
++						bool keep = op == 0x6ab ? n.attitude > 0 : op == 0x6a6 ? n.allied : op == 0x6af ? n.feuding : op == 0x6b3 ? !n.feuding : n.type == 0;
 +						if (!keep)
 +							ids.remove_at(i - 1);
 +						break;
@@ -604,7 +632,11 @@
 +		return true;
 +	}
 +
-+	int nameGender(uint slot) const {
++	int nameGender(uint slot) {
++		int tag;
++		if (council && slot >= 0x4000 && slot < 0x4583 && scalar(slot, tag) &&
++				(tag & 0xffff0000) == 0x7ff20000 && (tag & 0xffff) && (uint)(tag & 0xffff) <= council->members.size())
++			return council->members[(tag & 0xffff) - 1].gender;
 +		if (!names.values.contains(slot))
 +			return 0;
 +		for (const auto &clan : neighbors)
@@ -615,6 +647,13 @@
 +
 +	int response = 0;
 +	int resultCode = 0;
++	bool rebuilt = false;
++	Common::String parentPrompt;
++	int lastGender = 0;
++	int woundTarget = 0, woundDuration = 0;
++	bool terminal = false;
++	bool autoAdvance = false;
++	int questRecord = -1;
 +	Common::String outcome;
 +	int morale[3] = {};
 +	int childDelta = 0;
@@ -690,6 +729,8 @@
 +	Common::Array<int> owned;
 +	int lostTreasure = 0;
 +	uint32 temples = 0;
++	int innerPatrol = 0, outerPatrol = 0;
++	Common::Array<uint> returnPCs;
 +	int offerings = 0;
 +	// Non-trading factions also have entries in the player's relation map.
 +	Common::HashMap<int, int> otherAttitudes;
@@ -726,7 +767,11 @@
 +			case 0xcf: number = n.tradePenalty; break;
 +			default: return false;
 +			}
-+		} else if (token == 0x9100)
++		} else if (token == 0xad00)
++			number = kingship;
++		else if (token == 0xcb00 && tribe == 0)
++			number = 0;
++		else if (token == 0x9100)
 +			number = clanType;
 +		else if (token == 0x640 && council)
 +			number = ringCustom();
@@ -761,6 +806,12 @@
 +			number = *attitude;
 +		} else if (token == 0x8000)
 +			number = population;
++		else if (token == 0xab00)
++			number = innerPatrol;
++		else if (token == 0xc200)
++			number = outerPatrol;
++		else if (token == 0x8200)
++			number = protection;
 +		else if (token == 0xd000)
 +			number = offerings;
 +		else if (token == 0x685)
@@ -777,7 +828,13 @@
 +			number = thanes;
 +		else if (token >= 0xb500 && token <= 0xb700 && !(token & 0xff))
 +			number = morale[(token - 0xb500) >> 8];
-+		else if (variables && token >= 0x4000 && token < 0x4583)
++		else if ((token >> 8) == 0x9d) {
++			int who;
++			if (!council || !scalar(0x4000 | (token & 255), who) || (who & 0xffff0000) != 0x7ff20000 ||
++					!(who & 0xffff) || (uint)(who & 0xffff) > council->members.size())
++				return false;
++			number = council->members[(who & 0xffff) - 1].gender;
++		} else if (variables && token >= 0x4000 && token < 0x4583)
 +			number = variables[token - 0x4000];
 +		else
 +			return false;
@@ -806,6 +863,64 @@
 +				a = code[pc] == 0x6bf ? clan->allied : code[pc] == 0x6c2 ? clan->feuding :
 +						code[pc] == 0x6c1 ? homeStrength > clan->strength : homeStrength < clan->strength;
 +				pc += 4;
++			} else if (pc + 4 <= code.size() && code[pc] == 0x60c && code[pc + 1] == 0x480 &&
++					(code[pc + 2] == 0x4216 || code[pc + 2] == 0x4217) && code[pc + 3] == 0x481 && !tribe) {
++				a = 0;
++				pc += 4;
++			} else if (pc + 5 <= code.size() && code[pc] == 0x6e8 && code[pc + 1] == 0x480 && code[pc + 2] == 0x4022) {
++				pc += 3;
++				int mask;
++				if (pc + 4 <= code.size() && code[pc] == 0x608 && !code[pc + 3]) {
++					mask = (uint32(code[pc + 1]) << 16) | code[pc + 2];
++					pc += 4;
++				} else if (!scalar(code[pc++], mask))
++					return false;
++				if (pc >= code.size() || code[pc++] != 0x481)
++					return false;
++				a = (temples & mask) != 0;
++			} else if (pc + 4 <= code.size() && code[pc] == 0x730 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++				int item;
++				if (!scalar(code[pc + 2], item) || item < 0 || item > 120)
++					return false;
++				a = !item && !owned.empty();
++				for (int idInClan : owned)
++					a |= item == idInClan;
++				pc += 4;
++			} else if (pc + 4 <= code.size() && code[pc] == 0x624 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++				int person;
++				if (!council || !scalar(code[pc + 2], person) || (person & 0xffff0000) != 0x7ff20000 ||
++						!(person & 0xffff) || (uint)(person & 0xffff) > council->members.size())
++					return false;
++				a = 0;
++				for (int skill : council->members[(person & 0xffff) - 1].skills)
++					a = MAX(a, skill / 100);
++				pc += 4;
++			} else if (pc + 5 <= code.size() && code[pc] == 0x718 && code[pc + 1] == 0x480) {
++				int person;
++				if (!council || !scalar(code[pc + 2], person) || (person & 0xffff0000) != 0x7ff20000 ||
++						!(person & 0xffff) || (uint)(person & 0xffff) > council->members.size())
++					return false;
++				pc += 3;
++				uint32 mask = 0;
++				for (;;) {
++					if (pc >= code.size())
++						return false;
++					if (code[pc] == 0x608 && pc + 4 <= code.size() && !code[pc + 3]) {
++						mask |= (uint32(code[pc + 1]) << 16) | code[pc + 2];
++						pc += 4;
++					} else {
++						int bit;
++						if (!scalar(code[pc++], bit))
++							return false;
++						mask |= bit;
++					}
++					if (pc >= code.size() || code[pc] != 0x840)
++						break;
++					++pc;
++				}
++				if (pc >= code.size() || code[pc++] != 0x481)
++					return false;
++				a = (council->members[(person & 0xffff) - 1].deities & mask) != 0;
 +			} else if (!scalar(code[pc++], a))
 +				return false;
 +			if (negate)
@@ -842,7 +957,7 @@
 +			trial.phrasing = nullptr;
 +			trial.response = i + 1;
 +			Common::RandomSource probe = random;
-+			if (trial.run(choices[i].target, &probe) && !trial.resultCode)
++			if (trial.run(choices[i].target, &probe) && (!trial.resultCode || (trial.resultCode == 3 && choices.size() > 1)))
 +				return true;
 +		}
 +		return false;
@@ -903,7 +1018,7 @@
 +			return false;
 +		Common::String parsed;
 +		int gender = !destination.empty() && council && speaker > 0 && (uint)speaker <= council->members.size() ?
-+				council->members[speaker - 1].gender : 0;
++				council->members[speaker - 1].gender : lastGender;
 +		for (uint i = 0; i < size; ++i) {
 +			byte ch = words[ref + i / 2] >> (i & 1 ? 0 : 8);
 +			if (ch == 1 && i + 2 < size) {
@@ -943,7 +1058,16 @@
 +						parsed += Common::String::format("%d", v);
 +					else
 +						return false;
-+				} else if (variables && key >= 0x4000 && key < 0x4583)
++				} else if (variables && council && key >= 0x4000 && key < 0x4583 &&
++						(variables[key - 0x4000] & 0xffff0000) == 0x7ff20000) {
++					int person = variables[key - 0x4000] & 0xffff;
++					if (person < 1 || (uint)person > council->members.size())
++						return false;
++					parsed += council->members[person - 1].name;
++					gender = council->members[person - 1].gender;
++				} else if (key == 0x40b4)
++					parsed += '\r';
++				else if (variables && key >= 0x4000 && key < 0x4583)
 +					parsed += Common::String::format("%d", variables[key - 0x4000]);
 +				else
 +					return false;
@@ -986,6 +1110,9 @@
 +				return false; // Dynamic substitutions need the variable resolver.
 +			parsed += ch == 0xd5 ? '\'' : ch == 0xd2 || ch == 0xd3 ? '"' : (char)ch;
 +		}
++		// A paragraph can continue the last named subject across
++		// consecutive text records, including adjacent 213 results.
++		lastGender = gender;
 +		out = parsed;
 +		return true;
 +	}
@@ -1139,7 +1266,7 @@
 +		// when the test has no explicit person.
 +		if (council && pc + 3 <= words.size() && words[pc + 1] == 0x801) {
 +			const uint skill = words[pc], test = words[pc + 2];
-+			if (test != 0x655 && test != 0x657 && test != 0x65b && test != 0x65e && test != 0x65f)
++			if (test != 0x64d && test != 0x659 && test != 0x655 && test != 0x657 && test != 0x65b && test != 0x65e && test != 0x65f)
 +				return false;
 +			modifier = 0;
 +			pc += 3;
@@ -1214,7 +1341,7 @@
 +		if (start >= words.size())
 +			return false;
 +		uint branch = start;
-+		if (words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
++		if (words[start] == 0x738 || words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
 +				words[start] == 0x6e7 || words[start] == 0x6fc || words[start] == 0x6fd)
 +			++branch;
 +		else if (start + 4 <= words.size() && words[start] == 0x6c7 && words[start + 1] == 0x480 &&
@@ -1244,8 +1371,27 @@
 +				cooldown = 9;
 +				continue;
 +			}
-+			if (op == 0x400)
-+				return true;
++			// 6600e calls a routine. 67a3c keeps ten frames, including
++			// the entry frame. A response list can interrupt a nested call.
++			if (op == 0x401) {
++				if (pc >= words.size())
++					return false;
++				uint target = words[pc++];
++				if (target != 0xffff) {
++					if (target >= words.size() || returnPCs.size() >= 9)
++						return false;
++					returnPCs.push_back(pc);
++					pc = target;
++				}
++				continue;
++			}
++			if (op == 0x400) {
++				if (returnPCs.empty())
++					return true;
++				pc = returnPCs.back();
++				returnPCs.pop_back();
++				continue;
++			}
 +			// 635..638 transfer stock. Here the target is the mission
 +			// destination and 60a negates the amount (rejected gifts).
 +			if (!destination.empty() && op >= 0x635 && op <= 0x638 && pc + 5 <= words.size() &&
@@ -1259,20 +1405,21 @@
 +			}
 +			if (pc >= words.size())
 +				return false;
-+			if (random && op == 0x440 && (words[pc] == 0x642 || words[pc] == 0x641) && pc + 8 <= words.size() &&
++			if (random && op == 0x440 && words[pc] >= 0x63d && words[pc] <= 0x64b && words[pc] != 0x645 && pc + 8 <= words.size() &&
 +					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x801) {
-+				// 789a0: named participant, two-skill average, opposed roll.
++				// 789a0: named participant, single skill or pair, opposed roll.
 +				int who, difficulty, modifier = 0;
 +				if (!council || !variables || !scalar(words[pc + 2], who) || (who & 0xffff0000) != 0x7ff20000 ||
 +						!(who & 0xffff) || (uint)(who & 0xffff) > council->members.size())
 +					return false;
 +				const Person &person = council->members[(who & 0xffff) - 1];
-+				int score = (person.skills[1] + person.skills[words[pc] == 0x642 ? 3 : 4]) / 2;
++				int score = person.skillScore(words[pc]);
 +				if ((person.deities & 0x8000) && inspired)
 +					score += 25;
 +				int test = words[pc + 5];
 +				pc += 6;
-+				if ((test != 0x65f && test != 0x652) || !number(pc, difficulty, 0, random) ||
++				if ((test != 0x64e && test != 0x651 && test != 0x652 && test != 0x655 && test != 0x657 &&
++						test != 0x659 && test != 0x65c && test != 0x65f && test != 0x662) || !number(pc, difficulty, 0, random) ||
 +						difficulty < 1 || difficulty > 32767 || pc >= words.size())
 +					return false;
 +				if (words[pc] == 0x836) {
@@ -1310,12 +1457,22 @@
 +					selectedClan()->attitude = CLIP(value, -75, 75);
 +				continue;
 +			}
++			if (op == 0x440 && pc + 10 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x840 &&
++					words[pc + 4] == 0x481 && words[pc + 5] == 0x833 && words[pc + 7] == 0x404) {
++				int sum, limitValue;
++				if (!number(pc, sum) || pc + 5 > words.size() || !scalar(words[pc + 1], limitValue))
++					return false;
++				uint target = words[pc + (sum < limitValue ? 3 : 4)];
++				pc = target == 0xffff ? pc + 5 : target;
++				continue;
++			}
 +			if (random && op == 0x440 && pc + 8 <= words.size() && words[pc + 1] == 0x860 &&
-+					words[pc + 3] == 0x830 && words[pc + 5] == 0x404) {
++					(words[pc + 3] == 0x830 || words[pc + 3] == 0x835) && words[pc + 5] == 0x404) {
 +				int roll, wanted;
 +				if (!number(pc, roll, 0, random) || !scalar(words[pc + 1], wanted))
 +					return false;
-+				uint dest = words[pc + (roll == wanted ? 3 : 4)];
++				bool pass = words[pc] == 0x830 ? roll == wanted : roll <= wanted;
++				uint dest = words[pc + (pass ? 3 : 4)];
 +				pc = dest == 0xffff ? pc + 5 : dest;
 +				continue;
 +			}
@@ -1335,28 +1492,8 @@
 +				pc = dest == 0xffff ? pc + 9 : dest;
 +				continue;
 +			}
-+			if (op == 0x440 && pc + 11 <= words.size() && words[pc] == 0x6e8 &&
-+					words[pc + 1] == 0x480 && words[pc + 2] == 0x4022 && words[pc + 3] == 0x608 &&
-+					!words[pc + 6] && words[pc + 7] == 0x481 && words[pc + 8] == 0x404) {
-+				uint32 mask = (uint32(words[pc + 4]) << 16) | words[pc + 5];
-+				uint dest = words[pc + ((temples & mask) ? 9 : 10)];
-+				pc = dest == 0xffff ? pc + 11 : dest;
-+				continue;
-+			}
 +			if (!response && op == 0x440 && omitAdvice(pc))
 +				continue;
-+			if (op == 0x440 && pc + 7 <= words.size() && words[pc] == 0x730 &&
-+					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x404) {
-+				int item;
-+				if (!scalar(words[pc + 2], item) || item < 0 || item > 120)
-+					return false;
-+				bool have = !item && !owned.empty();
-+				for (int idInClan : owned)
-+					have |= item == idInClan;
-+				uint dest = words[pc + (have ? 5 : 6)];
-+				pc = dest == 0xffff ? pc + 7 : dest;
-+				continue;
-+			}
 +			if (random && op == 0x627 && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
 +				int item;
 +				if (lostTreasure || !scalar(words[pc + 1], item) || item < 1 || item > 120)
@@ -1387,9 +1524,11 @@
 +				continue;
 +			}
 +			// The gift path discards a return address before jumping.
-+			// This interpreter only executes the flat form, without calls.
-+			if (random && op == 0x405 && words[pc] == 0x402)
++			if (op == 0x405 && words[pc] == 0x402) {
++				if (!returnPCs.empty())
++					returnPCs.pop_back();
 +				continue;
++			}
 +			if (news && op == 0x204 && words[pc] >= 0x4000 && words[pc] < 0x4583) {
 +				int person;
 +				if (!scalar(words[pc++], person) || (person & 0xffff0000) != 0x7ff20000 || !council ||
@@ -1421,12 +1560,13 @@
 +				pc += 5;
 +				continue;
 +			}
-+			if (news && op == 0x440 && pc + 5 <= words.size() && words[pc] == 0xb500 && words[pc + 1] == 0x800 &&
-+					words[pc + 2] == 0xb500 && words[pc + 3] == 0x851) {
++			if (op == 0x440 && pc + 5 <= words.size() && words[pc] >= 0xb500 && words[pc] <= 0xb700 &&
++					!(words[pc] & 0xff) && words[pc + 1] == 0x800 && words[pc + 2] == words[pc] && words[pc + 3] == 0x851) {
 +				int divisor;
 +				if (!scalar(words[pc + 4], divisor) || divisor < 1)
 +					return false;
-+				morale[0] = int(floor(double(morale[0]) / divisor));
++				int &value = morale[(words[pc] - 0xb500) >> 8];
++				value = int(floor(double(value) / divisor));
 +				pc += 5;
 +				continue;
 +			}
@@ -1455,6 +1595,18 @@
 +				} else
 +					return false;
 +				pc += 6;
++				continue;
++			}
++			if (op == 0x722 && pc + 4 <= words.size() && words[pc] == 0x480) {
++				int person, amount;
++				++pc;
++				if (!council || !scalar(words[pc++], person) || !number(pc, amount, 0, random) ||
++						pc >= words.size() || words[pc++] != 0x481 || (woundTarget && woundTarget != (person & 0xffff)) ||
++						(person & 0xffff0000) != 0x7ff20000 || !(person & 0xffff) ||
++						(uint)(person & 0xffff) > council->members.size() || amount < -16383 || amount > 16383)
++					return false;
++				woundTarget = person & 0xffff;
++				woundDuration = CLIP(woundDuration + 2 * amount, -32767, 32767);
 +				continue;
 +			}
 +			if (news && op == 0x719 && pc + 4 <= words.size() && words[pc] == 0x480 &&
@@ -1630,6 +1782,11 @@
 +					if (!chooseName(target, words[pc++], *random))
 +						return false;
 +					number = 1;
++				} else if (words[pc] == 0x68d && tribe == 0 && pc + 7 <= words.size() && words[pc + 1] == 0x403 &&
++						words[pc + 4] == target && words[pc + 5] == 0x402) {
++					// No other clan can contribute to the tribe loop before a tribe exists.
++					number = 0;
++					pc = words[pc + 6];
 +				} else if (random && (words[pc] == 0x691 || words[pc] == 0x694 || words[pc] == 0x69d || words[pc] == 0x6a4)) {
 +					if (!chooseClan(pc, number, *random))
 +						return false;
@@ -1705,6 +1862,31 @@
 +				if (delay < -2048 || delay > 4095)
 +					return false;
 +				triggers.push_back(Trigger{target, delay, 0});
++			} else if (op == 0x742 && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++				if (!scalar(words[pc + 1], questRecord) || questRecord < 0 || questRecord > 10)
++					return false;
++				pc += 3;
++			} else if (op == 0x260) {
++				terminal = true;
++			} else if (op == 0xa00) {
++				// 755ff -> 8e21f clears the option list. Re-entering the
++				// declaration during a response builds a new set in place.
++				choices.clear();
++				if (!parentPrompt.empty()) {
++					caption = parentPrompt;
++					parentPrompt.clear();
++				}
++				if (response) {
++					resultCode = 3;
++					rebuilt = true;
++				}
++			} else if (op == 0xa01 && (rebuilt || !response) && !choices.empty()) {
++				// A replacement list can include an unnumbered subquestion.
++				if (!outcome.empty() && !choices[0].number) {
++					parentPrompt = caption;
++					caption = outcome;
++				}
++				return true;
 +			} else if (op == 0xa02) {
 +				resultCode = 3;
 +			} else if (op == 0x402) {
@@ -1770,11 +1952,11 @@
 +				Advice line = {(uint32(words[pc]) << 16) | words[pc + 1], words[pc + 2], words[pc + 6], words[pc + 8], words[pc + 5]};
 +				advice.push_back(line);
 +				pc += 9;
-+			} else if (op >= 0x221 && op <= 0x229 && pc + 2 <= words.size()) {
++			} else if (op >= 0x220 && op <= 0x22f && pc + 2 <= words.size() && choices.size() < 21) {
 +				Choice choice;
 +				choice.target = words[pc++];
 +				choice.number = op & 15;
-+				if ((!choices.empty() && (op & 15) <= choices.back().number) || choice.target >= words.size() || !readText(words[pc++], choice.label))
++				if ((choice.number && !choices.empty() && choice.number <= choices.back().number) || choice.target >= words.size() || !readText(words[pc++], choice.label))
 +					return false;
 +				choices.push_back(choice);
 +			} else if (op == 0x201 || op == 0x202 || (op >= 0x211 && op <= 0x213)) {
@@ -1834,7 +2016,9 @@
 +			result.setInt(speaker);
 +		else if (attrib == "backgroundpos")
 +			result.setInt(variant);
-+		else if (attrib == "done" || attrib == "winlose")
++		else if (attrib == "done")
++			result.setInt(terminal);
++		else if (attrib == "winlose")
 +			result.setInt(0);
 +		else if (attrib == "result")
 +			result.setInt(resultCode);
@@ -2030,6 +2214,103 @@
 +	byte spellMap[100] = {};
 +	int wildlandFloor = 0;
 +	uint32 templeMask = 0;
++	uint32 knownGods = 0;
++	byte performed[10] = {};
++	byte sacrificed[20] = {};
++	uint16 maxTemple[21] = {};
++	Common::String magicNames[100], magicDescriptions[100];
++	Common::String gods[21], deityText[21], myths[16], questNames[10], questDetails[11];
++	uint32 templeLevels[4] = {};
++	int questLore[10] = {}, questScenes[10] = {};
++	uint32 patron[10] = {};
++
++	int templeLevel(int god) const {
++		uint32 bit = 1u << god;
++		return templeLevels[2] & bit ? 3 : templeLevels[1] & bit ? 2 : templeLevels[0] & bit ? 1 : templeLevels[3] & bit ? 4 : 0;
++	}
++
++	int spellKnowledge(int slot) const {
++		int mapped = spellMap[slot];
++		return magicNames[slot].empty() || mapped >= 5 ? -1 : (int8)known[slot / 5 * 5 + mapped];
++	}
++
++	// 37b26 checks goods, support capacity and known effects in that order.
++	// 3bf57 also counts fellow tribesmen once a tribe is established.
++	int canImprove(int god) const {
++		int current = templeLevel(god);
++		if (current >= maxTemple[god] || current >= 3)
++			return 0;
++		const int costs[] = {10, 50, 100};
++		if (goods < costs[current])
++			return -1;
++		int support = population;
++		for (const auto &clan : encounter.neighbors)
++			if (clan.allied)
++				support += clan.population / 10;
++		const int upkeep[] = {0, 5, 12, 25, 0};
++		int required = upkeep[current + 1] - upkeep[current];
++		for (int id = 1; id <= 20; ++id) {
++			int level = templeLevel(id);
++			if (!level)
++				continue;
++			required += upkeep[level];
++			for (int index : council.ring) {
++				if (index > 0 && (uint)index <= council.members.size()) {
++					const Person &person = council.members[index - 1];
++					if (person.available() && (person.deities & (1u << id)))
++						--required;
++				}
++			}
++		}
++		if (support / 10 < required)
++			return -2;
++		int effects = 0;
++		for (int i = 0; i < 5; ++i)
++			effects += spellKnowledge((god - 1) * 5 + i) == 1;
++		return effects > current ? 1 : -3;
++	}
++
++	int knownGod(int row) const {
++		const int requested = row;
++		for (int id = 1; id <= 20; ++id)
++			if ((knownGods & (1u << id)) && !--row)
++				return id;
++		return requested;
++	}
++
++	// 40f91 first considers worshippers of the quest deity. Compare the
++	// relevant single skill or pair using 7e561, keeping the first tie.
++	int questLeader(int quest, Common::Array<int> &eligible) const {
++		eligible.clear();
++		for (int pass = 0; pass < 3; ++pass) {
++			int high = -1, leader = 0;
++			for (uint j = 0; j < council.members.size(); ++j) {
++				const Person &p = council.members[j];
++				if (!p.available() || (!pass && !(p.deities & patron[quest])))
++					continue;
++				if (pass == 1 && ((quest == 2 && p.gender != 1) || ((quest == 3 || quest == 9) && p.gender != 2)))
++					continue;
++				eligible.push_back(j + 1);
++				int score = p.skills[2];
++				if (quest == 1)
++					score = p.skills[5];
++				else if (quest == 5)
++					score = p.skills[1];
++				else if (quest == 3 || quest == 4 || quest == 6) {
++					score = (p.skills[4] + p.skills[quest == 3 ? 5 : quest == 4 ? 2 : 3]) / 2;
++					if ((p.deities & 0x8000) && hasBlessing(20, 3, 3))
++						score += 25;
++				}
++				if (score > high) {
++					leader = j + 1;
++					high = score;
++				}
++			}
++			if (leader)
++				return leader;
++		}
++		return 0;
++	}
 +	uint32 productionMask = 0;
 +	byte blessings[100] = {};
 +	byte active[100] = {};
@@ -2297,15 +2578,7 @@
 +
 +	int missionSkill(const Caravan &c, int op) const {
 +		const Person &p = council.members[c.leader - 1];
-+		int score = p.skills[1];
-+		if (op == 0x63f)
-+			score = p.skills[2];
-+		else if (op == 0x642)
-+			score = (score + p.skills[3]) / 2;
-+		else if (op == 0x643)
-+			score = (p.skills[1] + p.skills[2]) / 2;
-+		else if (op == 0x64b)
-+			score = (p.skills[2] + p.skills[4]) / 2;
++		int score = p.skillScore(op);
 +		return (score + ((p.deities & 0x8000) && hasBlessing(20, 3, 3) ? 25 : 0)) / 100;
 +	}
 +
@@ -3199,6 +3472,7 @@
 +			int people = leaders + guards + field(52) + field(66) + field(98);
 +			for (int j = 16; j < 46; j += 2)
 +				people += field(j);
++			clan.population = people;
 +			market.surplus[0] = MAX(0, field(6) - MAX(people, 2 * field(60)));
 +			market.surplus[1] = MAX(0, field(74) - people - guards - leaders);
 +			market.surplus[2] = MAX(0, field(78) - 15);
@@ -3272,24 +3546,28 @@
 +		outerPatrol = f.readUint16BE();
 +		pastures = f.readUint16BE();
 +		pigs = f.readUint16BE();
++		f.seek(18078);
++		if (f.readUint16BE() || f.readUint16BE())
++			return false;
 +		f.seek(19763);
 +		for (int &member : council.ring)
 +			member = f.readSint16BE();
 +		f.seek(19882);
 +		f.read(known, sizeof(known));
++		f.read(sacrificed, sizeof(sacrificed));
 +		f.seek(19782);
 +		f.read(blessings, sizeof(blessings));
 +		f.seek(20012);
 +		f.read(active, sizeof(active));
 +		// 0e980 tests three temple levels. 3be4f also counts
 +		// the fourth level for production.
-+		templeMask = f.readUint32BE();
++		templeMask = templeLevels[0] = f.readUint32BE();
 +		f.seek(15403);
-+		templeMask |= f.readUint32BE();
++		templeMask |= (templeLevels[2] = f.readUint32BE());
 +		f.seek(20004);
-+		templeMask |= f.readUint32BE();
++		templeMask |= (templeLevels[1] = f.readUint32BE());
 +		f.seek(18074);
-+		productionMask = templeMask | f.readUint32BE();
++		productionMask = templeMask | (templeLevels[3] = f.readUint32BE());
 +		f.seek(19780);
 +		rye = f.readUint16BE();
 +		f.seek(20002);
@@ -3311,6 +3589,10 @@
 +		tribe = f.readSint16BE();
 +		lateStart = tribe > 0;
 +		// Player-specific tail in 85eeb, after the counted list in 92648.
++		f.seek(20629);
++		knownGods = f.readUint32BE();
++		f.seek(20692);
++		f.read(performed, sizeof(performed));
 +		f.seek(20708);
 +		for (int i = 1; i <= 15; ++i)
 +			lore[i] = f.readSint16BE();
@@ -3730,6 +4012,36 @@
 +			table.seek(rva + 4 * index - 0x2400);
 +			return stringAt(table.readUint32LE() - 0x10000000);
 +		};
++		for (int god = 1; god <= 20; ++god) {
++			gods[god] = indexed(0xf555c, god);
++			deityText[god] = indexed(0xf5894, god);
++			table.seek(0xb85ce + 2 * god - 0x1600);
++			maxTemple[god] = table.readUint16LE();
++		}
++		for (int slot = 0; slot < 100; ++slot) {
++			// Unused cells point into the zero-filled portion of .data.
++			table.seek(0xd8198 + 4 * slot - 0x2400);
++			uint32 rva = table.readUint32LE() - 0x10000000;
++			if (rva < 0x107000) {
++				magicNames[slot] = stringAt(rva);
++				magicDescriptions[slot] = indexed(0xd8008, slot);
++			}
++		}
++		for (int myth = 1; myth <= 15; ++myth)
++			myths[myth] = indexed(0xf55b4, myth);
++		for (int quest = 1; quest <= 9; ++quest) {
++			questNames[quest] = indexed(0xf5854, quest);
++			questDetails[quest] = indexed(0xf582c, quest);
++			table.seek(0xddfb6 + 2 * quest - 0x2400);
++			questLore[quest] = table.readUint16LE();
++			if (questLore[quest] < 1 || questLore[quest] > 15)
++				return false;
++			table.seek(0xddfcc + 4 * quest - 0x2400);
++			questScenes[quest] = table.readUint16LE();
++			table.seek(0xf5804 + 4 * quest - 0x2400);
++			patron[quest] = table.readUint32LE();
++		}
++		questDetails[10] = indexed(0xf582c, 10);
 +		// The first two strings start with a printf conversion. Use only
 +		// the suffix. All remaining fragments include their own spacing.
 +		const uint32 recapOffsets[] = {0xf0a1b, 0xf0a27, 0xf3900, 0xf3910, 0xf391c, 0xf3928, 0xf393c, 0xf394c, 0xf395c,
@@ -3842,7 +4154,10 @@
 +		Common::MemoryWriteStreamDynamic payload(DisposeAfterUse::YES);
 +		Common::Serializer s(nullptr, &payload);
 +		uint32 seed = _random.getSeed();
-+		if (!sync(s, _game, seed) || payload.size() > kLimit)
++		if (!sync(s, _game, seed))
++			return false;
++		payload.write(_game.performed, sizeof(_game.performed));
++		if (payload.size() > kLimit)
 +			return false;
 +		stream->writeUint32BE(MKTAG('O', 'P', 'A', '1'));
 +		stream->writeUint32LE(payload.size());
@@ -3869,7 +4184,16 @@
 +		Common::Serializer s(&payload, nullptr);
 +		Common::ScopedPtr<Campaign> restored(new Campaign());
 +		uint32 seed = 0;
-+		if (!restored->load() || !sync(s, *restored, seed) || payload.pos() != size || payload.eos())
++		if (!restored->load() || !sync(s, *restored, seed))
++			return false;
++		// Early OPA1 saves predate heroquests and end before these flags.
++		if (size - payload.pos() == sizeof(restored->performed)) {
++			payload.read(restored->performed, sizeof(restored->performed));
++			for (byte flag : restored->performed)
++				if (flag > 1)
++					return false;
++		}
++		if (payload.pos() != size || payload.eos())
 +			return false;
 +		restored->valid = restored->ready = true;
 +		restored->prefs[0] = _game.prefs[0];
@@ -4524,7 +4848,8 @@
 +			else if (attrib == "scenetype") {
 +				const Encounter &scene = _game->encounter;
 +				bool interactiveNews = !scene.destination.empty() && (scene.id == 138 || scene.id == 143);
-+				result.setInt(!_game->pending ? -1 : scene.news ? -2 : interactiveNews ? -12 : 1);
++				bool quest = scene.id > 0 && (uint)scene.id <= _game->cooldowns.size() && _game->conditions[scene.id - 1] == 0xfff1;
++				result.setInt(!_game->pending ? -1 : scene.news ? -2 : quest ? -3 : interactiveNews ? -12 : 1);
 +			} else if (attrib == "nextscene") {
 +				// 55a7f -> 8e266(1). Proceed can request the next mission
 +				// again before a turn is committed, without another advancing.
@@ -4546,6 +4871,26 @@
 +			if (attrib == "caravans" || attrib == "emissaries") {
 +				// 80e6f lists the destinations of outstanding missions.
 +				result.setString(_game->missionStatus(attrib == "emissaries"));
++				return true;
++			}
++			if (attrib == "canimprove" && _temple >= 1 && _temple <= 20) {
++				result.setInt(_game->canImprove(_temple));
++				return true;
++			}
++			if (attrib == "listcount") {
++				result.setInt(_questLeaders.size());
++				return true;
++			}
++			if (attrib == "templename") {
++				Common::String list;
++				for (int id = 1; id <= 20; ++id) {
++					if (!(_game->knownGods & (1u << id)))
++						continue;
++					if (!list.empty())
++						list += '\r';
++					list += _game->gods[id];
++				}
++				result.setString(list);
 +				return true;
 +			}
 +			if (relationList(result, attrib))
@@ -4622,6 +4967,34 @@
 +		return Modifier::readAttribute(thread, result, attrib);
 +	}
 +
++	bool readQuest(DynamicValue &result, const Common::String &attrib, int i) {
++		if (attrib == "myth" && i <= 15)
++			result.setInt(_game->lore[i]);
++		else if (attrib == "questperformed" && i <= 10)
++			result.setInt(_game->performed[i - 1]);
++		else if (attrib == "questexplain" && i <= 9)
++			result.setString(_game->questDetails[i == 7 && !_game->tribe ? 10 : i]);
++		else if (attrib == "questtext" && i <= 9)
++			result.setString(_game->questNames[i]);
++		else if (attrib == "leader" && i <= 9)
++			result.setInt(_game->questLeader(i, _questLeaders));
++		else if (attrib == "knowndeity" && i <= 20)
++			result.setInt(_game->knownGod(i));
++		else if (attrib == "maxtemple" && i <= 20)
++			result.setInt(_game->maxTemple[_game->knownGod(i)]);
++		else if (attrib == "sacrifices" && i <= 20)
++			result.setInt(_game->sacrificed[_game->knownGod(i) - 1] != 0);
++		else if (attrib == "templetext" && i <= 20)
++			result.setString(_game->deityText[_game->knownGod(i)]);
++		else if (attrib == "temples" && i <= 20)
++			result.setInt(_game->templeLevel(_game->knownGod(i)));
++		else if (attrib == "templename" && i <= 20)
++			result.setString(_game->gods[_game->knownGod(i)]);
++		else
++			return false;
++		return true;
++	}
++
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
@@ -4629,6 +5002,17 @@
 +			// pass the tagged person from OSL variable 73 straight through.
 +			if (_type == "PersonServer")
 +				i = int16(i);
++			if (_type == "GameServer" && attrib == "quest" && i >= 1 && i <= 9) {
++				result.setInt(_game->lore[_game->questLore[i]] >= 2 ? _game->questScenes[i] : 0);
++				return true;
++			}
++			if (_type == "GameServer" && attrib == "mythname" && i >= 1 && i <= 15) {
++				result.setString(_game->myths[i]);
++				return true;
++			}
++			if (_type == "ClanServer" && i >= 1 && readQuest(result, attrib, i))
++				return true;
++
 +			if (_type == "GameServer" && attrib == "save" && (i == 0 || i == 1))
 +				return readAttribute(thread, result, attrib);
 +			if (_type == "MapFunks" && attrib == "clancenter" && i < int(ARRAYSIZE(_game->centers))) {
@@ -4787,21 +5171,32 @@
 +				result.setInt(_game->council.ring[i - 1]);
 +				return true;
 +			}
-+			if (_type == "ClanServer" && _temple >= 1 && _temple <= 20 && i >= 1 && i <= 5) {
++			if (_type == "ClanServer" && _temple >= 1 && _temple <= 20 && i >= 1 && i <= 5 &&
++					(attrib == "magic" || attrib == "magicknown" || attrib == "magictext" || attrib == "magicexplain" ||
++					attrib == "sacrifknown" || attrib == "havemagic")) {
 +				int base = (_temple - 1) * 5;
-+				if (attrib == "sacrifknown" && i < 5) {
++				int slot = base + i - 1;
++				if (attrib == "magic")
++					result.setInt(_game->active[slot]);
++				else if (attrib == "magicknown")
++					result.setInt(_game->spellKnowledge(slot));
++				else if (attrib == "magictext")
++					result.setString(_game->magicNames[slot]);
++				else if (attrib == "magicexplain")
++					result.setString(_game->magicDescriptions[slot]);
++				else if (attrib == "sacrifknown" && i < 5) {
 +					result.setInt((int8)_game->known[base + i - 1]);
 +					return true;
-+				}
-+				if (attrib == "havemagic") {
++				} else if (attrib == "havemagic") {
 +					bool have = _game->blessings[base + i - 1] != 0;
 +					for (int j = 0; j < 5; ++j) {
 +						if (_game->spellMap[base + j] == i - 1 && _game->active[base + j])
 +							have = true;
 +					}
 +					result.setInt(have);
-+					return true;
-+				}
++				} else
++					return Modifier::readAttributeIndexed(thread, result, attrib, index);
++				return true;
 +			}
 +			if (_type == "ClanServer" && readGroup(result, attrib, i))
 +				return true;
@@ -4925,6 +5320,7 @@
 +		trial.lateCampaign = _game->lateStart || _game->tick / 11 >= 1361;
 +		trial.hunt = _game->huntScore();
 +		trial.inspired = _game->hasBlessing(20, 3, 3);
++		trial.protection = _game->hasBlessing(1, 2, 1);
 +		trial.ritualBonus = (_game->treasure[108] > 0) + 2 * _game->hasBlessing(11, 1, 1) +
 +				_game->variables[0x4fd] + _game->variables[0xec] + _game->variables[0x89] + _game->variables[0x135];
 +		for (int i = 1; i <= 15; ++i)
@@ -4947,6 +5343,8 @@
 +			trial.contacts = _game->contacts;
 +		}
 +		trial.temples = _game->templeMask;
++		trial.innerPatrol = _game->innerPatrol;
++		trial.outerPatrol = _game->outerPatrol;
 +		trial.owned.clear();
 +		for (int id = 1; id <= 120; ++id)
 +			if (_game->treasure[id] > 0)
@@ -4956,6 +5354,45 @@
 +		trial.fractions = _game->fractions;
 +		for (int i = 0; i < 3; ++i)
 +			trial.morale[i] = _game->encounter.morale[i];
++	}
++
++	MiniscriptInstructionOutcome selectTemple(MiniscriptThread *, const DynamicValue &value) {
++		int32 row;
++		if (!value.roundToInt(row) || row < 1 || row > 20)
++			return kMiniscriptInstructionOutcomeFailed;
++		_temple = _game->knownGod(row);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	MiniscriptInstructionOutcome chooseQuester(MiniscriptThread *, const DynamicValue &value) {
++		int32 id;
++		if (!value.roundToInt(id) || id < 1 || (uint)id > _game->council.members.size())
++			return kMiniscriptInstructionOutcomeFailed;
++		_game->variables[75] = 0x7ff20000 | id;
++		_game->fractions[75] = 0;
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++
++	MiniscriptInstructionOutcome startScene(MiniscriptThread *, const DynamicValue &value) {
++		int32 scene;
++		if (!value.roundToInt(scene))
++			return kMiniscriptInstructionOutcomeFailed;
++		// MiniScript may bind the target before evaluating Game.nextscene.
++		// Commit a choice-free ending only when that scene is initialized.
++		if (_game->pending) {
++			if (_game->encounter.terminal && scene == _game->encounter.id) {
++				commitResponse(_game->encounter);
++				_game->pending = false;
++			}
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		for (int id = 1; id <= 9; ++id) {
++			if (scene == _game->questScenes[id] && _game->lore[_game->questLore[id]] >= 2) {
++				prepareEncounter(scene);
++				return _game->pending ? kMiniscriptInstructionOutcomeContinue : kMiniscriptInstructionOutcomeFailed;
++			}
++		}
++		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +
 +	MiniscriptInstructionOutcome respond(MiniscriptThread *thread, const DynamicValue &value) {
@@ -4974,6 +5411,14 @@
 +			runtime->queueMessage(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false)));
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
++		// 91a2d -> 8e5da. A narrative quest page can request Continue
++		// with no choice. Finish its staged work exactly once on Proceed.
++		if (enc.autoAdvance && _game->pending) {
++			Encounter trial = enc;
++			trial.autoAdvance = false;
++			Common::RandomSource *random = thread->getRuntime()->getRandom();
++			return finishResponse(thread, trial, true, false, *random);
++		}
 +		bool resume = enc.resultCode == 4;
 +		if (resume)
 +			slot = enc.response;
@@ -4988,6 +5433,7 @@
 +		Encounter trial = enc;
 +		trial.response = slot;
 +		trial.outcome.clear();
++		trial.rebuilt = false;
 +		trial.resultCode = 0;
 +		Common::RandomSource *random = thread->getRuntime()->getRandom();
 +		Common::RandomSource probe = *random;
@@ -5044,16 +5490,29 @@
 +			probe = *random;
 +			trial.outcome = "ScummVM: This choice is not implemented yet. Please choose another.";
 +			trial.resultCode = 3;
-+		} else if (trial.resultCode == 3)
++		} else if (trial.resultCode == 3 && !trial.rebuilt)
 +			trial.choices.remove_at(slot - 1);
++		return finishResponse(thread, trial, supported, resume, probe);
++	}
++
++	MiniscriptInstructionOutcome finishResponse(MiniscriptThread *thread, Encounter &trial, bool supported, bool resume, const Common::RandomSource &probe) {
++		Encounter &enc = _game->encounter;
++		// 661ff -> 68ff0 sets result 2 for a negative delay. 8bb39
++		// keeps the active presentation for a chained encounter or quest.
++		for (const auto &queued : trial.triggers) {
++			if (supported && queued.delay < 0 && queued.id > 0 && (uint)queued.id <= _game->cooldowns.size() &&
++					!trial.resultCode && _game->conditions[queued.id - 1] == 0xfff1)
++				trial.resultCode = 2;
++		}
 +		if (!trial.resultCode && !trial.outcome.empty())
 +			trial.resultCode = 1;
-+		const char *name = trial.resultCode == 4 ? "NewChoice" : trial.resultCode == 3 ? "SceneContinues" : trial.resultCode == 1 ? "SceneFinal" : "SceneDone";
++		const char *name = trial.resultCode == 4 ? "NewChoice" : trial.resultCode == 3 ? "SceneContinues" :
++				trial.resultCode == 2 ? "TriggerScene" : trial.resultCode == 1 ? "SceneFinal" : "SceneDone";
 +		Runtime *runtime = thread->getRuntime();
 +		Event event;
 +		if (!runtime->getProject()->findAuthorMessage(name, event) || !runtime->getActiveMainScene())
 +			return kMiniscriptInstructionOutcomeFailed;
-+		*random = probe;
++		*runtime->getRandom() = probe;
 +		if (trial.resultCode == 4 && trial.pickerTarget && (trial.picker == 16 || trial.picker == 13))
 +			_game->variables[85] = _game->variables[88] = 0;
 +		if (trial.resultCode == 4) {
@@ -5066,7 +5525,8 @@
 +		}
 +		enc = trial;
 +		_game->pending = trial.resultCode == 3;
-+		if (trial.resultCode < 2 && trial.destination.empty())
++		// Leave the current result readable until Proceed requests nextscene.
++		if (!trial.resultCode && trial.destination.empty())
 +			prepareDue();
 +		Common::SharedPtr<MessageProperties> props(new MessageProperties(event, DynamicValue(), getSelfReference()));
 +		Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false));
@@ -5075,6 +5535,16 @@
 +	}
 +
 +	void commitResponse(Encounter &trial) {
++		if (trial.woundTarget) {
++			Person &p = _game->council.members[trial.woundTarget - 1];
++			p.woundTicks = CLIP(p.woundTicks + trial.woundDuration, 0, 32767);
++			trial.woundTarget = trial.woundDuration = 0;
++		}
++		if (trial.questRecord > 0)
++			_game->performed[trial.questRecord - 1] = 1;
++		else if (!trial.questRecord)
++			memset(_game->performed, 0, sizeof(_game->performed));
++		trial.questRecord = -1;
 +		if (trial.departed > 0 && (uint)trial.departed <= _game->council.members.size())
 +			_game->council.members[trial.departed - 1].status = 1;
 +		trial.departed = 0;
@@ -5102,8 +5572,6 @@
 +		_game->magic = trial.magic;
 +		for (int i = 1; i <= 15; ++i)
 +			_game->lore[i] = trial.lore[i];
-+		if (trial.margin)
-+			_game->variables[0x11] = trial.margin;
 +		trial.margin = 0;
 +		_game->kingship = trial.kingship;
 +		_game->goods = trial.goods;
@@ -5121,6 +5589,8 @@
 +			_game->changeHealth(ABS(trial.illness), trial.illness > 0 ? 0 : 2, trial.illness > 0 ? 2 : 0);
 +			trial.illness = 0;
 +		}
++		if (trial.margin)
++			trial.writes[0x4011] = trial.margin;
 +		_game->applyWrites(trial);
 +		if (trial.lostTreasure) {
 +			--_game->treasure[trial.lostTreasure];
@@ -5153,6 +5623,13 @@
 +			next = _game->chooseRandom(trial);
 +		const uint kind = next > 0 && (uint)next <= _game->cooldowns.size() ? _game->conditions[next - 1] : 0;
 +		trial.news = kind == 0xfff0;
++		// 8db0f -> 6708d. Ordinary scenes start with empty locals.
++		// These are staged like other writes until the scene is accepted.
++		if (!trial.news && kind != 0xfff5) {
++			for (uint slot = 1; slot <= 26; ++slot)
++				trial.writes[0x4000 + slot] = 0;
++			trial.writes[0x4081] = 0;
++		}
 +		// 8e792 maps FFF5 to a silent program. Run at delivery, without
 +		// requiring choices or replacing the active picture and speaker.
 +		if (kind == 0xfff5) {
@@ -5173,7 +5650,7 @@
 +		Common::RandomSource wording = _game->wordingRandom;
 +		trial.phrasing = &wording;
 +		if (next > 0 && trial.loadWords(next) && trial.run(0, trial.news ? nullptr : &setup) &&
-+				!trial.resultCode && (trial.news ? !trial.caption.empty() && trial.choices.empty() : trial.hasExit(setup))) {
++				!trial.resultCode && (trial.news || trial.terminal || (kind == 0xfff1 && trial.choices.empty()) ? !trial.caption.empty() && trial.choices.empty() : trial.hasExit(setup))) {
 +			_game->sceneRandom = setup;
 +			_game->wordingRandom = wording;
 +			trial.phrasing = &_game->wordingRandom;
@@ -5181,6 +5658,7 @@
 +				_game->cooldowns[next - 1] = trial.cooldown;
 +				++_game->visits[next - 1];
 +			}
++			trial.autoAdvance = kind == 0xfff1 && !trial.terminal && trial.choices.empty();
 +			trial.assignAdvice(_game->council);
 +			_game->encounter = trial;
 +			_game->pending = true;
@@ -5299,6 +5777,10 @@
 +			}
 +			_game->pending = false;
 +		}
++		if (_type == "SceneServer" && attrib == "initialize" && (!_game->pending || _game->encounter.terminal)) {
++			DynamicValueWriteFuncHelper<Component, &Component::startScene, true>::create(this, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
 +		if (_type == "SceneServer" && (attrib == "debugfile" || attrib == "initialize" || attrib == "completed" || attrib == "resetresult")) {
 +			// 91a2d -> 8beba. Restore the normal seven-seat ring after
 +			// showing a single expedition leader, even on a failed proposal.
@@ -5307,6 +5789,14 @@
 +				_game->fractions[129] = 0;
 +			}
 +			DynamicValueWriteDiscardHelper::create(result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "ClanServer" && attrib == "curtemple") {
++			DynamicValueWriteFuncHelper<Component, &Component::selectTemple, true>::create(this, result);
++			return kMiniscriptInstructionOutcomeContinue;
++		}
++		if (_type == "GameServer" && attrib == "quester") {
++			DynamicValueWriteFuncHelper<Component, &Component::chooseQuester, true>::create(this, result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
 +		if (_type == "ClanServer" && attrib == "steletemple") {
@@ -5381,6 +5871,7 @@
 +	bool _tribeNames = false;
 +	Common::SharedPtr<Campaign> _game;
 +	int32 _temple = 0;
++	Common::Array<int> _questLeaders;
 +};
 +
 +class OpalPlugIn : public PlugIn {

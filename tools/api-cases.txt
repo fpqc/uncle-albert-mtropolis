@@ -1506,3 +1506,51 @@ Use the same alphabetical rows to draw and select allies, enemies and the two di
 King of Dragon Pass. [Relations](king-of-dragon-pass.md#the-first-alliance) lists the Anzarni under Favors Due and later under Alliances.
 plugin/opal.cpp Opal::Component::relationList
 plugin/opal.cpp Opal::Encounter::neighbor
+
+## Opaque color conversion
+Set the destination alpha bit for opaque 32-bit image data when reducing to a 16-bit format with alpha. Preserve RGB conversion for destinations without alpha.
+King of Dragon Pass. [T23](king-of-dragon-pass.md#a-successful-return) now covers the Magic screen during the meeting.
+render.cpp Render::convert32To16
+
+## Opal temples
+Translate visible rows using the known deity mask. Read the patron, active spells, effect names and knowledge, temple levels and upgrade constraints for an independent clan. Evaluate the ancestor protection predicate. Tribe allowances are outstanding.
+King of Dragon Pass. [Magic and Death Week](king-of-dragon-pass.md#from-a-god-to-a-quest) use the same clan data.
+plugin/opal.cpp Opal::Campaign::canImprove
+plugin/opal.cpp Opal::Campaign::gods
+plugin/opal.cpp Opal::Campaign::knownGod
+plugin/opal.cpp Opal::Campaign::knownGods
+plugin/opal.cpp Opal::Campaign::magicNames
+plugin/opal.cpp Opal::Campaign::maxTemple
+plugin/opal.cpp Opal::Campaign::patron
+plugin/opal.cpp Opal::Campaign::sacrificed
+plugin/opal.cpp Opal::Campaign::spellKnowledge
+plugin/opal.cpp Opal::Campaign::templeLevel
+plugin/opal.cpp Opal::Campaign::templeLevels
+plugin/opal.cpp Opal::Component::selectTemple
+plugin/opal.cpp Opal::Encounter::protection
+
+## Opal nested encounters
+Keep subject gender and caller positions inside a scene. Rebuild response lists in place. Resolve a deferred choice-free result on Continue, or commit a terminal reward on initialize. Dispatch the next quest through the shipped result messages.
+King of Dragon Pass. Compare [two kinds of Proceed](king-of-dragon-pass.md#two-kinds-of-proceed) and repeat the poem submenu.
+plugin/opal.cpp Opal::Component::finishResponse
+plugin/opal.cpp Opal::Component::startScene
+plugin/opal.cpp Opal::Encounter::autoAdvance
+plugin/opal.cpp Opal::Encounter::lastGender
+plugin/opal.cpp Opal::Encounter::parentPrompt
+plugin/opal.cpp Opal::Encounter::rebuilt
+plugin/opal.cpp Opal::Encounter::returnPCs
+plugin/opal.cpp Opal::Encounter::terminal
+
+## Opal heroquests
+Gate entry on myth knowledge. Select a worshipper, score the named quester and track helper settings, patrols, wounds and completed quests. Store ten performed flags in the optional save extension.
+King of Dragon Pass. [The Making of the Storm Tribe](king-of-dragon-pass.md#the-making-of-the-storm-tribe) and the kinstrife route through Orlanth and Aroka.
+plugin/opal.cpp Opal::Campaign::performed
+plugin/opal.cpp Opal::Campaign::questLeader
+plugin/opal.cpp Opal::Campaign::questLore
+plugin/opal.cpp Opal::Component::_questLeaders
+plugin/opal.cpp Opal::Component::chooseQuester
+plugin/opal.cpp Opal::Component::readQuest
+plugin/opal.cpp Opal::Encounter::innerPatrol
+plugin/opal.cpp Opal::Encounter::questRecord
+plugin/opal.cpp Opal::Encounter::woundTarget
+plugin/opal.cpp Opal::Person::skillScore

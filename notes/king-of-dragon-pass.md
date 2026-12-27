@@ -594,3 +594,54 @@ The assisted seed 93 route requested 476 early and reached Sea 1332. From there 
 3. A one-byte change at offset 156 of a disposable slot copy triggered checksum rejection before campaign replacement. The hidden test did not dismiss the shared error dialog. The earlier intact Blacktail save still led through the ambush to 513 food. The last five captures matched the earlier run exactly. Replaying the 383 inputs through Sea 1332 again reached Trade with both treasures and the same 826 people, 151 cattle, 263 goods, 1213 food and nine magic. No logged encounter skips. Year-end music warnings remain. All seven Windows startup checks passed.
 
 Next investigate 139/144 interception (0x7f6b6/0x83300), goals 1–5 and 8, chiefs in feuding clans, temple and quest setup. Test the other arguments, refusals and mixed emissary/caravan orders. The preview cannot complete a campaign yet.
+
+## The Making of the Storm Tribe
+
+Same Windows GOG original and x86 Opal.r32 as [the first alliance](#the-first-alliance), MD5 cea51ef139fa9dc7e435bcc4cc122177. The following are static Ghidra paths and observations in ScummVM. No original-player comparison here.
+
+### From a god to a quest
+
+- ClanServer.templename uses 855b0 and 8565c. The numbered list is a projection over bits 1–20 of the mask at +5e0 (default.Opal 20629, 000efbfa). 4c821 converts curtemple from row to ID. Steletemple is already an ID. Names and descriptions come from f555c and f5894. 3be4f checks levels in order 3, 2, 1, 4. The special runtime exclusion of deity 12 is unresolved.
+- 4999a exposes the temple cap via 4da30, the sacrifice flag via 3815c and spell activation via 4da00. 37770 first checks for an empty effect name at d8198. Otherwise b8568 maps the effect to a signed knowledge byte. The five cells per deity can have gaps. The player reads the name and description tables from the matched plug-in, including empty cells in zero-filled storage.
+- 55a7f reads the quest's myth index from ddfb6 and its opening scene from ddfcc. Lore below two returns zero. The nine myth indices are 11, 13, 15, 6, 7, 8, 5, 9 and 14. 4d8f0 substitutes description 10 for quest 7 before tribe formation. KODP5182.mxx 737c08 at 0x2586a83 requests a leader. 40f91 / 44fd0 look for worshippers first, using f5804. 7e561 scores individual or paired skills. Fallback eligibility is partial. 7363a2 at 0x2588a2c needs the candidate count before enabling Perform.
+- At 0x2587d74 the management script writes the helper setting and quester, then initializes the alternate scene with the quest lookup. 5697f → 75930 / 67ca4 stores a tagged person in OSL 75. The same person supplies name, pronouns and skills. 789a0 distinguishes named tests from a ring-wide roll. 624 uses the best of seven skills via 7d909. Some bonuses for individual treasures and circumstances remain unverified.
+
+### Inside the quest
+
+In scenes.dat the opening is 1541 at 0x436c54. The successful entrance branch schedules 1542 at 0x4376b4 with delay −10. The normal encounter route showed the next picture but consumed a turn. Returning scene type −3 alone posted doQuest to management and stopped there. The problem was the response, before management gets a turn.
+
+661ff sets result 2 for a negative delay. 8bb39 checks the queue via 8bbfb and 8f770. 8e792 maps FFF1 to −3. The shipped TriggerScene handler at 0x3ba21b9 reads resulttext. With no text it initializes gAltScene from nextscene immediately. Otherwise it displays the result and 0x3bbb65d performs the same handoff on Proceed. Preparing the successor too soon had erased the Doubting Wheel result.
+
+8db0f calls 6708d to zero slots 1–26 and 129. Slot 1 held the number attending the ritual. Without that reset it survived through Yinkin (1543 at 0x438862) and suppressed the poem at the cube (1548 at 0x439f3a). Clearing the ordinary scene locals restored six choices instead of four. Mission reports supply their own arguments. A00 via 755ff / 8e21f clears a response list, 62f1d permits repeated unnumbered 220 entries. A01 uses picker 22 in the original. The preview tries the replacement list in the existing response UI.
+
+### A successful return
+
+The route started from the Anzarni alliance in Fire 1332. Select Magic, Quest, The Making of the Storm Tribe, Korlmhy, Allies, Perform and the tribe-making blessing. Take the net, go find Lhankor Mhy, hit the cube, find other clans instead of bargaining with Vadrus, offer to fight every clan leader and direct the others against the Night Tribe. This is one reproducible roll sequence. The quest can fail. A private search explored copied interpreter states to identify choices. A second build with no search code played the same route by mouse from the same saved random state. No change to the scene scripts or contest results.
+
+- 77b2d / 7e53e adds twice the amount to the personal wound timer at +72. On a losing cube attempt the hand broke and the cube survived. On the winning path both broke. A separate run opened the poem question, selected a poem the cube had never heard and returned to a smaller list.
+- 1549 at 0x43ae3e leads to 1550 at 0x43c434. Adjacent 213 records at words 65 and 67 refer to the same person. The latter contains pronouns without a new name. The player keeps the subject within the scene.
+- KODP5182.mxx 0x40a337f defines T23, ID 2430, 640×480 Windows BGRX at 0x40a48c3. The meeting initially showed the Magic screen behind its text. Setting the unused source byte did nothing. The cached image was converted to a 16-bit target with one alpha bit. Render::convert32To16 wrote RGB with that bit clear. Pixel (0,0) changed from 7f91 to ff91 and the meeting became visible. This is a shared conversion fix.
+- 1551 at 0x43cce6 leads to 1554 at 0x43e54e. Word 61 uses 742(7). 75cd7 → 886f0 sets the performed byte at +d45 plus the one-based quest number. The original also records a date at +d44, still outstanding. Word 186 uses 260 → 67c83 → 68fd0. 92380 exposes that flag as done. Script 0x3bb7224 closes the page without a response. MiniScript can bind the initialize target before evaluating nextscene. Commit the reward when the assignment runs.
+- All eight stages ran at tick 14654. The first visible reward has internal number 2. It sets slot 251 to 15. 613 later consumes that value to schedule 614. This is a boon toward tribe-making, not a tribe. The clan returned to Earth 1332 at tick 14656 with 848 people, 151 cattle, 230 goods, 1047 food and 18 magic. A new process restored the quest flag and 15. OPA1 now appends ten boolean flags inside the checksum. Old saves without this extension load with the founding flags. Older players cannot read the extension.
+
+### Death Week and the next quest
+
+The newly playable encounter 639 appeared on the way home. 6e8 with clan 34 and mask 2 calls 718d2 → 0e980. It tests the union of the first three temple levels. A literal mask, an ordinary integer and a negated condition must agree. 8200 goes through 6e8c0 case 2 to 27660(1,2,1), the Ancestors' Protection effect. The dead warriors offered five choices. Promise to do better, read their response and close it. Only that answer was tested. After closing 639 (0x160a6a), a cold restart at tick 14656 recovered quest 7, the 15, 18 magic and the Anzarni, Greenwing and Greydog alliances.
+
+Orlanth and Aroka starts with 1426. Its five chained treasure checks exposed a difference between standalone and compound tests. The same 730 predicate is used in the random encounter directory. That changes the seed 93 route. An adverse roll also needs a percentage comparison against a range, not just a roll for equality. The follow-up after Daga (1430) calls routines at word b7 or 112, then 1d5. 6311b dispatches 401 to 6600e → 67a3c. 402 jumps via 66054. 400 returns. 405 marks a discarded frame. The preview bounds nested calls to ten frames including entry and preserves return addresses across replacement choices. Full restart semantics are unverified.
+
+
+The new seed 93 encounter is 581 at 0x1369fc. The absence of treasure 40 now qualifies in condition 795. The first answer lifts Garstal's curse. The early campaign reached Sea 1332 Trade again after this detour, with both treasures, 151 cattle and 259 goods. Tests of other branches are outstanding.
+
+- 6ab checks positive attitude via 69d2e. 6a7 uses 698b1 and the recent records at 0edc0 +14e, filtering on the 22-tick cutoff and excluding type 2 at +34. 06bba loads the vectors. In default.Opal (MD5 9d607d0591dd734c510676bb5e554515) both counts at 18078 and 18080 start at zero. This only establishes the empty case. Raid simulation and conditional advice (738) remain open.
+- 6e8c0 reads AB00 and C200 through 276e0 and 277f0. Word 1b5 compares the combined patrols against warrior strength. ClanServer.canImprove follows 37b26, 3bf57, 3c062 and 3780f for the current temple budget. Revisit the calculation once the clan has a tribe.
+
+### Two kinds of Proceed
+
+In a separate run from the same alliance, select Orlanth and Aroka and the fourth visible reward (protection after kinstrife). For the 640×480 test the clicks inside the quest were (493,242), (505,66), (83,266), (73,320), (75,302), (62,393), (57,350), (70,317), (495,268), (467,244), (501,392), (501,356). Allow each scene to settle. These are observations for this roll sequence. The available responses can change.
+
+Scenes.dat PCs are relative to 1426 at 0x3fea60, 1427 at 0x3ff202, 1428 at 0x3ff868, 1430 at 0x40041e, 1431 at 0x401ea0, 1432 at 0x402546, 1433 at 0x402df6 and 1434 at 0x40347c. All eight committed at tick 14654.
+
+1433 reaches a 400 with no choices. It has scheduled 1434 with a negative delay but hasn't executed 260. This matters. Treating it as an ordinary question left the previous picture up. Accepting it and committing on initialize showed the dragon but broke 756480 at KODP5182.mxx 0x3b9ff62. That script sets gAltScene.continue to 1. The player had tried to select the first response from an empty list.
+
+Opal.r32 91a2d calls 8e5da for Continue. A pending result 2 can go straight to 8bb39. The preview defers the staged effects of a choice-free, nonterminal quest to Continue and routes it through the normal result messages. This exposed the rain god and the kinstrife omen in 1434. Proceed again and the quest commits once, including 742(8). Answer the warriors as before. Earth 1332 showed 848 people, 230 goods, 1047 food and five magic, compared with 18 on the Storm Tribe run. No quest or clan edits. The warrior improvement loop in 1434 (713 and 403), other rewards, loss of the quester and general continuations are still open. Don't use this as evidence that every choice works.

@@ -204,6 +204,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Save and cold restore](notes/king-of-dragon-pass.md#campaign-checkpoints) through the title screen. Repeat a delayed report and compare a caravan ambush, negotiation and receipt.
 - [x] [Send gifts and negotiate an alliance](notes/king-of-dragon-pass.md#the-first-alliance). Verify a refusal and refund, expedition portraits, all four filters, the new alliance and a cold restart in Fire 1332.
 - [x] Reject a damaged payload before campaign replacement and replay an earlier caravan slot. Verify the Anzarni saga entry.
+- [x] [Complete The Making of the Storm Tribe](notes/king-of-dragon-pass.md#the-making-of-the-storm-tribe) with Korlmhy, see the meeting, answer the dead warriors and restore the blessing. Replay to Sea 1332 with the new curse encounter.
+- [x] [Defeat Aroka and release Heler](notes/king-of-dragon-pass.md#two-kinds-of-proceed) on the kinstrife branch and return to management. Repeat Storm Tribe independently on the same build.
 - [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests, tribe formation and victory.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
