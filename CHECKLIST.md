@@ -215,7 +215,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Resolve both Dark Woman choices on the tested rolls and restore the lost quester state](notes/king-of-dragon-pass.md#the-last-roll). Keep the royal and multiple-target cases open.
 - [x] [Read fractional skill changes](notes/king-of-dragon-pass.md#a-fraction-of-combat) and verify the Daga and Storm Bull injuries.
 - [x] [Win Orlanth and Aroka after the ten-year ring](notes/king-of-dragon-pass.md#aroka-after-the-ring) in the assisted campaign. Reload and verify all five rewards and the eighth quest flag.
-- [ ] Finish the ten years through ordinary play. Win a second distinct quest after the reset. Build up the herd, feed the clan, check other verdicts, 876 and the saved final saga on reload. Check other speakers, the failed rites, succession, active sacrifices and the long campaign. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
+- [x] [Complete Storm Tribe after the election](notes/king-of-dragon-pass.md#storm-tribe-after-the-election) and cold restore the two post-ring quest flags. Check a delayed hatch and two 31-cattle trades.
+- [ ] Finish the ten years through ordinary play. Build up the herd, feed the clan, check other verdicts, 876 and the saved final saga on reload. Check other speakers, the failed rites, succession, active sacrifices and the long campaign. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
 - [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests and later tribal politics.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse

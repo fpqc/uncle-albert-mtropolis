@@ -738,7 +738,7 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 615 | 76 | 27.0% |
 | 629 | 81 | 28.7% |
 | 641 | 89 | 31.6% |
-| 653, 661, 669, 676 | 89 | 31.6% |
+| 653, 661, 669, 676, 686 | 89 | 31.6% |
 
 The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
@@ -828,3 +828,13 @@ The same scene has a three-quarter-point award at A4. The final reward at 40347c
 The successful replay starts from the Earth 1334 save above, with the Greenwing return still due. Reload to Population, take a small sheep action, close the unsuccessful cattle report and start Orlanth and Aroka. Use Korlmhy with helpers and ask to make the quester stronger. Take the first answer about the brothers. Let Daga win and fight defensively. Beat the enemies for their trophies, fight the Dark Woman, invite Storm Bull along and do as he says. Read the victory and the reward. Invite Mathrania into the hall and answer Hospitality at the market. Save in Dark 1334 and reload.
 
 Daga took a tenth off Combat at word 15B. The dragon fell and 1434 recorded quest eight. In the ten bytes immediately before DIP6, only byte eight (one-based) changed from zero to one. The other quest still has to be earned. At DIP6 + 4 + 14 × 11 the seven little-endian hundredths were 218, 243, 496, 203, 358, 168, 188. The victory reward added 1.50 Combat, 0.25 Bargaining, 0.05 Custom, 0.60 Leadership and 0.60 Magic. All five and the quest flag survived the restart and a second save. This is the ongoing seeded campaign with an assisted opening. There was no result injection for this quest.
+
+### Storm Tribe after the election
+
+The Making of the Storm Tribe worked before we had a tribe. After the election, the very first screen still showed the last famine report. Scene 1541 (436c54) stopped at word 1E0 on CB00. Further down, the rewards for settled or rebellious clans require counting groups 4216 and 4217. Previously the preview supplied zero for these checks only before the tribe existed.
+
+Windows x86 evidence from the same Opal.r32. The property reader 6e8c0 case 4B calls 712d0 for a signed word at clan +192. Initialization at 05743 and the calls at 618DB and 96298 set zero. 70413 uses 62c90 to store it, limiting the result to three via 0bd90 when the player holds treasure 64. The option text suggests royal disfavor. Keep this interpretation provisional. Support the player-clan property and the stored clan set count, including empty and singleton forms. DIP7 inserts the signed field after the marker and before the skill rows. Older saves start at zero. The successful run verified the zero case. A nonzero value, the cap and leadership changes still need interactive coverage.
+
+Reproduce from Sea 1335 with Korlmhy and helpers. Seven rewards appeared. Improve the clan's reputation. Net the wheel. Fight Rustling Veins. Hit the cube and, when that failed, recite a poem nobody has heard. Seek other clans rather than confront Vadrus. Offer to fight everyone and personally lead the defense against the Night Tribe. One earlier attempt with a different route got Korlmhy killed. The successful route reached 1554, increased kingship and recorded quest seven alongside eight.
+
+The first save attempt after the quest left the old slot in place while a famine report was pending. Check the actual file after the harvest. Trade horses for cattle with the Anzarni, take a small sheep action, close the reports and save in Earth. On a cold restore and resave, both flags were set in the ten bytes before DIP7. The five Aroka rewards were intact. Scene 1328 remained due at 14777, and 71 hex was 24. Earth 1335 had 836 people, 69 sick and 203 cattle. The earlier food crisis cost the clan lives. A second horse trade brought 31 more cattle. Try to trade the eggs, then hatch them and raise the lizards when the children return. Another mission brought 108 food. The resulting Storm 1335 checkpoint had 849 people, 236 cattle and 112 food. This is still a seeded campaign with an assisted opening. Two completed quests satisfy only part of the victory test.

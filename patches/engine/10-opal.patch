@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6956 @@
+@@ -0,0 +1,6984 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -824,6 +824,7 @@
 +		int obligations[33] = {};
 +		int created = 0;
 +		int royalClan = 0;
++		int royalDisfavor = 0;
 +		int ruler = 0;
 +		int contributions[33] = {};
 +		bool related[33] = {};
@@ -938,8 +939,8 @@
 +			}
 +		} else if (token == 0xad00)
 +			number = kingship;
-+		else if (token == 0xcb00 && tribe == 0)
-+			number = 0;
++		else if (token == 0xcb00)
++			number = diplomacy.royalDisfavor;
 +		else if (token == 0x9100)
 +			number = clanType;
 +		else if (token == 0x640 && council)
@@ -1102,8 +1103,13 @@
 +						code[pc] == 0x6c1 ? homeStrength > clan->strength : homeStrength < clan->strength;
 +				pc += 4;
 +			} else if (pc + 4 <= code.size() && code[pc] == 0x60c && code[pc + 1] == 0x480 &&
-+					(code[pc + 2] == 0x4216 || code[pc + 2] == 0x4217) && code[pc + 3] == 0x481 && !tribe) {
++					code[pc + 2] >= 0x4000 && code[pc + 2] < 0x4583 && code[pc + 3] == 0x481) {
++				uint32 members;
++				if (!clanBits(code[pc + 2], members))
++					return false;
 +				a = 0;
++				for (; members; members &= members - 1)
++					++a;
 +				pc += 4;
 +			} else if (pc + 5 <= code.size() && code[pc] == 0x6e8 && code[pc + 1] == 0x480 && code[pc + 2] == 0x4022) {
 +				pc += 3;
@@ -1914,6 +1920,23 @@
 +					return false;
 +				diplomacy.ruler = person & 0xffff;
 +				pc += 3;
++				continue;
++			}
++			// 6e8c0 / 70413, field 4b. The clan keeps this signed
++			// value even when the script cannot offer the favor reward.
++			if (op == 0x440 && pc + 3 <= words.size() && words[pc] == 0xcb00 &&
++					(words[pc + 1] == 0x800 || words[pc + 1] == 0x802 || words[pc + 1] == 0x803)) {
++				uint operation = words[pc + 1];
++				pc += 2;
++				int amount;
++				if (!number(pc, amount, 0, random) || amount < -32768 || amount > 32767)
++					return false;
++				if (operation != 0x800)
++					amount = diplomacy.royalDisfavor + (operation == 0x802 ? -amount : amount);
++				for (int item : owned)
++					if (item == 64)
++						amount = MIN(amount, 3);
++				diplomacy.royalDisfavor = int16(amount);
 +				continue;
 +			}
 +			if (op == 0x440 && pc + 3 <= words.size() && words[pc] == 0xee00 && words[pc + 1] == 0x800) {
@@ -5094,7 +5117,8 @@
 +		if (!sync(s, _game, seed))
 +			return false;
 +		payload.write(_game.performed, sizeof(_game.performed));
-+		payload.writeUint32BE(MKTAG('D', 'I', 'P', '6'));
++		payload.writeUint32BE(MKTAG('D', 'I', 'P', '7'));
++		payload.writeSint16LE(_game.diplomacy.royalDisfavor);
 +		for (const Person &person : _game.council.members)
 +			for (int skill : person.skills)
 +				payload.writeUint16LE(skill);
@@ -5161,6 +5185,10 @@
 +		}
 +		if (payload.pos() < size) {
 +			uint32 format = payload.readUint32BE();
++			if (format == MKTAG('D', 'I', 'P', '7')) {
++				restored->diplomacy.royalDisfavor = payload.readSint16LE();
++				format = MKTAG('D', 'I', 'P', '6');
++			}
 +			if (format == MKTAG('D', 'I', 'P', '6')) {
 +				for (Person &person : restored->council.members) {
 +					for (int &skill : person.skills) {

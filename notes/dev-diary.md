@@ -1376,3 +1376,13 @@ This time [Daga took a tenth](king-of-dragon-pass.md#a-fraction-of-combat). Korl
 A visitor turned up before we could save. I invited him into the hall. He was worried about hitting his head on the ceiling, so we discussed hospitality in the market instead.
 
 I saved, quit and loaded again. [The five rewards and the quest mark survived](king-of-dragon-pass.md#aroka-after-the-ring). One down since we got the ring. One more to go, and the clan needs a lot more cattle.
+
+### You can't sue a cube
+
+We'd already played The Making of the Storm Tribe. Now that we actually belonged to a tribe, we couldn't start it. The game wanted to know if the king was angry with us and whether any clans were about to rebel. Two of our answers only worked before the election.
+
+That got us [seven choices and a very stubborn cube](king-of-dragon-pass.md#storm-tribe-after-the-election). The god inside took a dim view of my suggestion that he sue it. For one thing, he said, it didn't belong to our tribe. For another, we didn't have a tribe yet.
+
+In the winning run, Korlmhy recited a poem nobody had heard before and led the fight against the Night Tribe himself. I went back to the save and checked. Both marks are there, seven and eight, and the date of judgment hasn't moved.
+
+In less glorious news, the clan is hungry. Trading horses bought us a little time. We tried to sell some mysterious eggs too. Nobody would take them. The children now have pet lizards.
