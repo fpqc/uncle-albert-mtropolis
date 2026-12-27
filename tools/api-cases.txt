@@ -1631,3 +1631,8 @@ plugin/opal.cpp Opal::MagicWrite::write
 Return the modifier shared by ring and named tests. For 65E add EB and one for owning treasure 91. For 65F add EB, 223 and the leadership blessing. Other tests get zero from this helper. The caller handles skills and the script modifier.
 King of Dragon Pass. [The last roll](king-of-dragon-pass.md#the-last-roll) also exercises the second response to the Dark Woman.
 plugin/opal.cpp Opal::Encounter::testBonus
+
+## Opal skill amounts
+Read a signed scalar, nonnegative fixed literal, grouped value, inclusive roll, minimum, maximum or quotient by a positive scalar. Advance the word cursor on success. Retain hundredths during the calculation, cap nesting and reject unknown operands. The skill setter applies the sign and the minimum of one.
+King of Dragon Pass. [A fraction of Combat](king-of-dragon-pass.md#a-fraction-of-combat) tests an injury from Daga and a margin-based loss fighting beside Storm Bull.
+plugin/opal.cpp Opal::Encounter::skillAmount

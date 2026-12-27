@@ -1366,3 +1366,13 @@ The original plug-in keeps [a second balance](king-of-dragon-pass.md#two-differe
 Korlmhy finally got past Gagarth and the troll. Then the game appeared to freeze on a picture of Storm Bull. The next page had an instruction I thought we already supported. We'd used it to lose a companion in a background report. Here it was [the dragon killing our hero](king-of-dragon-pass.md#the-last-roll).
 
 The result page now opens. I saved the clan, restarted and went back to pick a leader. Where Korlmhy used to be, there was a blank square. The other five were still there. I went back to the earlier save.
+
+### One tenth of a point
+
+The instruction which finally got Korlmhy past the dragon was a subtraction. Daga had to be allowed to win. If Korlmhy fought defensively, the game could take a random number from one to six, divide by ten and knock that much off his Combat. Our player knew how to lose a whole point and couldn't take the smaller hit.
+
+This time [Daga took a tenth](king-of-dragon-pass.md#a-fraction-of-combat). Korlmhy beat the troll, Gagarth and the Dark Woman. He followed Storm Bull's advice. When the dragon came apart he took home a point and a half of Combat and four other improvements.
+
+A visitor turned up before we could save. I invited him into the hall. He was worried about hitting his head on the ceiling, so we discussed hospitality in the market instead.
+
+I saved, quit and loaded again. [The five rewards and the quest mark survived](king-of-dragon-pass.md#aroka-after-the-ring). One down since we got the ring. One more to go, and the clan needs a lot more cattle.

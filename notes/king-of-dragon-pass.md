@@ -738,7 +738,7 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 615 | 76 | 27.0% |
 | 629 | 81 | 28.7% |
 | 641 | 89 | 31.6% |
-| 653, 661 and 669 | 89 | 31.6% |
+| 653, 661, 669, 676 | 89 | 31.6% |
 
 The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
@@ -808,9 +808,23 @@ Restore the Dark 1333 arbitration save, slaughter pigs, send a large Greenwing c
 ### The last roll
 
 * From Sea 1334 dispatch a large caravan to Greenwing, sell goods for cattle, take a small sheep action, close the report and save in Fire. Slaughter 508 sheep and 260 pigs. Trade again and save in Earth. The second stop has 912 people, 168 cattle and 149 food. Continue without reloading. The trader visit 876 is still skipped.
-* Send Korlmhy with helpers for protection from kinstrife. Pick the first answer about the brothers and the earlier Daga route. Beat the enemies for their trophies, read both fights and proceed. At 40041e (1430), word 1F0 starts the alternative to fighting the Dark Woman. The pair score 641 comes from 789a0 and 7d026. The named test was missing 65E. Share the modifiers from 7976f with the ring, including the EB and treasure checks. Both answers now led to Storm Bull in separate runs. The follow-up question on failing the second choice is unverified.
+* Send Korlmhy with helpers for protection from kinstrife. Pick the first answer about the brothers and the earlier Daga route. Beat the enemies for their trophies, read both fights and proceed. At 40041e (1430), word 1F0 starts the alternative to fighting the Dark Woman. The pair score 641 comes from 789a0 and 7d026. The named test was missing 65E. Share the modifiers from 7976f with the ring, including the EB and treasure checks. Both answers now led to Storm Bull in separate runs. In a later replay the second choice failed. The follow-up question opened and Yes resumed the fight.
 * Do as Storm Bull says. At 402df6 (1433), Combat with the scripted modifier against difficulty 11 determines which result to show. On failure the preview stayed on Storm Bull. The next scene was rejected at word 30 because 719 had only been recognized for a missing companion in news. The quest uses the same command on an active person with a different boolean.
 * 771e6 walks the targets and calls 7d169 and 426fb. Both flag values remove the person from active service. Support a single ordinary participant, including an injured one. Mark status 17 once, clear the wound and seat, and use the existing population debit. Retain stable IDs in our saves. Royal succession, sets of people, special flags, native record removal and the distinction at +68 still need work.
 * In the replay, person 12 went from status zero to 17 on entering the final page. Close it and the caravan report. Save in Dark, restart and save again. Both the previous casualty and Korlmhy were still marked dead. Five eligible portraits remained in the leader picker. The repeat penalty was three and quest magic was zero.
 
 A reproducibility trap. Loading the Earth save and saving immediately from Population advanced the shared runtime random state by 15 draws and changed the advice text. The separate scene, wording and season seeds matched. Advice selection uses the runtime source, but the exact breakdown of those 15 draws is unverified. The Earth reload lost to Gagarth. Playing forward from Sea reproduced the Earth save payload and both fights. These are assisted replay observations in ScummVM. No original-runtime random parity claim.
+
+### A fraction of Combat
+
+The original 70d3d setter takes its argument via 5365e, including the fractional part. The denominator at B8720 is 65536. At 402546 (1432), word 6A, a failed attempt to help Storm Bull reduces Combat by the larger of one and a fifth of the margin. 670f2 compares its operands via 53540. The result goes to E54B. A separate wound follows at word 74. In our diagnostic replay the command used to reject the choice because 60E was not a scalar. The loss now took person 12 from 2.56 to 1.56. Saving in Dark 1334 preserved 156.
+
+A stronger check comes from 3ff868 (1428). Reload Earth 1334 and send Korlmhy with helpers. Ask to strengthen the warriors. Take the first answer about the brothers, then accept all the blows from Daga. At word 18B the script rolls between two and five and divides by ten. Combat changed from 3.56 to 3.26. The new reader keeps hundredths for skills. This is an approximation of the native double and does not give the general expression evaluator fractional arithmetic.
+
+The same scene has a three-quarter-point award at A4. The final reward at 40347c (1434) uses five fixed-point additions starting at word 177. These are distinct from the script's displayed skill ranks.
+
+### Aroka after the ring
+
+The successful replay starts from the Earth 1334 save above, with the Greenwing return still due. Reload to Population, take a small sheep action, close the unsuccessful cattle report and start Orlanth and Aroka. Use Korlmhy with helpers and ask to make the quester stronger. Take the first answer about the brothers. Let Daga win and fight defensively. Beat the enemies for their trophies, fight the Dark Woman, invite Storm Bull along and do as he says. Read the victory and the reward. Invite Mathrania into the hall and answer Hospitality at the market. Save in Dark 1334 and reload.
+
+Daga took a tenth off Combat at word 15B. The dragon fell and 1434 recorded quest eight. In the ten bytes immediately before DIP6, only byte eight (one-based) changed from zero to one. The other quest still has to be earned. At DIP6 + 4 + 14 × 11 the seven little-endian hundredths were 218, 243, 496, 203, 358, 168, 188. The victory reward added 1.50 Combat, 0.25 Bargaining, 0.05 Custom, 0.60 Leadership and 0.60 Magic. All five and the quest flag survived the restart and a second save. This is the ongoing seeded campaign with an assisted opening. There was no result injection for this quest.

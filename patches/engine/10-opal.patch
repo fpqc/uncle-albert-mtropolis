@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6914 @@
+@@ -0,0 +1,6956 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -1414,6 +1414,47 @@
 +		return difference > 0;
 +	}
 +
++	// 66090 reads a 16-bit fraction, 70d3d writes a floating-point
++	// skill. Keep hundredths here, including inside min/max arguments.
++	bool skillAmount(uint &pc, int &amount, Common::RandomSource *dice, uint depth = 0) {
++		if (depth > 10 || pc >= words.size())
++			return false;
++		uint token = words[pc++];
++		if (token == 0x608) {
++			if (pc + 3 > words.size() || words[pc] || words[pc + 1] > 32767)
++				return false;
++			amount = words[pc + 1] * 100 + (words[pc + 2] * 100 + 32768) / 65536;
++			pc += 3;
++		} else if (token == 0x60d || token == 0x60e) {
++			int other;
++			if (pc >= words.size() || words[pc++] != 0x480 ||
++					!skillAmount(pc, amount, dice, depth + 1) || !skillAmount(pc, other, dice, depth + 1) ||
++					pc >= words.size() || words[pc++] != 0x481)
++				return false;
++			amount = token == 0x60d ? MIN(amount, other) : MAX(amount, other);
++		} else if (token == 0x480) {
++			if (!skillAmount(pc, amount, dice, depth + 1) || pc >= words.size() || words[pc++] != 0x481)
++				return false;
++		} else {
++			if (!scalar(token, amount) || amount < -32768 || amount > 32767)
++				return false;
++			if (pc < words.size() && words[pc] == 0x860) {
++				int high;
++				if (!dice || ++pc >= words.size() || !scalar(words[pc++], high) || amount < 0 || high < amount || high >= 0x800)
++					return false;
++				amount = dice->getRandomNumberRng(amount, high);
++			}
++			amount *= 100;
++		}
++		if (pc < words.size() && words[pc] == 0x851) {
++			int divisor;
++			if (++pc >= words.size() || !scalar(words[pc++], divisor) || divisor <= 0 || divisor > 32767)
++				return false;
++			amount = (amount + (amount < 0 ? -1 : 1) * (divisor / 2)) / divisor;
++		}
++		return true;
++	}
++
 +	// A bounded numeric subset for setup arithmetic. Leave unknown
 +	// expressions to the caller, which discards the candidate program.
 +	bool number(uint &pc, int &v, uint depth = 0, Common::RandomSource *dice = nullptr) {
@@ -1935,10 +1976,11 @@
 +				// 70d3d -> 71190. Seven numeric skills, with E8
 +				// reserved for a different attribute. Stage until commit.
 +				int who, delta;
++				uint next = pc + 2;
 +				if (!council || !scalar(0x4000 | (words[pc] & 255), who) ||
 +						(who & 0xffff0000) != 0x7ff20000 || !(who & 0xffff) ||
 +						uint(who & 0xffff) > council->members.size() ||
-+						!scalar(words[pc + 2], delta) || delta < -32768 || delta > 32767)
++						!skillAmount(next, delta, random))
 +					return false;
 +				uint index = (who & 0xffff) - 1;
 +				if (!changedSkills.contains(index))
@@ -1947,11 +1989,11 @@
 +				uint field = words[pc] >> 8;
 +				int &score = person.skills[field - 0xe3 - (field > 0xe8)];
 +				int bonus = (person.deities & 0x8000) && inspired ? 25 : 0;
-+				int value = score + bonus + (words[pc + 1] == 0x803 ? delta : -delta) * 100;
++				int value = score + bonus + (words[pc + 1] == 0x803 ? delta : -delta);
 +				if (value > 32767)
 +					return false;
 +				score = MAX(100, value);
-+				pc += 3;
++				pc = next;
 +				continue;
 +			}
 +			if (op == 0x440 && pc + 3 <= words.size() && ((words[pc] >> 8) == 0xb2 || (words[pc] >> 8) == 0xe0) &&
