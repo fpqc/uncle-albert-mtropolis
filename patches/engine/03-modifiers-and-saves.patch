@@ -615,7 +615,33 @@
  	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override;
 --- a/engines/mtropolis/saveload.cpp
 +++ b/engines/mtropolis/saveload.cpp
-@@ -183,6 +183,10 @@
+@@ -95,17 +95,22 @@
+ 
+ 	Common::SharedPtr<Common::OutSaveFile> out(_saveFileMan->openForSaving(saveFileName, false));
+ 
++	if (!out)
++		return false;
++
+ 	ISaveWriter *oldWriter = _saveWriter;
+ 
+ 	_saveWriter = writer;
+ 
+-	saveGameStream(out.get(), false);
++	const Common::Error status = saveGameStream(out.get(), false);
+ 
+ 	_saveWriter = oldWriter;
+ 
++	if (status.getCode() != Common::kNoError)
++		return false;
+ 	getMetaEngine()->appendExtendedSave(out.get(), getTotalPlayTime(), desc, false);
+-
+-	return true;
++	out->finalize();
++	return !out->err();
+ }
+ 
+ bool MTropolisEngine::namedSave(ISaveWriter *writer, const Graphics::Surface *screenshotOverride, const Common::String &fileName) {
+@@ -183,6 +188,10 @@
  
  Common::String MTropolisEngine::getUnpromptedSaveFileName(const Common::String &fileName) {
  	return _targetName + "." + toCaseInsensitive(fileName);

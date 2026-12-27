@@ -1,6 +1,6 @@
 # King of Dragon Pass on mTropolis 2
 
-The English Windows GOG **original** now plays a [limited first season](#first-season) from the supplied default clan. The population, livestock, food, magic and calendar respond to ordinary input. The [council](#council-and-advice) now gives limited advice. [Random encounters](#random-encounters) work for a small subset. Campaign saves are missing. Keep retail saves separate. Other screens can show sample data or fail.
+The English Windows GOG **original** has a partial campaign simulation. The [two-year run](#four-more-encounters-and-two-timers) covers part of the calendar and the economy. [Experimental saves](#campaign-checkpoints) work from management. Many encounters, campaign systems and victory conditions remain unverified or absent. The traces below are chronological.
 
 ## Build and play
 
@@ -46,7 +46,7 @@ bootProject registers this kit only for the Windows boot ID. Check tagged event 
 
 ## First season
 
-Use the original GOG files above. Keep default.Opal and MPLUGINS/Opal.r32 intact. The preview checks the full files before using offsets. The kit reads the plug-in as data and uses no Windows executable code from it. The recap uses the last year in default.Opal.txt. All progress is in memory.
+Use the original GOG files above. Keep default.Opal and MPLUGINS/Opal.r32 intact. The preview checks the full files before using offsets. The kit reads the plug-in as data and uses no Windows executable code from it. The recap uses the last year in default.Opal.txt. See [campaign checkpoints](#campaign-checkpoints) for current save support.
 
 ### Repeat the input test
 
@@ -137,7 +137,7 @@ Use the [first season route](#repeat-the-input-test) with **no boot parameter**.
 | --random-seed=93 | 646 on first draw. Choose the referral, click the down arrow six times, select the second visible row and Proceed. | Greenwing in the details and in Saga for 1330. Return to Food in Fire. |
 | --random-seed=839 | 429 on first draw. Compensate the pig farmers. | Goods 140 to 138, Fire 1330. The Saga records payment. For the alternative hunt outcome see below. |
 
-These are diagnostic input runs. The starting state is approximate. No retail RNG sequence is claimed. Try the book at (463,84) for Saga. Select Lore to check the supplied opening text. The history is held in memory.
+These are diagnostic input runs. The starting state is approximate. No retail RNG sequence is claimed. Try the book at (463,84) for Saga. Select Lore to check the supplied opening text. This early test held history in memory.
 
 In the original x86 Opal image, 5f6e6 requests an event before turn commit on odd ticks outside year end. 8bbfb and 8e266 consume the queue. 8d6ee proposes across all 1,579 programs, filtering on repeat history, cooldowns (30510) and conditions (8ba7c). 8db0f starts a used program at 0x7fff, opcode 207 via 69030 changes this to nine years, 5f413 and 8b49c decrement it. The preview resolves one request directly, with a 10,000 attempt limit, a last-ID exclusion and a four-visit check during the first 20 attempts. It skips undecodable predicates. An eligible proposal whose setup or all exits fail is skipped without drawing a replacement. The priority queue, special proposals and full follow-up timing remain open.
 
@@ -514,4 +514,55 @@ All five 1234 options reached reports in separate trials. The first attempt at s
 
 On the seed 93 two-year replay the only early scene request was 476. The three new visits came from seasonal rolls before original inputs 100, 130 and 332. Refuse the quest, allow the search without gifts and ask the hunters to work for free. The search report needs its lower close button. With the extra clicks and screenshots, 367 inputs reached Sea 1332. The delayed escort report 478 still arrived. The final tally matched the prior run at 827 people, 151 cattle, 1212 food, 261 goods and nine magic. This replay preceded the last plural-name fix, verified separately with the favor choice.
 
-Four proposals still fail in setup. Inspect 1032 (0x2a62cc) and 1035 (0x2a9bc2) for 611/613 name generation, 1402 (0x3e3ea8) for 691 clan selection and 432 (0xbfb30) for 70f deity selection. Those interpretations are leads. Also outstanding are forced treasure loss, follow-up reports, alternative rolls and the prior music warnings. No campaign save support.
+Four proposals still fail in setup. Inspect 1032 (0x2a62cc) and 1035 (0x2a9bc2) for 611/613 name generation, 1402 (0x3e3ea8) for 691 clan selection and 432 (0xbfb30) for 70f deity selection. Those interpretations are leads. Also outstanding are forced treasure loss, follow-up reports, alternative rolls and the prior music warnings. At that point we could not save.
+
+### Four more encounters and two timers
+
+GOG Windows original, same x86 plug-in, project and data hashes as [the hunters](#three-visits-from-the-hunters). These are static paths and ScummVM observations. They establish usable paths, not complete branching or matching retail odds.
+
+| Scene | Byte offset in scenes.dat | First working path |
+| --- | --- | --- |
+| 1032 | 0x2a62cc | Outlaw the accused woman. One farmer leaves. The well incident makes six people sick on the two-year route, eight in an early visit. |
+| 1035 | 0x2a9bc2 | Promise the returning warrior a favor. His name, the runaway's name and the host clan appear in the scene. |
+| 1402 | 0x3e3ea8 | Decline the invitation to raid the Telmori. The answer depends on the proposal. Accepting it still falls back to the choices. |
+| 432 | 0xbfb30 | In independent starts, investigate the haunting or recommend moving. The first answer schedules 434. The second led to a report that the farmer moved. |
+
+At 6311b, 610/611 select a female name via 7d2b7 and 613/614 select a male name via 7df81. The zero-terminated pointer arrays at F1630 and F13E8 contain 47 and 145 entries. The second form locks the name until release. The first form delays reuse by three years. 615 reaches 7e6e7 and unlocks by name. Keep the name separately from the scalar variable across events. The first implementation reloaded the pre-event pool on response. That made 1032 fail at word 9C even though the name was on screen. Retaining the pending pool fixed the choice. CE00 writes go through 70413 case 4E to 41c02. Reuse the seasonal household transfers, preserving total population when people fall ill.
+
+691 via 6c0af samples the candidate set. 68A via 6ab4a selects contacted clans of kind 1. 6BB and 68F via 6cd7f and 6b5c0 filter marked neighbors by clan type. For 1035 the preferred AC30 check found clan 26, so the fallback when no war clan qualifies remains open. AE76 addresses the contact field for clan 40 (08d9d). 70F via 78425, 77fb9, 439f5 and 75930 picks a random available worshipper from seven seats or returns zero. The founding ring offered the Issaries option in 432. The 640 comparison uses Custom, including the law specialist preference at 40852.
+
+The seed 93 travelers replay reached Sea 1332 in 385 inputs including screenshots. The new rolls selected 1398 (0x3de19a) instead of repeating the old list. It still fails on the D400 test and later needs set operations. The first click in 1402 landed on Accept because the paragraph wrapped differently. I dismissed the unsupported response, clicked Decline and resumed the replay. 478 still arrived. Final Population showed 826 people, none sick, 151 cattle, 269 goods, 1221 food and nine magic. Trade showed both treasures. The ghost was tested separately. Do not count this as a campaign completion.
+
+#### Two hunters' timers
+
+Start with 1202 requested early, promise a favor and advance with ordinary land adjustments. The script schedules 1203 after two seasons and 1204 after five. At 0x32f8bc, 1203 picks the highest available candidate for composite skill 15 (7779c → 7e561 → 7d9b4). Brandig delivered the news. The current score uses the three-skill average ranking. The specialist exception in 274d0 remains open. At 0x32f990, 1204 is nine words with no caption. Directory value FFF5 maps to zero at 8e792. The queue at 8bbfb runs it without displaying a panel. At tick 14640 the temporary adjustment in variable 1138 went from five to zero and 104 rose from 40 to 45, retaining the separate change from the intervening quest.
+
+#### The two traders
+
+In 1398 (0x3de19a) one trader warns against another. Set D400 from clan +4CE (0ef20, zero in the initial clan at 20607). Decode nested clan lists before choosing a name. The expression at word 5D selects from feuding contacts, then the next assignment excludes that trader's clan. 69205 filters for allies. 6a1d8 and 6bae5 take opposite sides of the feud test. 69564 and 6ced6 score opinions with alliance, feud and penalty adjustments. 6c4f3 compares strength via 27780 and 43740. The current estimate uses the starting households and weaponthanes. War leaders and foreign blessings are missing, so strength selection and the corresponding advice are provisional. The preview only handles the pre-tribe variants. A focused seed 93 start identified distinct Oak Tree and Mule Deer traders. Avoiding entanglement ran to END.
+
+### Campaign checkpoints
+
+From management click the spiral at bottom right, then Save. Choose a ScummVM slot. Use Restore Game on the title screen to resume. The player returns to management. These are experimental ScummVM checkpoints for this matched Windows original. Keep older slots until you have verified the one you want. The original game's saves use a different format. Saving a running encounter or a half-finished panel is outside this implementation.
+
+In the Windows project, `KODP5182.mxx` has Save at 0xdd753f (747bf2), Restore at 0xdd60a8 (745d66), and the title restore handler 69a925. Before the change both management clicks failed on missing read attributes. Opal's GameServer reader 55a7f asks for a file via 5fa31 or 5f888 and calls 627c1 or 62034. Return 0 for cancellation, 1 for success and −1 for failure. The original also reports version 1.7 at DE318.
+
+The shared save UI provides the outer header, slot selection and metadata. Inside it, OPA1 identifies a bounded, checksummed Opal record. Reload immutable tables from the installed files and regenerate the council with its founding seed, then apply changes to the members and seats. Restore the calendar, households, economics, saga, relations, named characters, four current random states, encounter history counters, outstanding triggers, stock and caravans. Read into a temporary campaign and only replace the shared state after validation. Changes to generation or record layout need a version decision. There is no promise that future experimental players can open these slots.
+
+* In a private build with the slot choice automated, promise a favor in 1202, then save at tick 14631. Launch independently with seed 15 instead of 93 and load via the title. Population 779, council portraits and food stocks returned. In both processes advance via the same land changes. The next quest, its refusal and the later news from Brandig matched pixel for pixel.
+* With founding seed 231, send Blacktail to the Jenestni with a 3/3 escort and save before the next order. Cold restore at population 767. Send the Greenwing order, protect the load, decline the offer, then advance from Food. The negotiating panel, trade screen and receipt matched the uninterrupted process. The second leader delivered 114 food for 50 cattle, bringing food to 513. A saved-screenshot notification and a council tooltip differed in earlier frames.
+* A separate build exercised the real ScummVM list chooser with simulated keys, slot 1, then loaded it in a fresh process via Restore Game. Reached Population at tick 14631 with founding seed 93. All automation is private.
+
+A second pass used the actual chooser for the outstanding Blacktail mission. The cold process reported seed 231, tick 14631 and population 767. All six captures from the ambush through the receipt matched byte for byte, including the 114 food delivery. This verifies continuation, not interchange with retail. Shared MTropolisEngine::save now checks the output file and serializer result, finalizes the file and reports write errors. It cannot guarantee atomic replacement.
+
+### A chief for the Vostang
+
+A private early visit to 1031 (scenes.dat 0x2a4cb6) gave us Olende of the Vostang. Word 5 tests 4021 against 4020 with Vostang tag 12, and word 9 assigns 8B21 to 400B. Field 0B goes through 6e8c0 → 41f11 → 7b8bd → 7d2b7 or 7df81. A clan with no chief gets one, then subsequent requests reuse the occupant at +182. The new name stays reserved. The encounter formatter can now use the chief's name and pronouns (03–08, BB0B). That also let us remove a special case in caravan scene 100 that cut a missing chief out of the sentence. CF21 increments the partner penalty via 30ee0.
+
+The sex rules include a three-in-twenty draw and clan exceptions. Variable 756 is provisional. Duck chiefs, full traits and age are open. Decline works. Do not infer support for the raid or its nested response from this test (619, A00, 220).
+
+A seed 93 run before the chief change took 379 inputs through Sea 1332. Supporting D400 admitted 1031 and changed subsequent draws. We also saw 1234, 1187, 1032, 1398, 1402, 1035 and the scheduled 478. Population showed 826 people, 151 cattle, 263 goods, 1213 food and nine magic. Repeating it after the chief change took 383 inputs including captures and reached the same totals with both treasures. We saved at Trade. This route requests 476 early and then uses ordinary inputs and seasonal proposals.
+
+### Seasonal music
+
+The setSeason script in KODP5182.mxx at 0x4cca2 uses the existing gRandom to name an asset before drawing the next index using the outgoing season's count. The opal.mfx catalogue near 0x16060 has two SeaSeason and three EarthSeason tracks. Requests for SeaSeason03 and EarthSeason04 do not justify changing the shared random function. At 0x74d24 yearEndMusic (1285fee) receives null via fb4aad and assigns the incoming value directly. Check the original fallback before changing either path.

@@ -199,7 +199,10 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] Reach Duck contact and contested item acquisition through play. Verify all four claimants, retail ownership after defense, enemy casualties, partner personalities, exceptional pricing and year-end event collisions. Check map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
 - [x] [Repeat the two-year travelers route](notes/king-of-dragon-pass.md#regression-after-queue-changes), overlapping traders and seven Windows starts after changing report order.
 - [x] [Recover three of the seven skipped encounters](notes/king-of-dragon-pass.md#three-visits-from-the-hunters). Exercise all five Odayla quest choices separately and replay the Humakti visit and hired hunters through seasonal selection.
-- [ ] Resolve 1032, 1402, 1035 and 432. Check conditional advice, treasure loss and follow-up events 1203/1204. Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
+- [x] [Exercise 1032, 1402, 1035 and 432](notes/king-of-dragon-pass.md#four-more-encounters-and-two-timers). Follow 1202 through spoken 1203 and silent 1204.
+- [x] [Select two traders](notes/king-of-dragon-pass.md#the-two-traders), generate a foreign chief in 1031 and replay through Sea 1332.
+- [x] [Save and cold restore](notes/king-of-dragon-pass.md#campaign-checkpoints) through the title screen. Repeat a delayed report and compare a caravan ambush, negotiation and receipt.
+- [ ] Verify save rejection and later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests, tribe formation and victory.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
 

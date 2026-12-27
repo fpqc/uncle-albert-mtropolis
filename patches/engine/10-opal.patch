@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,4362 @@
+@@ -0,0 +1,5057 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -106,6 +106,10 @@
 + *
 + */
 +
++#include "common/crc.h"
++#include "common/memstream.h"
++#include "common/serializer.h"
++#include "mtropolis/saveload.h"
 +#include "common/file.h"
 +#include "common/config-manager.h"
 +#include "common/events.h"
@@ -144,6 +148,7 @@
 +};
 +
 +struct Council {
++	Common::Array<Common::String> names[2];
 +	Common::Array<Person> members;
 +	Common::String advice[7];
 +	Common::String fallback[5], health, morale, shortage[2], reserve, lowMagic;
@@ -194,7 +199,12 @@
 +		lowMagic = text(0xce34c);
 +		const uint32 profiles[] = {0xf0ca8, 0xf0d18, 0xf0db8, 0xf0e38, 0xf0ea8, 0xf0f08, 0xf0fa8, 0xf1028, 0xf1098, 0xf1108, 0xf11c8};
 +		bool used[67] = {};
-+		bool names[2][145] = {};
++		for (int female = 0; female <= 1; ++female) {
++			names[female].clear();
++			for (int i = 0; i < (female ? 47 : 145); ++i)
++				names[female].push_back(indexed(female ? 0xf1630 : 0xf13e8, i));
++		}
++		bool usedNames[2][145] = {};
 +		bool trickster = false;
 +		members.clear();
 +		difficulty = CLIP(difficulty, 0, 3);
@@ -218,10 +228,10 @@
 +			p.gender = female ? 2 : 1;
 +			int total = female ? 47 : 145;
 +			int index = roll(total) - 1;
-+			while (names[female][index])
++			while (usedNames[female][index])
 +				index = (index + 1) % total;
-+			names[female][index] = true;
-+			p.name = indexed(female ? 0xf1630 : 0xf13e8, index);
++			usedNames[female][index] = true;
++			p.name = names[female][index];
 +			bool alternate = female && role == 4 && roll(4) == 1;
 +			if (alternate)
 +				role = 10;
@@ -345,7 +355,75 @@
 +};
 +
 +// Counted big-endian OSL programs. PCs and text references are word offsets.
++// Opal keeps two name tables. The lock can outlive the variable
++// containing the name. 615 releases the name by text.
++struct NamePool {
++	Common::HashMap<Common::String, int> until;
++	Common::HashMap<uint, Common::String> values;
++};
++
 +struct Encounter {
++	NamePool names;
++	int year = 0;
++	int clanType = 0;
++	int illness = 0;
++	Common::HashMap<int, int> contacts;
++
++	bool chooseName(uint target, uint op, Common::RandomSource &random) {
++		if (!council)
++			return false;
++		Common::Array<uint> eligible;
++		const auto &table = council->names[op == 0x610 || op == 0x611];
++		for (uint i = 0; i < table.size(); ++i) {
++			const Common::String &name = table[i];
++			if (names.until.contains(name) && names.until[name] > year)
++				continue;
++			bool used = false;
++			for (const Person &person : council->members)
++				used |= person.name == name;
++			if (!used)
++				eligible.push_back(i);
++		}
++		if (eligible.empty())
++			return false;
++		const Common::String &name = table[eligible[random.getRandomNumber(eligible.size() - 1)]];
++		names.values[target] = name;
++		names.until[name] = op == 0x611 || op == 0x614 ? 0x7fff : year + 3;
++		return true;
++	}
++
++	int devotee(uint32 mask, Common::RandomSource &random) const {
++		Common::Array<int> candidates;
++		if (council) {
++			for (int index : council->ring) {
++				if (index > 0 && (uint)index <= council->members.size()) {
++					const Person &person = council->members[index - 1];
++					if (person.available() && (person.deities & mask))
++						candidates.push_back(index);
++				}
++			}
++		}
++		return candidates.empty() ? 0 : candidates[random.getRandomNumber(candidates.size() - 1)];
++	}
++
++	int ringCustom() const {
++		int best = 0, rank = 0;
++		if (council) {
++			for (int index : council->ring) {
++				if (index <= 0 || (uint)index > council->members.size())
++					continue;
++				const Person &person = council->members[index - 1];
++				int skill = (person.skills[3] + ((person.deities & 0x8000) && inspired ? 25 : 0)) / 100;
++				int adjusted = skill + ((person.deities & 0x800) != 0);
++				if (person.available() && adjusted > rank) {
++					best = skill;
++					rank = adjusted;
++				}
++			}
++		}
++		return best;
++	}
++
 +	struct Choice {
 +		uint16 target;
 +		uint number;
@@ -366,7 +444,9 @@
 +		bool feuding;
 +		bool trading;
 +		bool marked;
-+		Common::String name, plural;
++		int type, kind, strength;
++		Common::String name, plural, chief;
++		int chiefGender = 0;
 +	};
 +	Common::Array<Neighbor> neighbors;
 +	Common::String prompt;
@@ -399,6 +479,130 @@
 +			if (clan.id == selected)
 +				return &clan;
 +		return nullptr;
++	}
++
++	// 27780 -> 43740(6). Adult militia plus five per weaponthane.
++	// The war-clan coefficient uses its leadership rating. We do not yet
++	// simulate foreign leaders or temporary militia blessings.
++	static int strength(int type, int adults, int guards) {
++		return 5 * guards + int((adults / 2) * (type == 2 ? 0.7 : 0.8));
++	}
++
++	int homeStrength = 0;
++	int leadershipBonus = 0;
++	int tribe = 0;
++
++	Neighbor *clanFor(uint token) {
++		int tag;
++		if (!scalar(token, tag) || (tag & 0xffff0000) != 0x7ff30000)
++			return nullptr;
++		for (Neighbor &n : neighbors)
++			if (n.id == (tag & 0xffff))
++				return &n;
++		return nullptr;
++	}
++
++	// Evaluate a bounded subset of the set-valued expressions. Preserve
++	// relation order for random draws, ties and set subtraction.
++	bool clanSet(uint &pc, Common::Array<int> &ids, uint depth) {
++		if (depth > 8 || pc >= words.size())
++			return false;
++		uint op = words[pc++];
++		if (op == 0x68a || op == 0x68f) {
++			for (const Neighbor &n : neighbors)
++				if (op == 0x68a ? n.kind == 1 : n.kind != 2 && n.marked)
++					ids.push_back(n.id);
++		} else if (op == 0x6a6 || op == 0x6af || op == 0x6b3 || op == 0x6bb) {
++			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, depth + 1) ||
++					pc >= words.size() || words[pc++] != 0x481)
++				return false;
++			for (uint i = ids.size(); i > 0; --i) {
++				for (const Neighbor &n : neighbors) {
++					if (n.id == ids[i - 1]) {
++						bool keep = op == 0x6a6 ? n.allied : op == 0x6af ? n.feuding : op == 0x6b3 ? !n.feuding : n.type == 0;
++						if (!keep)
++							ids.remove_at(i - 1);
++						break;
++					}
++				}
++			}
++		} else
++			return false;
++		if (pc < words.size() && words[pc] == 0x841) {
++			if (++pc >= words.size())
++				return false;
++			Neighbor *omit = clanFor(words[pc++]);
++			if (!omit)
++				return false;
++			for (uint i = 0; i < ids.size(); ++i) {
++				if (ids[i] == omit->id) {
++					ids.remove_at(i);
++					break;
++				}
++			}
++		}
++		return true;
++	}
++
++	bool chooseClan(uint &pc, int &value, Common::RandomSource &random) {
++		const uint op = words[pc++];
++		Common::Array<int> ids;
++		if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, 0) ||
++				pc >= words.size() || words[pc++] != 0x481)
++			return false;
++		value = 0;
++		if (ids.empty())
++			return true;
++		if (op == 0x691) {
++			value = 0x7ff30000 | ids[random.getRandomNumber(ids.size() - 1)];
++			return true;
++		}
++		int best = -10000;
++		for (int candidate : ids) {
++			for (const Neighbor &n : neighbors) {
++				if (candidate != n.id)
++					continue;
++				int score = n.strength;
++				if (op == 0x694)
++					score = n.attitude - 1000 * (n.attitude <= 0) - 6000 * n.feuding + 5000 * n.allied - 50 * n.tradePenalty;
++				else if (op == 0x6a4)
++					score = -(n.attitude + 1000 * (n.attitude >= 0) - 5000 * n.feuding + 6000 * n.allied - 50 * n.tradePenalty);
++				if (score > best) {
++					best = score;
++					value = 0x7ff30000 | candidate;
++				}
++			}
++		}
++		return true;
++	}
++
++	// 41f11 creates the chief of an ordinary foreign clan on first use.
++	// Keep that identity on the clan rather than indexing our own council.
++	bool ensureChief(Neighbor &clan) {
++		if (!clan.chief.empty())
++			return true;
++		if (!phrasing || clan.kind != 1 || clan.id == 31 || clan.id == 32)
++			return false;
++		bool female = clan.id == 25 || phrasing->getRandomNumber(19) < 3;
++		if (variables && variables[756])
++			female = true;
++		if (clan.id == 9 || clan.id == 12)
++			female = false;
++		if (!chooseName(0, female ? 0x611 : 0x614, *phrasing))
++			return false;
++		clan.chief = names.values[0];
++		names.values.erase(0);
++		clan.chiefGender = female ? 2 : 1;
++		return true;
++	}
++
++	int nameGender(uint slot) const {
++		if (!names.values.contains(slot))
++			return 0;
++		for (const auto &clan : neighbors)
++			if (clan.chief == names.values[slot])
++				return clan.chiefGender;
++		return 0;
 +	}
 +
 +	int response = 0;
@@ -497,7 +701,29 @@
 +	Common::HashMap<uint, uint16> remainders;
 +
 +	bool scalar(uint token, int &number) {
-+		if (token == 0x4011 && margin)
++		if (token == 0xd400)
++			number = tribe;
++		else if (token == 0x9100)
++			number = clanType;
++		else if (token == 0x640 && council)
++			number = ringCustom();
++		else if ((token >> 8) == 0xac || (token >> 8) == 0xae) {
++			int tag;
++			if (!scalar(0x4000 | (token & 255), tag) || (tag & 0xffff0000) != 0x7ff30000)
++				return false;
++			int clan = tag & 0xffff;
++			if ((token >> 8) == 0xae && contacts.contains(clan)) {
++				number = contacts[clan];
++				return true;
++			}
++			for (const Neighbor &n : neighbors) {
++				if (n.id == clan) {
++					number = (token >> 8) == 0xac ? n.marked : 1;
++					return true;
++				}
++			}
++			return false;
++		} else if (token == 0x4011 && margin)
 +			number = margin;
 +		else if (token == 0x600 || token == 0x601)
 +			number = token & 1;
@@ -546,8 +772,21 @@
 +				return false;
 +		} else {
 +			int a, b;
-+			if (!scalar(code[pc++], a))
++			bool negate = code[pc] == 0x60b;
++			if (negate && ++pc == code.size())
 +				return false;
++			if (pc + 4 <= code.size() && (code[pc] == 0x6bf || code[pc] == 0x6c1 || code[pc] == 0x6c2 || code[pc] == 0x6c5) &&
++					code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++				const Neighbor *clan = clanFor(code[pc + 2]);
++				if (!clan)
++					return false;
++				a = code[pc] == 0x6bf ? clan->allied : code[pc] == 0x6c2 ? clan->feuding :
++						code[pc] == 0x6c1 ? homeStrength > clan->strength : homeStrength < clan->strength;
++				pc += 4;
++			} else if (!scalar(code[pc++], a))
++				return false;
++			if (negate)
++				a = !a;
 +			if (pc < code.size() && code[pc] >= 0x830 && code[pc] <= 0x835) {
 +				uint op = code[pc++];
 +				if (pc >= code.size() || !scalar(code[pc++], b))
@@ -650,11 +889,17 @@
 +					++i;
 +					key = (key << 8) | byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
 +				}
-+				if (key == 0x8b21 && id == 100 && parsed.hasSuffix(", ") && i + 1 < size &&
-+						byte(words[ref + (i + 1) / 2] >> ((i + 1) & 1 ? 0 : 8)) == ',') {
-+					parsed.deleteLastChar();
-+					parsed.deleteLastChar();
-+					++i;
++				if (key == 0x8b21 && selectedClan()) {
++					Neighbor &clan = *selectedClan();
++					if (!ensureChief(clan))
++						return false;
++					parsed += clan.chief;
++					gender = clan.chiefGender;
++				} else if ((key >> 8) == 0xbb && nameGender(0x4000 | (key & 255))) {
++					gender = nameGender(0x4000 | (key & 255));
++				} else if (names.values.contains(key)) {
++					parsed += names.values[key];
++					gender = nameGender(key);
 +				} else if (labels.contains(key))
 +					parsed += labels[key];
 +				else if (key == 0xbb49 && gender)
@@ -663,8 +908,8 @@
 +					parsed += destination;
 +				else if (key == 0xc521 && selectedClan())
 +					parsed += selectedClan()->plural;
-+				else if (key == 0x4021 && selectedClan())
-+					parsed += selectedClan()->name;
++				else if (key >= 0x4000 && key < 0x4583 && clanFor(key))
++					parsed += clanFor(key)->name;
 +				else if (writes.contains(key)) {
 +					const int v = writes[key];
 +					if ((v & 0xffff0000) == 0x7ff20000 && council && (v & 0xffff) > 0 && (uint)(v & 0xffff) <= council->members.size()) {
@@ -702,7 +947,7 @@
 +					return false;
 +				continue;
 +			}
-+			if (!destination.empty() && ch >= 3 && ch <= 8 && gender) {
++			if (ch >= 3 && ch <= 8 && gender) {
 +				const char *male[] = {"His", "his", "He", "he", "him", "him"};
 +				const char *female[] = {"Her", "her", "She", "she", "her", "her"};
 +				parsed += gender == 1 ? male[ch - 3] : female[ch - 3];
@@ -780,6 +1025,9 @@
 +				return false;
 +			if (words[pc] == 0x480) {
 +				if (!number(pc, rhs, depth + 1))
++					return false;
++			} else if (dice && pc + 3 <= words.size() && words[pc + 1] == 0x860) {
++				if (!number(pc, rhs, depth + 1, dice))
 +					return false;
 +			} else if (!scalar(words[pc++], rhs))
 +				return false;
@@ -860,11 +1108,20 @@
 +		int person, difficulty, modifier;
 +		// 79429 -> 4153d selects the highest available ring Magic
 +		// when the test has no explicit person.
-+		if (council && pc + 3 <= words.size() && words[pc] == 0x647 && words[pc + 1] == 0x801 &&
-+				words[pc + 2] == 0x657) {
++		if (council && pc + 3 <= words.size() && words[pc + 1] == 0x801) {
++			const uint skill = words[pc], test = words[pc + 2];
++			if (test != 0x655 && test != 0x657 && test != 0x65b && test != 0x65e && test != 0x65f)
++				return false;
++			modifier = 0;
 +			pc += 3;
-+			if (!number(pc, difficulty, 0, &random) || pc >= words.size() || words[pc++] != 0x836 ||
-+					!number(pc, modifier) || pc + 3 > words.size() || words[pc++] != 0x404 ||
++			if (!number(pc, difficulty, 0, &random) || pc >= words.size())
++				return false;
++			if (words[pc] == 0x836) {
++				++pc;
++				if (!number(pc, modifier))
++					return false;
++			}
++			if (pc + 3 > words.size() || words[pc++] != 0x404 ||
 +					difficulty < 1 || difficulty > 32767 || modifier < -32768 || modifier > 32767)
 +				return false;
 +			int best = 0;
@@ -872,13 +1129,28 @@
 +				if (index > 0 && (uint)index <= council->members.size()) {
 +					const Person &p = council->members[index - 1];
 +					if (p.available())
-+						best = MAX(best, p.skills[5] + ((p.deities & 0x8000) && inspired ? 25 : 0));
++						best = MAX(best, p.skills[skill == 0x646 ? 4 : 5] + ((p.deities & 0x8000) && inspired ? 25 : 0));
 +				}
 +			}
-+			for (int item : owned)
-+				if (item == 56)
++			if (skill == 0x640)
++				best = ringCustom() * 100;
++			if (skill == 0x646 && variables)
++				modifier += variables[199];
++			if (test == 0x65f && variables)
++				modifier += variables[0x223] + leadershipBonus;
++			if ((test == 0x65e || test == 0x65f) && variables)
++				modifier += variables[0xeb];
++			if (test == 0x65b)
++				modifier += ritualBonus;
++			for (int item : owned) {
++				if ((skill == 0x647 && item == 56) || (skill == 0x646 && item == 84) || (skill == 0x640 && item == 9))
 +					++modifier;
++				if ((test == 0x655 && item == 7) || (test == 0x657 && item == 96) || (test == 0x65e && item == 91))
++					++modifier;
++			}
 +			for (uint slot : {0x4268u, 0x4246u, 0x436eu}) {
++				if (slot == 0x4268 && skill != 0x647)
++					continue;
 +				int bonus;
 +				if (scalar(slot, bonus) && bonus > 0) {
 +					modifier += slot == 0x4246 ? 1 : -1;
@@ -913,7 +1185,7 @@
 +		if (start >= words.size())
 +			return false;
 +		uint branch = start;
-+		if (words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
++		if (words[start] == 0x67a || words[start] == 0x67d || words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
 +				words[start] == 0x6e7 || words[start] == 0x6fc || words[start] == 0x6fd)
 +			++branch;
 +		else if (start + 4 <= words.size() && words[start] == 0x6c7 && words[start + 1] == 0x480 &&
@@ -947,6 +1219,31 @@
 +				return true;
 +			if (pc >= words.size())
 +				return false;
++			if (random && op == 0x440 && pc + 8 <= words.size() && words[pc + 1] == 0x860 &&
++					words[pc + 3] == 0x830 && words[pc + 5] == 0x404) {
++				int roll, wanted;
++				if (!number(pc, roll, 0, random) || !scalar(words[pc + 1], wanted))
++					return false;
++				uint dest = words[pc + (roll == wanted ? 3 : 4)];
++				pc = dest == 0xffff ? pc + 5 : dest;
++				continue;
++			}
++			if (op == 0x615 && pc + 3 <= words.size() && words[pc] == 0x480 &&
++					words[pc + 2] == 0x481 && names.values.contains(words[pc + 1])) {
++				names.until.erase(names.values[words[pc + 1]]);
++				pc += 3;
++				continue;
++			}
++			if (random && op == 0x440 && pc + 9 <= words.size() && words[pc] == 0x70f &&
++					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x811 &&
++					words[pc + 6] == 0x404) {
++				int mask, other;
++				if (!scalar(words[pc + 2], mask) || !scalar(words[pc + 5], other))
++					return false;
++				uint dest = words[pc + (devotee(mask, *random) || other ? 7 : 8)];
++				pc = dest == 0xffff ? pc + 9 : dest;
++				continue;
++			}
 +			if (op == 0x440 && pc + 11 <= words.size() && words[pc] == 0x6e8 &&
 +					words[pc + 1] == 0x480 && words[pc + 2] == 0x4022 && words[pc + 3] == 0x608 &&
 +					!words[pc + 6] && words[pc + 7] == 0x481 && words[pc + 8] == 0x404) {
@@ -981,7 +1278,8 @@
 +				pc += 3;
 +				continue;
 +			}
-+			if (random && op == 0x440 && words[pc] == 0x647) {
++			if (random && op == 0x440 && (words[pc] == 0x647 ||
++					((words[pc] == 0x646 || words[pc] == 0x640) && pc + 1 < words.size() && words[pc + 1] == 0x801))) {
 +				if (!ritualTest(pc, *random))
 +					return false;
 +				continue;
@@ -1211,15 +1509,71 @@
 +					return false;
 +				grants.push_back(item);
 +				pc += 3;
++			} else if (op == 0x440 && pc + 3 <= words.size() && (words[pc] >> 8) == 0xae && words[pc + 1] == 0x800) {
++				int tag, value;
++				if (!scalar(0x4000 | (words[pc] & 255), tag) || (tag & 0xffff0000) != 0x7ff30000 ||
++						!contacts.contains(tag & 0xffff) || !scalar(words[pc + 2], value))
++					return false;
++				contacts[tag & 0xffff] = value;
++				pc += 3;
 +			} else if (op == 0x440 && (random || news) && pc + 3 <= words.size() && words[pc] >= 0x4000 &&
 +					words[pc] < 0x4583 && words[pc + 1] == 0x800) {
 +				int number;
 +				uint target = words[pc];
 +				pc += 2;
-+				if (words[pc] == 0x609 && pc + 2 <= words.size()) {
++				names.values.erase(target);
++				if (words[pc] == 0x8b21 && selectedClan()) {
++					if (!ensureChief(*selectedClan()))
++						return false;
++					names.values[target] = selectedClan()->chief;
++					number = 1;
++					++pc;
++				} else if (random && (words[pc] == 0x610 || words[pc] == 0x611 || words[pc] == 0x613 || words[pc] == 0x614)) {
++					if (!chooseName(target, words[pc++], *random))
++						return false;
++					number = 1;
++				} else if (random && (words[pc] == 0x691 || words[pc] == 0x694 || words[pc] == 0x69d || words[pc] == 0x6a4)) {
++					if (!chooseClan(pc, number, *random))
++						return false;
++				} else if (random && words[pc] == 0x70f && pc + 4 <= words.size() &&
++						words[pc + 1] == 0x480 && words[pc + 3] == 0x481) {
++					int mask;
++					if (!scalar(words[pc + 2], mask))
++						return false;
++					int index = devotee(mask, *random);
++					number = index ? 0x7ff20000 | index : 0;
++					pc += 4;
++				} else if (words[pc] == 0x6e8 && pc + 5 <= words.size() && words[pc + 1] == 0x480 &&
++						words[pc + 2] == 0x4022 && words[pc + 4] == 0x481) {
++					int mask;
++					if (!scalar(words[pc + 3], mask))
++						return false;
++					number = (temples & mask) != 0;
++					pc += 5;
++				} else if (words[pc] == 0x609 && pc + 2 <= words.size()) {
 +					if (!readText(words[pc + 1], labels[target]))
 +						return false;
 +					number = 0;
++					pc += 2;
++				} else if (news && council && pc + 5 <= words.size() && words[pc] == 0x721 &&
++						words[pc + 1] == 0x480 && words[pc + 2] == 0x713 && words[pc + 3] == 0x100f &&
++						words[pc + 4] == 0x481) {
++					// 7779c -> 7e561 -> 7d9b4, best of the available candidates.
++					int best = 0;
++					number = 0;
++					for (uint i = 0; i < council->members.size(); ++i) {
++						const Person &person = council->members[i];
++						int score = person.skills[0] + person.skills[2] + person.skills[6];
++						if (inspired && (person.deities & 0x8000))
++							score += 75;
++						if (person.available() && score > best) {
++							best = score;
++							number = 0x7ff20000 | (i + 1);
++						}
++					}
++					pc += 5;
++				} else if (words[pc] == 0x60a && pc + 2 <= words.size() && words[pc + 1] == 0x4011 && margin) {
++					number = -margin;
 +					pc += 2;
 +				} else if (random && words[pc] == 0x6f2) {
 +					++pc;
@@ -1264,11 +1618,13 @@
 +				uint var = words[pc++];
 +				bool add = words[pc++] == 0x803;
 +				int delta;
-+				if (!number(pc, delta) || delta < -32768 || delta > 32767)
++				if (!number(pc, delta, 0, random) || delta < -32768 || delta > 32767)
 +					return false;
 +				if (!add)
 +					delta = -delta;
-+				if (var == 0xa300)
++				if (var == 0xce00)
++					illness += delta;
++				else if (var == 0xa300)
 +					horses = MAX(0, horses + delta);
 +				else if (var == 0x8a00)
 +					cattle = (int16)(cattle + delta);
@@ -1285,6 +1641,8 @@
 +					if (!attitude)
 +						return false;
 +					*attitude = CLIP(*attitude + delta, -75, 75);
++				} else if (var == 0xcf21 && selectedClan()) {
++					selectedClan()->tradePenalty = int16(selectedClan()->tradePenalty + delta);
 +				} else if (var == 0xbc21 && selectedClan()) {
 +					selectedClan()->favors = int16(selectedClan()->favors + delta);
 +				} else if (var >= 0x4000 && var < 0x4583) {
@@ -1444,10 +1802,14 @@
 +	}
 +};
 +
-+// Only the original GOG starting snapshot is mapped. Save games have
-+// variable-length sections before the player clan and need a full reader.
++// Only the original GOG starting snapshot is mapped. Retail saves have
++// variable-length sections. ScummVM checkpoints use a separate format.
 +struct Campaign {
++	uint32 foundingSeed = 0;
++	NamePool names;
++	Common::HashMap<int, int> contacts;
 +	int tick = 0;
++	int tribe = 0;
 +	bool lateStart = false;
 +	int32 prefs[2] = {0, 3};
 +	Council council;
@@ -2318,6 +2680,8 @@
 +		report.speaker = c.leader;
 +		report.variables = variables;
 +		report.phrasing = &wordingRandom;
++		report.names = names;
++		report.year = tick / 11;
 +		report.writes[0x4049] = 0x7ff20000 | c.leader;
 +		for (int i = 0; i < 3; ++i)
 +			report.morale[i] = encounter.morale[i];
@@ -2401,6 +2765,7 @@
 +		debug(2, "Opal caravan back tick %d stock %d/%d/%d/%d population %d",
 +				tick, cattle, food, goods, horses, population);
 +		caravans.remove_at(first);
++		names = report.names;
 +		encounter = report;
 +		pending = true;
 +	}
@@ -2591,10 +2956,12 @@
 +			f.seek(18086 + 39 * i + 25);
 +			clan.tradePenalty = f.readSint16BE();
 +			f.seek(offsets[i] + 46);
-+			if (f.readUint16BE() == 2 && clan.id != 31 && clan.id != 32)
++			clan.kind = f.readUint16BE();
++			if (clan.kind == 2 && clan.id != 31 && clan.id != 32)
 +				continue;
 +			if (f.readUint16BE() != clan.id)
 +				return false;
++			clan.type = f.readUint16BE();
 +			f.seek(offsets[i] + 206);
 +			uint length = f.readUint16BE();
 +			clan.name = f.readString(0, length);
@@ -2612,6 +2979,7 @@
 +				return (int)f.readUint16BE();
 +			};
 +			int guards = field(90);
++			clan.strength = Encounter::strength(clan.type, field(52) + field(66) + field(98) + leaders, guards);
 +			int people = leaders + guards + field(52) + field(66) + field(98);
 +			for (int j = 16; j < 46; j += 2)
 +				people += field(j);
@@ -2635,6 +3003,8 @@
 +			f.seek(18086 + 39 * (id - 2));
 +			if (f.readUint16BE() == id)
 +				encounter.otherAttitudes[id] = f.readSint16BE();
++			f.seek(18086 + 39 * (id - 2) + 37);
++			contacts[id] = f.readUint16BE();
 +		}
 +		f.seek(15326);
 +		barley = f.readUint16BE();
@@ -2722,7 +3092,8 @@
 +			treasure[n] = f.readSint16BE();
 +			f.skip(2);
 +		}
-+		lateStart = f.readSint16BE() > 0;
++		tribe = f.readSint16BE();
++		lateStart = tribe > 0;
 +		// Player-specific tail in 85eeb, after the counted list in 92648.
 +		f.seek(20708);
 +		for (int i = 1; i <= 15; ++i)
@@ -3238,6 +3609,273 @@
 +	}
 +};
 +
++// Management checkpoints are independent of the Windows Opal save format.
++// Rebuild static tables and the founding council from the verified installation.
++// Read into a separate campaign so a rejected save cannot partly replace play.
++class CampaignSave : public ISaveReader, public ISaveWriter {
++public:
++	CampaignSave(Campaign &game, Common::RandomSource &random) : _game(game), _random(random) {}
++
++	int result = 0;
++
++	bool writeSave(Common::WriteStream *stream) override {
++		result = -1;
++		Common::MemoryWriteStreamDynamic payload(DisposeAfterUse::YES);
++		Common::Serializer s(nullptr, &payload);
++		uint32 seed = _random.getSeed();
++		if (!sync(s, _game, seed) || payload.size() > kLimit)
++			return false;
++		stream->writeUint32BE(MKTAG('O', 'P', 'A', '1'));
++		stream->writeUint32LE(payload.size());
++		stream->writeUint32LE(Common::CRC32().crcFast(payload.getData(), payload.size()));
++		if (stream->write(payload.getData(), payload.size()) != payload.size() || stream->err())
++			return false;
++		result = 1;
++		return true;
++	}
++
++	bool readSave(Common::ReadStream *stream, uint32 version) override {
++		result = -1;
++		if (stream->readUint32BE() != MKTAG('O', 'P', 'A', '1'))
++			return false;
++		uint32 size = stream->readUint32LE();
++		uint32 crc = stream->readUint32LE();
++		if (!size || size > kLimit)
++			return false;
++		Common::Array<byte> bytes;
++		bytes.resize(size);
++		if (stream->read(bytes.data(), size) != size || Common::CRC32().crcFast(bytes.data(), size) != crc)
++			return false;
++		Common::MemoryReadStream payload(bytes.data(), size);
++		Common::Serializer s(&payload, nullptr);
++		Common::ScopedPtr<Campaign> restored(new Campaign());
++		uint32 seed = 0;
++		if (!restored->load() || !sync(s, *restored, seed) || payload.pos() != size || payload.eos())
++			return false;
++		restored->valid = restored->ready = true;
++		restored->prefs[0] = _game.prefs[0];
++		restored->prefs[1] = _game.prefs[1];
++		_game = *restored;
++		_random.setSeed(seed);
++		result = 1;
++		return true;
++	}
++
++private:
++	static const uint32 kLimit = 4 * 1024 * 1024;
++	Campaign &_game;
++	Common::RandomSource &_random;
++
++	static bool count(Common::Serializer &s, uint &size, uint limit) {
++		s.syncAsUint32LE(size);
++		return !s.err() && size <= limit;
++	}
++
++	static bool items(Common::Serializer &s, Common::Array<int> &ids) {
++		uint n = ids.size();
++		if (!count(s, n, 120))
++			return false;
++		ids.resize(n);
++		for (int &item : ids) {
++			s.syncAsSint32LE(item);
++			if (item < 1 || item > 120)
++				return false;
++		}
++		return true;
++	}
++
++	static bool sync(Common::Serializer &s, Campaign &g, uint32 &seed) {
++		s.syncAsUint32LE(seed);
++		for (Common::RandomSource *random : {&g.sceneRandom, &g.wordingRandom, &g.seasonRandom}) {
++			uint32 value = random->getSeed();
++			s.syncAsUint32LE(value);
++			if (s.isLoading())
++				random->setSeed(value);
++		}
++		s.syncAsUint32LE(g.foundingSeed);
++		for (int32 &answer : g.answers)
++			s.syncAsSint32LE(answer);
++		for (int32 &value : g.variables)
++			s.syncAsSint32LE(value);
++		for (uint16 &value : g.fractions)
++			s.syncAsUint16LE(value);
++		if (s.isLoading()) {
++			Common::File file;
++			if (!file.open("MPLUGINS/Opal.r32") || Common::computeStreamMD5AsString(file) != "cea51ef139fa9dc7e435bcc4cc122177")
++				return false;
++			Common::RandomSource founding("opal-founding");
++			founding.setSeed(g.foundingSeed);
++			g.council.generate(file, founding, g.variables[170], g.answers[0] == 1 ? 5 : 15);
++		}
++		uint n = g.council.members.size();
++		s.syncAsUint32LE(n);
++		if (!n || n != g.council.members.size())
++			return false;
++		for (auto &person : g.council.members) {
++			s.syncAsSint32LE(person.status);
++			s.syncAsSint32LE(person.position);
++			s.syncAsSint32LE(person.woundTicks);
++			if (person.position < 0 || person.position > 7)
++				return false;
++		}
++		for (int &seat : g.council.ring) {
++			s.syncAsSint32LE(seat);
++			if (seat < -1 || seat > (int)n)
++				return false;
++		}
++		for (auto &line : g.council.advice)
++			s.syncString(line);
++		for (int *value : {&g.tick, &g.lastRandom, &g.requestedAt, &g.population, &g.children, &g.sick, &g.wounded,
++				&g.cropland, &g.pastures, &g.wildland, &g.barley, &g.wheat, &g.rye, &g.innerPatrol, &g.outerPatrol,
++				&g.sheep, &g.pigs, &g.horses, &g.cattle, &g.goods, &g.food, &g.magic, &g.clanType, &g.kingship,
++				&g.fort, &g.warriors, &g.nobles, &g.farmers, &g.craftsmen, &g.hunters, &g.spoiled, &g.crafted,
++				&g.profit, &g.births, &g.initiations, &g.produced, &g.eaten, &g.planting, &g.oxen, &g.quality,
++				&g.lastPopulation, &g.lastCattle, &g.lastHorses, &g.lastSheep, &g.offerings}) {
++			s.syncAsSint32LE(*value);
++			if (*value < -1000000 || *value > 1000000)
++				return false;
++		}
++		if (g.clanType < 0 || g.clanType > 2 || g.tick < Campaign::kFirstYear * 11 || g.tick > 32767)
++			return false;
++		if (s.isLoading())
++			g.typeText = g.typeNames[g.clanType];
++		s.syncString(g.name);
++		s.syncString(g.forecast);
++		s.syncString(g.mood);
++		s.syncString(g.morale);
++		s.syncString(g.recap);
++		n = g.saga.size();
++		if (!count(s, n, 2048) || !n)
++			return false;
++		g.saga.resize(n);
++		for (auto &line : g.saga)
++			s.syncString(line);
++		for (auto &row : g.households)
++			for (int &amount : row)
++				s.syncAsSint32LE(amount);
++		for (int &value : g.ages)
++			s.syncAsSint32LE(value);
++		for (int &value : g.lore)
++			s.syncAsSint32LE(value);
++		for (int &value : g.allocated)
++			s.syncAsSint32LE(value);
++		for (int8 &value : g.industries)
++			s.syncAsSByte(value);
++		s.syncBytes(g.active, sizeof(g.active));
++		s.syncBytes(g.known, sizeof(g.known));
++		s.syncBytes(g.blessings, sizeof(g.blessings));
++		s.syncAsUint32LE(g.templeMask);
++		s.syncAsUint32LE(g.productionMask);
++		for (auto &row : g.buildings)
++			s.syncBytes(row, sizeof(row));
++		for (int &value : g.treasure)
++			s.syncAsSint32LE(value);
++		if (!items(s, g.treasurePool))
++			return false;
++		for (auto &market : g.markets) {
++			for (int &value : market.surplus)
++				s.syncAsSint32LE(value);
++			if (!items(s, market.items))
++				return false;
++		}
++
++		// Markets and the map maintain sorted views of the relation list.
++		if (s.isLoading()) {
++			g.knownClans.clear();
++			g.partners.clear();
++		}
++		for (auto &clan : g.encounter.neighbors) {
++			s.syncString(clan.chief);
++			s.syncAsByte(clan.chiefGender);
++			if (clan.chiefGender > 2 || clan.chief.empty() != (clan.chiefGender == 0))
++				return false;
++			s.syncAsSint32LE(clan.attitude);
++			s.syncAsSint32LE(clan.favors);
++			s.syncAsSint32LE(clan.tradePenalty);
++			s.syncAsSint32LE(clan.tribute);
++			s.syncAsByte(clan.allied);
++			s.syncAsByte(clan.feuding);
++			s.syncAsByte(clan.marked);
++			s.syncAsByte(clan.trading);
++			if (s.isLoading()) {
++				uint row = 0;
++				while (row < g.knownClans.size() && g.knownClans[row].name < clan.name)
++					++row;
++				g.knownClans.insert_at(row, clan);
++			}
++		}
++		if (s.isLoading())
++			for (const auto &clan : g.knownClans)
++				if (clan.trading)
++					g.partners.push_back(clan);
++		for (int id = 27; id <= 44; ++id) {
++			s.syncAsSint32LE(g.contacts[id]);
++			if (g.encounter.otherAttitudes.contains(id))
++				s.syncAsSint32LE(g.encounter.otherAttitudes[id]);
++		}
++		for (int &value : g.encounter.morale)
++			s.syncAsSint32LE(value);
++		for (const auto &table : g.council.names) {
++			for (const auto &name : table) {
++				int expiry = g.names.until.contains(name) ? g.names.until[name] : 0;
++				s.syncAsSint32LE(expiry);
++				if (s.isLoading() && expiry)
++					g.names.until[name] = expiry;
++			}
++		}
++		for (uint i = 0x4000; i < 0x4583; ++i) {
++			Common::String name;
++			if (g.names.values.contains(i))
++				name = g.names.values[i];
++			s.syncString(name);
++			if (s.isLoading() && !name.empty())
++				g.names.values[i] = name;
++		}
++		for (uint16 &value : g.cooldowns)
++			s.syncAsUint16LE(value);
++		for (uint16 &value : g.visits)
++			s.syncAsUint16LE(value);
++		s.syncAsUint32LE(g.nextSequence);
++		n = g.scheduled.size();
++		if (!count(s, n, 4096))
++			return false;
++		g.scheduled.resize(n);
++		for (auto &entry : g.scheduled) {
++			s.syncAsSint32LE(entry.id);
++			s.syncAsSint32LE(entry.delay);
++			s.syncAsUint32LE(entry.sequence);
++			if (entry.id < 1 || (uint)entry.id > g.conditions.size())
++				return false;
++		}
++		n = g.caravans.size();
++		if (!count(s, n, g.council.members.size()))
++			return false;
++		g.caravans.resize(n);
++		for (auto &order : g.caravans) {
++			s.syncAsSint32LE(order.leader);
++			s.syncAsSint32LE(order.target);
++			s.syncAsSint32LE(order.goal);
++			s.syncAsSint32LE(order.size);
++			s.syncAsSint32LE(order.mounted);
++			s.syncAsSint32LE(order.foot);
++			s.syncAsSint32LE(order.due);
++			s.syncAsUint32LE(order.sequence);
++			s.syncAsByte(order.snowbound);
++			s.syncAsByte(order.passed);
++			s.syncAsSint32LE(order.item);
++			s.syncAsSint32LE(order.raider);
++			for (int &value : order.cargo)
++				s.syncAsSint32LE(value);
++			if (order.leader < 1 || (uint)order.leader > g.council.members.size() ||
++					order.target < 2 || (uint)order.target >= ARRAYSIZE(g.markets) || g.markets[order.target].plural.empty() ||
++					order.size < 1 || order.size > 3 || order.raider < 0 || (uint)order.raider >= ARRAYSIZE(g.markets) ||
++					order.item < 0 || order.item > 120)
++				return false;
++		}
++		return !s.err();
++	}
++};
++
 +static Common::SharedPtr<Campaign> getCampaign(PlugIn *kit);
 +
 +// The Windows server records carry a pair of tagged enable/disable events
@@ -3593,6 +4231,23 @@
 +		if (_type == "SceneServer" && _game->encounter.read(result, attrib, 0))
 +			return true;
 +		if (_type == "GameServer") {
++			if (attrib == "version") {
++				// The matched kit identifies itself at DE318.
++				result.setString("1.7");
++				return true;
++			}
++			if (attrib == "save" || attrib == "restore") {
++				Runtime *runtime = thread->getRuntime();
++				CampaignSave checkpoint(*_game, *runtime->getRandom());
++				bool ok = false;
++				if (attrib == "save") {
++					if (_game->ready && !_game->pending && !_game->beforePicker)
++						ok = runtime->getSaveProvider()->promptSave(&checkpoint, nullptr);
++				} else
++					ok = runtime->getLoadProvider()->promptLoad(&checkpoint);
++				result.setInt(ok ? checkpoint.result : -1);
++				return true;
++			}
 +			if (attrib == "year")
 +				result.setInt(_game->tick / 11);
 +			else if (attrib == "sagafirst")
@@ -3710,6 +4365,8 @@
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
++			if (_type == "GameServer" && attrib == "save" && (i == 0 || i == 1))
++				return readAttribute(thread, result, attrib);
 +			if (_type == "MapFunks" && attrib == "clancenter" && i < int(ARRAYSIZE(_game->centers))) {
 +				result.setPoint(_game->centers[i < 1 ? 1 : i]);
 +				return true;
@@ -3968,6 +4625,7 @@
 +		if (!file.open(Common::Path("MPLUGINS/Opal.r32")) ||
 +				Common::computeStreamMD5AsString(file) != "cea51ef139fa9dc7e435bcc4cc122177")
 +			return kMiniscriptInstructionOutcomeFailed;
++		_game->foundingSeed = thread->getRuntime()->getRandom()->getSeed();
 +		_game->council.generate(file, *thread->getRuntime()->getRandom(), _game->variables[170], _game->answers[0] == 1 ? 5 : 15);
 +		// 0ed80 counts active people in addition to the base noble households.
 +		const int nobles = 8 + _game->council.members.size();
@@ -4004,6 +4662,18 @@
 +		trial.thanes = _game->warriors;
 +		trial.otherAttitudes = _game->encounter.otherAttitudes;
 +		trial.population = _game->population;
++		trial.year = _game->tick / 11;
++		trial.clanType = _game->clanType;
++		trial.tribe = _game->tribe;
++		trial.leadershipBonus = _game->hasBlessing(20, 2, 2);
++		trial.homeStrength = Encounter::strength(_game->clanType, _game->craftsmen + _game->farmers +
++				_game->hunters + _game->nobles, _game->warriors);
++		// A response refreshes live stock, but setup may have assigned names
++		// or made contact already. Keep those changes until commit.
++		if (!trial.id) {
++			trial.names = _game->names;
++			trial.contacts = _game->contacts;
++		}
 +		trial.temples = _game->templeMask;
 +		trial.owned.clear();
 +		for (int id = 1; id <= 120; ++id)
@@ -4171,6 +4841,14 @@
 +		_game->households[1][0] += trial.farmerDelta;
 +		_game->population += trial.childDelta + trial.farmerDelta;
 +		trial.childDelta = trial.farmerDelta = 0;
++		_game->names = trial.names;
++		if (trial.destination.empty()) {
++			_game->contacts = trial.contacts;
++		}
++		if (trial.illness) {
++			_game->changeHealth(ABS(trial.illness), trial.illness > 0 ? 0 : 2, trial.illness > 0 ? 2 : 0);
++			trial.illness = 0;
++		}
 +		for (const auto &entry : trial.writes) {
 +			_game->variables[entry._key - 0x4000] = entry._value;
 +			_game->fractions[entry._key - 0x4000] = trial.remainders.contains(entry._key) ? trial.remainders[entry._key] : 0;
@@ -4206,7 +4884,24 @@
 +		readClanState(trial);
 +		if (next <= 0)
 +			next = _game->chooseRandom(trial);
-+		trial.news = next > 0 && (uint)next <= _game->cooldowns.size() && _game->conditions[next - 1] == 0xfff0;
++		const uint kind = next > 0 && (uint)next <= _game->cooldowns.size() ? _game->conditions[next - 1] : 0;
++		trial.news = kind == 0xfff0;
++		// 8e792 maps FFF5 to a silent program. Run at delivery, without
++		// requiring choices or replacing the active picture and speaker.
++		if (kind == 0xfff5) {
++			trial.news = true;
++			if (trial.loadWords(next) && trial.run(0) && !trial.resultCode && trial.choices.empty() &&
++					trial.caption.empty() && trial.history.empty()) {
++				commitResponse(trial);
++				_game->encounter.neighbors = trial.neighbors;
++				_game->encounter.otherAttitudes = trial.otherAttitudes;
++				for (int i = 0; i < 3; ++i)
++					_game->encounter.morale[i] = trial.morale[i];
++				debug(2, "Opal executed silent program %d", next);
++			} else
++				debug(2, "Opal skipped unsupported silent program %d", next);
++			return;
++		}
 +		Common::RandomSource setup = _game->sceneRandom;
 +		Common::RandomSource wording = _game->wordingRandom;
 +		trial.phrasing = &wording;

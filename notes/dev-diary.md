@@ -1268,3 +1268,11 @@ The original plug-in takes two numbers for that slider. The first was easy. One 
 I sent 361 of our 779 people. The report put all 361 on the ritual grounds of the Greenwing clan and told me Tanevra had beaten Gagarth. On a separate run I lent her Blacktail. She negotiated a truce and brought the bull home. I'm starting to understand why the game gives us seven advisers.
 
 [Three of the seven missing encounters](king-of-dragon-pass.md#three-visits-from-the-hunters) now turn up on the two-year replay. I used separate early visits to try the different answers. The regular route still has four holes, and a few of those advisers are quieter than they should be.
+
+## December 26, 2026 — A bull crosses the process boundary
+
+I sent Blacktail the Bull off to market and quit the game before he got there. In the next game I restored the clan from the title screen, put a second caravan on the road and waited for trouble.
+
+The ambush was useful. A picture of a clan with 767 people tells me the population came back. Getting the same ambush, the same offer for Blacktail and a receipt for exactly 114 bushels from the other trader tells me a lot more. Six consecutive pictures matched the uninterrupted run. The private driver pressed the keys in ScummVM's slot chooser. The [Windows preview](king-of-dragon-pass.md#campaign-checkpoints) leaves the choice to you. Keep a spare slot while the format is experimental.
+
+A stranger also got his name back. In one early trade scene I had been trimming a sentence around a missing name. Then two clans got into a dispute and I needed to know who was in charge. The original plug-in sometimes invents a chief the first time someone asks. Now [Olende can turn up](king-of-dragon-pass.md#a-chief-for-the-vostang) and stay in office. The sentence can stay whole.

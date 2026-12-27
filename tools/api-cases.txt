@@ -1352,7 +1352,7 @@ plugin/opal.cpp Opal::Campaign::resolveAmbush
 plugin/opal.cpp Opal::Encounter::opposition
 
 ## Opal treasure transactions
-Resolve a one-based owned row to a treasure ID. Draw from the shared founding pool for partner stock. Resume a bid with the saved clan, preserving both currencies until agreement. Apply exchanges and accepted or renegotiated sales to both inventories. Chief generation and exceptional redirects are incomplete.
+Resolve a one-based owned row to a treasure ID. Draw from the shared founding pool for partner stock. Resume a bid with the saved clan, preserving both currencies until agreement. Apply exchanges and accepted or renegotiated sales to both inventories. Foreign chiefs are generated on demand. Exceptional redirects remain incomplete.
 King of Dragon Pass. Compare [buy, swap and sell](king-of-dragon-pass.md#treasure-orders) after returning to Trade.
 plugin/opal.cpp Opal::Campaign::nameTreasure
 plugin/opal.cpp Opal::Campaign::prepareTreasure
@@ -1435,3 +1435,60 @@ plugin/opal.cpp Opal::Encounter::omitAdvice
 plugin/opal.cpp Opal::Encounter::otherAttitudes
 plugin/opal.cpp Opal::Encounter::population
 plugin/opal.cpp Opal::Encounter::temples
+
+## Shared save errors
+Check file creation and the serializer result. Finalize the output before testing for a write error. Report failure to the caller. This does not provide atomic replacement.
+King of Dragon Pass. [Return the save result to the script](king-of-dragon-pass.md#campaign-checkpoints).
+saveload.cpp MTropolisEngine::save
+
+## Opal campaign checkpoints
+Use the shared slot chooser. Bound and checksum the OPA1 record, regenerate founding data from its seed, then restore campaign state, outstanding reports, orders and random streams. Load into temporary state before replacing the live clan.
+King of Dragon Pass. [Cold restore](king-of-dragon-pass.md#campaign-checkpoints) during two overlapping missions or between an encounter and its follow-up.
+plugin/opal.cpp Opal::Campaign::foundingSeed
+plugin/opal.cpp Opal::CampaignSave
+plugin/opal.cpp Opal::CampaignSave::CampaignSave
+plugin/opal.cpp Opal::CampaignSave::_game
+plugin/opal.cpp Opal::CampaignSave::_random
+plugin/opal.cpp Opal::CampaignSave::count
+plugin/opal.cpp Opal::CampaignSave::items
+plugin/opal.cpp Opal::CampaignSave::kLimit
+plugin/opal.cpp Opal::CampaignSave::readSave
+plugin/opal.cpp Opal::CampaignSave::result
+plugin/opal.cpp Opal::CampaignSave::sync
+plugin/opal.cpp Opal::CampaignSave::writeSave
+
+## Opal names
+Draw by sex from the shipped lists. Track expiry by year or reserve a name until release. Generate a missing foreign chief once per clan and keep the name and sex across encounters.
+King of Dragon Pass. [A chief for the Vostang](king-of-dragon-pass.md#a-chief-for-the-vostang) and a named returning warrior.
+plugin/opal.cpp Opal::Campaign::names
+plugin/opal.cpp Opal::Council::names
+plugin/opal.cpp Opal::Encounter::chooseName
+plugin/opal.cpp Opal::Encounter::ensureChief
+plugin/opal.cpp Opal::Encounter::nameGender
+plugin/opal.cpp Opal::Encounter::names
+plugin/opal.cpp Opal::Encounter::year
+plugin/opal.cpp Opal::NamePool
+plugin/opal.cpp Opal::NamePool::until
+plugin/opal.cpp Opal::NamePool::values
+
+## Opal clan selection
+Evaluate nested candidate lists, filter by contact, type, alliances, feuds or estimated strength and choose from the remaining clans. Allow exclusions and read the founding tribe field. Strength remains approximate.
+King of Dragon Pass. [The two traders](king-of-dragon-pass.md#the-two-traders) must come from distinct clans.
+plugin/opal.cpp Opal::Campaign::contacts
+plugin/opal.cpp Opal::Campaign::tribe
+plugin/opal.cpp Opal::Encounter::chooseClan
+plugin/opal.cpp Opal::Encounter::clanFor
+plugin/opal.cpp Opal::Encounter::clanSet
+plugin/opal.cpp Opal::Encounter::clanType
+plugin/opal.cpp Opal::Encounter::contacts
+plugin/opal.cpp Opal::Encounter::homeStrength
+plugin/opal.cpp Opal::Encounter::strength
+plugin/opal.cpp Opal::Encounter::tribe
+
+## Opal encounter effects
+Select available worshippers, score the council for Custom and leadership and stage changes to the sick population until the response completes.
+King of Dragon Pass. [The haunting and the well](king-of-dragon-pass.md#four-more-encounters-and-two-timers).
+plugin/opal.cpp Opal::Encounter::devotee
+plugin/opal.cpp Opal::Encounter::illness
+plugin/opal.cpp Opal::Encounter::leadershipBonus
+plugin/opal.cpp Opal::Encounter::ringCustom
