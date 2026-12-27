@@ -217,11 +217,15 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Win Orlanth and Aroka after the ten-year ring](notes/king-of-dragon-pass.md#aroka-after-the-ring) in the assisted campaign. Reload and verify all five rewards and the eighth quest flag.
 - [x] [Complete Storm Tribe after the election](notes/king-of-dragon-pass.md#storm-tribe-after-the-election) and cold restore the two post-ring quest flags. Check a delayed hatch and two 31-cattle trades.
 - [x] [Run the annual assessment on its due date](notes/king-of-dragon-pass.md#two-bills-in-one-winter). Verify one payment, the next assessment, the delayed lizards and 300 cattle.
-- [ ] Finish the ten years through ordinary play. Build up the herd, feed the clan, check other verdicts, 876 and the saved final saga on reload. Check other speakers, the failed rites, succession, active sacrifices and the long campaign. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
+- [x] [Resolve the kitten offer, marriage proposal and wedding](notes/king-of-dragon-pass.md#the-kittens-and-the-plow) in targeted replays. Restore the six-year news report.
+- [x] [Reach the short victory and cold load the final saga](notes/king-of-dragon-pass.md#judgment-in-earth-1343) in the assisted campaign. Repeat the last three turns from a cold save.
+- [ ] Play from a fresh unassisted founding. Check empty dispatches, skipped encounters, other verdicts, 876 and post-game restrictions. Check other speakers, the failed rites, succession, active sacrifices and the long campaign. Cover refusal, collapse, alternate clan promises, the long choice list and the other prophecy.
 - [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests and later tribal politics.
 
-## Next game after King of Dragon Pass — Maisy's Playhouse
+## Target eight — Maisy's Playhouse
 
-- [ ] Add Maisy's Playhouse as target eight after the Dragon Pass campaign and persistence work. Identify the release and player against locally supplied, unmodified media before adding detection.
+- [x] Match the Windows detector pair against the linked v1.0.0 project headers and inventory the boot modifiers. See [the initial scan](notes/maisy.md).
+
+- [ ] Verify the existing detector with a full local copy. Test MediaCue 2 and empty SysInfo 1 before enabling the Bitmap kit.
 - [ ] Use the [NostalgiaRealm project](https://github.com/NostalgiaRealm/Maisys-Playhouse) as a behavioral reference for the 2.0 runtime. Match player versions and trace shared engine calls systematically. Check uncertain behavior against the original player and keep the implementation independent. Keep third-party code, decompilation and assets out of this tree.
 - [ ] Reproduce launch, an activity and progress after reopening. Recheck existing games for shared engine changes.

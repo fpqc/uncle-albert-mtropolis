@@ -739,6 +739,7 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 629 | 81 | 28.7% |
 | 641 | 89 | 31.6% |
 | 653, 661, 669, 676, 686, 693 | 89 | 31.6% |
+| 700 | 90 | 31.9% |
 
 The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
@@ -848,3 +849,24 @@ Static evidence from the same x86 Opal.r32. 5f6e6 peeks via 8e266, which rejects
 In 693, keep future programs in the queue through advancing. Update the economy and clock before trying the newly eligible program. Random proposals still use the preview's simplified policy. Replayed Storm Tribe, then traded horses with Anzarni, Bachadi and Jenestni. One assessment ran at 14689. Its successors were 329 at 14700 and 332 at 14695. After the hatch in 548 the Storm save held one payment, both quest marks and the original judgment date. The last horse caravan left during Storm. Two urgent food reports took precedence, then 332 committed once at 14696. A separate replay from a pre-fix Storm save still delivered both existing orders. No save rewrite. Exact retail arbitration with multiple urgent reports remains open.
 
 The herd reached 300 in Sea 1336. The pets grew up in 549 at 0x1193f0. Slaughtering them reached the result and the next season. We still had a food shortage. After bargaining with the bandits in 138, the next assessment at 14700 left exactly one 332 at 14706 and one 329 at 14711 in the Earth save. Judgment remained scheduled at 14777.
+
+### The kittens and the plow
+
+Windows original. Same GOG game, Opal.r32 and scenes.dat hashes as above. Static x86 and shipped bytecode evidence below. Observations come from the seeded ScummVM route with the assisted opening. The newly counted function is 6A2. A comparison, a new use of a known property and additional operand forms do not increase the count.
+
+* 1218 at 0x3384b6. Choose the kittens. At word A5, 860 rolls 1 through 5. 833 compares against three minus local 4014, which was one with standing 24. RVA 68099 uses 5fce9 in the ordinary random path, 5338c for less than and 52774 for subtraction. Other random modes including an item exception remain unmodeled. Use the arithmetic reader on both sides and share the six comparison operators with predicate evaluation. The dry run rolled five and took B7. The player's choice rolled one and took B2, then A02 offered the remaining choices. The reroll in this description is the difference between validation and a click, not two rewards. Give one magic via the slider. The ritual added five to AB and queued 1219 at 0x33a5b2. It subtracted five at 14712, eleven ticks later. Saved AB was five before and zero after.
+* 952 at 0x26eb62. At word D, 6A2 chooses from 6B3 applied to 68A minus 4025. 6ce38 iterates in order and keeps a strictly lower 27780 score, initialized to 32767. It uses the same militia and weaponthane estimate as the strongest selection. The test found clan 22 with 210 against 233 for the other candidates. This supplied the Namolding in the marriage request. Rangoron was asked to steal a plow from the Orlmarthi. Ask the ring to reconsider. The result accepted a normal bride price and queued 895 two ticks later. Other branches, including the actual theft, remain incomplete.
+* 895 at 0x24dffc. All the wedding poems hit the same missing operand form. 649 (Custom and Leadership) can appear without a named person before 801 and the contest type 655. Permit the same skill range as person tests, excluding 645, using the existing best available ring member and approximate contest rules. In a separate replay from Dark 1336, the wedding opened at 14705 with the right names, three poem choices and gifts. Compose for the Namolding. The successful result at 57 increased the clan relation by seven times the contest margin and reached 63. This does not establish retail odds.
+* 1036 at 0x2aada6. This was scheduled for 14715 in the saved campaign. News opcode 204 can select DC00 directly. Reuse the existing war leader estimate from the assignment path. On the separate replay through 1337, this restored a six-year follow-up about a young warrior. At A, 615 releases the name, then the script clears 43FC. Verified the change from one to zero across saves.
+
+One limitation during the trade loop is visible at KODP5182.mxx 0x1cb8163. A sell-goods caravan with no goods could fail the dispatch at the final doResponse assignment and the project still advanced a turn. We count only successful dispatches as trades. Check the retail UI and mission validation before changing how empty loads are handled.
+
+### Judgment in Earth 1343
+
+**Reached the short victory in the running campaign.** Seed 93 used an assisted opening and automated pointer input. Development spanned multiple versions of the player. This is a campaign result under a partial simulation. Earlier versions skipped unsupported encounters including 952 and 1036. Their successful replays above were separate. Some empty dispatches advanced time. There was no grant of quest flags, stock, throne, ring or victory in this run. The earlier isolated ending tests used separate state.
+
+After the quests, sell horses for cattle via large caravans. Then trade goods for cattle with Anzarni and for food with Bachadi, closing the reports. Bargain with the bandits. Continue through Sacred Time with Crops, Health, Herds, Hunting and Trade. From the Sea 1339 checkpoint at 14730, repeat the missions and save at 14741, 14752, 14763 and 14774. The last save has 767 people, quest marks 7 and 8, standing 23 and both 329 and 1328 scheduled at 14777.
+
+Cold load that last save. Trade for cattle, food, then cattle. Close starvation and caravan reports. At tick 14777 scene 1328 takes the patron increment at 63, passes 67 and dispatches 1329 from 78 with delay −2. Einarth names Orlev, the Turtle clan and the Orlevi. Confirmed twice including the latest pre-release code. No claim of a complete branch or long-game test.
+
+Click Proceed (117,442), then Save (406,113). The slot changed at tick 14777. Quit and reload. The preview opens Population in Earth 1343 with 331 cattle, 761 people and 310 food. The book at (463,84) opens Saga 74357a. The last year ends with Einarth's assessment after the caravan and starvation entries. This checks the saved history, not a terminal lock on continuing play.

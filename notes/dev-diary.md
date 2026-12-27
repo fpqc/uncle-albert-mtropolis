@@ -1394,3 +1394,13 @@ In Fire season the clan worked out what it would owe in winter. Then in Earth se
 I checked how the [original queue and calendar](king-of-dragon-pass.md#two-bills-in-one-winter) fit together. We'd been opening tomorrow's mail today. The annual assessment says to come back in Earth season. Read that in Fire and you come back in a couple of turns. Read it in Earth and you come back next year.
 
 I went back to before the quest and played through the winter again. One bill. The herd reached exactly 300. The children’s lizards, meanwhile, grew horns and started trampling the grain. For once the council had a fairly straightforward suggestion for dinner.
+
+### The plow stayed put
+
+It took about seven years to get from a box of kittens to the [end of the short game](king-of-dragon-pass.md#judgment-in-earth-1343). The kittens were rejected on genealogical grounds. The gods accepted one point of magic instead.
+
+On a separate replay I went back for a [wedding we'd missed](king-of-dragon-pass.md#the-kittens-and-the-plow). We needed a function that could pick the weakest clan. Once we had it, a young man came to the ring with a problem. His prospective mother-in-law wanted him to steal a magic plow. We talked the family down to a conventional bride price. Two turns later we were guests at the wedding. The ring composed a poem and the couple loved it.
+
+In Earth 1343, Einarth came back. He said the deeds of the Turtle clan would be celebrated in verse. He also said our herds were small and nobody would put that in the sagas. I saved, quit, opened the book and read the last entry. There it was, in writing, right after the starvation report.
+
+The opening had help, and the simulation still has gaps. The date and verdict came from the original scripts. I replayed the last three turns from disk and got the same congratulations.
