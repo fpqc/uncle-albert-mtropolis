@@ -973,7 +973,7 @@ runtime.h Runtime::clearSceneReturnList
 runtime.h WorldManagerInterface::setClearReturnList
 
 ## Opal founding snapshot and turns
-Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing can prepare a random encounter. AdvanceTurn commits a tick. See [limitations](king-of-dragon-pass.md#first-season).
+Read the matched original default.Opal and plug-in tables. One kit owns the starting clan, ring slots, household counts, settlement cells, numeric OSL values and the eleven ticks per year. Apply part of the questionnaire on initialize. Advancing may prepare a random encounter but leaves future orders queued. AdvanceTurn runs the economy and commits the tick before evaluating any newly due program. See [the annual assessment](king-of-dragon-pass.md#two-bills-in-one-winter). See [limitations](king-of-dragon-pass.md#first-season).
 King of Dragon Pass. Start with 773 people and allocate two points. Confirm a five point reserve in 1330 and two actions to Fire.
 plugin/opal.cpp Opal::Campaign
 plugin/opal.cpp Opal::Campaign::active

@@ -1386,3 +1386,11 @@ That got us [seven choices and a very stubborn cube](king-of-dragon-pass.md#stor
 In the winning run, Korlmhy recited a poem nobody had heard before and led the fight against the Night Tribe himself. I went back to the save and checked. Both marks are there, seven and eight, and the date of judgment hasn't moved.
 
 In less glorious news, the clan is hungry. Trading horses bought us a little time. We tried to sell some mysterious eggs too. Nobody would take them. The children now have pet lizards.
+
+### We were paying twice
+
+In Fire season the clan worked out what it would owe in winter. Then in Earth season it did it again. Two bills, same winter. It was tempting to throw one away.
+
+I checked how the [original queue and calendar](king-of-dragon-pass.md#two-bills-in-one-winter) fit together. We'd been opening tomorrow's mail today. The annual assessment says to come back in Earth season. Read that in Fire and you come back in a couple of turns. Read it in Earth and you come back next year.
+
+I went back to before the quest and played through the winter again. One bill. The herd reached exactly 300. The children’s lizards, meanwhile, grew horns and started trampling the grain. For once the council had a fairly straightforward suggestion for dinner.

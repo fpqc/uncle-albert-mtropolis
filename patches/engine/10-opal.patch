@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6984 @@
+@@ -0,0 +1,6986 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -6836,8 +6836,9 @@
 +		if ((_game->tick & 1) && (_game->tick + 1) % 11 != 10 && !_game->pending &&
 +				_game->requestedAt != _game->tick && !_game->preview) {
 +			_game->requestedAt = _game->tick;
-+			if (!_game->nextIsMission(_game->tick + 1))
-+				prepareEncounter(_game->due(_game->tick + 1));
++			if (!_game->nextIsMission(_game->tick + 1) &&
++					_game->firstScheduled(_game->tick + 1) == _game->scheduled.size())
++				prepareEncounter(0);
 +		}
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
@@ -6850,8 +6851,6 @@
 +		prepareDue();
 +		int next = _game->preview;
 +		_game->preview = 0;
-+		if (!next && !_game->pending && !_game->nextIsMission(_game->tick + 1))
-+			next = _game->due(_game->tick + 1);
 +		if (_game->tick % 11 == 10)
 +			for (uint16 &years : _game->cooldowns)
 +				if (years)
@@ -6859,9 +6858,12 @@
 +		if (next > 0)
 +			prepareEncounter(next);
 +		_game->advanceEconomy();
-+		if (!_game->pending && (next = _game->due(_game->tick)) > 0)
-+			prepareEncounter(next);
++		// 8e266 ignores positive delays. 5f413 decrements the queue
++		// and advances the calendar together. Programs that reschedule
++		// themselves must observe the date of delivery.
 +		++_game->tick;
++		if (!_game->pending && !_game->nextIsMission(_game->tick) && (next = _game->due(_game->tick)) > 0)
++			prepareEncounter(next);
 +		if (_game->tick % 11 == 10)
 +			_game->summarizeHoldings();
 +		return kMiniscriptInstructionOutcomeContinue;

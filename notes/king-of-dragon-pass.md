@@ -738,7 +738,7 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 615 | 76 | 27.0% |
 | 629 | 81 | 28.7% |
 | 641 | 89 | 31.6% |
-| 653, 661, 669, 676, 686 | 89 | 31.6% |
+| 653, 661, 669, 676, 686, 693 | 89 | 31.6% |
 
 The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
@@ -838,3 +838,13 @@ Windows x86 evidence from the same Opal.r32. The property reader 6e8c0 case 4B c
 Reproduce from Sea 1335 with Korlmhy and helpers. Seven rewards appeared. Improve the clan's reputation. Net the wheel. Fight Rustling Veins. Hit the cube and, when that failed, recite a poem nobody has heard. Seek other clans rather than confront Vadrus. Offer to fight everyone and personally lead the defense against the Night Tribe. One earlier attempt with a different route got Korlmhy killed. The successful route reached 1554, increased kingship and recorded quest seven alongside eight.
 
 The first save attempt after the quest left the old slot in place while a famine report was pending. Check the actual file after the harvest. Trade horses for cattle with the Anzarni, take a small sheep action, close the reports and save in Earth. On a cold restore and resave, both flags were set in the ten bytes before DIP7. The five Aroka rewards were intact. Scene 1328 remained due at 14777, and 71 hex was 24. Earth 1335 had 836 people, 69 sick and 203 cattle. The earlier food crisis cost the clan lives. A second horse trade brought 31 more cattle. Try to trade the eggs, then hatch them and raise the lizards when the children return. Another mission brought 108 food. The resulting Storm 1335 checkpoint had 849 people, 236 cattle and 112 food. This is still a seeded campaign with an assisted opening. Two completed quests satisfy only part of the victory test.
+
+### Two bills in one winter
+
+On the seeded Turtle route with the assisted opening, replay Sea 1335 from before the Storm Tribe quest. Windows GOG scenes.dat 329 at 0xb073a, word 2D1, uses 205 to schedule 149 hex (itself) with 680 and 14C (332 at 0xb0d36) with 682. In player 686, the assessment due at 14689 ran at 14688. That was Fire, so it asked for another assessment in one season. The second ran at 14690. Both scheduled a payment at 14695.
+
+Static evidence from the same x86 Opal.r32. 5f6e6 peeks via 8e266, which rejects a positive delay from 8bbfb. 5f413 walks the queue using 62c60, calls the clan updates, then increments the tick. 78689 uses season from 272c0 to count forward to Earth. From Earth it returns five. 7870b supplies fractional 7FFF. 661ff uses the current one-based turn from 37500 to count to Sacred Time. 8e438 has a duplicate check for 296 hex. There is no such check for 332.
+
+In 693, keep future programs in the queue through advancing. Update the economy and clock before trying the newly eligible program. Random proposals still use the preview's simplified policy. Replayed Storm Tribe, then traded horses with Anzarni, Bachadi and Jenestni. One assessment ran at 14689. Its successors were 329 at 14700 and 332 at 14695. After the hatch in 548 the Storm save held one payment, both quest marks and the original judgment date. The last horse caravan left during Storm. Two urgent food reports took precedence, then 332 committed once at 14696. A separate replay from a pre-fix Storm save still delivered both existing orders. No save rewrite. Exact retail arbitration with multiple urgent reports remains open.
+
+The herd reached 300 in Sea 1336. The pets grew up in 549 at 0x1193f0. Slaughtering them reached the result and the next season. We still had a food shortage. After bargaining with the bandits in 138, the next assessment at 14700 left exactly one 332 at 14706 and one 329 at 14711 in the Earth save. Judgment remained scheduled at 14777.
