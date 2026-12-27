@@ -1348,3 +1348,11 @@ Once I let an ordinary scene use the same Proceed button as a heroquest, I final
 I set up [two separate tests of judgment day](king-of-dragon-pass.md#testing-the-judgment). In the bad outcome he came back for the ring. In the good one he praised Orlev and his beloved clan 2146631681. The name on the next run was Turtle. Both endings now let me save the saga.
 
 Back in the actual game we're still in the first year of the challenge. We sent Karendra to trade for cattle and she brought home 31. Then the food ran out. I think I understand why Einarth gives you ten years.
+
+### The witness named zero
+
+The Greenwing priests accused the Anzarni tricksters of sending a plague their way. Orlev heard the case and asked for evidence. The reply began with a zero. Somewhere in this courtroom was a person with a name.
+
+In Opal a skill check leaves the name of the person who made it available to the very next line of dialogue. [Our witness was Randella](king-of-dragon-pass.md#who-testified). We heard her out, ruled for the priests and got the clan through winter without anyone starving.
+
+Meanwhile Gagarth hit Korlmhy so hard he knocked an entire point off his Combat. The quest script tried to subtract it and the preview refused the choice. I gave it the missing skill operation and tried again. Korlmhy got past Gagarth and lost to the troll. His [reduced Combat](king-of-dragon-pass.md#a-wound-and-a-lost-skill) survived a restart. I'd have liked a better result for Korlmhy, but it was a good test of the save.

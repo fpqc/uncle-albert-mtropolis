@@ -765,3 +765,25 @@ For an isolated test, use private instrumentation on a disposable copy of the po
 * Both branches first stopped when 6bd inspected clan 1. Use the home muster there. For foreign clans use the strength estimate and the stored weaponthane count. 6a494 tests average strength at least 251 or guards at least 21. 6a580 tests below 150 or below three. 719f6 and 71d1f test fewer than 32 and over 100 goods. 26a4f and 26b7c check cattle against population and plowing needs (36bb9 and 36bde).
 * The two screens at 392990 and 3936d6 produced +1 and −1 respectively. The victory initially printed the integer handles of the player clan and tribe. Resolve them to Turtle and Orlevi. Proceed opens Save and Quit without sending the usual response. Commit the ending on initialization, once. Save now succeeds on both screens and the new saga text is present. Loading a finished campaign and the longer game endings are separate checks.
 * The eight new function cases are 61d, 62a, 6bd, 6be, 6e9, 6ee, 72b and 73a. This brings the estimate to 89 of 282. **The live campaign has not won.**
+
+### Who testified?
+
+The skipped hearing at scenes.dat 39add8 (1337) is now playable on this branch. Restore the Earth 1333 ring save and use two small sheep slaughters. Greenwing priests accuse Anzarni tricksters of redirecting a plague. Ask the two sides for evidence. Randella says the tricksters are lying. Choose the priests, read the verdict and close. Save in Dark 1333. An independent run used divination and the same ruling.
+
+* The first failure in the hearing was word 25, a history paragraph. EC0B and EB0B are different forms of the same ruler title. See 6fa59 cases 6b and 6c for the gender and capital letter. ED22 reads the ruler via the player clan handle. Relation properties like 9963 must use the specified clan variable. The two parties do not share the most recently selected clan.
+* The first successful interview gave credit to a witness named 0. Windows x86 79429 takes the winner of the attribute check, calls 75930 and publishes person variable 4e via 67ca4. 40852 ranks Custom with a worshipper bonus, then returns the unmodified skill. 789a0 handles a specified person. Keep the person tag in the script's pending writes. Which person wins a tie and the fallback when none qualify still need wider validation.
+* 37640 and 37740 read relation words +12 and +26. 4d980 and 4d9d0 write those words independently. The verdict can increase both the obligations of one party and contributions from the other. Preserve both in the save extension. Test other verdicts and the paired penalties separately.
+
+### A shorter list of heroes
+
+Fire 1334, select Magic, Quest, Orlanth and Aroka, Leader. In opal.mfx at 11098f the script 27f983 checks the event type and reads the player clan's listcount and list[myID] before asking for the picture. Twelve portraits appeared in a run with repeated missing-list warnings. 4999a at the list key dc608 passes the group created by 40f91 to 4441a and 4472f with the current sort order. The index is one-based and out-of-range reads return −1. Share the existing sorter with that eligible subset. Six portraits now appear in Magic order, with Harmast first. Choosing him by portrait, checking Helpers and performing the ritual named him in the quest. The previous warnings disappeared.
+
+### A wound and a lost skill
+
+From the same Fire 1334 checkpoint trade goods for cattle with Greenwing. Start the quest with Korlmhy and helpers. Choose protection from kinstrife, the first answer about the brothers, the earlier Daga path and then fight the enemies for trophies. At 40041e (1430) word 1c1, Gagarth's blow subtracts one from E54B, then 722 applies the wound separately. The first implementation rejected the entire choice.
+
+6fa59 and 7ce86 read Combat. 70d3d indexes the person from the low byte of the property, uses 71190 to clamp at one and writes a double at +40. E3–E7 and E9–EA correspond to the seven skill slots. E8 is separate. Support whole-number increments and decrements using the existing hundredths, stage them inside the trial and rebuild the visible description from the current values. Fractional changes and all bonus combinations remain unverified.
+
+The live roll took Combat from 356 to 256 for person 12. A speculative run had even reached 156. Korlmhy got past Gagarth but lost to the troll. Protect the goods in the ambush and save in Earth 1334. A cold load and resave both held 256 at DIP6 + 4 + 2 × (11 × 7 + 2). Earlier public saves reconstruct unchanged skills from the founding data. This adds property support without adding a new encounter function to the percentage above. Encounter 876 still skipped on this branch.
+
+After the hearing, the improved route slaughtered pigs in Dark, traded with Greenwing and had 169 food, 910 people and 168 cattle in Sea 1334. No starvation on this repeat. The earlier court save and its cold resave matched for the first 515 bytes from DIP6. Slot 4e was 7ff20009 in both.

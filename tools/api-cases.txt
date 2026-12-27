@@ -1212,7 +1212,6 @@ plugin/opal.cpp Opal::Encounter::limit
 plugin/opal.cpp Opal::Encounter::mounted
 plugin/opal.cpp Opal::Encounter::people
 plugin/opal.cpp Opal::Encounter::picker
-plugin/opal.cpp Opal::Person::skillText
 plugin/opal.cpp Opal::Person::status
 
 ## Opal Sacred Time comparison
@@ -1608,3 +1607,16 @@ Resolve the player's name in text and expose a signed scene result through winlo
 King of Dragon Pass. [Testing the judgment](king-of-dragon-pass.md#testing-the-judgment) with isolated inputs.
 plugin/opal.cpp Opal::Encounter::clanName
 plugin/opal.cpp Opal::Encounter::ending
+
+## Opal skill changes
+Stage adjustments in a private copy of a person during the script. Use the revised scores for later tests and transfer the seven skills to the council only when the trial commits. Persist the scores and both sides of [tribal arbitration](king-of-dragon-pass.md#who-testified).
+King of Dragon Pass. [A wound and a lost skill](king-of-dragon-pass.md#a-wound-and-a-lost-skill).
+plugin/opal.cpp Opal::Encounter::changedSkills
+plugin/opal.cpp Opal::Encounter::member
+
+## Opal skill descriptions
+Append rank labels from the current scores to the biography or the person's name when the script requests a description. The quest list uses the existing sorter on eligible people only.
+King of Dragon Pass. [A shorter list of heroes](king-of-dragon-pass.md#a-shorter-list-of-heroes).
+plugin/opal.cpp Opal::Council::describe
+plugin/opal.cpp Opal::Council::skillLabels
+plugin/opal.cpp Opal::Person::biography
