@@ -12,7 +12,30 @@
  	case kBool:
  		value.constructField(&ValueUnion::asBool);
  		if (!valueReader.readU8(value.asBool))
-@@ -1542,7 +1547,7 @@
+@@ -1313,8 +1318,20 @@
+ }
+ 
+ DataReadErrorCode SaveAndRestoreModifier::load(DataReader &reader) {
+-	if (_revision != 1001)
+-		return kDataReadErrorUnsupportedRevision;
++	if (_revision == 2000) {
++		// The second tagged value supplies a path at message time.
++		uint8 pathNameLength, pathStringLength;
++		if (!modHeader.load(reader, true) || !reader.readBytes(unknown1) || !saveWhen.load(reader) || !restoreWhen.load(reader)
++				|| !saveOrRestoreValue.load(reader) || !pathSource.load(reader) || !reader.skip(4)
++				|| !reader.readU8(lengthOfVariableName) || !reader.readU8(lengthOfVariableString)
++				|| !reader.readU8(pathNameLength) || !reader.readU8(pathStringLength) || !reader.readU8(lengthOfFileName) || !reader.skip(1)
++				|| !reader.readNonTerminatedStr(varName, lengthOfVariableName) || !reader.readNonTerminatedStr(varString, lengthOfVariableString)
++				|| !reader.readNonTerminatedStr(pathName, pathNameLength) || !reader.readNonTerminatedStr(pathString, pathStringLength)
++				|| !reader.readNonTerminatedStr(fileName, lengthOfFileName))
++			return kDataReadErrorReadFailed;
++
++		return kDataReadErrorNone;
++	}
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000) || !reader.readBytes(unknown1) || !saveWhen.load(reader) || !restoreWhen.load(reader)
+ 		|| !saveOrRestoreValue.load(reader) || !reader.readBytes(unknown5) || !reader.readU8(lengthOfFilePath)
+@@ -1542,7 +1559,7 @@
  }
  
  DataReadErrorCode DragMotionModifier::load(DataReader &reader) {
@@ -21,7 +44,7 @@
  		return kDataReadErrorUnsupportedRevision;
  
  	if (!modHeader.load(reader, _revision >= 2000))
-@@ -1619,7 +1624,7 @@
+@@ -1619,7 +1636,7 @@
  }
  
  DataReadErrorCode ElementTransitionModifier::load(DataReader &reader) {
@@ -30,7 +53,16 @@
  		return kDataReadErrorUnsupportedRevision;
  
  	if (!modHeader.load(reader, _revision >= 2000))
-@@ -1883,12 +1888,13 @@
+@@ -1828,7 +1845,7 @@
+ }
+ 
+ DataReadErrorCode ImageEffectModifier::load(DataReader &reader) {
+-	if (_revision != 1000)
++	if (_revision != 1000 && _revision != 2000)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!modHeader.load(reader, _revision >= 2000) || !reader.readU32(flags) || !reader.readU16(type) || !applyWhen.load(reader) || !removeWhen.load(reader)
+@@ -1883,12 +1900,13 @@
  }
  
  DataReadErrorCode CompoundVariableModifier::load(DataReader &reader) {
@@ -45,7 +77,7 @@
  		|| !reader.readTerminatedStr(name, lengthOfName) || !reader.readBytes(unknown7))
  		return kDataReadErrorReadFailed;
  
-@@ -1951,7 +1957,7 @@
+@@ -1951,7 +1969,7 @@
  }
  
  DataReadErrorCode PointVariableModifier::load(DataReader &reader) {
@@ -54,7 +86,7 @@
  		return kDataReadErrorUnsupportedRevision;
  
  	if (!modHeader.load(reader, _revision >= 2000) || !reader.readBytes(unknown5) || !value.load(reader))
-@@ -1964,7 +1970,7 @@
+@@ -1964,7 +1982,7 @@
  }
  
  DataReadErrorCode FloatingPointVariableModifier::load(DataReader &reader) {
@@ -63,7 +95,7 @@
  		return kDataReadErrorUnsupportedRevision;
  
  	if (!modHeader.load(reader, _revision >= 2000) || !reader.readBytes(unknown1) || !reader.readPlatformFloat(value))
-@@ -1977,10 +1983,14 @@
+@@ -1977,10 +1995,14 @@
  }
  
  DataReadErrorCode StringVariableModifier::load(DataReader &reader) {
@@ -82,7 +114,7 @@
  		return kDataReadErrorReadFailed;
  
  	return kDataReadErrorNone;
-@@ -2017,6 +2027,11 @@
+@@ -2017,6 +2039,11 @@
  		|| !reader.readU32(unknown4) || !editorLayoutPosition.load(reader) || !reader.readU16(lengthOfName))
  		return kDataReadErrorReadFailed;
  
@@ -94,7 +126,7 @@
  	if (lengthOfName > 0 && !reader.readTerminatedStr(name, lengthOfName))
  		return kDataReadErrorReadFailed;
  
-@@ -2035,9 +2050,19 @@
+@@ -2035,9 +2062,19 @@
  		subObjectSize -= lengthOfName;
  	}
  
@@ -117,9 +149,34 @@
  
  	return kDataReadErrorNone;
  }
+@@ -2571,7 +2608,16 @@
+ 	case DataObjectTypes::kSoundFadeModifier:
+ 		dataObject = new SoundFadeModifier();
+ 		break;
++	case DataObjectTypes::kSaveAndRestoreModifierV2:
++		if (revision != 2000)
++			return kDataReadErrorUnsupportedRevision;
++		// The runtime and modifier factory use a single save/restore type.
++		type = DataObjectTypes::kSaveAndRestoreModifier;
++		dataObject = new SaveAndRestoreModifier();
++		break;
+ 	case DataObjectTypes::kSaveAndRestoreModifier:
++		if (revision != 1001)
++			return kDataReadErrorUnsupportedRevision;
+ 		dataObject = new SaveAndRestoreModifier();
+ 		break;
+ 	case DataObjectTypes::kMessengerModifier:
 --- a/engines/mtropolis/data.h
 +++ b/engines/mtropolis/data.h
-@@ -429,6 +429,7 @@
+@@ -215,6 +215,7 @@
+ 	kColorTableModifier						= 0x4c4,
+ 	kSoundFadeModifier						= 0x4ce,
+ 	kSaveAndRestoreModifier					= 0x4d8,
++	kSaveAndRestoreModifierV2				= 0x4e2,
+ 
+ 	kCompoundVariableModifier				= 0x2c7,
+ 	kBooleanVariableModifier				= 0x321,
+@@ -429,6 +430,7 @@
  		kPoint = 0x10,
  		kIntegerRange = 0x11,
  		kFloat = 0x15,
@@ -127,7 +184,7 @@
  		kBool = 0x1a,
  		kIncomingData = 0x1b,
  		kVariableReference = 0x1c,
-@@ -445,6 +446,7 @@
+@@ -445,6 +447,7 @@
  
  		uint8 asBool;
  		XPFloatPOD asFloat;
@@ -135,7 +192,17 @@
  		int32 asInteger;
  		IntRange asIntegerRange;
  		VariableReference asVariableReference;
-@@ -1541,7 +1543,7 @@
+@@ -1135,6 +1138,9 @@
+ 	Event saveWhen;
+ 	Event restoreWhen;
+ 	InternalTypeTaggedValue saveOrRestoreValue;
++	InternalTypeTaggedValue pathSource;
++	Common::String pathName;
++	Common::String pathString;
+ 
+ 	uint8 unknown5[8];
+ 
+@@ -1541,7 +1547,7 @@
  		kDetectLeftEdge = 0x0400,
  		kDetectRightEdge = 0x0200,
  		kDetectExiting = 0x0100, // Off = once exited
@@ -155,7 +222,7 @@
  
  	for (Common::Array<GlobalRef>::iterator it = _globalRefs.begin(), itEnd = _globalRefs.end(); it != itEnd; ++it)
  		it->resolution = scope->resolve(it->guid, "", true);
-@@ -207,6 +207,35 @@
+@@ -207,6 +207,44 @@
  	return true;
  }
  
@@ -164,6 +231,15 @@
 +public:
 +	// Each argument is already on the stack. Keep instruction slots for jumps.
 +	MiniscriptInstructionOutcome execute(MiniscriptThread *) const override {
++		return kMiniscriptInstructionOutcomeContinue;
++	}
++};
++
++// The 2.0 player requests a synchronous display update without advancing time.
++class Redraw : public MiniscriptInstruction {
++public:
++	MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override {
++		thread->getRuntime()->drawFrame();
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
 +};
@@ -191,7 +267,19 @@
  template<>
  bool MiniscriptInstructionLoader<MiniscriptInstructions::GetChild>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &instrDataReader, IMiniscriptInstructionParserFeedback &feedback) {
  	uint32 childAttribute;
-@@ -470,8 +499,90 @@
+@@ -229,8 +267,9 @@
+ 
+ template<>
+ bool MiniscriptInstructionLoader<MiniscriptInstructions::Jump>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &instrDataReader, IMiniscriptInstructionParserFeedback &feedback) {
+-	uint32 jumpFlags, unknown, instrOffset;
+-	if (!instrDataReader.readU32(jumpFlags) || !instrDataReader.readU32(unknown) || !instrDataReader.readU32(instrOffset))
++	uint32 jumpFlags, unknown;
++	int32 instrOffset;
++	if (!instrDataReader.readU32(jumpFlags) || !instrDataReader.readU32(unknown) || !instrDataReader.readS32(instrOffset))
+ 		return false;
+ 
+ 	bool isConditional = (jumpFlags == 2);
+@@ -470,8 +509,92 @@
  	return true;
  }
  
@@ -275,6 +363,8 @@
 +
  SIMiniscriptInstructionFactory *MiniscriptParser::resolveOpcode(uint16 opcode) {
  	switch (opcode) {
++	case 0x908:
++		return MiniscriptInstructionFactory<Redraw>::getInstance();
 +	case 0x138:
 +		return MiniscriptInstructionFactory<ArgumentSeparator>::getInstance();
 +	case 1002:
@@ -282,7 +372,7 @@
  	case 0x834:
  		return MiniscriptInstructionFactory<MiniscriptInstructions::Set>::getInstance();
  	case 0x898:
-@@ -616,6 +727,10 @@
+@@ -616,6 +739,10 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -293,7 +383,7 @@
  	Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(_evt, payloadValue, thread->getModifier()->getSelfReference()));
  	Common::SharedPtr<MessageDispatch> dispatch;
  	if (obj->isModifier())
-@@ -629,6 +744,15 @@
+@@ -629,6 +756,15 @@
  
  	thread->popValues(2);
  
@@ -309,7 +399,7 @@
  	if (_messageFlags.immediate) {
  		thread->getRuntime()->sendMessageOnVThread(dispatch);
  		return kMiniscriptInstructionOutcomeYieldToVThread;
-@@ -779,6 +903,23 @@
+@@ -779,6 +915,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -333,7 +423,7 @@
  MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -795,6 +936,9 @@
+@@ -795,6 +948,9 @@
  
  	DynamicValue &rs = thread->getStackValueFromTop(0).value;
  	DynamicValue &lsDest = thread->getStackValueFromTop(1).value;
@@ -343,7 +433,7 @@
  
  	bool isEqual = false;
  	bool isUndefined = false;
-@@ -1016,6 +1160,9 @@
+@@ -1016,6 +1172,9 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -353,7 +443,7 @@
  	lsDest.setBool(this->compareFloat(leftValue, rightValue));
  	thread->popValues(1);
  
-@@ -1374,6 +1521,33 @@
+@@ -1374,6 +1533,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -387,7 +477,7 @@
  MiniscriptInstructionOutcome RangeCreate::execute(MiniscriptThread *thread) const {
  	if (thread->getStackSize() < 2) {
  		thread->error("Stack underflow");
-@@ -1581,6 +1755,15 @@
+@@ -1581,6 +1767,15 @@
  				thread->error("Unable to read object attribute '" + attrib + "' from invalid object");
  				return kMiniscriptInstructionOutcomeFailed;
  			} else if (!obj->readAttribute(thread, valueSrcDest, attrib)) {
@@ -403,7 +493,7 @@
  				thread->error("Unable to read object attribute '" + attrib + "'");
  				return kMiniscriptInstructionOutcomeFailed;
  			}
-@@ -1594,6 +1777,18 @@
+@@ -1594,6 +1789,18 @@
  				return kMiniscriptInstructionOutcomeFailed;
  			}
  		} break;
@@ -422,6 +512,41 @@
  	default:
  		thread->error("Unable to read attribute '" + attrib + "' from rvalue");
  		return kMiniscriptInstructionOutcomeFailed;
+@@ -1878,7 +2085,7 @@
+ 	return kMiniscriptInstructionOutcomeContinue;
+ }
+ 
+-Jump::Jump(uint32 instrOffset, bool isConditional) : _instrOffset(instrOffset), _isConditional(isConditional) {
++Jump::Jump(int32 instrOffset, bool isConditional) : _instrOffset(instrOffset), _isConditional(isConditional) {
+ }
+ 
+ MiniscriptInstructionOutcome Jump::execute(MiniscriptThread *thread) const {
+@@ -1990,14 +2197,22 @@
+ 	return kMiniscriptInstructionOutcomeContinue;
+ }
+ 
+-void MiniscriptThread::jumpOffset(size_t offset) {
+-	if (offset == 0) {
++void MiniscriptThread::jumpOffset(int32 offset) {
++	// Branches are relative to the jump itself. The one-past-end target exits.
++	const int64 target = static_cast<int64>(_currentInstruction) - 1 + offset;
++	if (!offset || target < 0 || target > static_cast<int64>(_program->getInstructions().size())) {
+ 		this->error("Invalid jump offset");
+ 		_failed = true;
+ 		return;
+ 	}
+ 
+-	_currentInstruction += offset - 1;
++	// A malformed loop must not monopolize the interpreter indefinitely.
++	if (offset < 0 && ++_backwardJumps > 1000000) {
++		this->error("Miniscript loop limit exceeded");
++		_failed = true;
++		return;
++	}
++	_currentInstruction = static_cast<size_t>(target);
+ }
+ 
+ bool MiniscriptThread::evaluateTruthOfResult(bool &isTrue) {
 --- a/engines/mtropolis/miniscript.h
 +++ b/engines/mtropolis/miniscript.h
 @@ -301,7 +301,9 @@
@@ -435,3 +560,39 @@
  	};
  
  	class GetChild : public MiniscriptInstruction {
+@@ -403,12 +405,12 @@
+ 
+ 	class Jump : public MiniscriptInstruction {
+ 	public:
+-		Jump(uint32 instrOffset, bool isConditional);
+-
+-	private:
+-		MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override;
+-
+-		uint32 _instrOffset;
++		Jump(int32 instrOffset, bool isConditional);
++
++	private:
++		MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override;
++
++		int32 _instrOffset;
+ 		bool _isConditional;
+ 	};
+ } // End of namespace MiniscriptInstructions
+@@ -436,7 +438,7 @@
+ 	MiniscriptStackValue &getStackValueFromTop(size_t offset);
+ 	MiniscriptInstructionOutcome dereferenceRValue(size_t offset);
+ 
+-	void jumpOffset(size_t offset);
++	void jumpOffset(int32 offset);
+ 
+ 	bool evaluateTruthOfResult(bool &isTrue);
+ 
+@@ -471,6 +473,7 @@
+ 	Common::Array<MiniscriptStackValue> _stack;
+ 
+ 	size_t _currentInstruction;
++	uint32 _backwardJumps = 0;
+ 	bool _failed;
+ };
+ 

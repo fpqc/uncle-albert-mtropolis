@@ -1,0 +1,20 @@
+--- a/engines/mtropolis/detection_tables.h
++++ b/engines/mtropolis/detection_tables.h
+@@ -1721,7 +1721,7 @@
+ 	  // Published by Simon & Schuster, 1999
+ 		{
+ 			"maisy",
+-			MetaEngineDetection::GAME_NOT_IMPLEMENTED,
++			nullptr,
+ 			{
+ 				{ "Maisy.exe", 0, "ed776bfe63d17a7d57d9625c3efe5a0a", 1085952 },
+ 				{ "data.mfx", 0, "04f20a0a5e721ff0c4f84ee900c99530", 4588716 },
+@@ -1730,7 +1730,7 @@
+ 			},
+ 			Common::EN_ANY,
+ 			Common::kPlatformWindows,
+-			ADGF_UNSUPPORTED,
++			ADGF_NO_FLAGS,
+ 			GUIO0()
+ 		},
+ 		GID_MAISY,

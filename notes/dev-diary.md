@@ -1412,3 +1412,15 @@ Maisy gave us a test before we even had a room on screen. Her project declares e
 One hundred and thirty were media cues. Their version had changed, but every field we needed still lined up. The other six were system information objects. They had no body. We were demanding a second copy of the version number from the beginning of the next object.
 
 The Gingerbread scene had another surprise. A capture and a print command share a signal and refer to the same picture. We can now read them both. Seeing which one fires first is a job for the running game. The final check was 691 exact reads, including six activity samples. That is as far as this particular test can see.
+
+### The second front door
+
+The first screen I got stuck on was the second title card. The first card had a timer that told a script called master to go to the next scene. The second had the same timer. It even knew the exact ID of master. Unfortunately it knew the ID from the first card.
+
+There was a perfectly good way to find the local copy by name. Our engine had just erased the name. This version of mTropolis saves space by leaving it on the original. Once the copy kept it, I could sit back and watch all four cards go by.
+
+Then I got to [the actual front door](maisy.md#the-front-door). I clicked it. Three more doors. I went for the easel, opened the activity menu, changed the difficulty with the panda and quit. The credits rolled. That was when the game decided to save.
+
+I'd been worried about two save instructions that both said save.dat. The original plug-in reads another field at the moment the message arrives. That field pointed to a variable, and the variable said Maisy1.sav. I gave a second process just the resulting save and started over. The panda still had level 2 selected.
+
+This was a partial-data run with the real scripts and selected graphics. Sound samples were absent. We still have errors in the game's debug registration scripts and a whole house of activities to check. Thanks to meekee for pointing us to the [player and plug-in research](https://github.com/NostalgiaRealm/Maisys-Playhouse). The clean build also started all seven earlier games.

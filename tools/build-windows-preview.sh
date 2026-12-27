@@ -31,9 +31,9 @@ fi
 export LC_ALL=C
 case ${3:-all} in
     albert-test) games=(album voyage island) ;;
-    all) games=(album voyage island worldbroke fairytale kodp) ;;
-    album|voyage|island|worldbroke|fairytale|kodp) games=("$3") ;;
-    *) echo "Choose all, album, voyage, island, worldbroke, fairytale, kodp or albert-test" >&2; exit 2 ;;
+    all) games=(album voyage island worldbroke fairytale kodp maisy) ;;
+    album|voyage|island|worldbroke|fairytale|kodp|maisy) games=("$3") ;;
+    *) echo "Choose all, album, voyage, island, worldbroke, fairytale, kodp, maisy or albert-test" >&2; exit 2 ;;
 esac
 patches=()
 for game in "${games[@]}"; do

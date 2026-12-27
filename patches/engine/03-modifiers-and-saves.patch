@@ -30,7 +30,49 @@
  
  	return true;
  }
-@@ -444,12 +460,28 @@
+@@ -350,6 +366,9 @@
+ 	if (!_saveOrRestoreValue.load(data.saveOrRestoreValue, data.varName, data.varString))
+ 		return false;
+ 
++	if (data.getRevision() == 2000 && !_pathSource.load(data.pathSource, data.pathName, data.pathString))
++		return false;
++
+ 	_filePath = data.filePath;
+ 	_fileName = data.fileName;
+ 
+@@ -419,6 +438,22 @@
+ 		return kVThreadError;
+ 	}
+ 
++	Common::String fileName = _fileName;
++	if (_pathSource.getSourceType() != DynamicValueSourceTypes::kInvalid) {
++		DynamicValue path = _pathSource.produceValue(msg->getValue()).dereference();
++		if (path.getType() != DynamicValueTypes::kString)
++			return kVThreadError;
++
++		// Keep project paths inside ScummVM's target-specific save namespace.
++		const Common::String &value = path.getString();
++		const Common::String prefix("<startup segment folder>:");
++		if (!value.hasPrefixIgnoreCase(prefix))
++			return kVThreadError;
++		fileName = value.substr(prefix.size());
++		if (fileName.empty() || fileName.contains(':') || fileName.contains('/') || fileName.contains('\\') || fileName.contains('\0'))
++			return kVThreadError;
++	}
++
+ 	// There doesn't appear to be any flag for this, it just uses the file path field
+ 	bool isPrompt = (_filePath == "Ask User");
+ 
+@@ -435,7 +470,7 @@
+ 		if (isPrompt)
+ 			succeeded = runtime->getSaveProvider()->promptSave(&saver, screenshotOverride);
+ 		else
+-			succeeded = runtime->getSaveProvider()->namedSave(&saver, screenshotOverride, _fileName);
++			succeeded = runtime->getSaveProvider()->namedSave(&saver, screenshotOverride, fileName);
+ 
+ 		if (succeeded) {
+ 			for (const Common::SharedPtr<SaveLoadHooks> &hooks : runtime->getHacks().saveLoadHooks)
+@@ -444,12 +479,28 @@
  		return kVThreadReturn;
  	} else if (_restoreWhen.respondsTo(msg->getEvent())) {
  		CompoundVarLoader loader(runtime, obj);
@@ -41,27 +83,51 @@
 +		if (isPrompt) {
  			succeeded = runtime->getLoadProvider()->promptLoad(&loader);
 -		else
-+		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "liste_pages" && quirks.nativeStartupFiles) {
+-			succeeded = runtime->getLoadProvider()->namedLoad(&loader, _fileName);
++		} else if (_filePath == "<Startup Segment Folder>" && fileName == "liste_pages" && quirks.nativeStartupFiles) {
 +			succeeded = runtime->getProject()->loadAlbumPageLists(*static_cast<Modifier *>(obj));
 +			if (!succeeded)
 +				warning("Could not load Album page index 'liste_pages'");
-+		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "textes_labo.dat"
++		} else if (_filePath == "<Startup Segment Folder>" && fileName == "textes_labo.dat"
 +				&& quirks.nativeStartupFiles) {
-+			succeeded = runtime->getProject()->loadNativeList(_fileName, *static_cast<Modifier *>(obj));
++			succeeded = runtime->getProject()->loadNativeList(fileName, *static_cast<Modifier *>(obj));
 +			if (!succeeded)
 +				warning("Could not load native list 'textes_labo.dat'");
-+		} else if (_filePath == "<Startup Segment Folder>" && _fileName == "sauve"
-+				&& quirks.isFactorySave(obj->getStaticGUID()) && !runtime->getLoadProvider()->namedSaveExists(_fileName)) {
++		} else if (_filePath == "<Startup Segment Folder>" && fileName == "sauve"
++				&& quirks.isFactorySave(obj->getStaticGUID()) && !runtime->getLoadProvider()->namedSaveExists(fileName)) {
 +			succeeded = runtime->getProject()->loadAlbumFactoryState(*static_cast<Modifier *>(obj));
 +			if (!succeeded)
 +				warning("Could not restore Album factory state 'SAUVE'");
 +		} else {
- 			succeeded = runtime->getLoadProvider()->namedLoad(&loader, _fileName);
++			succeeded = runtime->getLoadProvider()->namedLoad(&loader, fileName);
 +		}
  
  		if (succeeded) {
  			for (const Common::SharedPtr<SaveLoadHooks> &hooks : runtime->getHacks().saveLoadHooks)
-@@ -1105,7 +1137,7 @@
+@@ -465,12 +516,14 @@
+ 	Modifier::linkInternalReferences(scope);
+ 
+ 	_saveOrRestoreValue.linkInternalReferences(scope);
++	_pathSource.linkInternalReferences(scope);
+ }
+ 
+ void SaveAndRestoreModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
+ 	Modifier::visitInternalReferences(visitor);
+ 
+ 	_saveOrRestoreValue.visitInternalReferences(visitor);
++	_pathSource.visitInternalReferences(visitor);
+ }
+ 
+ Common::SharedPtr<Modifier> SaveAndRestoreModifier::shallowClone() const {
+@@ -602,6 +655,7 @@
+ 	_name = data.name;
+ 
+ 	_aliasID = data.aliasIndexPlusOne;
++	_inheritsTemplateName = data.getRevision() == 4;
+ 
+ 	return true;
+ }
+@@ -1105,7 +1159,7 @@
  	uint nextPointIndex = 0;
  	if (isPlayingForward) {
  		nextPointIndex = _currentPointIndex + 1;
@@ -70,7 +136,7 @@
  			nextPointIndex = 0;
  	} else {
  		if (_currentPointIndex == 0)
-@@ -1218,6 +1250,8 @@
+@@ -1218,6 +1272,8 @@
  		if (!_scheduledEvent) {
  			if (_motionType == kMotionTypeRandomBounce)
  				startRandomBounce(runtime);
@@ -79,7 +145,7 @@
  			else {
  #ifdef MTROPOLIS_DEBUG_ENABLE
  				if (Debugger *debugger = runtime->debugGetDebugger())
-@@ -1238,6 +1272,68 @@
+@@ -1238,6 +1294,68 @@
  	if (_scheduledEvent) {
  		_scheduledEvent->cancel();
  		_scheduledEvent.reset();
@@ -148,7 +214,7 @@
  	}
  }
  
-@@ -1754,11 +1850,15 @@
+@@ -1754,11 +1872,15 @@
  		VisualElement *visual = static_cast<VisualElement *>(structural);
  		VisualElementTransitionProperties props = visual->getTransitionProperties();
  
@@ -166,7 +232,7 @@
  			if (_revealType == kRevealTypeConceal)
  				alpha = 255 - alpha;
  
-@@ -1949,21 +2049,21 @@
+@@ -1949,21 +2071,21 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
@@ -194,7 +260,7 @@
  		_incomingData = msg->getValue();
  		if (_incomingData.getType() == DynamicValueTypes::kList)
  			_incomingData.setList(_incomingData.getList()->clone());
-@@ -2003,10 +2103,8 @@
+@@ -2003,10 +2125,8 @@
  void TimerMessengerModifier::trigger(Runtime *runtime) {
  	debug(3, "Timer %x '%s' triggered", getStaticGUID(), getName().c_str());
  	if (_looping) {
@@ -207,7 +273,7 @@
  	} else
  		_scheduledEvent.reset();
  
-@@ -2033,7 +2131,7 @@
+@@ -2033,7 +2153,7 @@
  		return false;
  
  	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
@@ -216,7 +282,7 @@
  
  	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
  	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
-@@ -2216,6 +2314,7 @@
+@@ -2216,6 +2336,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
  	clone->_isActive = false;
@@ -224,7 +290,7 @@
  	clone->_incomingData = DynamicValue();
  	return clone;
  }
-@@ -2240,6 +2339,21 @@
+@@ -2240,6 +2361,21 @@
  	case kDetectionModeFirstContact:
  		if (!isInContact || wasInContact)
  			return;
@@ -246,7 +312,7 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2407,6 +2521,7 @@
+@@ -2407,6 +2543,7 @@
  		break;
  	case Common::KEYCODE_BACKSPACE:
  		resolvedType = kBackspace;
@@ -254,7 +320,7 @@
  		break;
  	case Common::KEYCODE_TAB:
  		resolvedType = kTab;
-@@ -2419,9 +2534,11 @@
+@@ -2419,9 +2556,11 @@
  		break;
  	case Common::KEYCODE_RETURN:
  		resolvedType = kReturn;
@@ -266,7 +332,7 @@
  		break;
  	case Common::KEYCODE_LEFT:
  		resolvedType = kArrowLeft;
-@@ -2443,7 +2560,9 @@
+@@ -2443,7 +2582,9 @@
  			bool isQuestion = (keyEvt.ascii == '?');
  			uint32 uchar = keyEvt.ascii;
  			Common::U32String u(uchar);
@@ -277,7 +343,7 @@
  
  			// STUPID HACK PLEASE FIX ME: ScummVM has no way of just telling us that the character mapping failed,
  			// so we have to check if it encoded "?"
-@@ -2473,6 +2592,9 @@
+@@ -2473,6 +2614,9 @@
  	DynamicValue charStrValue;
  	charStrValue.setString(charStr);
  	_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
@@ -287,7 +353,7 @@
  }
  
  void KeyboardMessengerModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
-@@ -2857,6 +2979,9 @@
+@@ -2857,10 +3001,30 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -297,7 +363,45 @@
  	return Modifier::readAttribute(thread, result, attrib);
  }
  
-@@ -3045,6 +3170,13 @@
++Modifier *CompoundVariableModifier::findChildByIndex(const DynamicValue &index) const {
++	DynamicValue ordinal;
++	if (!index.convertToType(DynamicValueTypes::kInteger, ordinal))
++		return nullptr;
++	const int32 n = ordinal.getInt();
++	if (n <= 0 || static_cast<uint32>(n) > _children.size())
++		return nullptr;
++	return _children[n - 1].get();
++}
++
+ bool CompoundVariableModifier::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) {
++	if (attrib == "childobject") {
++		Modifier *child = findChildByIndex(index);
++		if (!child)
++			return false;
++		result.setObject(child->getSelfReference());
++		return true;
++	}
+ 	Modifier *var = findChildByName(thread->getRuntime(), attrib);
+ 	if (!var || !var->isVariable())
+ 		return false;
+@@ -2884,6 +3048,16 @@
+ }
+ 
+ MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index) {
++	if (attrib == "childobject") {
++		Modifier *child = findChildByIndex(index);
++		if (!child)
++			return kMiniscriptInstructionOutcomeFailed;
++		if (child->isVariable())
++			writeProxy = static_cast<VariableModifier *>(child)->createWriteProxy();
++		else
++			DynamicValueWriteObjectHelper::create(child, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	Modifier *var = findChildByName(thread->getRuntime(), attrib);
+ 	if (!var || !var->isModifier())
+ 		return kMiniscriptInstructionOutcomeFailed;
+@@ -3045,6 +3219,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -311,7 +415,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3474,7 @@
+@@ -3342,7 +3523,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -320,7 +424,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3589,7 @@
+@@ -3457,7 +3638,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -329,7 +433,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3732,9 @@
+@@ -3600,6 +3781,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;
@@ -341,7 +445,31 @@
  
 --- a/engines/mtropolis/modifiers.h
 +++ b/engines/mtropolis/modifiers.h
-@@ -509,6 +509,11 @@
+@@ -207,6 +207,7 @@
+ 	Event _restoreWhen;
+ 
+ 	DynamicValueSource _saveOrRestoreValue;
++	DynamicValueSource _pathSource;
+ 
+ 	Common::String _filePath;
+ 	Common::String _fileName;
+@@ -269,6 +270,7 @@
+ 
+ 	bool load(ModifierLoaderContext &context, const Data::AliasModifier &data);
+ 	uint32 getAliasID() const;
++	bool inheritsTemplateName() const { return _inheritsTemplateName; }
+ 
+ 	bool isAlias() const override;
+ 
+@@ -284,6 +286,7 @@
+ 	const char *getDefaultName() const override;
+ 
+ 	uint32 _aliasID;
++	bool _inheritsTemplateName = false;
+ };
+ 
+ class ChangeSceneModifier : public Modifier {
+@@ -509,6 +512,11 @@
  		kDirectionFlagLeft = 8,
  	};
  
@@ -353,7 +481,7 @@
  	void startRandomBounce(Runtime *runtime);
  	void runRandomBounce(Runtime *runtime);
  
-@@ -865,6 +870,8 @@
+@@ -865,6 +873,8 @@
  
  	Runtime *_runtime;
  	bool _isActive;
@@ -362,7 +490,7 @@
  
  	DynamicValue _incomingData;
  	Common::WeakPtr<RuntimeObject> _triggerSource;
-@@ -1113,6 +1120,8 @@
+@@ -1113,6 +1123,8 @@
  
  	IModifierContainer *getChildContainer() override;
  
@@ -371,6 +499,14 @@
  	bool isCompoundVariable() const override { return true; }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
+@@ -1156,6 +1168,7 @@
+ 	MiniscriptInstructionOutcome writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index) override;
+ 
+ 	Modifier *findChildByName(Runtime *runtime, const Common::String &name) const;
++	Modifier *findChildByIndex(const DynamicValue &index) const;
+ 
+ 	Common::Array<Common::SharedPtr<Modifier> > _children;
+ };
 --- a/engines/mtropolis/plugin/standard.cpp
 +++ b/engines/mtropolis/plugin/standard.cpp
 @@ -33,7 +33,7 @@
@@ -542,7 +678,71 @@
  }
  
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
-@@ -1111,8 +1164,40 @@
+@@ -1102,7 +1155,63 @@
+ 	return Modifier::readAttributeIndexed(thread, result, attrib, index);
+ }
+ 
++// EXTRAS takes the count once, then reads each entry after the previous
++// Do has run. Use a continuation so long lists do not fill the task stack.
++struct ListIteration {
++	Runtime *runtime;
++	Common::WeakPtr<RuntimeObject> source;
++	Common::WeakPtr<RuntimeObject> target;
++	size_t index;
++	size_t count;
++
++	static VThreadState step(const ListIteration &state) {
++		Common::SharedPtr<RuntimeObject> source = state.source.lock();
++		Common::SharedPtr<RuntimeObject> target = state.target.lock();
++		if (!source || !target)
++			return kVThreadReturn;
++
++		DynamicValue index, item;
++		index.setInt(state.index + 1);
++		if (!static_cast<ListVariableModifier *>(source.get())->readAttributeIndexed(nullptr, item, "value", index))
++			return kVThreadReturn;
++
++		Common::SharedPtr<MessageProperties> msg(new MessageProperties(Event(EventIDs::kDo, 0), item, source));
++		Common::SharedPtr<MessageDispatch> dispatch;
++		if (target->isModifier())
++			dispatch.reset(new MessageDispatch(msg, static_cast<Modifier *>(target.get()), true, true, false));
++		else if (target->isStructural())
++			dispatch.reset(new MessageDispatch(msg, static_cast<Structural *>(target.get()), true, true, false));
++		else
++			return kVThreadReturn;
++
++		Runtime *runtime = state.runtime;
++		if (state.index + 1 < state.count) {
++			ListIteration next = state;
++			++next.index;
++			*runtime->getVThread().pushTask("ListIteration::step", &step) = next;
++		}
++		runtime->sendMessageOnVThread(dispatch);
++		return kVThreadReturn;
++	}
++};
++
++MiniscriptInstructionOutcome ListVariableModifier::scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target) {
++	if (target.getType() != DynamicValueTypes::kObject)
++		return kMiniscriptInstructionOutcomeFailed;
++	const size_t count = static_cast<ListVariableStorage *>(_storage.get())->_list->getSize();
++	if (!count)
++		return kMiniscriptInstructionOutcomeContinue;
++	Runtime *runtime = thread->getRuntime();
++	ListIteration state = {runtime, getSelfReference(), target.getObject().object, 0, count};
++	*runtime->getVThread().pushTask("ListIteration::step", &ListIteration::step) = state;
++	return kMiniscriptInstructionOutcomeYieldToVThread;
++}
++
+ MiniscriptInstructionOutcome ListVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
++	if (attrib == "foralldo") {
++		DynamicValueWriteFuncHelper<ListVariableModifier, &ListVariableModifier::scriptForAllDo, true>::create(this, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
+ 	if (attrib == "count") {
+ 		DynamicValueWriteFuncHelper<ListVariableModifier, &ListVariableModifier::scriptSetCount, true>::create(this, writeProxy);
+ 		return kMiniscriptInstructionOutcomeContinue;
+@@ -1111,8 +1220,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  
@@ -613,6 +813,14 @@
  
  	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
  	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override;
+@@ -295,6 +301,7 @@
+ #endif
+ 
+ private:
++	MiniscriptInstructionOutcome scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target);
+ 	MiniscriptInstructionOutcome scriptSetCount(MiniscriptThread *thread, const DynamicValue &value);
+ 
+ 	Common::SharedPtr<Modifier> shallowClone() const override;
 --- a/engines/mtropolis/saveload.cpp
 +++ b/engines/mtropolis/saveload.cpp
 @@ -95,17 +95,22 @@

@@ -1649,3 +1649,69 @@ plugin/hoologic_data.cpp Data::Hoologic::CaptureBitmapModifier::load
 plugin/hoologic_data.cpp Data::Hoologic::PrintBitmapModifier::load
 plugin/standard_data.cpp Data::Standard::MediaCueMessengerModifier::load
 plugin/standard_data.cpp Data::Standard::SysInfoModifier::load
+
+## Windows 2.0 effects and save destinations
+Read Image Effect revision 2000 and map 0x4e2 revision 2000 to the existing save modifier. Bind the second source with the same scope and clone visitor as the value. At dispatch resolve a startup folder filename through the target-specific provider. Reject nested paths. Only the variable destination mode is verified.
+Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+data.cpp Data::ImageEffectModifier::load
+data.cpp Data::SaveAndRestoreModifier::load
+data.cpp Data::loadDataObject
+data.h Data::DataObjectTypes::DataObjectType
+data.h Data::SaveAndRestoreModifier::pathName
+data.h Data::SaveAndRestoreModifier::pathSource
+data.h Data::SaveAndRestoreModifier::pathString
+modifiers.cpp SaveAndRestoreModifier::linkInternalReferences
+modifiers.cpp SaveAndRestoreModifier::load
+modifiers.cpp SaveAndRestoreModifier::visitInternalReferences
+modifiers.h SaveAndRestoreModifier::_pathSource
+
+## Loops and display updates
+Interpret the instruction delta as signed and relative to the jump. Permit a target just after the last instruction. Fail zero and out-of-bounds jumps. The guard allows one million taken back edges per invocation. Opcode 0x908 presents a frame inside the loop without moving the program clock.
+Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+miniscript.cpp MiniscriptInstructionLoader<MiniscriptInstructions::Jump>::loadInstruction
+miniscript.cpp MiniscriptInstructions::Jump::Jump
+miniscript.cpp MiniscriptThread::jumpOffset
+miniscript.cpp Redraw
+miniscript.cpp Redraw::execute
+miniscript.h MiniscriptInstructions::Jump::Jump
+miniscript.h MiniscriptInstructions::Jump::_instrOffset
+miniscript.h MiniscriptInstructions::Jump::execute
+miniscript.h MiniscriptThread::_backwardJumps
+miniscript.h MiniscriptThread::jumpOffset
+
+## Names and display properties
+Revision 4 aliases inherit the template name so copied local references can bind. Element classid returns the player class string. system.playerType identifies the player. Measure textheight at the field width using the drawing path without a target surface. Omit the empty line after a final carriage return.
+Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+elements.cpp GraphicElement::readAttribute
+elements.cpp TextLabelElement::layoutText
+elements.h TextLabelElement::layoutText
+modifiers.cpp AliasModifier::load
+modifiers.h AliasModifier::_inheritsTemplateName
+modifiers.h AliasModifier::inheritsTemplateName
+runtime.cpp Runtime::instantiateIfAlias
+runtime.cpp SystemInterface::readAttribute
+
+## List iteration
+Assign a receiver to forAllDo. Capture the initial count and dispatch Do (505,0) with each item as incoming data and the list as source. Resume on the virtual thread after each delivery. Read the next item from current storage, stop on a missing entry or expired receiver.
+Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+plugin/standard.cpp Standard::ListIteration
+plugin/standard.cpp Standard::ListIteration::count
+plugin/standard.cpp Standard::ListIteration::index
+plugin/standard.cpp Standard::ListIteration::runtime
+plugin/standard.cpp Standard::ListIteration::source
+plugin/standard.cpp Standard::ListIteration::step
+plugin/standard.cpp Standard::ListIteration::target
+plugin/standard.cpp Standard::ListVariableModifier::scriptForAllDo
+plugin/standard.cpp Standard::ListVariableModifier::writeRefAttribute
+plugin/standard.h Standard::ListVariableModifier::scriptForAllDo
+runtime.cpp Runtime::sendMessageOnVThread
+runtime.h EventIDs::EventID
+
+## Indexed children
+Read childElem using the existing one-based element lookup. Compound variables expose childObjectCount and one-based childObject references. Writes preserve the child variable or object as the target of subsequent access. Mixed element and modifier ordering is unverified.
+Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+modifiers.cpp CompoundVariableModifier::findChildByIndex
+modifiers.cpp CompoundVariableModifier::readAttributeIndexed
+modifiers.cpp CompoundVariableModifier::writeRefAttributeIndexed
+modifiers.h CompoundVariableModifier::findChildByIndex
+runtime.cpp Structural::readAttributeIndexed

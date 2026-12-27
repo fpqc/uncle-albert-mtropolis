@@ -14,7 +14,18 @@
  
  #include "mtropolis/assets.h"
  #include "mtropolis/audio_player.h"
-@@ -84,7 +86,14 @@
+@@ -61,6 +63,10 @@
+ }
+ 
+ bool GraphicElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("GraphicElement");
++		return true;
++	}
+ 	if (attrib == "cache") {
+ 		result.setBool(_cacheBitmap);
+ 		return true;
+@@ -84,7 +90,14 @@
  
  	if (!haveEffect) {
  		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault || _renderProps.getInkMode() == VisualElementRenderProperties::kInkModeInvisible || _rect.isEmpty()) {
@@ -30,10 +41,14 @@
  			_mask.reset();
  			return;
  		}
-@@ -542,6 +551,10 @@
+@@ -542,6 +555,14 @@
  }
  
  bool MovieElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("QuickTimeElement");
++		return true;
++	}
 +	if (attrib == "asset") {
 +		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
 +		return true;
@@ -41,7 +56,7 @@
  	if (attrib == "range") {
  		result.setIntRange(_playRange);
  		return true;
-@@ -559,6 +572,10 @@
+@@ -559,6 +580,10 @@
  }
  
  MiniscriptInstructionOutcome MovieElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
@@ -52,7 +67,7 @@
  	if (attrib == "range") {
  		DynamicValueWriteOrRefAttribFuncHelper<MovieElement, &MovieElement::scriptSetRange, &MovieElement::scriptRangeWriteRefAttribute>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -618,7 +635,7 @@
+@@ -618,7 +643,7 @@
  			CORO_CALL(ChangeVisibilityCoroutine, params->self, params->runtime, false);
  
  			params->self->_paused = true;
@@ -61,7 +76,7 @@
  			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, params->self, false, true, false));
  
  			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
-@@ -691,6 +708,10 @@
+@@ -691,6 +716,10 @@
  			if (getRuntime()->getHacks().removeQuickTimeEdits)
  				qtDecoder->flattenEditLists();
  
@@ -72,7 +87,7 @@
  			_timeScale = qtDecoder->getTimeScale();
  
  			_maxTimestamp = qtDecoder->getDuration().convertToFramerate(qtDecoder->getTimeScale()).totalNumberOfFrames();
-@@ -770,6 +791,31 @@
+@@ -770,6 +799,31 @@
  	}
  
  	VisualElement::queueAutoPlayEvents(runtime, isAutoPlaying);
@@ -104,7 +119,7 @@
  }
  
  void MovieElement::render(Window *window) {
-@@ -803,6 +849,22 @@
+@@ -803,6 +857,22 @@
  		Common::Rect srcRect(0, 0, displaySurface->w, displaySurface->h);
  		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
@@ -127,7 +142,7 @@
  		initFallbackPalette();
  		target->blitFrom(*displaySurface, srcRect, destRect, _fallbackPalette.get());
  	}
-@@ -1025,6 +1087,43 @@
+@@ -1025,6 +1095,43 @@
  	return scriptSetRangeTyped(thread, value.getIntRange());
  }
  
@@ -171,7 +186,7 @@
  MiniscriptInstructionOutcome MovieElement::scriptSetVolume(MiniscriptThread *thread, const DynamicValue &value) {
  	int32 asInteger = 0;
  	if (!value.roundToInt(asInteger)) {
-@@ -1095,11 +1194,11 @@
+@@ -1095,11 +1202,11 @@
  MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
  	if (attrib == "start") {
  		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetRangeStart, true>::create(this, result);
@@ -186,7 +201,7 @@
  	}
  
  	return kMiniscriptInstructionOutcomeFailed;
-@@ -1199,6 +1298,14 @@
+@@ -1199,6 +1306,14 @@
  	if (!VisualElement::loadCommon(data.name, data.guid, data.rect1, data.elementFlags, data.layer, data.streamLocator, data.sectionID))
  		return false;
  
@@ -201,10 +216,14 @@
  	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
  	_assetID = data.imageAssetID;
  
-@@ -1206,6 +1313,17 @@
+@@ -1206,6 +1321,21 @@
  }
  
  bool ImageElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("PICTElement");
++		return true;
++	}
 +	if (attrib == "mediasize" && _cachedImage && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
 +		const auto &surface = _cachedImage->optimize(getRuntime());
 +		if (surface) {
@@ -219,7 +238,7 @@
  	if (attrib == "text") {
  		// Obsidian accesses this on an image element in the menus, and if it fails, the "save first" warning
  		// prompt buttons aren't layered correctly?
-@@ -1216,7 +1334,74 @@
+@@ -1216,7 +1346,74 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -294,7 +313,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteStringHelper::create(&_text, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1243,6 +1428,8 @@
+@@ -1243,6 +1440,8 @@
  	}
  
  	_cachedImage = static_cast<ImageAsset *>(asset.get())->loadAndCacheImage(getRuntime());
@@ -303,7 +322,7 @@
  
  	if (_name.empty())
  		_name = project->getAssetNameByID(_assetID);
-@@ -1254,6 +1441,156 @@
+@@ -1254,6 +1453,156 @@
  
  void ImageElement::tryAutoSetName(Runtime *runtime, Project *project) {
  	_name = project->getAssetNameByID(_assetID);
@@ -460,7 +479,7 @@
  }
  
  void ImageElement::render(Window *window) {
-@@ -1263,9 +1600,37 @@
+@@ -1263,9 +1612,37 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -499,7 +518,7 @@
  
  		if (optimized->format.bytesPerPixel == 1) {
  			// FIXME: Pass palette to blit functions instead
-@@ -1284,6 +1649,22 @@
+@@ -1284,6 +1661,22 @@
  			}
  		}
  
@@ -522,7 +541,7 @@
  		uint8 alpha = _transitionProps.getAlpha();
  
  		Graphics::Surface *postShadingSource = optimized->surfacePtr();
-@@ -1298,23 +1679,62 @@
+@@ -1298,23 +1691,62 @@
  
  		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
@@ -596,7 +615,7 @@
  	}
  }
  
-@@ -1349,7 +1769,7 @@
+@@ -1349,7 +1781,7 @@
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _maintainRate(other._maintainRate), _assetID(other._assetID)
  	, _rateTimes100000(other._rateTimes100000), _flushPriority(other._flushPriority), _celStartTimeMSec(other._celStartTimeMSec)
  	, _isPlaying(other._isPlaying), _isStopped(other._isStopped), _renderSurface(nullptr), _renderedFrame(0), _metadata(other._metadata)
@@ -605,7 +624,7 @@
  	_playMediaSignaller = other.getRuntime()->getProject()->notifyOnPlayMedia(this);
  }
  
-@@ -1364,6 +1784,15 @@
+@@ -1364,6 +1796,15 @@
  
  	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
  	_paused = ((data.elementFlags & Data::ElementFlags::kPaused) != 0);
@@ -621,10 +640,14 @@
  	_loop = ((data.animationFlags & Data::AnimationFlags::kLoop) != 0);
  	_maintainRate = ((data.elementFlags & Data::AnimationFlags::kPlayEveryFrame) == 0);	// NOTE: Inverted intentionally
  	_assetID = data.assetID;
-@@ -1373,6 +1802,10 @@
+@@ -1373,6 +1814,14 @@
  }
  
  bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("mToonElement");
++		return true;
++	}
 +	if (attrib == "asset") {
 +		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
 +		return true;
@@ -632,7 +655,7 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1832,58 @@
+@@ -1399,7 +1848,58 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -691,7 +714,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1469,6 +1953,16 @@
+@@ -1469,6 +1969,16 @@
  	return kVThreadReturn;
  }
  
@@ -708,7 +731,7 @@
  void MToonElement::activate() {
  	Project *project = getRuntime()->getProject();
  	Common::SharedPtr<Asset> asset = project->getAssetByID(_assetID).lock();
-@@ -1487,6 +1981,8 @@
+@@ -1487,6 +1997,8 @@
  
  	_cachedMToon = static_cast<MToonAsset *>(asset.get())->loadAndCacheMToon(getRuntime(), hackFlags);
  	_metadata = _cachedMToon->getMetadata();
@@ -717,7 +740,7 @@
  
  	_playMediaSignaller = project->notifyOnPlayMedia(this);
  	_playRange = IntRange(1, _metadata->frames.size());
-@@ -1513,6 +2009,46 @@
+@@ -1513,6 +2025,46 @@
  
  bool MToonElement::canAutoPlay() const {
  	return _visible && !_paused;
@@ -764,7 +787,7 @@
  }
  
  void MToonElement::render(Window *window) {
-@@ -1527,6 +2063,8 @@
+@@ -1527,6 +2079,8 @@
  		uint32 frame = _cel - 1;
  		assert(frame < _metadata->frames.size());
  
@@ -773,7 +796,7 @@
  		_cachedMToon->getOrRenderFrame(_renderedFrame, frame, _renderSurface);
  
  		const Palette *palette = nullptr;
-@@ -1549,6 +2087,24 @@
+@@ -1549,6 +2103,24 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -798,7 +821,7 @@
  		if (_renderSurface) {
  			Common::Rect srcRect;
  			Common::Rect destRect;
-@@ -1562,7 +2118,24 @@
+@@ -1562,7 +2134,24 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -824,7 +847,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2144,7 @@
+@@ -1571,23 +2160,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -849,7 +872,7 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1604,17 +2161,37 @@
+@@ -1604,17 +2177,37 @@
  bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
  	relativeX -= _rect.left;
  	relativeY -= _rect.top;
@@ -890,7 +913,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2216,7 @@
+@@ -1639,7 +2232,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -899,7 +922,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2294,21 @@
+@@ -1717,6 +2310,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -921,7 +944,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2331,8 @@
+@@ -1739,6 +2347,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -930,7 +953,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2379,8 @@
+@@ -1785,6 +2395,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -939,7 +962,7 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1957,6 +2553,14 @@
+@@ -1957,6 +2569,14 @@
  		if (caseInsensitiveEqual(frameRange.name, *nameStrPtr)) {
  			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
  			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
@@ -954,7 +977,7 @@
  		}
  	}
  
-@@ -1995,6 +2599,7 @@
+@@ -1995,6 +2615,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -962,7 +985,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2609,7 @@
+@@ -2004,6 +2625,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -970,10 +993,18 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2627,21 @@
+@@ -2021,6 +2643,29 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("TextElement");
++		return true;
++	}
++	if (attrib == "textheight" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
++		result.setInt(layoutText(nullptr));
++		return true;
++	}
 +	if (attrib == "lineheight" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 && !_macFontID) {
 +		const Graphics::Font *font = _fontFamilyName.empty() ? nullptr : FontMan.getFontByName(_fontFamilyName.c_str());
 +		if (!font)
@@ -992,7 +1023,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2673,10 @@
+@@ -2052,6 +2697,10 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1003,7 +1034,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2717,7 @@
+@@ -2092,6 +2741,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -1011,7 +1042,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2728,113 @@
+@@ -2102,10 +2752,258 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1123,71 +1154,283 @@
 +		_editSignaller.reset();
 +	}
 +	_replaceOnType = false;
++}
++
++int TextLabelElement::layoutText(Graphics::ManagedSurface *surface) {
++	const int renderWidth = _rect.width();
++	Common::ScopedPtr<Graphics::BdfFont> mono;
++	const Graphics::Font *font = nullptr;
++	if (_fontFamilyName.size() > 0) {
++		font = FontMan.getFontByName(_fontFamilyName.c_str());
++		// Optional OFL strikes supplied separately from the disc. The original
++		// named font, if registered, still has precedence.
++		if (!font && _fontFamilyName.equalsIgnoreCase("Courier New") &&
++				getRuntime()->getHacks().game.useMonoStrikes) {
++			const Common::String strike = Common::String::format("ua-mono-%u%s.bdf", static_cast<uint>(_size), _styleFlags.bold ? "b" : "");
++			Common::File stream;
++			if (stream.open(Common::Path(strike))) {
++				mono.reset(Graphics::BdfFont::loadFont(stream));
++				font = mono.get();
++				if (font)
++					debug(3, "Text label %x using %s", getStaticGUID(), strike.c_str());
++			}
++		}
++		if (!font)
++			font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
++	} else if (_macFontID != 0) {
++		// TODO: Formatting spans
++		int slant = 0;
++		// FIXME/HACK: These aren't public...
++		if (_styleFlags.bold)
++			slant |= 1;
++		if (_styleFlags.italic)
++			slant |= 2;
++		if (_styleFlags.underline)
++			slant |= 4;
++		if (_styleFlags.outline)
++			slant |= 8;
++		if (_styleFlags.shadow)
++			slant |= 16;
++		if (_styleFlags.condensed)
++			slant |= 32;
++		if (_styleFlags.expanded)
++			slant |= 64;
++
++		const Graphics::FontManager::FontUsage defaultUsage = getDefaultUsageForMacFont(_macFontID, _size);
++		const Graphics::Font *fallback = FontMan.getFontByUsage(defaultUsage);
++
++		Graphics::MacFont macFont(_macFontID, _size, slant);
++		macFont.setFallback(fallback);
++
++		font = getRuntime()->getMacFontManager()->getFont(macFont);
++	}
++
++	// Some weird cases (like the Immediate Action entryway in Obsidian) have no font info at all
++	if (!font)
++		font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
++
++	int height = font->getFontHeight();
++	int ascent = font->getFontAscent();
++
++	Graphics::TextAlign textAlign = Graphics::kTextAlignLeft;
++	switch (_alignment) {
++	case kTextAlignmentLeft:
++		textAlign = Graphics::kTextAlignLeft;
++		break;
++	case kTextAlignmentCenter:
++		textAlign = Graphics::kTextAlignCenter;
++		break;
++	case kTextAlignmentRight:
++		textAlign = Graphics::kTextAlignRight;
++		break;
++	default:
++		break;
++	}
++
++	const Common::String &displayText = _hasCalculatedText ? _calculatedText : _text;
++	int line = 0;
++	uint32 lineStart = 0;
++	while (lineStart < displayText.size()) {
++		bool noMoreLines = false;
++		uint32 lineEndPos = displayText.find('\r', lineStart);
++		if (lineEndPos == Common::String::npos) {
++			lineEndPos = displayText.size();
++			noMoreLines = true;
++		}
++
++		Common::String lineStr;
++		if (lineStart != 0 || lineEndPos != displayText.size())
++			lineStr = displayText.substr(lineStart, lineEndPos - lineStart);
++		else
++			lineStr = displayText;
++
++		// Split the line into sublines
++		while (lineStr.size() > 0) {
++			size_t lineCommitted = 0;
++			bool prevWasWhitespace = true;
++			for (size_t i = 0; i <= lineStr.size(); i++) {
++				bool isWhitespace = (i == lineStr.size() || static_cast<byte>(lineStr[i]) <= ' ');
++
++				if (isWhitespace) {
++					if (!prevWasWhitespace) {
++						int width = font->getStringWidth(lineStr.substr(0, i));
++						if (width > renderWidth)
++							break;
++					}
++					lineCommitted = i + 1;
++				}
++
++				prevWasWhitespace = isWhitespace;
++			}
++
++			if (lineCommitted > lineStr.size())
++				lineCommitted = lineStr.size();
++
++			// Too little space for anything
++			if (lineCommitted == 0) {
++				lineCommitted = 1;
++				for (size_t i = 2; i <= lineStr.size(); i++) {
++					int width = font->getStringWidth(lineStr.substr(0, i));
++					if (width > renderWidth)
++						break;
++					lineCommitted = i;
++				}
++			}
++
++			if (surface)
++				font->drawString(surface, lineStr.substr(0, lineCommitted), 0, line * height + (height - ascent) / 2, renderWidth, 1, textAlign, 0, false);
++
++			if (lineCommitted == lineStr.size())
++				lineStr.clear();
++			else {
++				lineStr = lineStr.substr(lineCommitted);
++				line++;
++			}
++		}
++
++		if (noMoreLines)
++			break;
++
++		line++;
++		lineStart = lineEndPos + 1;
++	}
++
++	// A final carriage return ends the last line without adding a blank one.
++	if (displayText.empty())
++		return 0;
++	return (line + (displayText.lastChar() == '\r' ? 0 : 1)) * height;
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,9 +2858,23 @@
+@@ -2129,126 +3027,7 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
-+		Common::ScopedPtr<Graphics::BdfFont> mono;
- 		const Graphics::Font *font = nullptr;
- 		if (_fontFamilyName.size() > 0) {
- 			font = FontMan.getFontByName(_fontFamilyName.c_str());
-+			// Optional OFL strikes supplied separately from the disc. The original
-+			// named font, if registered, still has precedence.
-+			if (!font && _fontFamilyName.equalsIgnoreCase("Courier New") &&
-+					getRuntime()->getHacks().game.useMonoStrikes) {
-+				const Common::String strike = Common::String::format("ua-mono-%u%s.bdf", static_cast<uint>(_size), _styleFlags.bold ? "b" : "");
-+				Common::File stream;
-+				if (stream.open(Common::Path(strike))) {
-+					mono.reset(Graphics::BdfFont::loadFont(stream));
-+					font = mono.get();
-+					if (font)
-+						debug(3, "Text label %x using %s", getStaticGUID(), strike.c_str());
-+				}
-+			}
- 			if (!font)
- 				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
- 		} else if (_macFontID != 0) {
-@@ -2184,28 +2927,29 @@
- 			break;
- 		}
- 
-+		const Common::String &displayText = _hasCalculatedText ? _calculatedText : _text;
- 		int line = 0;
- 		uint32 lineStart = 0;
+-		const Graphics::Font *font = nullptr;
+-		if (_fontFamilyName.size() > 0) {
+-			font = FontMan.getFontByName(_fontFamilyName.c_str());
+-			if (!font)
+-				font = FontMan.getFontByUsage(getDefaultUsageForNamedFont(_fontFamilyName, _size));
+-		} else if (_macFontID != 0) {
+-			// TODO: Formatting spans
+-			int slant = 0;
+-			// FIXME/HACK: These aren't public...
+-			if (_styleFlags.bold)
+-				slant |= 1;
+-			if (_styleFlags.italic)
+-				slant |= 2;
+-			if (_styleFlags.underline)
+-				slant |= 4;
+-			if (_styleFlags.outline)
+-				slant |= 8;
+-			if (_styleFlags.shadow)
+-				slant |= 16;
+-			if (_styleFlags.condensed)
+-				slant |= 32;
+-			if (_styleFlags.expanded)
+-				slant |= 64;
+-
+-			const Graphics::FontManager::FontUsage defaultUsage = getDefaultUsageForMacFont(_macFontID, _size);
+-			const Graphics::Font *fallback = FontMan.getFontByUsage(defaultUsage);
+-
+-			Graphics::MacFont macFont(_macFontID, _size, slant);
+-			macFont.setFallback(fallback);
+-
+-			font = getRuntime()->getMacFontManager()->getFont(macFont);
+-		}
+-
+-		// Some weird cases (like the Immediate Action entryway in Obsidian) have no font info at all
+-		if (!font)
+-			font = FontMan.getFontByUsage(Graphics::FontManager::kGUIFont);
+-
+-		int height = font->getFontHeight();
+-		int ascent = font->getFontAscent();
+-
+-		Graphics::TextAlign textAlign = Graphics::kTextAlignLeft;
+-		switch (_alignment) {
+-		case kTextAlignmentLeft:
+-			textAlign = Graphics::kTextAlignLeft;
+-			break;
+-		case kTextAlignmentCenter:
+-			textAlign = Graphics::kTextAlignCenter;
+-			break;
+-		case kTextAlignmentRight:
+-			textAlign = Graphics::kTextAlignRight;
+-			break;
+-		default:
+-			break;
+-		}
+-
+-		int line = 0;
+-		uint32 lineStart = 0;
 -		while (lineStart < _text.size()) {
-+		while (lineStart < displayText.size()) {
- 			bool noMoreLines = false;
+-			bool noMoreLines = false;
 -			uint32 lineEndPos = _text.find('\r', lineStart);
-+			uint32 lineEndPos = displayText.find('\r', lineStart);
- 			if (lineEndPos == Common::String::npos) {
+-			if (lineEndPos == Common::String::npos) {
 -				lineEndPos = _text.size();
-+				lineEndPos = displayText.size();
- 				noMoreLines = true;
- 			}
- 
- 			Common::String lineStr;
+-				noMoreLines = true;
+-			}
+-
+-			Common::String lineStr;
 -			if (lineStart != 0 || lineEndPos != _text.size())
 -				lineStr = _text.substr(lineStart, lineEndPos - lineStart);
-+			if (lineStart != 0 || lineEndPos != displayText.size())
-+				lineStr = displayText.substr(lineStart, lineEndPos - lineStart);
- 			else
+-			else
 -				lineStr = _text;
-+				lineStr = displayText;
- 
- 			// Split the line into sublines
- 			while (lineStr.size() > 0) {
- 				size_t lineCommitted = 0;
- 				bool prevWasWhitespace = true;
- 				for (size_t i = 0; i <= lineStr.size(); i++) {
+-
+-			// Split the line into sublines
+-			while (lineStr.size() > 0) {
+-				size_t lineCommitted = 0;
+-				bool prevWasWhitespace = true;
+-				for (size_t i = 0; i <= lineStr.size(); i++) {
 -					bool isWhitespace = (i == lineStr.size() || lineStr[i] < ' ');
-+					bool isWhitespace = (i == lineStr.size() || static_cast<byte>(lineStr[i]) <= ' ');
+-
+-					if (isWhitespace) {
+-						if (!prevWasWhitespace) {
+-							int width = font->getStringWidth(lineStr.substr(0, i));
+-							if (width > renderWidth)
+-								break;
+-						}
+-						lineCommitted = i + 1;
+-					}
+-
+-					prevWasWhitespace = isWhitespace;
+-				}
+-
+-				if (lineCommitted > lineStr.size())
+-					lineCommitted = lineStr.size();
+-
+-				// Too little space for anything
+-				if (lineCommitted == 0) {
+-					lineCommitted = 1;
+-					for (size_t i = 2; i <= lineStr.size(); i++) {
+-						int width = font->getStringWidth(lineStr.substr(0, i));
+-						if (width > renderWidth)
+-							break;
+-						lineCommitted = i;
+-					}
+-				}
+-
+-				font->drawString(_renderedText.get(), lineStr.substr(0, lineCommitted), 0, line * height + (height - ascent) / 2, renderWidth, 1, textAlign, 0, false);
+-
+-				if (lineCommitted == lineStr.size())
+-					lineStr.clear();
+-				else {
+-					lineStr = lineStr.substr(lineCommitted);
+-					line++;
+-				}
+-			}
+-
+-			if (noMoreLines)
+-				break;
+-
+-			line++;
+-			lineStart = lineEndPos + 1;
+-		}
++		layoutText(_renderedText.get());
+ 	}
  
- 					if (isWhitespace) {
- 						if (!prevWasWhitespace) {
-@@ -2256,6 +3000,19 @@
+ 	Graphics::ManagedSurface *target = window->getSurface().get();
+@@ -2256,6 +3035,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1207,7 +1450,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2318,12 +3075,20 @@
+@@ -2318,12 +3110,20 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
@@ -1230,7 +1473,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3119,7 @@
+@@ -2354,6 +3154,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1238,7 +1481,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3129,16 @@
+@@ -2363,26 +3164,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1275,7 +1518,7 @@
  	return true;
  }
  
-@@ -2434,6 +3190,10 @@
+@@ -2434,6 +3225,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1286,10 +1529,14 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2444,6 +3204,10 @@
+@@ -2444,6 +3239,14 @@
  }
  
  bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	if (attrib == "classid") {
++		result.setString("SoundElement");
++		return true;
++	}
 +	if (attrib == "asset" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
 +		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
 +		return true;
@@ -1297,7 +1544,7 @@
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3489,9 @@
+@@ -2725,10 +3528,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {
@@ -1411,7 +1658,13 @@
  
  	bool isTextLabel() const override;
  
-@@ -382,6 +405,13 @@
+@@ -377,11 +400,19 @@
+ 
+ 	bool findLineRange(size_t lineNum, uint32 &outStartPos, uint32 &outEndPos) const;
+ 	size_t countLines() const;
++	int layoutText(Graphics::ManagedSurface *surface);
+ 
+ 	bool _cacheBitmap;
  	bool _needsRender;
  
  	bool _isBitmap;
