@@ -481,3 +481,37 @@ The two collections now share an insertion counter. At the current tick, compare
 ### Regression after queue changes
 
 Without the forced contacts, orders or queue entries, the overlapping refusal route still returned 114 food with Blacktail at home. On the seed 93 travelers preview (476 requested early), 355 recorded inputs reached Sea 1332 with 827 people, 151 cattle, 1212 food, 261 goods and nine magic. The delayed escort report appeared in Earth 1331. Both treasures remained. The same seven unsupported random proposals were skipped (1234, 1187, 1032, 1035, 1402, 432 and 1202) and the same music warnings appeared as on the prior trace. This checks the supported path, not a complete campaign. The production player started all seven games in separate Windows profiles.
+
+### Three visits from the hunters
+
+GOG original for Windows, x86. The reference here is static analysis of `Opal.r32` (MD5 `cea51ef139fa9dc7e435bcc4cc122177`, addresses below are RVAs). The observations of play are from ScummVM. I haven't compared the odds against a running retail game.
+
+| Scene (decimal) | Absolute offset in scenes.dat | What stopped it |
+| --- | --- | --- |
+| 1234, Odayla quest | 0x34417a | At word 5 an assignment picks a name from text. Later lines must reuse it. Setup also checks for a treasure to lend. |
+| 1187, Humakti | 0x32389e | At word 0x9e even a rich clan failed the resource test because the last of three alternatives, field D000, was unknown. |
+| 1202, hunters for hire | 0x32e79a | Setup copies a tagged clan, rolls dice and tests conditions on advice. |
+
+`scenes.dat` MD5 `eb95fd2411d3a935c4491b70a23bd97c`. Start at dispatcher 6311b. In 1234 the words `440 4008 800 609 419` assign a string via 66179 and 667ff. Pick one of three alternatives at reference 419 once. Caption 428 and the later report used the same name. At word A the clan in 401E is copied to 4021. Keep the tag so that later property accesses refer to the correct neighbor even after a panel uses the selection field. The assignment labels live for this encounter only. Setup uses copies of the scene and wording generators, committing them when an encounter has a way out. An unknown condition can be omitted only in recognized advice patterns where a single 250 record is the entire optional arm. Some council recommendations are still missing.
+
+Property decode at 66d6f and 6e8c0 uses the high byte minus 80 hex for the field and the low byte for a variable holding the clan, with zero for home. Field 05 uses 0e850 and the ±75 clamp in 70413. Field 3C reaches the signed favor balance at relation offset +4 via 30c50 and 30da0. The more distant factions include clan 35 outside the trading list. Check their IDs at 18086 + 39 × (id − 2) in `Default.Opal` (MD5 `9d607d0591dd734c510676bb5e554515`). Field 50 reaches 0ef00. I infer the third offering stock from 06bba reading four words and one Boolean before the treasure list at 20125. Only zero was exercised for this stock. Spending thralls remains unverified.
+
+| Expression | Original path | Resume behavior in the player |
+| --- | --- | --- |
+| 730, 671 | 74f2e → 4d930 → 94c50 and 73e5e → 099c9 → 94ca1 | Count distinct owned IDs. Panel 9 offers one row per ID and validates the returned ID. A loan alone does not consume the item. A separate 627 can remove one copy. |
+| 675 | 74181 → 7348b, 8ea3a | Panel 16 returns cattle plus goods from variables 85 and 88. The script charges the gift. |
+| 66e with argument 4 | 73c88, 8ea3a | Panel 13 charges the sacrifice on return. Other sacrifice modes need separate evidence. |
+| 66c | 73ba1, 6e8c0 case 0 → 0ecb0 | Panel 18 takes two bounds. Here they are one and the home population. |
+| 647 without a person | 789a0 → 79429 → 4153d, 79735 | Test the best available ring Magic with campaign modifiers. This is a subset of the original contest logic. |
+
+The player retains the encounter from before the first panel. If a continuation fails, it returns to the choices without committing the partial response. This does not rewind the whole game or its random generators.
+
+#### Repeating the visits
+
+For focused checks use seed 93 and request the indicated scene early in place of 476 on the travelers route. These are independent starts. In 1234 the treasure list offered Blacktail the Bull. Selecting him produced a truce and a report of his return. Offering four magic instead left one of five. Sacrificing cattle produced a victory. In 1187 permission alone found nothing. A sacrifice led to a successful search. A separate gift of 27 cattle left 724 of 751. In 1202 the hunters refused to work for free. Giving 26 goods instead left 125 after the five goods of income on top of the original 146. Check the stocks after closing the report.
+
+All five 1234 options reached reports in separate trials. The first attempt at sending worshippers failed on 8000. After resolving the upper bound the slider showed 1–779. Selecting 361 gave the same count in the report, at the Greenwing ritual grounds. The first attempt to promise a favor in 1202 failed at word 75 on substitution C521. Case 45 hex in 6e8c0 calls 0ec60, the name at +130 hex. Using the plural already decoded for trade produced the Greenwings in the reply and reached both scheduling instructions. Verify actual delivery of 1203 and 1204 separately.
+
+On the seed 93 two-year replay the only early scene request was 476. The three new visits came from seasonal rolls before original inputs 100, 130 and 332. Refuse the quest, allow the search without gifts and ask the hunters to work for free. The search report needs its lower close button. With the extra clicks and screenshots, 367 inputs reached Sea 1332. The delayed escort report 478 still arrived. The final tally matched the prior run at 827 people, 151 cattle, 1212 food, 261 goods and nine magic. This replay preceded the last plural-name fix, verified separately with the favor choice.
+
+Four proposals still fail in setup. Inspect 1032 (0x2a62cc) and 1035 (0x2a9bc2) for 611/613 name generation, 1402 (0x3e3ea8) for 691 clan selection and 432 (0xbfb30) for 70f deity selection. Those interpretations are leads. Also outstanding are forced treasure loss, follow-up reports, alternative rolls and the prior music warnings. No campaign save support.

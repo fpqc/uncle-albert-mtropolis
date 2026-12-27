@@ -198,7 +198,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Test a Duck refusal and a disputed treasure](notes/king-of-dragon-pass.md#exceptional-treasure-reports) with private setup. [Reverse the order of a receipt and scheduled news](notes/king-of-dragon-pass.md#a-receipt-and-a-scheduled-report) at the same due time.
 - [ ] Reach Duck contact and contested item acquisition through play. Verify all four claimants, retail ownership after defense, enemy casualties, partner personalities, exceptional pricing and year-end event collisions. Check map frame margins, tribal labels and shading. Compare prolonged famine, recruitment, annual allocations and upkeep against the original. Complete Sacred Time reporting and yearly accounting. Trace year-end music input and the SeaSeason03 lookup.
 - [x] [Repeat the two-year travelers route](notes/king-of-dragon-pass.md#regression-after-queue-changes), overlapping traders and seven Windows starts after changing report order.
-- [ ] Resolve the seven skipped proposals on that route, starting with 1234. Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
+- [x] [Recover three of the seven skipped encounters](notes/king-of-dragon-pass.md#three-visits-from-the-hunters). Exercise all five Odayla quest choices separately and replay the Humakti visit and hired hunters through seasonal selection.
+- [ ] Resolve 1032, 1402, 1035 and 432. Check conditional advice, treasure loss and follow-up events 1203/1204. Finish encounter coverage, neighbor changes and remaining kit behavior. Verify later seasons and a save round trip.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
 

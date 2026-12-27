@@ -1258,3 +1258,13 @@ I also tried to sell a human treasure to the Rune Ducks. They sent it back. The 
 For the queue test I arranged for a famine report to arrive at the same time as a caravan full of food. Reversing the order in which I scheduled the reports reversed the order in which they appeared. Even with 690 bushels in stock the messenger solemnly announced that we were starving. That particular bit of bad news was entirely my fault.
 
 The [two-year replay](king-of-dragon-pass.md#regression-after-queue-changes) finished with all 827 people accounted for, right down to the last cow and bushel. It still skipped seven encounters. That list gives us a good place to start digging next.
+
+## December 26, 2026 — How many people can we spare?
+
+The Odayla worshippers asked for help with a heroquest. I could lend them Blacktail the Bull, offer magic, tell them to go away or sacrifice cattle. Sending people was the one option that defeated me.
+
+The original plug-in takes two numbers for that slider. The first was easy. One person. The second took a trip through a property reader and a function that adds up eight groups of people. Apparently the entire clan was available to attend.
+
+I sent 361 of our 779 people. The report put all 361 on the ritual grounds of the Greenwing clan and told me Tanevra had beaten Gagarth. On a separate run I lent her Blacktail. She negotiated a truce and brought the bull home. I'm starting to understand why the game gives us seven advisers.
+
+[Three of the seven missing encounters](king-of-dragon-pass.md#three-visits-from-the-hunters) now turn up on the two-year replay. I used separate early visits to try the different answers. The regular route still has four holes, and a few of those advisers are quieter than they should be.

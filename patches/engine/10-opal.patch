@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,4120 @@
+@@ -0,0 +1,4362 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -366,7 +366,7 @@
 +		bool feuding;
 +		bool trading;
 +		bool marked;
-+		Common::String name;
++		Common::String name, plural;
 +	};
 +	Common::Array<Neighbor> neighbors;
 +	Common::String prompt;
@@ -379,6 +379,10 @@
 +	bool news = false;
 +	int picker = 1;
 +	int limit = 0;
++	int minimum = 1;
++	int population = 0;
++	int savedSelection = 0;
++	uint pickerTarget = 0;
 +	int escortBonus = 0;
 +	int ritualBonus = 0;
 +	bool inspired = false;
@@ -471,19 +475,45 @@
 +	int thanes = 0;
 +	int cattle = 0;
 +	int cooldown = 0x7fff;
++	Common::Array<int> owned;
++	int lostTreasure = 0;
++	uint32 temples = 0;
++	int offerings = 0;
++	// Non-trading factions also have entries in the player's relation map.
++	Common::HashMap<int, int> otherAttitudes;
++
++	int *attitudeFor(uint token) {
++		int tag;
++		if (!scalar(0x4000 | (token & 255), tag) || (tag & 0xffff0000) != 0x7ff30000)
++			return nullptr;
++		const int clan = tag & 0xffff;
++		for (Neighbor &n : neighbors)
++			if (n.id == clan)
++				return &n.attitude;
++		return otherAttitudes.contains(clan) ? &otherAttitudes[clan] : nullptr;
++	}
 +	const int32 *variables = nullptr;
 +	const uint16 *fractions = nullptr;
 +	Common::HashMap<uint, uint16> remainders;
 +
 +	bool scalar(uint token, int &number) {
-+		if (token == 0x600 || token == 0x601)
++		if (token == 0x4011 && margin)
++			number = margin;
++		else if (token == 0x600 || token == 0x601)
 +			number = token & 1;
 +		else if (writes.contains(token))
 +			number = writes[token];
 +		else if ((token >> 12) == 1)
 +			number = int(token ^ 0x800) - 0x1800;
-+		else if (token == 0x8521 && selectedClan())
-+			number = selectedClan()->attitude;
++		else if ((token >> 8) == 0x85) {
++			int *attitude = attitudeFor(token);
++			if (!attitude)
++				return false;
++			number = *attitude;
++		} else if (token == 0x8000)
++			number = population;
++		else if (token == 0xd000)
++			number = offerings;
 +		else if (token == 0x685)
 +			number = lateCampaign;
 +		else if (token == 0xc700)
@@ -547,6 +577,7 @@
 +	bool hasExit(const Common::RandomSource &random) const {
 +		for (uint i = 0; i < choices.size(); ++i) {
 +			Encounter trial = *this;
++			trial.phrasing = nullptr;
 +			trial.response = i + 1;
 +			Common::RandomSource probe = random;
 +			if (trial.run(choices[i].target, &probe) && !trial.resultCode)
@@ -630,6 +661,8 @@
 +					continue;
 +				else if (key == 0xc521 && !destination.empty())
 +					parsed += destination;
++				else if (key == 0xc521 && selectedClan())
++					parsed += selectedClan()->plural;
 +				else if (key == 0x4021 && selectedClan())
 +					parsed += selectedClan()->name;
 +				else if (writes.contains(key)) {
@@ -648,7 +681,7 @@
 +					return false;
 +				continue;
 +			}
-+			if (!destination.empty() && ch == 2 && i + 1 < size) {
++			if (ch == 2 && i + 1 < size) {
 +				// Counted slash-separated alternatives bounded by 02.
 +				++i;
 +				uint count = byte(words[ref + i / 2] >> (i & 1 ? 0 : 8));
@@ -714,7 +747,7 @@
 +
 +	// A bounded numeric subset for setup arithmetic. Leave unknown
 +	// expressions to the caller, which discards the candidate program.
-+	bool number(uint &pc, int &v, uint depth = 0) {
++	bool number(uint &pc, int &v, uint depth = 0, Common::RandomSource *dice = nullptr) {
 +		if (depth > 10 || pc >= words.size())
 +			return false;
 +		uint token = words[pc++];
@@ -733,12 +766,26 @@
 +				return false;
 +		} else if (!scalar(token, v))
 +			return false;
-+		if (pc < words.size() && (words[pc] == 0x840 || words[pc] == 0x851)) {
-+			bool divide = words[pc++] == 0x851;
-+			int rhs;
-+			if (pc >= words.size() || !scalar(words[pc++], rhs) || rhs < 0 || rhs > 32767 || v < 0 || v > 32767 || (divide && !rhs))
++		if (dice && pc < words.size() && words[pc] == 0x860) {
++			int high;
++			if (pc + 2 > words.size() || !scalar(words[pc + 1], high) || v < 0 || high < v || high >= 0x800)
 +				return false;
-+			v = divide ? v / rhs : v + rhs;
++			v = dice->getRandomNumberRng(v, high);
++			pc += 2;
++		}
++		if (pc < words.size() && (words[pc] == 0x840 || words[pc] == 0x841 || words[pc] == 0x850 || words[pc] == 0x851)) {
++			uint op = words[pc++];
++			int rhs;
++			if (pc >= words.size())
++				return false;
++			if (words[pc] == 0x480) {
++				if (!number(pc, rhs, depth + 1))
++					return false;
++			} else if (!scalar(words[pc++], rhs))
++				return false;
++			if (rhs < -32768 || rhs > 32767 || v < -32768 || v > 32767 || (op == 0x851 && !rhs))
++				return false;
++			v = op == 0x851 ? v / rhs : op == 0x850 ? v * rhs : op == 0x841 ? v - rhs : v + rhs;
 +		}
 +		return true;
 +	}
@@ -811,6 +858,37 @@
 +	// Thus a gift can modify either side of an opposed test.
 +	bool ritualTest(uint &pc, Common::RandomSource &random) {
 +		int person, difficulty, modifier;
++		// 79429 -> 4153d selects the highest available ring Magic
++		// when the test has no explicit person.
++		if (council && pc + 3 <= words.size() && words[pc] == 0x647 && words[pc + 1] == 0x801 &&
++				words[pc + 2] == 0x657) {
++			pc += 3;
++			if (!number(pc, difficulty, 0, &random) || pc >= words.size() || words[pc++] != 0x836 ||
++					!number(pc, modifier) || pc + 3 > words.size() || words[pc++] != 0x404 ||
++					difficulty < 1 || difficulty > 32767 || modifier < -32768 || modifier > 32767)
++				return false;
++			int best = 0;
++			for (int index : council->ring) {
++				if (index > 0 && (uint)index <= council->members.size()) {
++					const Person &p = council->members[index - 1];
++					if (p.available())
++						best = MAX(best, p.skills[5] + ((p.deities & 0x8000) && inspired ? 25 : 0));
++				}
++			}
++			for (int item : owned)
++				if (item == 56)
++					++modifier;
++			for (uint slot : {0x4268u, 0x4246u, 0x436eu}) {
++				int bonus;
++				if (scalar(slot, bonus) && bonus > 0) {
++					modifier += slot == 0x4246 ? 1 : -1;
++					writes[slot] = bonus - 1;
++				}
++			}
++			uint dest = words[pc + (contest(random, best / 100 + modifier, difficulty) ? 0 : 1)];
++			pc = dest == 0xffff ? pc + 2 : dest;
++			return true;
++		}
 +		if (!council || pc + 12 > words.size() || words[pc++] != 0x647 || words[pc++] != 0x480 ||
 +				!scalar(words[pc++], person) || words[pc++] != 0x481 || words[pc++] != 0x801 ||
 +				words[pc++] != 0x65b || !number(pc, difficulty) || pc >= words.size() ||
@@ -828,6 +906,36 @@
 +		return true;
 +	}
 +
++	// A few advice predicates are still unknown. Only omit a predicate
++	// whose true arm is exactly one 250 and whose false arm skips it.
++	bool omitAdvice(uint &pc) const {
++		const uint start = pc;
++		if (start >= words.size())
++			return false;
++		uint branch = start;
++		if (words[start] == 0x61d || words[start] == 0x62a || words[start] == 0x6e6 ||
++				words[start] == 0x6e7 || words[start] == 0x6fc || words[start] == 0x6fd)
++			++branch;
++		else if (start + 4 <= words.size() && words[start] == 0x6c7 && words[start + 1] == 0x480 &&
++				words[start + 2] == 0x4021 && words[start + 3] == 0x481)
++			branch += 4;
++		else {
++			// The comparison used by clan advice in the hunter encounters.
++			const uint16 expr[] = {0x9a21, 0x840, 0xcf21, 0, 0x9921, 0x840, 0x480, 0x8521, 0x851, 0x100f, 0x481};
++			for (uint16 part : expr) {
++				if (branch >= words.size() || (part ? words[branch] != part : (words[branch] != 0x832 && words[branch] != 0x833)))
++					return false;
++				++branch;
++			}
++		}
++		if (branch + 15 >= words.size() || words[branch] != 0x404 || words[branch + 1] != branch + 5 ||
++				words[branch + 2] != 0xffff || words[branch + 3] != 0x402 || words[branch + 4] != branch + 15 ||
++				words[branch + 5] != 0x250)
++			return false;
++		pc = branch + 15;
++		return true;
++	}
++
 +	bool run(uint pc, Common::RandomSource *random = nullptr) {
 +		for (uint step = 0; pc < words.size() && step < words.size(); ++step) {
 +			uint op = words[pc++];
@@ -839,6 +947,40 @@
 +				return true;
 +			if (pc >= words.size())
 +				return false;
++			if (op == 0x440 && pc + 11 <= words.size() && words[pc] == 0x6e8 &&
++					words[pc + 1] == 0x480 && words[pc + 2] == 0x4022 && words[pc + 3] == 0x608 &&
++					!words[pc + 6] && words[pc + 7] == 0x481 && words[pc + 8] == 0x404) {
++				uint32 mask = (uint32(words[pc + 4]) << 16) | words[pc + 5];
++				uint dest = words[pc + ((temples & mask) ? 9 : 10)];
++				pc = dest == 0xffff ? pc + 11 : dest;
++				continue;
++			}
++			if (!response && op == 0x440 && omitAdvice(pc))
++				continue;
++			if (op == 0x440 && pc + 7 <= words.size() && words[pc] == 0x730 &&
++					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x404) {
++				int item;
++				if (!scalar(words[pc + 2], item) || item < 0 || item > 120)
++					return false;
++				bool have = !item && !owned.empty();
++				for (int idInClan : owned)
++					have |= item == idInClan;
++				uint dest = words[pc + (have ? 5 : 6)];
++				pc = dest == 0xffff ? pc + 7 : dest;
++				continue;
++			}
++			if (random && op == 0x627 && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++				int item;
++				if (lostTreasure || !scalar(words[pc + 1], item) || item < 1 || item > 120)
++					return false;
++				for (int candidate : owned)
++					if (item == candidate)
++						lostTreasure = item;
++				if (!lostTreasure)
++					return false;
++				pc += 3;
++				continue;
++			}
 +			if (random && op == 0x440 && words[pc] == 0x647) {
 +				if (!ritualTest(pc, *random))
 +					return false;
@@ -970,6 +1112,38 @@
 +				resultCode = 4;
 +				return true;
 +			}
++			// Suspend assignments for gift, number, sacrifice and treasure
++			// panels. 7348b requests NewChoice, 8ea3a supplies the result.
++			if (random && response && op == 0x440 && pc + 7 <= words.size() &&
++					words[pc] >= 0x4000 && words[pc] < 0x4583 && words[pc + 1] == 0x800 &&
++					(words[pc + 2] == 0x675 || words[pc + 2] == 0x66c ||
++					 words[pc + 2] == 0x671 || words[pc + 2] == 0x66e) &&
++					words[pc + 3] == 0x480 && words[pc + 4] == 0x609) {
++				savedSelection = selected;
++				pickerTarget = words[pc];
++				switch (words[pc + 2]) {
++				case 0x675: picker = 16; break;
++				case 0x66c: picker = 18; break;
++				case 0x671: picker = 9; break;
++				default: picker = 13; break;
++				}
++				if (!readText(words[pc + 5], prompt))
++					return false;
++				pc += 6;
++				if (picker == 9 && owned.empty())
++					return false;
++				if (picker == 13 && (pc + 2 > words.size() || words[pc++] != 0x1004))
++					return false;
++				if (picker == 18 && (pc + 3 > words.size() || !scalar(words[pc++], minimum) ||
++						!scalar(words[pc++], limit) || minimum > limit))
++					return false;
++				if (words[pc++] != 0x481)
++					return false;
++				selected = 0;
++				resumePC = pc;
++				resultCode = 4;
++				return true;
++			}
 +			// 66a requests a person from an expression returning a list.
 +			// Support 71f(skill, threshold, 713) over available nobles.
 +			if (op == 0x440 && random && council && pc + 13 <= words.size() && words[pc] >= 0x4000 &&
@@ -1042,7 +1216,12 @@
 +				int number;
 +				uint target = words[pc];
 +				pc += 2;
-+				if (random && words[pc] == 0x6f2) {
++				if (words[pc] == 0x609 && pc + 2 <= words.size()) {
++					if (!readText(words[pc + 1], labels[target]))
++						return false;
++					number = 0;
++					pc += 2;
++				} else if (random && words[pc] == 0x6f2) {
 +					++pc;
 +					number = magic >= 5 ? 2 : magic > 0 ? 1 : magic < -4 ? -2 : magic < 0 ? -1 : 0;
 +					magic -= MAX(0, number);
@@ -1062,28 +1241,15 @@
 +						return false;
 +					number = 0x7ff20000 | index;
 +					pc += 8;
-+				} else if (!this->number(pc, number))
++				} else if (!this->number(pc, number, 0, random))
 +					return false;
-+				if (news && random && pc < words.size() && words[pc] == 0x860) {
-+					int high;
-+					if (pc + 2 > words.size() || !scalar(words[pc + 1], high) || number < 0 || high < number || high >= 0x800)
-+						return false;
-+					number = random->getRandomNumberRng(number, high);
-+					pc += 2;
-+				}
 +				writes[target] = number;
++				if (target == 0x4021 && (number & 0xffff0000) == 0x7ff30000)
++					selected = number & 0xffff;
 +			} else if (op == 0x205 && random && pc + 2 <= words.size()) {
 +				int target = words[pc++], delay;
-+				if (!target || target == 0xffff || !scalar(words[pc++], delay))
++				if (!target || target == 0xffff || !number(pc, delay, 0, random))
 +					return false;
-+				if (pc < words.size() && words[pc] == 0x860) {
-+					int high, add;
-+					if (pc + 4 > words.size() || !scalar(words[pc + 1], high) || words[pc + 2] != 0x840 ||
-+							!scalar(words[pc + 3], add) || delay < 1 || high < delay || high >= 0x800 || add < 0 || add >= 0x800)
-+						return false;
-+					delay = random->getRandomNumberRng(delay, high) + add;
-+					pc += 4;
-+				}
 +				if (delay < -2048 || delay > 4095)
 +					return false;
 +				triggers.push_back(Trigger{target, delay, 0});
@@ -1098,7 +1264,7 @@
 +				uint var = words[pc++];
 +				bool add = words[pc++] == 0x803;
 +				int delta;
-+				if (!scalar(words[pc++], delta) || delta < -32768 || delta > 32767)
++				if (!number(pc, delta) || delta < -32768 || delta > 32767)
 +					return false;
 +				if (!add)
 +					delta = -delta;
@@ -1114,11 +1280,21 @@
 +					magic = (int16)(magic + delta);
 +				else if (var == 0x9e00)
 +					goods = MAX(0, goods + delta);
-+				else if (var == 0x8521 && selectedClan())
-+					selectedClan()->attitude = CLIP(selectedClan()->attitude + delta, -75, 75);
-+				else if (var == 0x9000 && delta >= 0)
++				else if ((var >> 8) == 0x85) {
++					int *attitude = attitudeFor(var);
++					if (!attitude)
++						return false;
++					*attitude = CLIP(*attitude + delta, -75, 75);
++				} else if (var == 0xbc21 && selectedClan()) {
++					selectedClan()->favors = int16(selectedClan()->favors + delta);
++				} else if (var >= 0x4000 && var < 0x4583) {
++					int old;
++					if (!scalar(var, old) || old < -32768 || old > 32767)
++						return false;
++					writes[var] = old + delta;
++				} else if (var == 0x9000 && delta >= 0)
 +					childDelta += delta;
-+				else if (var == 0x9800 && delta >= 0)
++				else if (var == 0x9800 && farmers + farmerDelta + delta >= 0)
 +					farmerDelta += delta;
 +				else if (var >= 0xb500 && var <= 0xb700 && !(var & 0xff))
 +					morale[(var - 0xb500) >> 8] += delta;
@@ -1140,7 +1316,7 @@
 +				Choice choice;
 +				choice.target = words[pc++];
 +				choice.number = op & 15;
-+				if ((op & 15) != choices.size() + 1 || choice.target >= words.size() || !readText(words[pc++], choice.label))
++				if ((!choices.empty() && (op & 15) <= choices.back().number) || choice.target >= words.size() || !readText(words[pc++], choice.label))
 +					return false;
 +				choices.push_back(choice);
 +			} else if (op == 0x201 || op == 0x202 || (op >= 0x211 && op <= 0x213)) {
@@ -1176,7 +1352,11 @@
 +	}
 +
 +	bool read(DynamicValue &result, const Common::String &attrib, int index) const {
-+		if (picker == 7 && attrib == "listcount")
++		if (picker == 9 && attrib == "listcount")
++			result.setInt(owned.size());
++		else if (picker == 9 && attrib == "list" && index > 0 && (uint)index <= owned.size())
++			result.setInt(owned[index - 1]);
++		else if (picker == 7 && attrib == "listcount")
 +			result.setInt(people.size());
 +		else if (picker == 7 && attrib == "list" && index > 0 && (uint)index <= people.size())
 +			result.setInt(people[index - 1]);
@@ -1207,7 +1387,7 @@
 +		else if (attrib == "whatchoice")
 +			result.setInt(resultCode == 4 ? picker : response);
 +		else if (attrib == "minvalue")
-+			result.setInt(1);
++			result.setInt(minimum);
 +		else if (attrib == "maxvalue")
 +			result.setInt(limit);
 +		else if (attrib == "text")
@@ -1272,6 +1452,7 @@
 +	int32 prefs[2] = {0, 3};
 +	Council council;
 +	Encounter encounter;
++	Common::SharedPtr<Encounter> beforePicker;
 +	bool pending = false;
 +	int preview = 0;
 +	int lastRandom = 0;
@@ -1326,6 +1507,7 @@
 +	uint nextSequence = 0;
 +	Common::Array<Encounter::Trigger> scheduled;
 +	int treasure[121] = {};
++	int offerings = 0;
 +	int lore[16] = {};
 +	Common::String treasureName[121], treasureDescription[121];
 +
@@ -2128,6 +2310,7 @@
 +		report.news = true;
 +		report.council = &council;
 +		report.neighbors = encounter.neighbors;
++		report.otherAttitudes = encounter.otherAttitudes;
 +		report.destination = markets[c.target].plural;
 +		report.selected = c.target;
 +		if (!report.selectedClan())
@@ -2423,7 +2606,7 @@
 +			uint pluralSize = f.readUint16BE();
 +			if (!pluralSize || pluralSize > 80)
 +				return false;
-+			market.plural = f.readString(0, pluralSize);
++			clan.plural = market.plural = f.readString(0, pluralSize);
 +			auto field = [&](int offset) {
 +				f.seek(offsets[i] + offset);
 +				return (int)f.readUint16BE();
@@ -2447,6 +2630,11 @@
 +					++row;
 +				partners.insert_at(row, clan);
 +			}
++		}
++		for (uint id = 27; id <= 44; ++id) {
++			f.seek(18086 + 39 * (id - 2));
++			if (f.readUint16BE() == id)
++				encounter.otherAttitudes[id] = f.readSint16BE();
 +		}
 +		f.seek(15326);
 +		barley = f.readUint16BE();
@@ -2524,6 +2712,9 @@
 +		wildland = f.readUint16BE();
 +		wheat = f.readUint16BE();
 +		wildlandFloor = f.readUint16BE() * 8 + variables[92];
++		// 06bba reads four words followed by a Boolean before the treasure list.
++		f.seek(20116);
++		offerings = f.readSint16BE();
 +		f.seek(20125);
 +		if (f.readUint16BE() != 120)
 +			return false;
@@ -3811,6 +4002,14 @@
 +		trial.goods = _game->goods;
 +		trial.cattle = _game->cattle;
 +		trial.thanes = _game->warriors;
++		trial.otherAttitudes = _game->encounter.otherAttitudes;
++		trial.population = _game->population;
++		trial.temples = _game->templeMask;
++		trial.owned.clear();
++		for (int id = 1; id <= 120; ++id)
++			if (_game->treasure[id] > 0)
++				trial.owned.push_back(id);
++		trial.offerings = _game->offerings;
 +		trial.variables = _game->variables;
 +		trial.fractions = _game->fractions;
 +		for (int i = 0; i < 3; ++i)
@@ -3851,6 +4050,34 @@
 +		Common::RandomSource *random = thread->getRuntime()->getRandom();
 +		Common::RandomSource probe = *random;
 +		uint pc = resume ? enc.resumePC : enc.choices[slot - 1].target;
++		bool supported = true;
++		if (resume && enc.pickerTarget) {
++			if (enc.picker == 9) {
++				supported = false;
++				for (int id : enc.owned) {
++					if (id == enc.selected) {
++						supported = true;
++						trial.writes[enc.pickerTarget] = id;
++						trial.labels[enc.pickerTarget] = _game->treasureName[id];
++					}
++				}
++			} else if (enc.picker == 16 || enc.picker == 13) {
++				const int cows = CLIP<int>(_game->variables[85], 0, MAX(0, trial.cattle));
++				const int goods = CLIP<int>(_game->variables[88], 0, MAX(0, trial.goods));
++				trial.writes[0x4055] = cows;
++				trial.writes[0x4058] = goods;
++				trial.writes[enc.pickerTarget] = cows + goods;
++				// 8ea3a charges a sacrifice immediately. Gift scripts charge
++				// their own amounts after returning from the panel.
++				if (enc.picker == 13) {
++					trial.cattle -= cows;
++					trial.goods -= goods;
++				}
++			} else if (enc.picker == 18)
++				trial.writes[enc.pickerTarget] = CLIP<int>(enc.selected, enc.minimum, enc.limit);
++			trial.selected = enc.savedSelection;
++			trial.pickerTarget = 0;
++		}
 +		if (resume && enc.picker == 28)
 +			trial.writes[enc.words[pc - 7]] = enc.foot + enc.mounted;
 +		if (resume && enc.picker == 7) {
@@ -3867,15 +4094,11 @@
 +			_game->resolveAmbush(trial, enc.choices[slot - 1].number);
 +			if (trial.resultCode == 3)
 +				trial.choices.remove_at(slot - 1);
-+		} else if (!trial.run(pc, &probe)) {
++		} else if (!supported || !trial.run(pc, &probe)) {
 +			warning("Opal: unsupported response %d in scene %d", slot, enc.id);
 +			// Keep the preview interactive. Discard the entire failed transaction.
-+			trial = enc;
-+			readClanState(trial);
-+			trial.farmerDelta = trial.childDelta = trial.injured = 0;
-+			trial.writes.clear();
-+			trial.grants.clear();
-+			trial.triggers.clear();
++			supported = false;
++			trial = resume && _game->beforePicker ? *_game->beforePicker : enc;
 +			probe = *random;
 +			trial.outcome = "ScummVM: This choice is not implemented yet. Please choose another.";
 +			trial.resultCode = 3;
@@ -3889,8 +4112,16 @@
 +		if (!runtime->getProject()->findAuthorMessage(name, event) || !runtime->getActiveMainScene())
 +			return kMiniscriptInstructionOutcomeFailed;
 +		*random = probe;
-+		if (trial.resultCode != 4)
-+			commitResponse(trial);
++		if (trial.resultCode == 4 && trial.pickerTarget && (trial.picker == 16 || trial.picker == 13))
++			_game->variables[85] = _game->variables[88] = 0;
++		if (trial.resultCode == 4) {
++			if (!resume)
++				_game->beforePicker.reset(new Encounter(enc));
++		} else {
++			_game->beforePicker.reset();
++			if (supported)
++				commitResponse(trial);
++		}
 +		enc = trial;
 +		_game->pending = trial.resultCode == 3;
 +		if (trial.resultCode < 2 && trial.destination.empty())
@@ -3946,6 +4177,10 @@
 +		}
 +		trial.remainders.clear();
 +		trial.writes.clear();
++		if (trial.lostTreasure) {
++			--_game->treasure[trial.lostTreasure];
++			trial.lostTreasure = 0;
++		}
 +		for (int id : trial.grants)
 +			++_game->treasure[id];
 +		trial.grants.clear();
@@ -3972,7 +4207,14 @@
 +		if (next <= 0)
 +			next = _game->chooseRandom(trial);
 +		trial.news = next > 0 && (uint)next <= _game->cooldowns.size() && _game->conditions[next - 1] == 0xfff0;
-+		if (next > 0 && trial.load(next) && (trial.news ? !trial.caption.empty() && trial.choices.empty() : trial.hasExit(_game->sceneRandom))) {
++		Common::RandomSource setup = _game->sceneRandom;
++		Common::RandomSource wording = _game->wordingRandom;
++		trial.phrasing = &wording;
++		if (next > 0 && trial.loadWords(next) && trial.run(0, trial.news ? nullptr : &setup) &&
++				!trial.resultCode && (trial.news ? !trial.caption.empty() && trial.choices.empty() : trial.hasExit(setup))) {
++			_game->sceneRandom = setup;
++			_game->wordingRandom = wording;
++			trial.phrasing = &_game->wordingRandom;
 +			if ((uint)next <= _game->cooldowns.size()) {
 +				_game->cooldowns[next - 1] = trial.cooldown;
 +				++_game->visits[next - 1];

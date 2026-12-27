@@ -1414,3 +1414,24 @@ plugin/opal.cpp Opal::Campaign::firstScheduled
 plugin/opal.cpp Opal::Campaign::nextIsMission
 plugin/opal.cpp Opal::Campaign::nextSequence
 plugin/opal.cpp Opal::Component::prepareDue
+
+## Opal encounter panels
+Pause an assignment and retain the original response state and clan selection. Resume with a bounded number, an owned treasure ID or the sum of cattle and goods. Charge a sacrifice once and let the script deduct gifts. Remove a treasure only on explicit loss. Discard failed response changes before offering another choice.
+King of Dragon Pass. Compare [lending a treasure and offering cattle](king-of-dragon-pass.md#repeating-the-visits).
+plugin/opal.cpp Opal::Campaign::beforePicker
+plugin/opal.cpp Opal::Encounter::lostTreasure
+plugin/opal.cpp Opal::Encounter::minimum
+plugin/opal.cpp Opal::Encounter::owned
+plugin/opal.cpp Opal::Encounter::pickerTarget
+plugin/opal.cpp Opal::Encounter::savedSelection
+
+## Opal encounter setup
+Resolve the home population, third offering stock and temple mask. Use the clan tag for attitude reads and writes, including factions outside the trading list. Skip a recognized unsupported advice test only when its optional arm consists of a single advice record.
+King of Dragon Pass. [The three hunter encounters](king-of-dragon-pass.md#three-visits-from-the-hunters) each open with five choices.
+plugin/opal.cpp Opal::Campaign::offerings
+plugin/opal.cpp Opal::Encounter::attitudeFor
+plugin/opal.cpp Opal::Encounter::offerings
+plugin/opal.cpp Opal::Encounter::omitAdvice
+plugin/opal.cpp Opal::Encounter::otherAttitudes
+plugin/opal.cpp Opal::Encounter::population
+plugin/opal.cpp Opal::Encounter::temples
