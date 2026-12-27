@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,6666 @@
+@@ -0,0 +1,6772 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -584,6 +584,19 @@
 +		if (pc < words.size() && words[pc] == 0x841) {
 +			if (++pc >= words.size())
 +				return false;
++			// 6b4ce iterates keys whose relation flag at +e is set.
++			if (words[pc] == 0x68e) {
++				++pc;
++				for (uint i = ids.size(); i > 0; --i) {
++					int clan = ids[i - 1];
++					if (clan >= 2 && clan <= 32 && diplomacy.related[clan]) {
++						const Neighbor *n = neighbor(clan);
++						if (n && n->kind != 2)
++							ids.remove_at(i - 1);
++					}
++				}
++				return true;
++			}
 +			int omit;
 +			if (!scalar(words[pc++], omit) || (omit & 0xffff0000) != 0x7ff30000)
 +				return false;
@@ -671,6 +684,10 @@
 +	bool terminal = false;
 +	bool autoAdvance = false;
 +	int questRecord = -1;
++	uint16 questBits = 0;
++	int fields = 0;
++	int ending = 0;
++	Common::String clanName;
 +	Common::String outcome;
 +	int morale[3] = {};
 +	int childDelta = 0;
@@ -798,6 +815,7 @@
 +		int herds[33] = {};
 +		int goods[33] = {};
 +		int food[33] = {};
++		int guards[33] = {};
 +		uint32 members = 0;
 +		Common::String name;
 +		Common::HashMap<uint, uint32> groups;
@@ -855,7 +873,9 @@
 +				}
 +			}
 +		}
-+		if (token == 0x680 && season)
++		if (token == 0xca00 && tribe)
++			number = diplomacy.ruler ? 0x7ff20000 | diplomacy.ruler : 0;
++		else if (token == 0x680 && season)
 +			number = season < 3 ? 3 - season : 8 - season;
 +		else if (token == 0x8b00 && council && council->ring[0] > 0)
 +			number = 0x7ff20000 | council->ring[0];
@@ -934,6 +954,16 @@
 +			number = offerings;
 +		else if (token == 0x685)
 +			number = lateCampaign;
++		else if (token == 0xc600)
++			number = population;
++		else if (token == 0x61d || token == 0x62a) {
++			// 26a4f, 26b7c. Count the oxen needed for plowing as
++			// well as the ratio of cattle to people.
++			bool shortOxen = fields * 2 > int(cattle * 0.33);
++			number = token == 0x61d ? (shortOxen || population > cattle * 1.2) :
++					(!shortOxen && population * 1.1 < cattle);
++		} else if (token == 0x6e9 || token == 0x6ee)
++			number = token == 0x6e9 ? goods < 32 : goods > 100;
 +		else if (token == 0xc700)
 +			number = magic;
 +		else if (token == 0x9b00)
@@ -987,9 +1017,33 @@
 +				int64 left = (int64(n.tradePenalty) - n.favors) * 15;
 +				a = code[pc + 3] == 0x832 ? left > n.attitude : left < n.attitude;
 +				pc = term + 3 + grouped;
-+			} else if (&code == &words && code[pc] >= 0x6c9 && code[pc] <= 0x6ce) {
++			} else if (&code == &words && (code[pc] == 0x73a || (code[pc] >= 0x6c9 && code[pc] <= 0x6ce))) {
 +				if (!number(pc, a))
 +					return false;
++			} else if (&code == &words && pc + 4 <= code.size() && (code[pc] == 0x6bd || code[pc] == 0x6be) &&
++					code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
++				// 6a494 / 6a580 compare mean muster and weaponthanes.
++				uint op = code[pc];
++				pc += 2;
++				Common::Array<int> clans;
++				if (!clanSet(pc, clans, 0) || pc >= code.size() || code[pc++] != 0x481)
++					return false;
++				int force = 0, guards = 0;
++				for (int clan : clans) {
++					if (clan == 1) {
++						force += homeStrength;
++						guards += thanes;
++						continue;
++					}
++					Neighbor *n = neighbor(clan);
++					if (!n || clan < 2 || clan > 32)
++						return false;
++					force += n->strength;
++					guards += diplomacy.guards[clan];
++				}
++				int count = clans.size();
++				a = count && (op == 0x6bd ? (force / count >= 251 || guards / count >= 21) :
++						(force / count < 150 || guards / count < 3));
 +			} else if (pc + 4 <= code.size() && code[pc] == 0x6c8 && code[pc + 1] == 0x480 && code[pc + 3] == 0x481) {
 +				int tag;
 +				if (!scalar(code[pc + 2], tag) || (tag & 0xffff0000) != 0x7ff30000 || !(tag & 0xffff) || (tag & 0xffff) > 32)
@@ -1084,6 +1138,14 @@
 +				} else if (&code == &words && pc < code.size() && code[pc] >= 0x6c9 && code[pc] <= 0x6ce) {
 +					if (!number(pc, b))
 +						return false;
++				} else if (pc + 3 <= code.size() && code[pc] == 0xc600 && code[pc + 1] == 0x851 &&
++						code[pc + 2] > 0x1000 && code[pc + 2] < 0x1800) {
++					// Compare the unrounded population fraction (feast cost).
++					if (a < -32768 || a > 32767)
++						return false;
++					a *= int(code[pc + 2] - 0x1000);
++					b = population;
++					pc += 3;
 +				} else if (pc >= code.size() || !scalar(code[pc++], b))
 +					return false;
 +				switch (op) {
@@ -1216,6 +1278,12 @@
 +					parsed += clanFor(0x4000 | (key & 255))->plural;
 +				else if (key >= 0x4000 && key < 0x4583 && clanFor(key))
 +					parsed += clanFor(key)->name;
++				else if (variables && key >= 0x4000 && key < 0x4583 &&
++						(writes.contains(key) ? writes[key] : variables[key - 0x4000]) == 0x7ff30001 && !clanName.empty())
++					parsed += clanName;
++				else if (variables && key >= 0x4000 && key < 0x4583 && tribe && !diplomacy.name.empty() &&
++						(writes.contains(key) ? writes[key] : variables[key - 0x4000]) == (0x7ff40000 | tribe))
++					parsed += diplomacy.name;
 +				else if (writes.contains(key)) {
 +					const int v = writes[key];
 +					if ((v & 0xffff0000) == 0x7ff20000 && council && (v & 0xffff) > 0 && (uint)(v & 0xffff) <= council->members.size()) {
@@ -1314,7 +1382,18 @@
 +		if (depth > 10 || pc >= words.size())
 +			return false;
 +		uint token = words[pc++];
-+		if (token == 0x6ff && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++		if (token == 0x73a && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++			// 756bd. A zero argument asks how many distinct quests
++			// have succeeded since the most recent reset.
++			int quest;
++			if (!scalar(words[pc + 1], quest) || quest < 0 || quest > 10)
++				return false;
++			v = 0;
++			for (int i = 1; i <= 10; ++i)
++				if ((!quest || quest == i) && (questBits & (1 << (i - 1))))
++					++v;
++			pc += 3;
++		} else if (token == 0x6ff && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
 +			// WarriorBonus at 727bd values a horse at half a cow.
 +			int divisor, cows, mounts, stock;
 +			if (!scalar(words[pc + 1], divisor) || divisor < 1 || divisor > 32767 ||
@@ -2339,7 +2418,7 @@
 +					storeClans(target, bits);
 +					continue;
 +				}
-+				if (words[pc] == 0xed00 && diplomacy.ruler) {
++				if ((words[pc] == 0xed00 || words[pc] == 0xca00) && diplomacy.ruler) {
 +					number = 0x7ff20000 | diplomacy.ruler;
 +					++pc;
 +				} else if (words[pc] == 0xed00 || ((words[pc] >> 8) == 0x8b && (words[pc] & 255))) {
@@ -2459,9 +2538,18 @@
 +				if (delay < -2048 || delay > 4095)
 +					return false;
 +				triggers.push_back(Trigger{target, delay, 0});
++			} else if (op == 0x72b && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
++				// 74bb8 sets the signed scene result read by 924d0.
++				if (!scalar(words[pc + 1], ending) || ending < -32768 || ending > 32767)
++					return false;
++				pc += 3;
 +			} else if (op == 0x742 && pc + 3 <= words.size() && words[pc] == 0x480 && words[pc + 2] == 0x481) {
 +				if (!scalar(words[pc + 1], questRecord) || questRecord < 0 || questRecord > 10)
 +					return false;
++				if (questRecord)
++					questBits |= 1 << (questRecord - 1);
++				else
++					questBits = 0;
 +				pc += 3;
 +			} else if (op == 0x260) {
 +				terminal = true;
@@ -2684,7 +2772,7 @@
 +		else if (attrib == "done")
 +			result.setInt(terminal);
 +		else if (attrib == "winlose")
-+			result.setInt(0);
++			result.setInt(ending);
 +		else if (attrib == "result")
 +			result.setInt(resultCode);
 +		else if (attrib == "resulttext")
@@ -4180,6 +4268,7 @@
 +			diplomacy.goods[clan.id] = field(78);
 +			diplomacy.food[clan.id] = field(74);
 +			int guards = field(90);
++			diplomacy.guards[clan.id] = guards;
 +			clan.strength = Encounter::strength(clan.type, field(52) + field(66) + field(98) + leaders, guards);
 +			int people = leaders + guards + field(52) + field(66) + field(98);
 +			for (int j = 16; j < 46; j += 2)
@@ -6145,6 +6234,12 @@
 +		trial.thanes = _game->warriors;
 +		trial.otherAttitudes = _game->encounter.otherAttitudes;
 +		trial.population = _game->population;
++		trial.fields = _game->cropland;
++		trial.clanName = _game->name;
++		trial.questBits = 0;
++		for (uint i = 0; i < ARRAYSIZE(_game->performed); ++i)
++			if (_game->performed[i])
++				trial.questBits |= 1 << i;
 +		trial.year = _game->tick / 11;
 +		trial.season = _game->tick % 11 / 2 + 1;
 +		trial.yearEnd = 11 - (_game->tick % 11 + 1) % 11;
@@ -6211,7 +6306,7 @@
 +		// MiniScript may bind the target before evaluating Game.nextscene.
 +		// Commit a choice-free ending only when that scene is initialized.
 +		if (_game->pending) {
-+			if (_game->encounter.terminal && scene == _game->encounter.id) {
++			if ((_game->encounter.terminal || _game->encounter.ending) && scene == _game->encounter.id) {
 +				commitResponse(_game->encounter);
 +				_game->pending = false;
 +			}
@@ -6242,7 +6337,7 @@
 +			runtime->queueMessage(Common::SharedPtr<MessageDispatch>(new MessageDispatch(props, runtime->getActiveMainScene().get(), true, true, false)));
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}
-+		// 91a2d -> 8e5da. A narrative quest page can request Continue
++		// 91a2d -> 8e5da. A narrative page can request Continue
 +		// with no choice. Finish its staged work exactly once on Proceed.
 +		if (enc.autoAdvance && _game->pending) {
 +			Encounter trial = enc;
@@ -6429,6 +6524,16 @@
 +		}
 +		if (trial.margin)
 +			trial.writes[0x4011] = trial.margin;
++		// 88728. Only a newly acquired crown starts the short-game
++		// prophecy. 8e438 takes ticks, not the script's season units.
++		if (trial.writes.contains(0x40ea) && trial.writes[0x40ea] && !_game->variables[0xea] &&
++				_game->variables[0x4c] == 1 && _game->visits.size() >= 1326 && !_game->visits[1326 - 1]) {
++			bool queued = false;
++			for (const auto &event : _game->scheduled)
++				queued |= event.id == 1325;
++			if (!queued)
++				_game->scheduleTicks(1325, _game->sceneRandom.getRandomNumberRng(2, 5));
++		}
 +		_game->applyWrites(trial);
 +		if (trial.lostTreasure) {
 +			--_game->treasure[trial.lostTreasure];
@@ -6494,7 +6599,8 @@
 +		Common::RandomSource wording = _game->wordingRandom;
 +		trial.phrasing = &wording;
 +		if (next > 0 && trial.loadWords(next) && trial.run(0, trial.news ? nullptr : &setup) &&
-+				!trial.resultCode && (trial.news || trial.terminal || (kind == 0xfff1 && trial.choices.empty()) ? !trial.caption.empty() && trial.choices.empty() : trial.hasExit(setup))) {
++				!trial.resultCode && (trial.choices.empty() ? !trial.caption.empty() :
++						!trial.news && !trial.terminal && trial.hasExit(setup))) {
 +			_game->sceneRandom = setup;
 +			_game->wordingRandom = wording;
 +			trial.phrasing = &_game->wordingRandom;
@@ -6502,7 +6608,7 @@
 +				_game->cooldowns[next - 1] = trial.cooldown;
 +				++_game->visits[next - 1];
 +			}
-+			trial.autoAdvance = kind == 0xfff1 && !trial.terminal && trial.choices.empty();
++			trial.autoAdvance = !trial.news && !trial.terminal && trial.choices.empty();
 +			trial.assignAdvice(_game->council);
 +			_game->encounter = trial;
 +			_game->pending = true;
@@ -6622,7 +6728,7 @@
 +			}
 +			_game->pending = false;
 +		}
-+		if (_type == "SceneServer" && attrib == "initialize" && (!_game->pending || _game->encounter.terminal)) {
++		if (_type == "SceneServer" && attrib == "initialize" && (!_game->pending || _game->encounter.terminal || _game->encounter.ending)) {
 +			DynamicValueWriteFuncHelper<Component, &Component::startScene, true>::create(this, result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}

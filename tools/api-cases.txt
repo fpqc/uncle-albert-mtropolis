@@ -1596,3 +1596,15 @@ Build a set of eligible people, rank candidates, add officeholders and filter a 
 King of Dragon Pass. [Orlev stands for election](king-of-dragon-pass.md#orlev-stands-for-election).
 plugin/opal.cpp Opal::Encounter::nobleLists
 plugin/opal.cpp Opal::Encounter::warLeader
+
+## Opal campaign tests
+Keep the cropland count and a ten-bit quest record during evaluation. Compare the herd against population and plowing demand. Query one quest or count all completed quests after the most recent reset.
+King of Dragon Pass. [The ten-year ring](king-of-dragon-pass.md#the-ten-year-ring).
+plugin/opal.cpp Opal::Encounter::fields
+plugin/opal.cpp Opal::Encounter::questBits
+
+## Opal ending
+Resolve the player's name in text and expose a signed scene result through winlose. Commit a choice-free ending once on initialization so the final saga can be saved.
+King of Dragon Pass. [Testing the judgment](king-of-dragon-pass.md#testing-the-judgment) with isolated inputs.
+plugin/opal.cpp Opal::Encounter::clanName
+plugin/opal.cpp Opal::Encounter::ending

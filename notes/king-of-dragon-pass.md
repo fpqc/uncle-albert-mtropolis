@@ -737,9 +737,31 @@ Count distinct explicit function cases in the Windows x86 dispatch at 6311b from
 | 605 | 74 | 26.2% |
 | 615 | 76 | 27.0% |
 | 629 | 81 | 28.7% |
+| 641 | 89 | 31.6% |
 
-The five additions are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
+The five additions through 629 are 677, 682, 6c8, 6ff and 736. This is an estimate of function breadth. A count of complete implementations would be lower. It cannot tell us the fraction of playable content or coverage of all mTropolis plug-ins.
 
 ### The ending signal
 
 9030c reads winlose via 924d0, a signed word at scene +722. Follow the write at 76cc0 back through 74bb8 to function 72b. Export labels around these addresses disagree with the executable instructions. Check the call sites. In scenes.dat 1329 requests +1, 1271 and 1272 request +2 and +3, and 1330 requests −1. Winning the vote and passing the rites have yet to produce any of these results.
+
+### The ten-year ring
+
+On the short campaign in the same GOG original, the election has an effect outside the script. The x86 player-clan setter at 88728 tests a transition from zero at +190, the length from 374c0 (62a19 also writes variable 4c), a pending 1325 and a previous visit to 1326. In the preview, apply that test when committing the change of EA. This works for the first election. Succession, loss of the crown and older saves that already passed the election need separate checks. Replaying from before the vote is important.
+
+From the Anzarni save repeat the 164-goods campaign, lend magic, answer the dead warriors and spend another action. At tick 14665 the draw was two raw ticks. The exact scenes.dat offsets are 391342 (1325), 39135e (1326) and 3915e4 (1327).
+
+1. The check in 1325 uses CA00. 6e8c0 case 4a reads the tribe's ruler and our person at +a8. Restrict the person lookup to the player ruler. 1326 then needs a random clan drawn from 68a minus 68e. At 6b4ce the second set consists of neighbors with the flag at relation key +e, excluding kind two.
+2. The armband page reached its final word 39, then disappeared. The condition marker FFFE maps to ordinary scene type 1 in 8e792. It has a caption and **zero** choices. Accept such pages and handle Continue like narrative heroquests. Click Proceed. 742(0) at word 32 clears all ten performed flags (75cd7 → 886f0). At 14667 the script scheduled 1327 with priority −10.
+3. Five answers appeared. Thank Einarth and close. The script set 174 to one, 390 to −1 and scheduled 1328 at 14777, exactly 110 ticks away. Save in Earth 1333 with 893 people and 131 cattle. The new save retained that pair of 32-bit integers. This was an ordinary input route from the earlier seeded campaign. The other four choices have not all been exercised.
+4. A separate restore reached the Orlanth and Aroka quest. Hindala failed entry with 69 helpers. Back on the main run 1337 at 39add8 (a dispute between two members) skipped. In Storm send a large caravan with Karendra and trade goods for cattle at Greenwing. A return of 31 cattle for 25 goods brought the herd to 164. Winter consumed the remaining food. Natalina reported starvation on entering Sea 1334.
+
+### Testing the judgment
+
+In 1328 at 392882, the script tests 174, flags either cattle or population below 300, then counts **distinct** completed quests via 73a(0). 756bd reads ten flags via 27990. On this path, two completions including the patron's quest count as three points. The patron mapping remains approximate. The final test also requires variable 71 above five and no shortage flag. These conditions come from the supplied script, with no threshold added to the player.
+
+For an isolated test, use private instrumentation on a disposable copy of the post-rites state. Queue 1328 immediately with the ring active. Run once with 420 cattle and quest flags 7 and 8 set and again with 200 cattle. This deliberately omits ten years of play. No fixture, game binary, modified game data or diagnostic switches are in the patch.
+
+* Both branches first stopped when 6bd inspected clan 1. Use the home muster there. For foreign clans use the strength estimate and the stored weaponthane count. 6a494 tests average strength at least 251 or guards at least 21. 6a580 tests below 150 or below three. 719f6 and 71d1f test fewer than 32 and over 100 goods. 26a4f and 26b7c check cattle against population and plowing needs (36bb9 and 36bde).
+* The two screens at 392990 and 3936d6 produced +1 and −1 respectively. The victory initially printed the integer handles of the player clan and tribe. Resolve them to Turtle and Orlevi. Proceed opens Save and Quit without sending the usual response. Commit the ending on initialization, once. Save now succeeds on both screens and the new saga text is present. Loading a finished campaign and the longer game endings are separate checks.
+* The eight new function cases are 61d, 62a, 6bd, 6be, 6e9, 6ee, 72b and 73a. This brings the estimate to 89 of 282. **The live campaign has not won.**

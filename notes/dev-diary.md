@@ -1338,3 +1338,13 @@ The second slider needed the number of people the clan could muster. Once it had
 [Orlev won with 164 goods](king-of-dragon-pass.md#orlev-stands-for-election) and a speech of his own. Lending him magic saw him through the rites. I saved and restarted. The tribe still had its name and the king still had his.
 
 I went back to the winter under Hengall too. The annual reckoning had stopped at a blank in a list of spell names. In the list of effects the same spot means Sureshot. Reading the right list got us through [the winter bill](king-of-dragon-pass.md#the-price-of-a-promise). Now I know where to look for [the game's actual victory signal](king-of-dragon-pass.md#the-ending-signal). The crown alone hasn't produced it.
+
+### The king gets homework
+
+Einarth walked into the hall with a golden armband. I know this because his entire speech ran, the game decided there wasn't a single question in it, and threw the page away.
+
+Once I let an ordinary scene use the same Proceed button as a heroquest, I finally got to see him. He'd come to give Orlev [the ten-year ring](king-of-dragon-pass.md#the-ten-year-ring). The clan had two big adventures behind it. Einarth cleared the scorecard. Do them again, this time as king.
+
+I set up [two separate tests of judgment day](king-of-dragon-pass.md#testing-the-judgment). In the bad outcome he came back for the ring. In the good one he praised Orlev and his beloved clan 2146631681. The name on the next run was Turtle. Both endings now let me save the saga.
+
+Back in the actual game we're still in the first year of the challenge. We sent Karendra to trade for cattle and she brought home 31. Then the food ran out. I think I understand why Einarth gives you ten years.
