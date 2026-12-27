@@ -11,7 +11,7 @@ The 1999 English Windows entry is already in engines/mtropolis/detection_tables.
 | Maisy.exe | 1085952 | ed776bfe63d17a7d57d9625c3efe5a0a |
 | data.mfx | 4588716 | 04f20a0a5e721ff0c4f84ee900c99530 |
 
-The actual Windows detector later matched both files. See [the partial-data run](#the-front-door). No complete disc tested. data2.mxx is commented out in the detector. The three part lengths sum to 294743286. The catalog starts at 34 decimal. ProjectCatalog::load revision 3 reads 68 entries at 56, stride 42, then two segment records. Use winPos and winSize. The first pair describes the Mac stream. Windows boot starts at 2291742. AssetCatalog at boot +3018 has 2321 entries beginning at +3040. First boot asset at 4571220. The following counts use only project metadata before that asset.
+The actual Windows detector later matched both files. See [the partial-data run](#the-front-door). The [full disc](#full-disc) later matched this pair. data2.mxx is commented out in the detector. The three part lengths sum to 294743286. The catalog starts at 34 decimal. ProjectCatalog::load revision 3 reads 68 entries at 56, stride 42, then two segment records. Use winPos and winSize. The first pair describes the Mac stream. Windows boot starts at 2291742. AssetCatalog at boot +3018 has 2321 entries beginning at +3040. First boot asset at 4571220. The following counts use only project metadata before that asset.
 
 ## First loading risks
 
@@ -66,10 +66,10 @@ Eleven independent small controls passed. Accept empty revision 1 SysInfo and Bi
 
 Follow the [pinned Windows build](../memories.md#build-the-windows-x64-player). The preview script accepts `maisy` as the third argument or includes it in `all`. The portable series leaves the unsupported status intact. Only [the optional developer detector](../patches/dev/maisy-win-en-detector.patch) changes that status.
 
-Use the original English Windows disc's complete `z_data` folder. Keep `Maisy.exe`, `data.mfx`, `data2.mxx` (294743286 bytes) and the original `mPlugins` directory together. ScummVM reads the project and player resources. Do not run the old executable or copy plug-ins into ScummVM. Example from the built player folder with a writable working directory in PowerShell, replacing the disc path as needed.
+Copy the English Windows disc’s `z_data` directory to a writable location. **Also copy `data2.mxx` from the root of the disc into that local directory.** Check that the 294743286-byte file sits beside `Maisy.exe`, `data.mfx` and the original `mPlugins` directory. ScummVM reads the project and player resources. Do not run the old executable or copy plug-ins into ScummVM. Example from the built player folder with a writable working directory in PowerShell, replacing the disc path as needed.
 
 ```powershell
-$game = 'D:\z_data'
+$game = (Resolve-Path '.\z_data').Path
 New-Item -ItemType Directory -Force .\maisy-saves | Out-Null
 .\scummvm.exe --config=maisy.ini --path="$game" --savepath=maisy-saves --language=en --platform=windows --no-fullscreen --debuglevel=3 mtropolis:maisy
 ```
@@ -98,4 +98,70 @@ The 27 unresolved cue warnings in this route are accounted for. Four ten-listene
 
 Clean player 725 (SHA-256 01223ab44f736b39bfe42cdb1e753711a6a07c8558a18d183fb07d434f56a330) reached the exterior without the input hook. The same executable passed 65-second cold launches of the seven earlier targets. Voyage retained the known BA33B chemin diagnostic. No full replays in this pass. The engine series matched all 38 files against the pin, and the seven separate developer overrides reproduced the detector after line-ending normalization.
 
-Next check Gingerbread from the easel, then the print and capture order at event 900,39, the other two levels and the debug registry. Keep the two path variables distinct. Only Maisy1.sav was exercised by the normal exit route.
+Keep the two path variables distinct. Only Maisy1.sav was exercised by the normal exit route.
+
+## Full disc
+
+The 315371520-byte English Windows ISO has SHA-256 `3fc3ddf01412a4044b0f224814382d60a4024e87c77deaac321f935e24bfaf9c`. I copied the files described [above](#build-and-play) without installing the game. The player, first segment and two plug-ins matched the earlier reference. SHA-256 of the second segment is `16a52970804afc71566f50b161a59139d426b75fa04e7c4b05994f459ddc1746`. The clean player reached the house. The following gameplay checks used a private build with pointer input, screenshots, diagnostic coordinates and isolated profiles. No script, score, save, difficulty or game-data edits. Audio went to a dummy device.
+
+Offsets and GUIDs below are hex. Stream numbers are zero-based decimal. Player RVAs are relative to the x86 image base 400000 in Maisy.exe (SHA-256 `a72b353d62932da2f273c495c6df4fc7bb5fdb1de035984bd446951fe218c5b0`). The disassembly identifies the implementation. Input results below are from ScummVM.
+
+### Seven doors on one easel
+
+Set the level with the panda, open the easel in the foyer and click the gingerbread button at 224,159. If narration intercepts a click, repeat it. The first failure on the full disc came from segment 2, data2.mxx stream 31 at 20AAB7F. Script 1B387 sends Go to `modifier.parent.childMod[project.gameLevel + 1]`. The script occupies slot 1. Once the lookup worked, the game chose the next three slots itself.
+
+| Level | Destination modifier | Scene | Completed example |
+| --- | --- | --- | --- |
+| 1 | 17CBB | 10E48 | Charley, 3 pieces |
+| 2 | 165F1 | 11BF9 | Maisy, 5 pieces |
+| 3 | 1A7DF | 14E8D | Tallulah, 6 pieces |
+
+Streams 30–36 share the lookup. The other six script offset/GUID pairs are 20A5214/181B8, 20B1113/82C9E, 20B7289/AB244, 20BCA02/A9AB4, 20C3D13/A73CC and 20CE1BF/DEC0C. Player B670 uses slots 194 and 1A0. C3E0 walks direct modifiers starting at one. C4B0 and 6DFD0 count siblings. In runtime.cpp the structural and modifier ordinals use separate arrays. The first run with only childMod gave repeated artwork. In data.mfx, segment 1 boot stream 2, the scripts at 2DE435, 2E3D28 and 2E68FA use childIndex minus one to choose the cel range.
+
+### Who catches the click
+
+Click a piece once, move the pointer and click again. A misplaced piece should return. On target, script 12FAC5 (2E026B in boot) checks global position plus registration point against the drop radius and sends 900,255. The wrong position sends 900,257. The last fit triggered EDC4 and the game switched to decorating on all three boards.
+
+* E6779 at 2DDBEB rotates layers through incoming.layer and a list of objects. MiniScript now forwards writes through an incoming object. The temporary movement scripts at 2DF5E0, 2DF69B, 2DF771 and 2DF929 use redraw and globalOffset. Compare 64500 and 64A90 for the position access and 60220 and 62A50 for the flag. The ScummVM compositor still redraws whole frames. Old-bounds trails have no parity test.
+* Script 130C5D at 2DEFFC makes the carried element the cursor. Even after the layer writes worked, FED5 occupied layer 250 and its 5 by 5 release child 14571 occupied 249. Every click went to the piece. In the player, A230 assigns the cursor at offset 12C. Both walks in 64D0 skip the exact pointer. Runtime::recursiveFindMouseCollision now skips only the cursor visual and still descends into its children. With this change the click reached unstick. No layer reversal or game-specific rule.
+* Decoration script 118B7 at 2FC7E5 also sets a child element’s layer by index. The write path now references the existing child. After adding it, a blue bow and pink dress both stayed on Tallulah.
+
+### Print check
+
+Click the picture at 125,50 after decorating. In segment 2 stream 41, event 900,39 reached 2A753 (hlCaptureBitmap, 7613DD0) before 2E030 (hlPrintBitmap, 7613E35). Stream 43 repeated that order at 82CACC1/30C44 and 82CAD26/2DE70. Existing plugin/hoologic.cpp exportBitmap and render.cpp captured the temporary frame. The first two level 1 PDFs in the save folder contained different 496 by 452 images. Rendering both confirmed the bow on page one and the added dress on page two. The level 3 PDF included the sprinkles. The project hides bowls and buttons. Loose decorations still appear at the crop edges. Compare the same arrangement with retail before changing the crop. No physical printer was used.
+
+### Sets and lists
+
+The boot stream in data.mfx holds the following scripts.
+
+* At 24AFE5, 4BF9 assigns the incoming compound to DebugRegistration. Player 672F0 calls 671E0 to walk fields by name. ScummVM now copies matching members, including nested compounds and object references. At 24BBE9, 90EE has a write flag on object but only the index flag on the following value. GetChild preserves the proxy. Neither error recurred. Unregistration 62FF at 24C4FD can still subtract one from an empty list after shared-scene replacement. Compare the lifetime of the two registries and the destination of the outgoing scene’s message. Do not clamp the list count to hide this.
+* Hide & Seek scripts 9FA3EB, 9F5C27 and 9F44B9 at 38842C, 388970 and 3891C6 choose a set and fill master.aCurSet by index. Window Game uses CAFF6 at 3B53C5 and scene.aClothesTypes, including 3C5D7 at 36CDE2. Both forms need the same named variable lookup as an unindexed access followed by its indexed value. The empty wardrobe filled after enabling those operations. Calc Hang C95B4 at 3B68B9 also reads sortAscend. EXTRAS.R32, x86, SHA-256 `2a4be198cd1c02fca0c921442c0f9c622838a7e14b5423b96ebf6c285b32f5f9`, RVAs 19570, 1A160 and 23900 give the count and sort the list. The implementation handles integers.
+* Maisy.exe at 33340 registers named operations. Word, WordCount, Paragraph and ParagraphCount at 32370, 323B0, 32420 and 32460 use 31B50, 31C40 and 31CD0. Word collapses runs of space, tab, LF and CR. Paragraph splits on individual CR and LF bytes. Count discounts an initial delimiter and omits a trailing empty field. Extraction keeps empty paragraphs. Indices start at one. Negative indices count backwards. Ranges span the two bounds. These four calls account for 39 occurrences in the scanned revision 2003 scripts. The scan also found EqualStrings, CharToAscii, InsertString and Lowercase. The implementations follow 32640, 32EC0, 328E0 and 32FD0 for byte strings. Non-ASCII case folding, all argument coercions and the latter four functions in play still need checks.
+
+### Activity checks
+
+From the foyer easel, use these coordinates after any voice interruption. Random layouts vary. A successful sample establishes only the action listed.
+
+| Button | Level and observed result | Next check |
+| --- | --- | --- |
+| 224,159 Gingerbread | 1–3 completed boards, decoration and PDF checks above | Move and remove decorations, compare the retail crop |
+| 415,166 Window Game | 3 populated the wardrobe and equipped a striped shirt | Complete an outfit and a day |
+| 225,246 Hide & Seek | 1–3 advanced to a second board. 2 reached a third board in 4CDD9 | Check later sets and voice timing |
+| 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | Finish the bedroom and retest reward animations |
+| 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | Script 199C9 at 3F5CE7 sees a Show Car broadcast without a numeric payload in the far train. Check that path separately |
+| 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | Project userTimeout write 7B2E8 at 396553 failed. Check idle prompts against player 59330 and 598C0 |
+| 416,335 Outside Activity | 1 clicking the balloon and flower in 189E59 triggered Correct and Set Color | Confirm each region actually changes color. The flower still looked white after one click |
+
+### The silent reveal
+
+Level 2, scene 4CDD9. On the bedroom layout click the door at 535,264, behind the bed at 276,243 and the drawer at 131,318. Previously all three characters appeared and nothing followed. The last frame of the animation fired Video Done. The child sound called reveal never sent Audio Done. The narrator’s separate Found clip did finish.
+
+For Cyril, data2.mxx stream 57 contains a type A revision 3 SoundElement record at B7F8864, GUID 50EEA at B7F8872. Its asset index is FFFFFFFF. Maisy.exe at 64500 and 6B080 calls 6DA90. That routine skips resolution for index -1. The asset accessor passes its pointer to 54D50. An unassigned reference compares equal to none. ScummVM previously returned the empty catalog name. The engine now reports null for the unassigned sound index in 2.0 and for a graphic with no media. Actual named audio still uses the existing catalog interface. This does not implement full asset objects.
+
+Boot stream 2 at 347F3F contains If Messenger 7F07D, revision 2002. Its expression reads element.asset, pushes null and compares for equality. Once true, 7F07D itself sent Stop Play to 50EEA, 82354 sent Stop, 857C5 sent Audio Done (900,119) to 4C938, and 653B53 joined it with Video Done to send Movie Done (900,100). 65182E could now report Character Revealed to master 7C7F4. No synthesized completion and no timer change.
+
+All three levels sent Activity Done and loaded a second set. The level 2 garden then accepted 191,242, 243,411, 608,249 and 435,178. The last target was located with a coordinate probe and a grid of pointer clicks over the bush. Seven reveal acknowledgements, two Activity Done events and three Load Set deliveries in this process. Layouts can change on a fresh run.
+
+### Clean build
+
+Windows player 763 SHA-256 `eff57663c7bab04bef4f0494e82c23269338ec9fe0d0966b204d6910ffe5e266`. The clean full-disc run reached House Exterior Scene. The seven earlier titles stayed running for 65-second isolated launches. Voyage still reported BA33B on chemin. These checks do not cover full replays. The portable series matched the 38 files at the pin and the API inventory passed. Detection remains a separate developer opt-in.

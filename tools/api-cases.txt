@@ -67,7 +67,7 @@ runtime.cpp Modifier::writeRefAttribute
 modifiers.h CompoundVariableModifier::getMessagePropagationContainer
 
 ## World manager and cursor
-Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement writes. Subtract the hotspot from the cached pointer position. Log missing cursor graphics. The [Windows 1.x setter](owner-and-cursor.md#cursor-element) releases the tracked element on failed conversion, empty references and unsuitable targets. A visual element still attaches. Elsewhere only null clears.
+Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement writes. Subtract the hotspot from the cached pointer position. Log missing cursor graphics. The Windows setter in [1.x](owner-and-cursor.md#cursor-element) and [2.0](maisy.md#who-catches-the-click) releases the tracked element on failed conversion, empty references and unsuitable targets. A visual element still attaches. Other platforms still require null to clear.
 World Broke cursor release and Album tools. Set a nonzero hotspot and verify the tip stays under the mouse through a scene change.
 runtime.cpp WorldManagerInterface::writeRefAttribute
 runtime.cpp WorldManagerInterface::setAutoSharedScene
@@ -923,12 +923,13 @@ elements.cpp MToonElement::applyEmbeddedPalette
 elements.h MToonElement::applyEmbeddedPalette
 
 ## Named MiniScript functions
-Opcode 312 separates arguments. Opcode 1002 resolves a name and consumes counted arguments to return one value. StringLength counts bytes, DeleteString removes an inclusive position or range and FindStringRange returns one-based bounds or 0 to 0. See [examples](king-of-dragon-pass.md).
+Opcode 312 separates arguments. Opcode 1002 resolves a name and consumes counted arguments to return one value. StringLength counts bytes, DeleteString removes an inclusive position or range and FindStringRange returns one-based bounds or 0 to 0. See [examples](king-of-dragon-pass.md). For [Maisy](maisy.md#sets-and-lists), Word and Paragraph accept a one-based position or inclusive range then text. Negative positions count from the end. WordCount and ParagraphCount take the text alone. EqualStrings compares two strings with optional case sensitivity. Lowercase folds case. CharToAscii reads the first byte or zero. InsertString takes inserted text, destination text and a position before which to insert.
 King of Dragon Pass. Backspace and type a new name, then click Play.
 miniscript.cpp ArgumentSeparator
 miniscript.cpp ArgumentSeparator::execute
 miniscript.cpp MiniscriptInstructionLoader<NamedFunction>::loadInstruction
 miniscript.cpp MiniscriptParser::resolveOpcode
+miniscript.cpp readTextUnit
 miniscript.cpp NamedFunction
 miniscript.cpp NamedFunction::NamedFunction
 miniscript.cpp NamedFunction::_count
@@ -1071,7 +1072,7 @@ plugin/opal.cpp Opal::Person::position
 plugin/opal.cpp Opal::Person::skills
 
 ## Opal encounter preview
-Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and queued triggers. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2 and text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
+Read one counted OSL program from a random proposal or boot_param. Run bounded setup and selected answer paths on a copy. Handle static text, layout, active choices, partial advice, integer morale tests, two demographic increments and queued triggers. Commit supported changes and queue the original author messages. Sound elements expose catalog names to v2. An [unassigned sound](maisy.md#the-silent-reveal) returns null. Text labels expose fallback line height. See [supported paths](king-of-dragon-pass.md#encounter-playtest).
 King of Dragon Pass. Request 646, compare both adoption outcomes, ask a question then decline. Unsupported responses must leave population unchanged.
 elements.cpp SoundElement::readAttribute
 plugin/opal.cpp Opal::Campaign::encounter
@@ -1639,7 +1640,7 @@ King of Dragon Pass. [A fraction of Combat](king-of-dragon-pass.md#a-fraction-of
 plugin/opal.cpp Opal::Encounter::skillAmount
 
 ## Windows 2.0 cue, system and printing records
-Boot Maisy with Standard and Hoo Logic under automatic version detection. The shared reader checks the repeated revision when a payload exists. Revision 2001 records may use MediaCue 2, empty SysInfo 1 and revision 1 of Bitmap Variable, Capture and Print. The loaders retain the existing typed fields. These checks cover decoding. Marker dispatch and actual print output remain unverified.
+Boot Maisy with Standard and Hoo Logic under automatic version detection. The shared reader checks the repeated revision when a payload exists. Revision 2001 records may use MediaCue 2, empty SysInfo 1 and revision 1 of Bitmap Variable, Capture and Print. The loaders retain the existing typed fields. These checks cover decoding. For actual dispatch and PDF checks see [the full disc](maisy.md#full-disc).
 Maisy's Playhouse. See [loader replay and negative controls](maisy.md#loader-replay).
 boot.cpp Boot::BootScriptContext::bootMaisyWin
 boot.cpp Boot::BootScriptContext::bootMaisyWin (declaration)
@@ -1680,7 +1681,7 @@ miniscript.h MiniscriptThread::_backwardJumps
 miniscript.h MiniscriptThread::jumpOffset
 
 ## Names and display properties
-Revision 4 aliases inherit the template name so copied local references can bind. Element classid returns the player class string. system.playerType identifies the player. Measure textheight at the field width using the drawing path without a target surface. Omit the empty line after a final carriage return.
+Revision 4 aliases inherit the template name so copied local references can bind. Element classid returns the player class string. In 2.0, a graphic without backing media reports a null asset. system.playerType identifies the player. Measure textheight at the field width using the drawing path without a target surface. Omit the empty line after a final carriage return.
 Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
 elements.cpp GraphicElement::readAttribute
 elements.cpp TextLabelElement::layoutText
@@ -1692,8 +1693,9 @@ runtime.cpp Runtime::instantiateIfAlias
 runtime.cpp SystemInterface::readAttribute
 
 ## List iteration
-Assign a receiver to forAllDo. Capture the initial count and dispatch Do (505,0) with each item as incoming data and the list as source. Resume on the virtual thread after each delivery. Read the next item from current storage, stop on a missing entry or expired receiver.
+Assign a receiver to forAllDo. Capture the initial count and dispatch Do (505,0) with each item as incoming data and the list as source. Resume on the virtual thread after each delivery. Read the next item from current storage, stop on a missing entry or expired receiver. Reading sortAscend or sortDescend sorts an integer list in a private copy and returns its count. Other element types remain unverified.
 Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
+plugin/standard.cpp Standard::ListVariableModifier::readAttribute
 plugin/standard.cpp Standard::ListIteration
 plugin/standard.cpp Standard::ListIteration::count
 plugin/standard.cpp Standard::ListIteration::index
@@ -1708,10 +1710,31 @@ runtime.cpp Runtime::sendMessageOnVThread
 runtime.h EventIDs::EventID
 
 ## Indexed children
-Read childElem using the existing one-based element lookup. Compound variables expose childObjectCount and one-based childObject references. Writes preserve the child variable or object as the target of subsequent access. Mixed element and modifier ordering is unverified.
+Read childElem and childMod in separate one-based structural and modifier lists. The unindexed form selects the first. childIndex gives the sibling ordinal or zero when detached. Missing modifier slots yield null. Resolve a named list on a scene or behavior for indexed reads and writes. Compound variables expose childObjectCount and one-based childObject references. Writes preserve the child variable or object as the target of subsequent access. See [the level selector](maisy.md#seven-doors-on-one-easel).
 Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
 modifiers.cpp CompoundVariableModifier::findChildByIndex
 modifiers.cpp CompoundVariableModifier::readAttributeIndexed
 modifiers.cpp CompoundVariableModifier::writeRefAttributeIndexed
 modifiers.h CompoundVariableModifier::findChildByIndex
 runtime.cpp Structural::readAttributeIndexed
+runtime.cpp RuntimeObject::readAttributeIndexed
+runtime.cpp RuntimeObject::writeRefAttributeIndexed
+runtime.cpp findIndexedVariable
+runtime.cpp readChildModifier
+
+## Write through a message or list
+Forward a field or indexed write on incoming to the live object carried by the message. Continue a chained assignment when the parent is already a writable proxy. Propagate failures from a list member and reject expired references. Compound assignment copies matching variable fields by name, recursively, using Set semantics for object references. A failed copy can leave earlier fields written.
+Maisy's Playhouse. Check [layer rotation](maisy.md#who-catches-the-click) and [registration](maisy.md#sets-and-lists).
+miniscript.cpp MiniscriptInstructions::GetChild::execute
+miniscript.cpp MiniscriptInstructions::Set::execute
+miniscript.cpp MiniscriptInstructions::copyCompoundValue
+miniscript.cpp MiniscriptThread::IncomingDataWriteInterface::refAttrib
+miniscript.cpp MiniscriptThread::IncomingDataWriteInterface::refAttribIndexed
+runtime.cpp DynamicList::WriteProxyInterface::refAttribIndexed
+
+## Cursor hit testing and visual state
+Pass the active cursor visual through the click and hover walks. Exclude that visual from selection but keep testing its children. globalOffset uses the globalPosition point accessors. Store and read redraw as a Boolean. The compositor still redraws the frame.
+Maisy's Playhouse. Try [dropping a piece on and off target](maisy.md#who-catches-the-click).
+runtime.cpp Runtime::recursiveFindMouseCollision
+runtime.h Runtime::recursiveFindMouseCollision
+runtime.h VisualElement::_redraw

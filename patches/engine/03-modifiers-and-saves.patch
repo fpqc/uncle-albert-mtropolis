@@ -353,7 +353,7 @@
  }
  
  void KeyboardMessengerModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
-@@ -2857,10 +3001,30 @@
+@@ -2857,10 +3001,32 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -374,6 +374,8 @@
 +}
 +
  bool CompoundVariableModifier::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) {
++	if (attrib == "childmod")
++		return Modifier::readAttributeIndexed(thread, result, attrib, index);
 +	if (attrib == "childobject") {
 +		Modifier *child = findChildByIndex(index);
 +		if (!child)
@@ -384,10 +386,12 @@
  	Modifier *var = findChildByName(thread->getRuntime(), attrib);
  	if (!var || !var->isVariable())
  		return false;
-@@ -2884,6 +3048,16 @@
+@@ -2884,6 +3050,18 @@
  }
  
  MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index) {
++	if (attrib == "childmod")
++		return Modifier::writeRefAttributeIndexed(thread, writeProxy, attrib, index);
 +	if (attrib == "childobject") {
 +		Modifier *child = findChildByIndex(index);
 +		if (!child)
@@ -401,7 +405,7 @@
  	Modifier *var = findChildByName(thread->getRuntime(), attrib);
  	if (!var || !var->isModifier())
  		return kMiniscriptInstructionOutcomeFailed;
-@@ -3045,6 +3219,13 @@
+@@ -3045,6 +3223,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -415,7 +419,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3523,7 @@
+@@ -3342,7 +3527,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -424,7 +428,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3638,7 @@
+@@ -3457,7 +3642,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -433,7 +437,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3781,9 @@
+@@ -3600,6 +3785,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;
@@ -509,7 +513,15 @@
  };
 --- a/engines/mtropolis/plugin/standard.cpp
 +++ b/engines/mtropolis/plugin/standard.cpp
-@@ -33,7 +33,7 @@
+@@ -19,6 +19,7 @@
+  *
+  */
+ 
++#include "common/algorithm.h"
+ #include "common/random.h"
+ #include "common/config-manager.h"
+ #include "common/file.h"
+@@ -33,7 +34,7 @@
  #include "image/bmp.h"
  #include "image/pict.h"
  
@@ -518,7 +530,7 @@
  #include "mtropolis/plugin/standard.h"
  #include "mtropolis/plugins.h"
  
-@@ -389,10 +389,7 @@
+@@ -389,10 +390,7 @@
  				_mediaCue.maxTime = _cueSource.asIntRange.max;
  				break;
  			case kCueSourceLabel: {
@@ -530,7 +542,7 @@
  						warning("Failed to resolve media cue marker label");
  						return kVThreadError;
  					}
-@@ -508,6 +505,20 @@
+@@ -508,6 +506,20 @@
  	return true;
  }
  
@@ -551,7 +563,7 @@
  // Object reference variables are somewhat unusual in that they don't store a simple value,
  // they instead have "object" and "path" attributes AND as a value, they resolve to the
  // modifier itself.
-@@ -522,10 +533,8 @@
+@@ -522,10 +534,8 @@
  		if (storage->_object.object.expired())
  			resolve(thread->getRuntime());
  
@@ -564,7 +576,7 @@
  		return true;
  	}
  
-@@ -548,6 +557,23 @@
+@@ -548,6 +558,23 @@
  }
  
  bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
@@ -588,7 +600,7 @@
  	switch (value.getType()) {
  	case DynamicValueTypes::kNull:
  	case DynamicValueTypes::kObject:
-@@ -605,8 +631,9 @@
+@@ -605,8 +632,9 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (value.getType() == DynamicValueTypes::kObject) {
  		Common::SharedPtr<RuntimeObject> obj = value.getObject().object.lock();
@@ -599,7 +611,7 @@
  
  		if (!computeObjectPath(obj.get(), storage->_fullPath))
  			return scriptSetObject(thread, DynamicValue());
-@@ -836,7 +863,19 @@
+@@ -836,7 +864,19 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset) {
@@ -620,7 +632,7 @@
  }
  
  MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {
-@@ -900,6 +939,9 @@
+@@ -900,6 +940,9 @@
  }
  
  bool ListVariableModifier::load(const PlugInModifierLoaderContext &context, const Data::Standard::ListVariableModifier &data) {
@@ -630,7 +642,7 @@
  	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
  
  	bool loadData = true;
-@@ -923,11 +965,9 @@
+@@ -923,11 +966,9 @@
  		break;
  	case Data::Standard::ListVariableModifier::kContentsTypeObject:
  		storage->_preferredContentType = DynamicValueTypes::kObject;
@@ -644,7 +656,7 @@
  		loadData = false;
  		break;
  	case Data::Standard::ListVariableModifier::kContentsTypeVector:
-@@ -971,6 +1011,10 @@
+@@ -971,6 +1012,10 @@
  	return true;
  }
  
@@ -655,7 +667,7 @@
  bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
  	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
  
-@@ -978,6 +1022,7 @@
+@@ -978,6 +1023,7 @@
  		// Source value is a list.  In this case, it must be convertible, or an error occurs.
  		Common::SharedPtr<DynamicList> sourceList = value.getList();
  		Common::SharedPtr<DynamicList> newList(new DynamicList());
@@ -663,22 +675,42 @@
  
  		for (size_t i = 0; i < sourceList->getSize(); i++) {
  			DynamicValue sourceElement;
-@@ -1035,6 +1080,14 @@
- 	}
- 
+@@ -1037,6 +1083,14 @@
  	return true;
-+}
-+
+ }
+ 
 +void ListVariableModifier::transposePoints() {
 +	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
 +	if (storage->_list->getType() == DynamicValueTypes::kPoint) {
 +		for (Common::Point &pt : storage->_list->getPoint())
 +			SWAP(pt.x, pt.y);
 +	}
- }
- 
++}
++
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
-@@ -1102,7 +1155,63 @@
+ 	dest.setObject(this->getSelfReference());
+ }
+@@ -1053,6 +1107,19 @@
+ 
+ 		size_t index = thread->getRuntime()->getRandom()->getRandomNumber(storage->_list->getSize() - 1);
+ 		return storage->_list->getAtIndex(index, result);
++	} else if (attrib == "sortascend" || attrib == "sortdescend") {
++		if (storage->_list->getType() != DynamicValueTypes::kInteger)
++			return false;
++		storage->_list = storage->_list->clone();
++		auto &items = storage->_list->getInt();
++		bool ascending = attrib == "sortascend";
++		if (items.size() > 1) {
++			Common::sort(items.begin(), items.end(), [ascending](int32 a, int32 b) {
++				return ascending ? a < b : a > b;
++			});
++		}
++		result.setInt(items.size());
++		return true;
+ 	} else if (attrib == "shuffle") {
+ 		storage->_list = storage->_list->clone();
+ 
+@@ -1102,7 +1169,63 @@
  	return Modifier::readAttributeIndexed(thread, result, attrib, index);
  }
  
@@ -742,7 +774,7 @@
  	if (attrib == "count") {
  		DynamicValueWriteFuncHelper<ListVariableModifier, &ListVariableModifier::scriptSetCount, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1111,8 +1220,40 @@
+@@ -1111,8 +1234,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  

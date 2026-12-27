@@ -229,6 +229,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Test the boot records and six scene samples](notes/maisy.md#loader-replay). Register Bitmap, load MediaCue 2 and SysInfo 1, and check empty, truncated and older records.
 - [x] [Follow the Windows player and plug-in dispatch](notes/maisy.md#the-front-door). Test the detector pair, boot, intro, door, easel, level change, credits, project exit and a cold restore using selected scene records and graphics.
 - [x] Check the 27 cue warnings against the actual marker counts. Verify Do and Go delivery. Run clean launches of all seven earlier games.
-- [ ] Repeat from the complete Windows z_data directory. Verify narration, timing, cursor resources and keyboard shortcuts.
-- [ ] Trace compound assignment and the debug registry. Resolve the remaining ID, indexed value and list cleanup failures.
-- [ ] Play Gingerbread. Check event 900,39 capture and print order and output dimensions. Test levels 1–3 and the other activities.
+- [x] [Start the full Windows disc](notes/maisy.md#full-disc) with the second segment copied from the disc root. Launch all seven earlier games with the same clean binary.
+- [x] Follow compound assignment, incoming writes and indexed list targets through registration. Recheck 4BF9 and 90EE.
+- [x] [Complete Gingerbread boards on levels 1–3](notes/maisy.md#who-catches-the-click), place decorations and check capture before print, dimensions and a second export.
+- [x] Open all seven easel activities. [Complete a Hide & Seek round at every level](notes/maisy.md#the-silent-reveal) and two in a row on level 2.
+- [ ] Check the [remaining activity routes](notes/maisy.md#activity-checks), especially Outside colors, Train’s broadcast, Painting idle prompts and the print crop.
+- [ ] Resolve debug cleanup 62FF at shared-scene replacement. Check spoken prompts, timing, cursor resources, keyboard shortcuts and cold restore with complete media.

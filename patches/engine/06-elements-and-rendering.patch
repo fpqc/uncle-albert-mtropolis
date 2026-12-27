@@ -14,10 +14,16 @@
  
  #include "mtropolis/assets.h"
  #include "mtropolis/audio_player.h"
-@@ -61,6 +63,10 @@
+@@ -61,6 +63,16 @@
  }
  
  bool GraphicElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
++	// A graphic can be probed for an asset just like an mToon, but
++	// has no backing media object.
++	if (attrib == "asset" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
++		result.clear();
++		return true;
++	}
 +	if (attrib == "classid") {
 +		result.setString("GraphicElement");
 +		return true;
@@ -25,7 +31,7 @@
  	if (attrib == "cache") {
  		result.setBool(_cacheBitmap);
  		return true;
-@@ -84,7 +90,14 @@
+@@ -84,7 +96,14 @@
  
  	if (!haveEffect) {
  		if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeDefault || _renderProps.getInkMode() == VisualElementRenderProperties::kInkModeInvisible || _rect.isEmpty()) {
@@ -41,7 +47,7 @@
  			_mask.reset();
  			return;
  		}
-@@ -542,6 +555,14 @@
+@@ -542,6 +561,14 @@
  }
  
  bool MovieElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -56,7 +62,7 @@
  	if (attrib == "range") {
  		result.setIntRange(_playRange);
  		return true;
-@@ -559,6 +580,10 @@
+@@ -559,6 +586,10 @@
  }
  
  MiniscriptInstructionOutcome MovieElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
@@ -67,7 +73,7 @@
  	if (attrib == "range") {
  		DynamicValueWriteOrRefAttribFuncHelper<MovieElement, &MovieElement::scriptSetRange, &MovieElement::scriptRangeWriteRefAttribute>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -618,7 +643,7 @@
+@@ -618,7 +649,7 @@
  			CORO_CALL(ChangeVisibilityCoroutine, params->self, params->runtime, false);
  
  			params->self->_paused = true;
@@ -76,7 +82,7 @@
  			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, params->self, false, true, false));
  
  			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
-@@ -691,6 +716,10 @@
+@@ -691,6 +722,10 @@
  			if (getRuntime()->getHacks().removeQuickTimeEdits)
  				qtDecoder->flattenEditLists();
  
@@ -87,7 +93,7 @@
  			_timeScale = qtDecoder->getTimeScale();
  
  			_maxTimestamp = qtDecoder->getDuration().convertToFramerate(qtDecoder->getTimeScale()).totalNumberOfFrames();
-@@ -770,6 +799,31 @@
+@@ -770,6 +805,31 @@
  	}
  
  	VisualElement::queueAutoPlayEvents(runtime, isAutoPlaying);
@@ -119,7 +125,7 @@
  }
  
  void MovieElement::render(Window *window) {
-@@ -803,6 +857,22 @@
+@@ -803,6 +863,22 @@
  		Common::Rect srcRect(0, 0, displaySurface->w, displaySurface->h);
  		Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
@@ -142,7 +148,7 @@
  		initFallbackPalette();
  		target->blitFrom(*displaySurface, srcRect, destRect, _fallbackPalette.get());
  	}
-@@ -1025,6 +1095,43 @@
+@@ -1025,6 +1101,43 @@
  	return scriptSetRangeTyped(thread, value.getIntRange());
  }
  
@@ -186,7 +192,7 @@
  MiniscriptInstructionOutcome MovieElement::scriptSetVolume(MiniscriptThread *thread, const DynamicValue &value) {
  	int32 asInteger = 0;
  	if (!value.roundToInt(asInteger)) {
-@@ -1095,11 +1202,11 @@
+@@ -1095,11 +1208,11 @@
  MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
  	if (attrib == "start") {
  		DynamicValueWriteFuncHelper<MovieElement, &MovieElement::scriptSetRangeStart, true>::create(this, result);
@@ -201,7 +207,7 @@
  	}
  
  	return kMiniscriptInstructionOutcomeFailed;
-@@ -1199,6 +1306,14 @@
+@@ -1199,6 +1312,14 @@
  	if (!VisualElement::loadCommon(data.name, data.guid, data.rect1, data.elementFlags, data.layer, data.streamLocator, data.sectionID))
  		return false;
  
@@ -216,7 +222,7 @@
  	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
  	_assetID = data.imageAssetID;
  
-@@ -1206,6 +1321,21 @@
+@@ -1206,6 +1327,21 @@
  }
  
  bool ImageElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -238,7 +244,7 @@
  	if (attrib == "text") {
  		// Obsidian accesses this on an image element in the menus, and if it fails, the "save first" warning
  		// prompt buttons aren't layered correctly?
-@@ -1216,7 +1346,74 @@
+@@ -1216,7 +1352,74 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -313,7 +319,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteStringHelper::create(&_text, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1243,6 +1440,8 @@
+@@ -1243,6 +1446,8 @@
  	}
  
  	_cachedImage = static_cast<ImageAsset *>(asset.get())->loadAndCacheImage(getRuntime());
@@ -322,7 +328,7 @@
  
  	if (_name.empty())
  		_name = project->getAssetNameByID(_assetID);
-@@ -1254,6 +1453,156 @@
+@@ -1254,6 +1459,156 @@
  
  void ImageElement::tryAutoSetName(Runtime *runtime, Project *project) {
  	_name = project->getAssetNameByID(_assetID);
@@ -479,7 +485,7 @@
  }
  
  void ImageElement::render(Window *window) {
-@@ -1263,9 +1612,37 @@
+@@ -1263,9 +1618,37 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -518,7 +524,7 @@
  
  		if (optimized->format.bytesPerPixel == 1) {
  			// FIXME: Pass palette to blit functions instead
-@@ -1284,6 +1661,22 @@
+@@ -1284,6 +1667,22 @@
  			}
  		}
  
@@ -541,7 +547,7 @@
  		uint8 alpha = _transitionProps.getAlpha();
  
  		Graphics::Surface *postShadingSource = optimized->surfacePtr();
-@@ -1298,23 +1691,62 @@
+@@ -1298,23 +1697,62 @@
  
  		if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  			const ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
@@ -615,7 +621,7 @@
  	}
  }
  
-@@ -1349,7 +1781,7 @@
+@@ -1349,7 +1787,7 @@
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _maintainRate(other._maintainRate), _assetID(other._assetID)
  	, _rateTimes100000(other._rateTimes100000), _flushPriority(other._flushPriority), _celStartTimeMSec(other._celStartTimeMSec)
  	, _isPlaying(other._isPlaying), _isStopped(other._isStopped), _renderSurface(nullptr), _renderedFrame(0), _metadata(other._metadata)
@@ -624,7 +630,7 @@
  	_playMediaSignaller = other.getRuntime()->getProject()->notifyOnPlayMedia(this);
  }
  
-@@ -1364,6 +1796,15 @@
+@@ -1364,6 +1802,15 @@
  
  	_cacheBitmap = ((data.elementFlags & Data::ElementFlags::kCacheBitmap) != 0);
  	_paused = ((data.elementFlags & Data::ElementFlags::kPaused) != 0);
@@ -640,7 +646,7 @@
  	_loop = ((data.animationFlags & Data::AnimationFlags::kLoop) != 0);
  	_maintainRate = ((data.elementFlags & Data::AnimationFlags::kPlayEveryFrame) == 0);	// NOTE: Inverted intentionally
  	_assetID = data.assetID;
-@@ -1373,6 +1814,14 @@
+@@ -1373,6 +1820,14 @@
  }
  
  bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -655,7 +661,7 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1848,58 @@
+@@ -1399,7 +1854,58 @@
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -714,7 +720,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1469,6 +1969,16 @@
+@@ -1469,6 +1975,16 @@
  	return kVThreadReturn;
  }
  
@@ -731,7 +737,7 @@
  void MToonElement::activate() {
  	Project *project = getRuntime()->getProject();
  	Common::SharedPtr<Asset> asset = project->getAssetByID(_assetID).lock();
-@@ -1487,6 +1997,8 @@
+@@ -1487,6 +2003,8 @@
  
  	_cachedMToon = static_cast<MToonAsset *>(asset.get())->loadAndCacheMToon(getRuntime(), hackFlags);
  	_metadata = _cachedMToon->getMetadata();
@@ -740,7 +746,7 @@
  
  	_playMediaSignaller = project->notifyOnPlayMedia(this);
  	_playRange = IntRange(1, _metadata->frames.size());
-@@ -1513,6 +2025,46 @@
+@@ -1513,6 +2031,46 @@
  
  bool MToonElement::canAutoPlay() const {
  	return _visible && !_paused;
@@ -787,7 +793,7 @@
  }
  
  void MToonElement::render(Window *window) {
-@@ -1527,6 +2079,8 @@
+@@ -1527,6 +2085,8 @@
  		uint32 frame = _cel - 1;
  		assert(frame < _metadata->frames.size());
  
@@ -796,7 +802,7 @@
  		_cachedMToon->getOrRenderFrame(_renderedFrame, frame, _renderSurface);
  
  		const Palette *palette = nullptr;
-@@ -1549,6 +2103,24 @@
+@@ -1549,6 +2109,24 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -821,7 +827,7 @@
  		if (_renderSurface) {
  			Common::Rect srcRect;
  			Common::Rect destRect;
-@@ -1562,7 +2134,24 @@
+@@ -1562,7 +2140,24 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -847,7 +853,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2160,7 @@
+@@ -1571,23 +2166,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -872,7 +878,7 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1604,17 +2177,37 @@
+@@ -1604,17 +2183,37 @@
  bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
  	relativeX -= _rect.left;
  	relativeY -= _rect.top;
@@ -913,7 +919,7 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2232,7 @@
+@@ -1639,7 +2238,7 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
@@ -922,7 +928,7 @@
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2310,21 @@
+@@ -1717,6 +2316,21 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -944,7 +950,7 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2347,8 @@
+@@ -1739,6 +2353,8 @@
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -953,7 +959,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1785,6 +2395,8 @@
+@@ -1785,6 +2401,8 @@
  			targetCel = sanitizeMaxCel;
  
  		if (_cel != targetCel) {
@@ -962,7 +968,7 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1957,6 +2569,14 @@
+@@ -1957,6 +2575,14 @@
  		if (caseInsensitiveEqual(frameRange.name, *nameStrPtr)) {
  			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
  			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
@@ -977,7 +983,7 @@
  		}
  	}
  
-@@ -1995,6 +2615,7 @@
+@@ -1995,6 +2621,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -985,7 +991,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2625,7 @@
+@@ -2004,6 +2631,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -993,7 +999,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2643,29 @@
+@@ -2021,6 +2649,29 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1023,7 +1029,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2697,10 @@
+@@ -2052,6 +2703,10 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1034,7 +1040,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2741,7 @@
+@@ -2092,6 +2747,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -1042,7 +1048,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2752,258 @@
+@@ -2102,10 +2758,258 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1302,7 +1308,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,126 +3027,7 @@
+@@ -2129,126 +3033,7 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1430,7 +1436,7 @@
  	}
  
  	Graphics::ManagedSurface *target = window->getSurface().get();
-@@ -2256,6 +3035,19 @@
+@@ -2256,6 +3041,19 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1450,7 +1456,7 @@
  	const ColorRGB8 &color = _renderProps.getForeColor();
  	const uint8 drawPalette[2 * 3] = {
  		0, 0, 0,
-@@ -2318,12 +3110,20 @@
+@@ -2318,12 +3116,20 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
@@ -1473,7 +1479,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3154,7 @@
+@@ -2354,6 +3160,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1481,7 +1487,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3164,16 @@
+@@ -2363,26 +3170,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1518,7 +1524,7 @@
  	return true;
  }
  
-@@ -2434,6 +3225,10 @@
+@@ -2434,6 +3231,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1529,7 +1535,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2444,6 +3239,14 @@
+@@ -2444,6 +3245,19 @@
  }
  
  bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1538,13 +1544,18 @@
 +		return true;
 +	}
 +	if (attrib == "asset" && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
-+		result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
++		// The unassigned index is a null asset reference, distinct from
++		// an asset whose name happens to be empty.
++		if (_assetID == 0xffffffff)
++			result.clear();
++		else
++			result.setString(thread->getRuntime()->getProject()->getAssetNameByID(_assetID));
 +		return true;
 +	}
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3528,9 @@
+@@ -2725,10 +3539,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {

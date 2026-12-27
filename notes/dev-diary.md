@@ -1424,3 +1424,17 @@ Then I got to [the actual front door](maisy.md#the-front-door). I clicked it. Th
 I'd been worried about two save instructions that both said save.dat. The original plug-in reads another field at the moment the message arrives. That field pointed to a variable, and the variable said Maisy1.sav. I gave a second process just the resulting save and started over. The panda still had level 2 selected.
 
 This was a partial-data run with the real scripts and selected graphics. Sound samples were absent. We still have errors in the game's debug registration scripts and a whole house of activities to check. Thanks to meekee for pointing us to the [player and plug-in research](https://github.com/NostalgiaRealm/Maisys-Playhouse). The clean build also started all seven earlier games.
+
+### The cookie that caught its own mouse
+
+The full Maisy disc arrived. The first puzzle I got to play had four copies of the same pair of ears. Each piece needed to ask where it sat in the list of children. ScummVM could finally send me to the right level, but it still owed the game an answer to that question.
+
+After that fix I picked up a piece. I could carry it anywhere. Putting it down was another matter.
+
+I followed one click through [the original player’s hit test](maisy.md#who-catches-the-click). The cookie had become the mouse cursor. Directly underneath it was a target five pixels across, named **unstick**. ScummVM gave the click to the cookie. The original player walked straight past the cursor and checked the little target underneath.
+
+I finished boards on all three difficulties. Tallulah got a blue bow. I printed her, added a pink dress and printed her again. Both PDFs kept the right outfit. Both also caught some of the spare sweets around the edges. I want to see an original print before trimming anything.
+
+Then came [Hide & Seek](maisy.md#the-silent-reveal). I found everyone in the bedroom, and the game waited for a sound that didn’t exist. The authors had anticipated exactly that. A script asks whether the sound has an asset. We were answering with an empty name. Once the answer was “none,” the game sent its own completion message and took me outside.
+
+All seven easel buttons now open activities. The pencil-and-paper tally is four completed Hide & Seek rounds across three levels. I used a private pointer harness and coordinates to help find the last character behind a bush. The clean Windows build started all eight titles. There’s still a difference between opening an activity and [checking everything in it](maisy.md#activity-checks).

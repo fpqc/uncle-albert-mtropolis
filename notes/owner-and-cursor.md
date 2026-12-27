@@ -9,7 +9,7 @@ World Broke, TDTWB2.MPX, absolute offsets (stream number unverified). GUID ddbe0
 * The world setter at 9550 recognizes `cursorelement` (9d4f4). Converter 586a0 extracts pointers from tags 69 and 73 at offsets +a and +2 respectively. Other tags including Boolean fail with status 8.
 * Failed conversion, null pointer and a target without mask 04 at +22 take the release path. The player clears +13e and flag 02 at global +d4, calls 2bbf0 with 27, then 2ba0 and 3dd30(null), resetting two words to ffff. The setter reports success. A suitable target installs the pointer and flag and calls 2bc0.
 
-In engines/mtropolis/runtime.cpp, `WorldManagerInterface::setCursor` keeps visual assignment and clears the tracked element for any failed conversion or unsuitable target in Windows projects before version 2. This covers expired references too. ScummVM shares the setter with its existing cursor alias. Only cursorelement was verified here. Other platforms and versions still reject invalid values and allow null. Removed `clearCursorScript` from patch 07. No special Boolean meaning is needed.
+In engines/mtropolis/runtime.cpp, `WorldManagerInterface::setCursor` keeps visual assignment and clears the tracked element for any failed conversion or unsuitable target in Windows projects. This covers expired references too. ScummVM shares the setter with its existing cursor alias. Only cursorelement was verified here. [Maisy’s Windows 2.0 player](maisy.md#who-catches-the-click) confirms the same clear on failed conversion at A230. Other platforms still reject invalid values and allow null. Removed `clearCursorScript` from patch 07. No special Boolean meaning is needed.
 
 ## Element destination
 
