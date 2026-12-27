@@ -1293,7 +1293,6 @@ Average local region anchors translated to map coordinates by owner. Read clanCe
 King of Dragon Pass. [Switch partners, toggle Routes and open Mission](king-of-dragon-pass.md#putting-trade-on-the-map).
 plugin/opal.cpp Opal::Campaign::centers
 plugin/opal.cpp Opal::Campaign::knownClans
-plugin/opal.cpp Opal::Campaign::noCaravans
 plugin/opal.cpp Opal::Campaign::loadCenters
 plugin/opal.cpp Opal::Component::_trade
 plugin/opal.cpp Opal::Component::_tribeNames
@@ -1333,12 +1332,10 @@ plugin/opal.cpp Opal::Campaign::markets
 Validate the signed −6 order and reserve the leader, guards, mounts and cargo. Name the destinations in departure order. A due mission restores the party and prepares news once. Load the scene words separately for the ordinary receipt and interpret a snowbound return with a tagged speaker and random text choice. Keep history separate from settlement.
 King of Dragon Pass. [Check the Jenestni receipt and the Dark Season avalanche](king-of-dragon-pass.md#a-caravan-comes-home).
 plugin/opal.cpp Opal::Campaign::Caravan
-plugin/opal.cpp Opal::Campaign::caravanStatus
 plugin/opal.cpp Opal::Campaign::caravans
 plugin/opal.cpp Opal::Campaign::moveEscort
 plugin/opal.cpp Opal::Campaign::outbound
 plugin/opal.cpp Opal::Campaign::returnCaravan
-plugin/opal.cpp Opal::Campaign::sendCaravan
 plugin/opal.cpp Opal::Encounter::destination
 plugin/opal.cpp Opal::Encounter::loadWords
 
@@ -1492,3 +1489,20 @@ plugin/opal.cpp Opal::Encounter::devotee
 plugin/opal.cpp Opal::Encounter::illness
 plugin/opal.cpp Opal::Encounter::leadershipBonus
 plugin/opal.cpp Opal::Encounter::ringCustom
+
+## Opal emissaries and trade orders
+Read the tagged destination and one-based leader, validate the party and resources, and queue a mission. A size of zero denotes an emissary and one through three a caravan. Use distinct status text. On arrival calculate the gift value, apply the opposed test and interpret the shipped scene. Credit only retained cargo. Resolve returned resources once and share bounded variable writes with other scenes.
+King of Dragon Pass. [The first alliance](king-of-dragon-pass.md#the-first-alliance) and a refused gift. Send a non-treasure gift or propose an alliance. Other emissary goals and interception remain open.
+plugin/opal.cpp Opal::Campaign::applyWrites
+plugin/opal.cpp Opal::Campaign::deliverGifts
+plugin/opal.cpp Opal::Campaign::joinEmissaries
+plugin/opal.cpp Opal::Campaign::missionStatus
+plugin/opal.cpp Opal::Campaign::sendMission
+plugin/opal.cpp Opal::Encounter::emissaryMagic
+plugin/opal.cpp Opal::Encounter::returned
+
+## Opal relations
+Use the same alphabetical rows to draw and select allies, enemies and the two directions of favors. Resolve by ID against the current relationship, including newly signed alliances.
+King of Dragon Pass. [Relations](king-of-dragon-pass.md#the-first-alliance) lists the Anzarni under Favors Due and later under Alliances.
+plugin/opal.cpp Opal::Component::relationList
+plugin/opal.cpp Opal::Encounter::neighbor

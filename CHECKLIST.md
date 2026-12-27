@@ -202,7 +202,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Exercise 1032, 1402, 1035 and 432](notes/king-of-dragon-pass.md#four-more-encounters-and-two-timers). Follow 1202 through spoken 1203 and silent 1204.
 - [x] [Select two traders](notes/king-of-dragon-pass.md#the-two-traders), generate a foreign chief in 1031 and replay through Sea 1332.
 - [x] [Save and cold restore](notes/king-of-dragon-pass.md#campaign-checkpoints) through the title screen. Repeat a delayed report and compare a caravan ambush, negotiation and receipt.
-- [ ] Verify save rejection and later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests, tribe formation and victory.
+- [x] [Send gifts and negotiate an alliance](notes/king-of-dragon-pass.md#the-first-alliance). Verify a refusal and refund, expedition portraits, all four filters, the new alliance and a cold restart in Fire 1332.
+- [x] Reject a damaged payload before campaign replacement and replay an earlier caravan slot. Verify the Anzarni saga entry.
+- [ ] Test dismissing the error and loading a valid slot afterward. Cover emissary ambushes, favors, tribute, feud resolution and concurrent orders. Test later years. Check conditional advice, treasure loss, chief exceptions, 1031 and 1402 raids, 434 and later encounters. Finish remaining kit behavior, diplomacy, heroquests, tribe formation and victory.
 
 ## Next game after King of Dragon Pass — Maisy's Playhouse
 

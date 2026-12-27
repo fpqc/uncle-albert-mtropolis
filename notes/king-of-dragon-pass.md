@@ -566,3 +566,31 @@ A seed 93 run before the chief change took 379 inputs through Sea 1332. Supporti
 ### Seasonal music
 
 The setSeason script in KODP5182.mxx at 0x4cca2 uses the existing gRandom to name an asset before drawing the next index using the outgoing season's count. The opal.mfx catalogue near 0x16060 has two SeaSeason and three EarthSeason tracks. Requests for SeaSeason03 and EarthSeason04 do not justify changing the shared random function. At 0x74d24 yearEndMusic (1285fee) receives null via fb4aad and assigns the incoming value directly. Check the original fallback before changing either path.
+
+### The first alliance
+
+Windows GOG original. The evidence here combines static analysis of x86 Opal.r32 (MD5 cea51ef139fa9dc7e435bcc4cc122177), default.Opal (9d607d0591dd734c510676bb5e554515), scenes.dat (eb95fd2411d3a935c4491b70a23bd97c) and ScummVM replays. No original-runtime odds comparison yet.
+
+In management click Relations (220,49 at 640×480). Select a known clan and press Emissary. Choose Give Gifts and drag the goods slider. For an alliance choose Propose Alliance. Save before experimenting. Requests for favors, tribute, treasure gifts, ending a feud and bandits on an emissary's route are unfinished. An unsupported order can still use a turn. A successful alliance does not establish a tribe.
+
+#### From a row to an order
+
+* Relations 72f957, script 73244a. Selector 4999a dispatches list and index pairs. Alliances use 03069/032bd, feuds 04b2e/0498f, favors owed 047b8/046be and favors due 04539/043ef. The signed balance at relation +4 is positive when the other clan owes us. The same sorted filtered list serves names and one-based IDs. Use live relationships. A stale starting list would hide an alliance won a moment ago.
+* Emissary 733565, script 7302cf at KODP5182.mxx 0x177ded6. Leader 20 goes through 40f91 → 405b4 → 7ce17. Pick the best available Bargaining score, including the blessing. Leader 22 uses 448e7 and trader adjustments instead. Script 73012f at 0x1786387 needs allianceOK and favorOK. 07fb6 lets an ally call in favors until the balance hits −3. The same-tribe threshold of −2 remains open.
+* Script 72ddcd at 0x177ff19 writes target 33, leader 12, goal 7, livestock and provisions 85/131/88/130, guards 89/87 and treasure 20, then sends response −5. 8d00c → 3f6f4 → 40360 shares the caravan queue and charges the party once. A marked destination subtracts one turn. 82601 lists just the emissaries. The preview uses zero in the otherwise unused size tier for an envoy in the checkpoint.
+* 3e9f3 returns the escort. Gift value in variable 185 is cattle + goods + floor(food / 2) + 4 × horses. The x87 multiply reads 0.5 at RVA b8628 in .rdata (file offset b7028). Retail adds 50 for a treasure. The initial contest uses 7d23c and allocation 3. The result changes attitude before the scene runs. Current odds omit some leader and tribe effects. Market surplus and foreign herd comparisons approximate the original foreign economy.
+* For goal 6, 94 (0x62094) writes the saga, grades the gift and can award a favor. 95 (0x62720) can return all four cargo types via 635–638 and a negated amount. For goal 7, 96 (0x62ca2) picks an illustration, generates a chief, counts allies, offers arguments and rolls a contest. Word 1FA uses 642 on the tagged leader in 4049. Follow 789a0 → 7d23c for the skill average. A win writes 601 to 9F21, i.e. 70413 → 30df0 sets the alliance flag. The four personality values at default.Opal clan record +8/+10/+12/+14 correspond to 71230/71250/71270/71290 via 06bba. The strength comparison can omit an argument without changing the remaining branch targets. Scene 99 is a feud negotiation.
+
+#### Why only one portrait stayed
+
+Word 59F of 96 sets variable 129. KODP5182.mxx 52c05 at 0x5a6d2 reads it to switch to expedition mode. In opal.mfx 905157 at 0xe1c7b the left portrait reads variable 73, leaving six empty seats. 9030c returns the tagged value through 66a84. PersonServer 7a5c9 → 0182e reads a signed word for the person index. Truncate at that interface. The first trial showed the wrong person and left six seats blank after returning to management. Setting SceneServer.completed goes through 91a2d → 8beba to clear 129. After both changes Karendra appeared alone for negotiations and all seven councilors returned.
+
+#### Reproduction in Fire 1332
+
+The assisted seed 93 route requested 476 early and reached Sea 1332. From there the private driver used normal clicks, drags and the ScummVM slot chooser.
+
+1. Give 71 of 263 goods to the Anzarni. Karendra takes three mounted and five foot guards. Departure leaves 817 at home and 192 goods. Scene 94 returns the escort and grants a favor. After advancement, save, launch again and restore. Population 832, goods 198 and food 1126. Favors Due shows the Anzarni. The 1332 saga records the gift. In a separate visit give the feuding Oak Tree 43 goods. Rejection runs 635–638, restores 263 goods and leaves the feud intact.
+2. Propose an alliance to the Anzarni without further gifts. Council advice identifies Jarang's preference for glory. Select the second argument. Scene 96 reaches END at 32A. Return to Relations and select Alliances. Anzarni, Greenwing and Greydog appear. Save and cold restore in Fire. Population 839, goods 217, food 1039. Clicking Anzarni shows the alliance. In another trial the Bachadi accepted the profit argument at 59E.
+3. A one-byte change at offset 156 of a disposable slot copy triggered checksum rejection before campaign replacement. The hidden test did not dismiss the shared error dialog. The earlier intact Blacktail save still led through the ambush to 513 food. The last five captures matched the earlier run exactly. Replaying the 383 inputs through Sea 1332 again reached Trade with both treasures and the same 826 people, 151 cattle, 263 goods, 1213 food and nine magic. No logged encounter skips. Year-end music warnings remain. All seven Windows startup checks passed.
+
+Next investigate 139/144 interception (0x7f6b6/0x83300), goals 1–5 and 8, chiefs in feuding clans, temple and quest setup. Test the other arguments, refusals and mixed emissary/caravan orders. The preview cannot complete a campaign yet.

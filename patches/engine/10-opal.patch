@@ -84,7 +84,7 @@
  	plugin/hoologic.o \
 --- /dev/null
 +++ b/engines/mtropolis/plugin/opal.cpp
-@@ -0,0 +1,5057 @@
+@@ -0,0 +1,5330 @@
 +/* ScummVM - Graphic Adventure Engine
 + *
 + * ScummVM is the legal property of its developers, whose names
@@ -445,6 +445,8 @@
 +		bool trading;
 +		bool marked;
 +		int type, kind, strength;
++		int traits[4] = {};
++		int herd = 0, allocation = 0;
 +		Common::String name, plural, chief;
 +		int chiefGender = 0;
 +	};
@@ -475,8 +477,12 @@
 +	int32 selected = 0;
 +
 +	Neighbor *selectedClan() {
++		return neighbor(selected);
++	}
++
++	Neighbor *neighbor(int clanID) {
 +		for (Neighbor &clan : neighbors)
-+			if (clan.id == selected)
++			if (clan.id == clanID)
 +				return &clan;
 +		return nullptr;
 +	}
@@ -490,6 +496,8 @@
 +
 +	int homeStrength = 0;
 +	int leadershipBonus = 0;
++	int emissaryMagic = 0;
++	int returned[4] = {};
 +	int tribe = 0;
 +
 +	Neighbor *clanFor(uint token) {
@@ -508,9 +516,9 @@
 +		if (depth > 8 || pc >= words.size())
 +			return false;
 +		uint op = words[pc++];
-+		if (op == 0x68a || op == 0x68f) {
++		if (op == 0x68a || op == 0x68b || op == 0x68f) {
 +			for (const Neighbor &n : neighbors)
-+				if (op == 0x68a ? n.kind == 1 : n.kind != 2 && n.marked)
++				if (op == 0x68b || (op == 0x68a ? n.kind == 1 : n.kind != 2 && n.marked))
 +					ids.push_back(n.id);
 +		} else if (op == 0x6a6 || op == 0x6af || op == 0x6b3 || op == 0x6bb) {
 +			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, depth + 1) ||
@@ -703,7 +711,22 @@
 +	bool scalar(uint token, int &number) {
 +		if (token == 0xd400)
 +			number = tribe;
-+		else if (token == 0x9100)
++		else if (token == 0x9500 && !destination.empty())
++			number = emissaryMagic;
++		else if (token >= 0x8800 && (token & 0xff) == 0x21 && selectedClan()) {
++			const Neighbor &n = *selectedClan();
++			switch (token >> 8) {
++			case 0x8a: number = n.herd; break;
++			case 0x8c: case 0x8d: case 0x8e: case 0x8f: number = n.traits[(token >> 8) - 0x8c]; break;
++			case 0x91: number = n.type; break;
++			case 0x95: number = n.allocation; break;
++			case 0x99: number = MAX(0, n.favors); break;
++			case 0x9a: number = MAX(0, -n.favors); break;
++			case 0x9f: number = n.allied; break;
++			case 0xcf: number = n.tradePenalty; break;
++			default: return false;
++			}
++		} else if (token == 0x9100)
 +			number = clanType;
 +		else if (token == 0x640 && council)
 +			number = ringCustom();
@@ -996,10 +1019,16 @@
 +		if (depth > 10 || pc >= words.size())
 +			return false;
 +		uint token = words[pc++];
-+		if (token == 0x480 || token == 0x60d || token == 0x60e) {
++		if (token == 0x60c) {
++			Common::Array<int> ids;
++			if (pc >= words.size() || words[pc++] != 0x480 || !clanSet(pc, ids, 0) ||
++					pc >= words.size() || words[pc++] != 0x481)
++				return false;
++			v = ids.size();
++		} else if (token == 0x480 || token == 0x60d || token == 0x60e) {
 +			if (token != 0x480 && (pc >= words.size() || words[pc++] != 0x480))
 +				return false;
-+			if (!number(pc, v, depth + 1))
++			if (!number(pc, v, depth + 1, dice))
 +				return false;
 +			if (token != 0x480) {
 +				int other;
@@ -1018,13 +1047,13 @@
 +			v = dice->getRandomNumberRng(v, high);
 +			pc += 2;
 +		}
-+		if (pc < words.size() && (words[pc] == 0x840 || words[pc] == 0x841 || words[pc] == 0x850 || words[pc] == 0x851)) {
++		while (pc < words.size() && (words[pc] == 0x840 || words[pc] == 0x841 || words[pc] == 0x850 || words[pc] == 0x851)) {
 +			uint op = words[pc++];
 +			int rhs;
 +			if (pc >= words.size())
 +				return false;
 +			if (words[pc] == 0x480) {
-+				if (!number(pc, rhs, depth + 1))
++				if (!number(pc, rhs, depth + 1, dice))
 +					return false;
 +			} else if (dice && pc + 3 <= words.size() && words[pc + 1] == 0x860) {
 +				if (!number(pc, rhs, depth + 1, dice))
@@ -1217,8 +1246,70 @@
 +			}
 +			if (op == 0x400)
 +				return true;
++			// 635..638 transfer stock. Here the target is the mission
++			// destination and 60a negates the amount (rejected gifts).
++			if (!destination.empty() && op >= 0x635 && op <= 0x638 && pc + 5 <= words.size() &&
++					words[pc] == 0x480 && words[pc + 1] == 0x4021 && words[pc + 2] == 0x60a && words[pc + 4] == 0x481) {
++				int amount;
++				if (!scalar(words[pc + 3], amount) || amount < 0 || amount > 32767)
++					return false;
++				returned[op - 0x635] = amount;
++				pc += 5;
++				continue;
++			}
 +			if (pc >= words.size())
 +				return false;
++			if (random && op == 0x440 && (words[pc] == 0x642 || words[pc] == 0x641) && pc + 8 <= words.size() &&
++					words[pc + 1] == 0x480 && words[pc + 3] == 0x481 && words[pc + 4] == 0x801) {
++				// 789a0: named participant, two-skill average, opposed roll.
++				int who, difficulty, modifier = 0;
++				if (!council || !variables || !scalar(words[pc + 2], who) || (who & 0xffff0000) != 0x7ff20000 ||
++						!(who & 0xffff) || (uint)(who & 0xffff) > council->members.size())
++					return false;
++				const Person &person = council->members[(who & 0xffff) - 1];
++				int score = (person.skills[1] + person.skills[words[pc] == 0x642 ? 3 : 4]) / 2;
++				if ((person.deities & 0x8000) && inspired)
++					score += 25;
++				int test = words[pc + 5];
++				pc += 6;
++				if ((test != 0x65f && test != 0x652) || !number(pc, difficulty, 0, random) ||
++						difficulty < 1 || difficulty > 32767 || pc >= words.size())
++					return false;
++				if (words[pc] == 0x836) {
++					++pc;
++					if (!number(pc, modifier))
++						return false;
++				}
++				if (pc + 3 > words.size() || words[pc++] != 0x404)
++					return false;
++				if (test == 0x65f)
++					modifier += variables[0x223] + leadershipBonus + variables[0xeb];
++				uint dest = words[pc + (contest(*random, score / 100 + modifier, difficulty) ? 0 : 1)];
++				pc = dest == 0xffff ? pc + 2 : dest;
++				continue;
++			}
++			if (random && op == 0x440 && pc + 5 <= words.size() && words[pc] == 0x60c) {
++				int count, threshold;
++				if (!number(pc, count) || pc + 5 > words.size() || words[pc++] != 0x834 ||
++						!scalar(words[pc++], threshold) || words[pc++] != 0x404)
++					return false;
++				uint dest = words[pc + (count >= threshold ? 0 : 1)];
++				pc = dest == 0xffff ? pc + 2 : dest;
++				continue;
++			}
++			if (random && op == 0x440 && pc + 3 <= words.size() && words[pc + 1] == 0x800 &&
++					(words[pc] == 0x9f21 || words[pc] == 0x8521) && selectedClan()) {
++				uint field = words[pc];
++				pc += 2;
++				int value;
++				if (!number(pc, value))
++					return false;
++				if (field == 0x9f21)
++					selectedClan()->allied = value != 0;
++				else
++					selectedClan()->attitude = CLIP(value, -75, 75);
++				continue;
++			}
 +			if (random && op == 0x440 && pc + 8 <= words.size() && words[pc + 1] == 0x860 &&
 +					words[pc + 3] == 0x830 && words[pc + 5] == 0x404) {
 +				int roll, wanted;
@@ -1341,6 +1432,13 @@
 +			}
 +			// 66090 reads a long and a fractional word. 53621 floors
 +			// the result when writing an integer clan field.
++			if (random && op == 0x440 && pc + 6 <= words.size() && words[pc] == 0xad00 && words[pc + 2] == 0x608 &&
++					!words[pc + 3] && !words[pc + 4] && (words[pc + 1] == 0x802 || words[pc + 1] == 0x803)) {
++				// 53621 floors a fractional result on assignment to a short.
++				kingship -= words[pc + 1] == 0x802 && words[pc + 5];
++				pc += 6;
++				continue;
++			}
 +			if (news && op == 0x440 && pc + 6 <= words.size() && words[pc + 1] == 0x802 &&
 +					words[pc + 2] == 0x608 && !words[pc + 3] && !words[pc + 4]) {
 +				uint target = words[pc];
@@ -1622,7 +1720,9 @@
 +					return false;
 +				if (!add)
 +					delta = -delta;
-+				if (var == 0xce00)
++				if (var == 0xad00)
++					kingship += delta;
++				else if (var == 0xce00)
 +					illness += delta;
 +				else if (var == 0xa300)
 +					horses = MAX(0, horses + delta);
@@ -1976,7 +2076,7 @@
 +	Common::String recap;
 +	Common::String recapWords[25];
 +	Common::String marketNames[3];
-+	Common::String noCaravans;
++	Common::String noCaravans, noEmissaries, sentEmissaries, joinEmissaries;
 +	struct Market {
 +		Common::String plural;
 +		int surplus[4] = {};
@@ -1985,6 +2085,9 @@
 +	Market markets[33];
 +	struct Caravan {
 +		int leader, target, goal, size, mounted, foot, due;
++
++		// Only a trade mission has a size tier (one through three).
++		bool isEmissary() const { return size == 0; }
 +		uint sequence = 0;
 +		bool snowbound = false;
 +		bool passed = false;
@@ -1995,14 +2098,21 @@
 +	Common::Array<Caravan> caravans;
 +	Common::String outbound[2], tradeWords[13];
 +
-+	Common::String caravanStatus() const {
-+		if (caravans.empty())
-+			return noCaravans;
-+		Common::String text = outbound[caravans.size() > 1];
-+		for (uint i = 0; i < caravans.size(); ++i) {
-+			if (i)
-+				text += i + 1 == caravans.size() ? " and the " : ", the ";
-+			text += markets[caravans[i].target].plural;
++	Common::String missionStatus(bool emissaries) const {
++		Common::String text;
++		uint count = 0;
++		for (const auto &c : caravans)
++			count += c.isEmissary() == emissaries;
++		if (!count)
++			return emissaries ? noEmissaries : noCaravans;
++		text = emissaries ? sentEmissaries : outbound[count > 1];
++		uint pos = 0;
++		for (const auto &c : caravans) {
++			if (c.isEmissary() != emissaries)
++				continue;
++			if (++pos > 1)
++				text += (emissaries || pos == count) ? joinEmissaries : Common::String(", the ");
++			text += markets[c.target].plural;
 +		}
 +		return text + ".";
 +	}
@@ -2018,22 +2128,29 @@
 +	}
 +
 +	// 3f6f4 builds a CMission from the Mission scene's variable bank.
-+	bool sendCaravan() {
++	bool sendMission(bool emissary) {
 +		Caravan c;
 +		c.target = variables[33] & 0xffff;
 +		c.leader = variables[12];
-+		c.size = variables[3];
++		c.size = emissary ? 0 : variables[3];
 +		c.goal = variables[7];
 +		c.mounted = variables[89];
 +		c.foot = variables[87];
 +		c.due = tick + 1;
 +		if (variables[33] != (0x7ff30000 | c.target) || c.target >= (int)ARRAYSIZE(markets) ||
 +				markets[c.target].plural.empty() || c.leader <= 0 || (uint)c.leader > council.members.size() ||
-+				!council.members[c.leader - 1].available() || !nobles || c.size < 1 || c.size > 3 ||
++				!council.members[c.leader - 1].available() || !nobles || c.size < (emissary ? 0 : 1) || c.size > 3 ||
 +				c.mounted < 0 || c.mounted > MIN<int>(warriors, horses) || c.foot < 0 || c.foot > farmers ||
-+				(c.goal != 1 && !(c.goal & 0x600) && ((c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
-+				((c.goal >> 1) & c.goal & 0xaa))))
++				(emissary ? ((c.goal != 6 && c.goal != 7) || variables[20] > 0) : (c.goal != 1 && !(c.goal & 0x600) && ((c.goal & ~0x1fe) || !(c.goal & 0xaa) || !(c.goal & 0x154) ||
++				((c.goal >> 1) & c.goal & 0xaa)))))
 +			return false;
++		if (emissary) {
++			const auto *clan = encounter.neighbor(c.target);
++			if (!clan || clan->kind != 1 || (c.goal == 7 && clan->allied))
++				return false;
++			if (clan->marked)
++				--c.due;
++		}
 +		if (c.goal == 1) {
 +			for (const auto &partner : partners)
 +				if (partner.id == c.target)
@@ -2057,13 +2174,19 @@
 +		int *stock[] = {&cattle, &food, &goods, &horses};
 +		int total = 0;
 +		for (int i = 0; i < 4; ++i) {
-+			if (!(c.goal & 0x600) && (c.goal & (4 << (2 * i)))) {
++			if (emissary) {
++				const int cargoSlots[] = {85, 130, 88, 131};
++				c.cargo[i] = variables[cargoSlots[i]];
++				if (c.cargo[i] < 0 || c.cargo[i] > 32767 || c.cargo[i] > *stock[i] - (i == 3 ? c.mounted : 0))
++					return false;
++				total += c.cargo[i];
++			} else if (!(c.goal & 0x600) && (c.goal & (4 << (2 * i)))) {
 +				int available = *stock[i] - (i == 3 ? c.mounted : 0);
 +				c.cargo[i] = CLIP(available, 0, limits[i] << (c.size - 1));
 +				total += c.cargo[i];
 +			}
 +		}
-+		if (!total && c.goal != 1 && !(c.goal & 0x600))
++		if (!total && c.goal != 1 && !(emissary && c.goal == 7) && !(c.goal & 0x600))
 +			return false;
 +		// Dark Season can turn a mission around immediately (news 140).
 +		if (tick % 11 / 2 == 3) {
@@ -2081,7 +2204,7 @@
 +		c.sequence = nextSequence++;
 +		caravans.push_back(c);
 +
-+		debug(2, "Opal caravan out tick %d target %d leader %d guards %d/%d stock %d/%d/%d/%d population %d",
++		debug(2, "Opal %s out tick %d target %d leader %d guards %d/%d stock %d/%d/%d/%d population %d", emissary ? "emissary" : "caravan",
 +				tick, c.target, c.leader, c.mounted, c.foot, cattle, food, goods, horses, population);
 +		return true;
 +	}
@@ -2177,6 +2300,8 @@
 +		int score = p.skills[1];
 +		if (op == 0x63f)
 +			score = p.skills[2];
++		else if (op == 0x642)
++			score = (score + p.skills[3]) / 2;
 +		else if (op == 0x643)
 +			score = (p.skills[1] + p.skills[2]) / 2;
 +		else if (op == 0x64b)
@@ -2452,8 +2577,6 @@
 +		}
 +		nameTreasure(r, offered, 0x4014, 0x401a);
 +		r.labels[0x4017] = treasureDescription[offered];
-+		// Other clans do not yet have generated nobles. Suppress the
-+		// missing appositive instead of calling their chief by the clan name.
 +		r.readText(0x6d8, r.music);
 +		r.addLine(0x57e, r.caption);
 +		if (c.item == 14) {
@@ -2661,6 +2784,66 @@
 +				(c.due == scheduled[i].delay && c.sequence < scheduled[i].sequence);
 +	}
 +
++	void applyWrites(Encounter &trial) {
++		for (const auto &entry : trial.writes) {
++			const uint slot = entry._key - 0x4000;
++			if (slot < ARRAYSIZE(variables)) {
++				variables[slot] = entry._value;
++				fractions[slot] = trial.remainders.contains(entry._key) ? trial.remainders[entry._key] : 0;
++			}
++		}
++		trial.remainders.clear();
++		trial.writes.clear();
++	}
++
++	// 3e9f3, mission -5. The return contest changes the relationship
++	// before the scene script decides what the envoy tells the ring.
++	bool deliverGifts(const Caravan &c, Encounter &r) {
++		auto &clan = *r.selectedClan();
++		const int value = c.cargo[0] + c.cargo[1] / 2 + c.cargo[2] + 4 * c.cargo[3];
++		const int skill = missionSkill(c, 0x642);
++		const int difficulty = sceneRandom.getRandomNumberRng(2, 3);
++		const int divisor = tribe > 0 ? 18 : 10;
++		bool won = r.contest(sceneRandom, skill + allocated[2], difficulty);
++		int change = MIN(25, won ? (r.margin + 1) * value / divisor - 1 : value / divisor - r.margin);
++		clan.attitude = CLIP(clan.attitude + change, -75, 75);
++		variables[185] = value;
++		variables[350] = change;
++		variables[236] = 0;
++		r.emissaryMagic = allocated[2];
++		r.cattle = cattle;
++		r.magic = magic;
++		r.kingship = kingship;
++		r.homeStrength = Encounter::strength(clanType, craftsmen + farmers + hunters + nobles, warriors);
++		r.tribe = tribe;
++		r.news = r.id != 96;
++		r.inspired = hasBlessing(20, 3, 3);
++		r.leadershipBonus = hasBlessing(20, 2, 2);
++		r.labels[0x40b4] = "\r";
++		variables[85] = c.cargo[0];
++		variables[130] = c.cargo[1];
++		variables[88] = c.cargo[2];
++		variables[131] = c.cargo[3];
++		if (!r.run(0, &sceneRandom))
++			return false;
++		for (int i = 0; i < 4; ++i)
++			if (r.returned[i] > c.cargo[i])
++				return false;
++		if (!r.news)
++			r.assignAdvice(council);
++		else
++			applyWrites(r);
++		kingship = r.kingship;
++		Market &market = markets[c.target];
++		for (int i = 0; i < 4; ++i)
++			market.surplus[i] += c.cargo[i] - r.returned[i];
++		cattle += r.returned[0];
++		food += r.returned[1];
++		goods += r.returned[2];
++		horses += r.returned[3];
++		return true;
++	}
++
 +	void returnCaravan() {
 +		if (pending || caravans.empty())
 +			return;
@@ -2685,6 +2868,34 @@
 +		report.writes[0x4049] = 0x7ff20000 | c.leader;
 +		for (int i = 0; i < 3; ++i)
 +			report.morale[i] = encounter.morale[i];
++		if (c.isEmissary()) {
++			bool feuding = report.selectedClan()->feuding;
++			int scene = c.goal == 7 ? (feuding ? 98 : 96) : (feuding ? 95 : 94);
++			if (!report.loadWords(c.snowbound ? 141 : scene))
++				return;
++			moveEscort(c, 1);
++			variables[73] = 0x7ff20000 | c.leader;
++			variables[33] = 0x7ff30000 | c.target;
++			variables[87] = c.foot;
++			variables[89] = c.mounted;
++			if (c.snowbound || !deliverGifts(c, report)) {
++				cattle += c.cargo[0];
++				food += c.cargo[1];
++				goods += c.cargo[2];
++				horses += c.cargo[3];
++				if (!c.snowbound || !report.run(0, &sceneRandom)) {
++					warning("Opal: unsupported emissary scene %d", report.id);
++					caravans.remove_at(first);
++					return;
++				}
++				applyWrites(report);
++			}
++			caravans.remove_at(first);
++			names = report.names;
++			encounter = report;
++			pending = true;
++			return;
++		}
 +		bool ambush = !c.snowbound && !c.passed &&
 +				(c.foot + c.mounted - variables[80] < (int)sceneRandom.getRandomNumberRng(1, 10) || variables[420]);
 +		int attacker = ambush ? trailAttacker(c.target, report.neighbors) : 0;
@@ -2969,7 +3180,9 @@
 +				return false;
 +			Market &market = markets[clan.id];
 +			int leaders = f.readUint16BE();
-+			f.skip(19);
++			f.skip(4);
++			clan.allocation = f.readByte();
++			f.skip(14);
 +			uint pluralSize = f.readUint16BE();
 +			if (!pluralSize || pluralSize > 80)
 +				return false;
@@ -2978,6 +3191,9 @@
 +				f.seek(offsets[i] + offset);
 +				return (int)f.readUint16BE();
 +			};
++			for (int j = 0; j < 4; ++j)
++				clan.traits[j] = field(8 + 2 * j);
++			clan.herd = field(6);
 +			int guards = field(90);
 +			clan.strength = Encounter::strength(clan.type, field(52) + field(66) + field(98) + leaders, guards);
 +			int people = leaders + guards + field(52) + field(66) + field(98);
@@ -3530,6 +3746,9 @@
 +						text->setChar('\'', i);
 +		}
 +		const uint32 phrases[] = {0xc067c, 0xc06ac, 0xc06c4, 0xc06e0, 0xc06f8, 0xc0710};
++		noEmissaries = stringAt(0xf2fe4);
++		sentEmissaries = stringAt(0xf2fb8);
++		joinEmissaries = stringAt(0xf2fd8);
 +		noCaravans = stringAt(0xf2e90);
 +		outbound[0] = stringAt(0xf2eb0);
 +		outbound[1] = stringAt(0xf2ecc);
@@ -3864,11 +4083,16 @@
 +			s.syncAsByte(order.passed);
 +			s.syncAsSint32LE(order.item);
 +			s.syncAsSint32LE(order.raider);
-+			for (int &value : order.cargo)
++			for (int &value : order.cargo) {
 +				s.syncAsSint32LE(value);
++				if (value < 0 || value > 32767)
++					return false;
++			}
++			if (order.foot < 0 || order.foot > 32767 || order.mounted < 0 || order.mounted > 32767)
++				return false;
 +			if (order.leader < 1 || (uint)order.leader > g.council.members.size() ||
 +					order.target < 2 || (uint)order.target >= ARRAYSIZE(g.markets) || g.markets[order.target].plural.empty() ||
-+					order.size < 1 || order.size > 3 || order.raider < 0 || (uint)order.raider >= ARRAYSIZE(g.markets) ||
++					order.size < 0 || order.size > 3 || (order.isEmissary() && ((order.goal != 6 && order.goal != 7) || order.item)) || order.raider < 0 || (uint)order.raider >= ARRAYSIZE(g.markets) ||
 +					order.item < 0 || order.item > 120)
 +				return false;
 +		}
@@ -4164,6 +4388,40 @@
 +		return nullptr;
 +	}
 +
++	// The same sorted, one-based rows drive the scrolling list and its
++	// click handler. Read live relations, not the founding snapshot.
++	bool relationList(DynamicValue &result, const Common::String &attrib, int row = -1) {
++		static const char *const titles[] = {"alliancetext", "feudtext", "favorsowedtext", "favorsgiventext"};
++		static const char *const ids[] = {"alliedclan", "feudclan", "favorsowedclan", "favorsdueclan"};
++		for (uint filter = 0; filter < ARRAYSIZE(titles); ++filter) {
++			if (attrib != (row < 0 ? titles[filter] : ids[filter]))
++				continue;
++			Common::String text;
++			int pos = 0, id = 0;
++			for (const auto &entry : _game->knownClans) {
++				const auto *clan = _game->encounter.neighbor(entry.id);
++				if (!clan || !(filter == 0 ? clan->allied : filter == 1 ? clan->feuding :
++						filter == 2 ? clan->favors < 0 : clan->favors > 0))
++					continue;
++				if (++pos == row)
++					id = entry.id;
++				if (row < 0) {
++					if (pos > 1)
++						text += '\r';
++					text += clan->name;
++					if (clan->marked)
++						text += " ~";
++				}
++			}
++			if (row < 0)
++				result.setString(text);
++			else
++				result.setInt(id);
++			return true;
++		}
++		return false;
++	}
++
 +	bool readGroup(DynamicValue &result, const Common::String &attrib, int32 index) {
 +		const char *const groups[] = {"craftsmen", "farmers", "housecarls", "hunters", "nobles", "thralls"};
 +		// Indexed values in the tens select mission limits (26d75, 26e49).
@@ -4285,11 +4543,13 @@
 +				result.setString(_game->marketNames[MAX(1, _game->marketSize()) - 1]);
 +				return true;
 +			}
-+			if (attrib == "caravans") {
++			if (attrib == "caravans" || attrib == "emissaries") {
 +				// 80e6f lists the destinations of outstanding missions.
-+				result.setString(_game->caravanStatus());
++				result.setString(_game->missionStatus(attrib == "emissaries"));
 +				return true;
 +			}
++			if (relationList(result, attrib))
++				return true;
 +			if (attrib == "clancount") {
 +				result.setInt(_game->knownClans.size());
 +				return true;
@@ -4365,6 +4625,10 @@
 +	bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override {
 +		int32 i;
 +		if (_game->valid && index.roundToInt(i)) {
++			// 7a5c9 -> 0182e receives a signed word. Expedition portraits
++			// pass the tagged person from OSL variable 73 straight through.
++			if (_type == "PersonServer")
++				i = int16(i);
 +			if (_type == "GameServer" && attrib == "save" && (i == 0 || i == 1))
 +				return readAttribute(thread, result, attrib);
 +			if (_type == "MapFunks" && attrib == "clancenter" && i < int(ARRAYSIZE(_game->centers))) {
@@ -4373,9 +4637,11 @@
 +			}
 +			if (_type == "SceneServer" && _game->encounter.read(result, attrib, i))
 +				return true;
-+			// 40f91 selector 22 calls 448e7 for the default trader.
-+			if (_type == "ClanServer" && attrib == "leader" && i == 22) {
-+				int best = -2000, leader = -1;
++			if (_type == "ClanServer" && i >= 0 && relationList(result, attrib, i))
++				return true;
++			// 40f91 selects an emissary via 405b4 and a trader via 448e7.
++			if (_type == "ClanServer" && attrib == "leader" && (i == 20 || i == 22)) {
++				int best = i == 20 ? 0 : -2000, leader = -1;
 +				for (uint row = 0; row < _game->council.members.size(); ++row) {
 +					const Person &person = _game->council.members[row];
 +					if (!person.available())
@@ -4383,9 +4649,9 @@
 +					int score = person.skills[1];
 +					if ((person.deities & 0x8000) && _game->hasBlessing(20, 3, 3))
 +						score += 25;
-+					if (person.deities & 0x200)
++					if (i == 22 && (person.deities & 0x200))
 +						score += 1000;
-+					if (int(row + 1) == (_game->variables[0x450] & 0xffff))
++					if (i == 22 && int(row + 1) == (_game->variables[0x450] & 0xffff))
 +						score -= 2000;
 +					if (score > best) {
 +						best = score;
@@ -4470,10 +4736,15 @@
 +			}
 +			// 03c69 mode zero omits the name and biography. An ordinary
 +			// trading partner can legitimately have an empty description.
-+			if (_type == "ClanServer" && (attrib == "shortinfo" || attrib == "claninfo" || attrib == "feudok" || attrib == "tradeok")) {
++			if (_type == "ClanServer" && (attrib == "shortinfo" || attrib == "claninfo" || attrib == "allianceok" || attrib == "favorok" || attrib == "feudok" || attrib == "tradeok")) {
 +				for (const Encounter::Neighbor &clan : _game->encounter.neighbors) {
 +					if (clan.id != i)
 +						continue;
++					if (attrib == "allianceok" || attrib == "favorok") {
++						// 07fb6 allows allies to overdraw up to three favors.
++						result.setInt(attrib == "allianceok" ? !clan.allied : clan.favors > (clan.allied ? -3 : 0));
++						return true;
++					}
 +					if (attrib == "feudok" || attrib == "tradeok") {
 +						result.setInt(attrib == "feudok" ? clan.feuding : !clan.trading);
 +						return true;
@@ -4535,7 +4806,8 @@
 +			if (_type == "ClanServer" && readGroup(result, attrib, i))
 +				return true;
 +			if (_type == "SceneServer" && attrib == "oslvariable" && i >= 0 && (uint)i < ARRAYSIZE(_game->variables)) {
-+				result.setInt(_game->variables[i]);
++				const auto &writes = _game->encounter.writes;
++				result.setInt(_game->pending && writes.contains(0x4000 + i) ? writes[0x4000 + i] : _game->variables[i]);
 +				return true;
 +			}
 +			if (_type == "ClanServer" && i >= 1 && i <= 12) {
@@ -4691,7 +4963,7 @@
 +		Encounter &enc = _game->encounter;
 +		// Interactive news sends Continue even after displaying the final
 +		// outcome. 91a2d -> 8e5da clears the result and resumes at END.
-+		if ((enc.id == 138 || enc.id == 143) && !enc.destination.empty() && enc.resultCode == 1) {
++		if ((enc.id == 96 || enc.id == 138 || enc.id == 143) && !enc.destination.empty() && enc.resultCode == 1) {
 +			Runtime *runtime = thread->getRuntime();
 +			Event done;
 +			if (!runtime->getProject()->findAuthorMessage("SceneDone", done) || !runtime->getActiveMainScene())
@@ -4707,8 +4979,8 @@
 +			slot = enc.response;
 +		else if (!value.roundToInt(slot))
 +			return kMiniscriptInstructionOutcomeFailed;
-+		if (slot == -6 && !resume)
-+			return _game->sendCaravan() ? kMiniscriptInstructionOutcomeContinue : kMiniscriptInstructionOutcomeFailed;
++		if ((slot == -5 || slot == -6) && !resume)
++			return _game->sendMission(slot == -5) ? kMiniscriptInstructionOutcomeContinue : kMiniscriptInstructionOutcomeFailed;
 +		if (slot <= 0 || (uint)slot > enc.choices.size())
 +			return kMiniscriptInstructionOutcomeFailed;
 +		if (!resume)
@@ -4849,12 +5121,7 @@
 +			_game->changeHealth(ABS(trial.illness), trial.illness > 0 ? 0 : 2, trial.illness > 0 ? 2 : 0);
 +			trial.illness = 0;
 +		}
-+		for (const auto &entry : trial.writes) {
-+			_game->variables[entry._key - 0x4000] = entry._value;
-+			_game->fractions[entry._key - 0x4000] = trial.remainders.contains(entry._key) ? trial.remainders[entry._key] : 0;
-+		}
-+		trial.remainders.clear();
-+		trial.writes.clear();
++		_game->applyWrites(trial);
 +		if (trial.lostTreasure) {
 +			--_game->treasure[trial.lostTreasure];
 +			trial.lostTreasure = 0;
@@ -5033,6 +5300,12 @@
 +			_game->pending = false;
 +		}
 +		if (_type == "SceneServer" && (attrib == "debugfile" || attrib == "initialize" || attrib == "completed" || attrib == "resetresult")) {
++			// 91a2d -> 8beba. Restore the normal seven-seat ring after
++			// showing a single expedition leader, even on a failed proposal.
++			if (attrib == "completed") {
++				_game->variables[129] = 0;
++				_game->fractions[129] = 0;
++			}
 +			DynamicValueWriteDiscardHelper::create(result);
 +			return kMiniscriptInstructionOutcomeContinue;
 +		}

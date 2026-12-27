@@ -1276,3 +1276,13 @@ I sent Blacktail the Bull off to market and quit the game before he got there. I
 The ambush was useful. A picture of a clan with 767 people tells me the population came back. Getting the same ambush, the same offer for Blacktail and a receipt for exactly 114 bushels from the other trader tells me a lot more. Six consecutive pictures matched the uninterrupted run. The private driver pressed the keys in ScummVM's slot chooser. The [Windows preview](king-of-dragon-pass.md#campaign-checkpoints) leaves the choice to you. Keep a spare slot while the format is experimental.
 
 A stranger also got his name back. In one early trade scene I had been trimming a sentence around a missing name. Then two clans got into a dispute and I needed to know who was in charge. The original plug-in sometimes invents a chief the first time someone asks. Now [Olende can turn up](king-of-dragon-pass.md#a-chief-for-the-vostang) and stay in office. The sentence can stay whole.
+
+## December 26, 2026 — Six councilors disappear
+
+The Anzarni chief likes glory. My council told me so, and the second argument promised him plenty of it. Jarang agreed to the alliance. When I got home, six of the seven portraits along the bottom of the screen were empty.
+
+I had two clues. The one face still there belonged to Orlev. The person I had sent to negotiate was Karendra.
+
+The [expedition script](king-of-dragon-pass.md#why-only-one-portrait-stayed) deliberately clears six seats to give the envoy the floor. The name tag it handed the portrait code was a long number. The original reader only looks at the bottom half. That put Karendra in the right chair. Getting everybody else back took a second discovery. The plug-in clears an expedition flag when the scene is over. Our player had been ignoring that message.
+
+Now the seven come home, the Anzarni appear among our allies, and they still remember the deal after a restart. I also sent the Oak Tree clan 43 goods. Their chief refused them. For once I was delighted to be turned down. I could watch the [four return instructions](king-of-dragon-pass.md#the-first-alliance) execute and count every last gift back into the storehouse.
