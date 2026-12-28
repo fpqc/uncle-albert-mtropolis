@@ -74,6 +74,7 @@
 !/tools/check-pending-scene.py
 !/tools/check-scene-returns.py
 !/tools/check-player-controls.py
+!/tools/check-media-restart.py
 !/tools/check-retail-binding.py
 !/patches/dev/fairytale-win-en-detector.patch
 !/patches/dev/kodp-win-en-detector.patch

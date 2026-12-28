@@ -25,6 +25,8 @@ World Broke TDTWB2.MPX (SHA-256 7ecf629540a95a97000d44fa6aca991ab605ea2e317d046e
 
 In engines/mtropolis/elements.cpp the image and mToon scriptSetAsset paths now use VisualElement::showAfterAssetAssignment in runtime.cpp. A successful assignment with cached media on a hidden element under an active Windows 1.x main or shared scene takes the ordinary Show and yield path. Same-ID mToon assignment preserves the frame and range. First loads and inactive scenes stay out. Removed showOnResume from hacks.h and hacks.cpp and restored ordinary pause handling.
 
+**Follow-up** — [the two-host experiment](media-lifecycle.md) supersedes the original range and pause assumptions.
+
 Attachment plus cached media approximates restart eligibility. To test the limit, assign the same asset to hidden paused and stopped copies at cell three, record Show and the next cell, then unpause a third copy without an assignment. Check the reverse ride before its later explicit Show (11141) for a premature overlap. Full restart state parity remains open.
 
 ## Moving a print

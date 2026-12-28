@@ -174,15 +174,16 @@ runtime.cpp VisualElement::VisualElementConsumeCommandCoroutine
 runtime.cpp VisualElement::scriptSetVisibility
 
 ## Visibility across a parent change
-Remember the authored visibility separately from later Show and Hide state. Initialize it from element flags and copy it on clone. After linking a subtree across the active main and shared scenes in Windows 1.x, restore each visual’s default and current visibility from that bit before Parent Changed. Mark redraw on change without sending synthetic Hide commands. Leave moves within a scene and moves involving inactive scenes alone. See [the native lifecycle](visibility-lifecycle.md#moving-a-print).
+Keep the original hidden and paused bits separate from live state and copy both when cloning. After moving a subtree between the active main and shared scenes on Windows, restore the default and current visibility and live pause bit before Parent Changed. Update the playback clock on a changed pause bit. No extra Pause or Hide messages. A move within one scene or involving an inactive scene leaves the live flags alone. See [native move controls and limits](media-lifecycle.md#moving-a-group).
 Check Album’s dragon delivery, Voyage and Island thumbnails, the return to full size and the Frog ball after cold reload.
 runtime.cpp VisualElement::VisualElement()
 runtime.cpp VisualElement::VisualElement(const VisualElement &other)
 runtime.cpp VisualElement::loadCommon
-runtime.cpp resetReparentedVisibility
-runtime.cpp VisualElement::resetVisibilityOnSceneChange
+runtime.cpp resetReparentedState
+runtime.cpp VisualElement::resetStateOnSceneChange
 runtime.h VisualElement::_initiallyVisible
-runtime.h VisualElement::resetVisibilityOnSceneChange
+runtime.h VisualElement::_initiallyPaused
+runtime.h VisualElement::resetStateOnSceneChange
 
 ## Geometry and dragging
 Set globalposition from a point by subtracting the parent origin. Component writes preserve the other axis. Route drag targets through position hooks and translation. Clamp negative width and height to zero.
@@ -563,15 +564,21 @@ elements.cpp MovieElement::render
 elements.cpp buildMoviePaletteMap
 
 ## Asset writes and preloading
-Read image and mToon asset names. In v2 read mediasize from the cached image dimensions so the news layout can center its panel. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty if they differ. [Restart attached Windows 1.x images and mToons](visibility-lifecycle.md#reassigning-a-door) after replacement. For a hidden element with cached media under the active main or shared scene, run the visibility setter, including Show and yield. Reassigning the current mToon can show it without replacing its frame or range. Unpause only resets timing. Leave the first binding, inactive scenes and failed assignments alone.
+Read image and mToon asset names. In v2 read mediasize from the cached image dimensions so the news layout can center its panel. The asset proxy supports direct replacement and chained Boolean asset.preload on cached media. True optimizes the cache. Rebind images or reset animation state on replacement. Image assignment retains the current top left and adopts the new media dimensions. Mark geometry dirty when dimensions change. [Restart attached Windows media](media-lifecycle.md#assigning-the-same-media) on a successful repeat binding. Keep the logical mToon cel and restore the full range. Skip an unavailable frame. At the next forward step past the media, wrap a loop or pause without manufacturing a Last Cel. An explicitly stopped, unpaused mToon stays stopped. A paused restart keeps pause. On 1.x show even a previously visible element. On 2.0 signal the temporary visibility changes and restore the previous hidden state. Deliver First Cel after Show for animations even when the retained cel is above one. First bindings and inactive elements do not run this restart sequence.
 World Broke BLUE and Mask, Album page graphics. Replace an asset, preload it and reject an unknown name without losing the current graphic.
 elements.cpp ImageElement::readAttribute
 elements.cpp AssetPreloadWriteProxy
 elements.cpp AssetPreloadWriteProxy::write
 elements.cpp AssetPreloadWriteProxy::refAttrib
 elements.cpp ImageElement::scriptSetPreload
-runtime.cpp VisualElement::showAfterAssetAssignment
-runtime.h VisualElement::showAfterAssetAssignment
+elements.cpp MToonElement::finishAssetAssignment
+elements.h MToonElement::finishAssetAssignment
+runtime.cpp VisualElement::RestartAssignedAssetCoroutine
+runtime.cpp VisualElement::canRestartAssignedAsset
+runtime.cpp VisualElement::restartAssignedAsset
+runtime.h VisualElement::RestartAssignedAssetCoroutine
+runtime.h VisualElement::canRestartAssignedAsset
+runtime.h VisualElement::restartAssignedAsset
 elements.cpp ImageElement::scriptSetAsset
 elements.cpp ImageElement::writeRefAttribute
 elements.cpp MToonElement::readAttribute

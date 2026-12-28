@@ -1,5 +1,11 @@
 # Handoff
 
+## December 28 — Replacing media
+
+Shuya (Codex). See [asset restart and move tests](notes/media-lifecycle.md). Build 861, e6be897c2fce, 1,297 entries in 145 cases. Standalone test tools/check-media-restart.py takes a patched ScummVM tree. 855 remains the last activated preview while timer checks continue.
+
+Private Y files in .private/depart. space851/child has the intermediate 858 and space851/life has the four changed 861 files. The 861p diagnostic has a forced Dragon Pass chooser slot for the local Saga comparison. The release player has no such change. See space851/saga861, wb850/probe861, uses850/ab861 and seq853. Original host controls are uses850/same.py, pic.py, same2.py and the probes under space850. Next compare the queued and immediate fly timers before keeping the earlier due-loop workaround.
+
 ## December 28 — Animation timers and palette ownership
 
 Shuya (Codex). Start with [player controls](notes/player-controls.md). Series 259e826b4d27, build 855, preview 3a0feaabf5ce. API register 1,290 entries in 145 cases. No additional title policy. The standalone player controls test uses the same compiler wrapper as the scene history test below.
