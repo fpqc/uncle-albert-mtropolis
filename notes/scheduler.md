@@ -2,6 +2,10 @@
 
 [API](implementation-api.md#timer-fairness) · [Earlier static analysis and image hashes](player-binding.md#reproducing-the-static-analysis) · [Island failure](sequel-launch.md#restore-race-reproduced)
 
+## Equal deadlines
+
+See [two hundred milliseconds](timer-poll.md#two-hundred-milliseconds) for the later positive-period experiment. Since 865, posted messages wait for consecutive due Timer Messengers and immediate sends can rearm an unpolled peer. This supersedes the old exception for due loops. The zero-period and parent controls below still apply.
+
 ## Native order
 
 Use English Windows Magical Album and the BASIC.X95 in its RESOURCE directory. The ALBUM.EXE SHA-256 starts 713826a1b03e and BASIC.X95 matches the Voyage hash fcd892715608 in full. Use the linked Ghidra 12.2 x86 PE32 analysis for full identities and entry points. RVAs and field offsets here are hex. Counts, ticks and pass labels are decimal.

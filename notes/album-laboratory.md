@@ -195,6 +195,8 @@ The 44 engine patches and separate detector applied at the pin reproduced the ch
 
 ### The fly and two timers
 
+**Follow-up.** The [original player experiment](timer-poll.md#two-hundred-milliseconds) for build 865 resolves the restart question. The historical due-loop workaround described here has been removed.
+
 The Spiderweb notebook reopened in a new player with the fly at upper left. [The page guide](https://fr.wikipedia.org/wiki/L%27Album_secret_de_l%27oncle_Ernest#Liste_des_pages_de_l%27album) describes leading it to a hole without touching the threads. English Windows album411.MPL records start at 0x50fd07 for mouche 5370d, 0x5109a2 for Timer Messenger 52d5a, 0x510a36 for script 53ae6 and 0x5112cc for suit 58480. Both timers have flags 0xf0000000 including kTimerFlagLooping. MPX web 1a057c starts at 0x85d28f2. Hole 1a0d25 starts at 0x85d82f6 with rectangle (495,374)–(555,425).
 
 Hover at (134,163). In build 41d1f2601735, 52d5a sent check_mouse (453) five times per second. Nearby, 53ae6 kept sending suit_mouse (615), otherwise fin_suit (616). Timer 58480 was scheduled hundreds of times without triggering. Scheduler::insertEvent in runtime.cpp preserves insertion order for ties. At each 200 ms deadline the first loop ran first and its script canceled the second loop before it could run.

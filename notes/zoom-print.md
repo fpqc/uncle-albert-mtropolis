@@ -24,7 +24,7 @@ Addresses below are hexadecimal file offsets or x86 PE RVAs. Both Windows RESOUR
 | 1e5212 | 11ece1 | 11dd71 Help | 320,418 | 301,398 to 340,439 |
 | 1e52fa | 123ea4 | 117859 Quit | 535,373 | 509,366 to 561,381 |
 
-Credits spans 28,344 to 197,415 at full size. Its left and right distances are 84 and 85. Halving a scaled width loses that asymmetry. In engines/mtropolis, ElementTransitionModifier::setTransitionProgress feeds VisualElementTransitionProperties::setZoom. ImageElement and MToonElement call applyZoom on the local destination before scroll clipping. Empty steps draw nothing. Completion restores the identity transform. The diagnostic trace sampled 0, 2, 4 and 8 steps and showed the growing buttons, then reached MainMenu without the unsupported Zoom warning. Conceal and scrolled mToon combinations still need independent fixtures. Retail frame timing was not measured.
+Credits spans 28,344 to 197,415 at full size. Its left and right distances are 84 and 85. Halving a scaled width loses that asymmetry. In engines/mtropolis, ElementTransitionModifier::setTransitionProgress now feeds VisualElementTransitionProperties::setGeometry. ImageElement and MToonElement call applyGeometry on the local rectangles before scroll clipping. See the [shared Zoom and Iris test](timer-poll.md#the-mask). Empty steps draw nothing. Completion restores the identity transform. The diagnostic trace sampled 0, 2, 4 and 8 steps and showed the growing buttons, then reached MainMenu without the unsupported Zoom warning. Conceal and scrolled mToon combinations still need independent fixtures. Retail frame timing was not measured.
 
 ## How a picture gets to the page
 

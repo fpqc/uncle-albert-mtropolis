@@ -75,6 +75,9 @@
 !/tools/check-scene-returns.py
 !/tools/check-player-controls.py
 !/tools/check-media-restart.py
+!/tools/check-timer-poll.py
+!/tools/check-element-geometry.py
+!/tools/check-object-slots.py
 !/tools/check-retail-binding.py
 !/patches/dev/fairytale-win-en-detector.patch
 !/patches/dev/kodp-win-en-detector.patch

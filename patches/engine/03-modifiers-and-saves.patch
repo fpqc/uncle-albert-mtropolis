@@ -250,14 +250,49 @@
  		effect._steps = _steps;
  		effect._transitionDirection = _transitionDirection;
  		effect._transitionType = _transitionType;
-@@ -1754,11 +1873,15 @@
+@@ -1662,7 +1781,7 @@
+ 		_scheduledEvent = runtime->getScheduler().scheduleMethod<ElementTransitionModifier, &ElementTransitionModifier::continueTransition>(runtime->getPlayTime() + 1, this);
+ 		_transitionStartTime = runtime->getPlayTime();
+ 		_currentStep = 0;
+-		setTransitionProgress(0, _steps);
++		setTransitionProgress(runtime, 0, _steps);
+ 
+ 		// Pushed tasks, so these are executed in reverse order (Show -> Transition Started)
+ 		{
+@@ -1722,7 +1841,7 @@
+ 	}
+ 
+ 	if (step != _currentStep) {
+-		setTransitionProgress(step, _steps);
++		setTransitionProgress(runtime, step, _steps);
+ 		_currentStep = step;
+ 	}
+ 
+@@ -1744,21 +1863,30 @@
+ 		runtime->sendMessageOnVThread(dispatch);
+ 	}
+ 
+-	setTransitionProgress(( _revealType == kRevealTypeReveal) ? 1 : 0, 1);
++	setTransitionProgress(runtime, (_revealType == kRevealTypeReveal) ? 1 : 0, 1);
+ 	runtime->setSceneGraphDirty();
+ }
+ 
+-void ElementTransitionModifier::setTransitionProgress(uint32 step, uint32 maxSteps) {
++void ElementTransitionModifier::setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps) {
+ 	Structural *structural = findStructuralOwner();
+ 	if (structural && structural->isElement() && static_cast<Element *>(structural)->isVisual()) {
  		VisualElement *visual = static_cast<VisualElement *>(structural);
  		VisualElementTransitionProperties props = visual->getTransitionProperties();
  
 -		if (_transitionType == kTransitionTypeFade) {
-+		if (_transitionType == kTransitionTypeZoom) {
++		// Windows BASIC 1.x routes Oval Iris to the rectangular routine too.
++		const Project *project = runtime->getProject();
++		const bool iris = _transitionType == kTransitionTypeRectangularIris ||
++				(_transitionType == kTransitionTypeOvalIris && project->getPlatform() == kProjectPlatformWindows &&
++				project->getRuntimeVersion() < kRuntimeVersion200);
++		if (_transitionType == kTransitionTypeZoom || iris) {
 +			step = MIN(step, maxSteps);
-+			props.setZoom(_revealType == kRevealTypeConceal ? maxSteps - step : step, maxSteps);
++			props.setGeometry(_revealType == kRevealTypeConceal ? maxSteps - step : step, maxSteps, iris);
 +			visual->setTransitionProperties(props);
 +		} else if (_transitionType == kTransitionTypeFade) {
  			if (step > maxSteps)
@@ -268,7 +303,7 @@
  			if (_revealType == kRevealTypeConceal)
  				alpha = 255 - alpha;
  
-@@ -1949,21 +2072,21 @@
+@@ -1949,21 +2077,16 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
@@ -276,11 +311,7 @@
 -		uint32 realMilliseconds = _milliseconds;
 -		if (realMilliseconds == 0)
 -			realMilliseconds = 1;
-+		// A peer timer can reissue Execute on the same tick. Replacing
-+		// a due loop here would starve it when both periods match.
-+		if (_looping && _scheduledEvent && _scheduledEvent->getScheduledTime() <= runtime->getPlayTime())
-+			return kVThreadReturn;
- 
+-
  		_triggerSource = msg->getSource();
  
 -		debug(3, "Timer %x '%s' scheduled to execute in %i milliseconds", getStaticGUID(), getName().c_str(), realMilliseconds);
@@ -292,7 +323,7 @@
  		}
  
 -		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + realMilliseconds, this);
-+		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds);
++		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds, true);
  		_incomingData = msg->getValue();
  		if (_incomingData.getType() == DynamicValueTypes::kList)
  			_incomingData.setList(_incomingData.getList()->clone());
@@ -305,7 +336,7 @@
 -			realMilliseconds = 1;
 -		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + realMilliseconds, this);
 +		// Re-arm before dispatch so that the message may cancel the next poll.
-+		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds);
++		_scheduledEvent = runtime->getScheduler().scheduleMethod<TimerMessengerModifier, &TimerMessengerModifier::trigger>(runtime->getPlayTime() + _milliseconds, this, !_milliseconds, true);
  	} else
  		_scheduledEvent.reset();
  
@@ -553,6 +584,15 @@
  	void startRandomBounce(Runtime *runtime);
  	void runRandomBounce(Runtime *runtime);
  
+@@ -650,7 +658,7 @@
+ 	void continueTransition(Runtime *runtime);
+ 	void completeTransition(Runtime *runtime);
+ 
+-	void setTransitionProgress(uint32 steps, uint32 maxSteps);
++	void setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps);
+ 
+ 	Event _enableWhen;
+ 	Event _disableWhen;
 @@ -865,6 +873,8 @@
  
  	Runtime *_runtime;
@@ -718,13 +758,23 @@
 -			// Ignore and let the game fix it
 -		} else {
 +		// An absent or empty payload is already represented by the typed list below.
-+		if (data.havePersistentData && !data.persistentValuesGarbled && data.numValues != 0)
++		if (!data.hasObjectSlots && data.havePersistentData && !data.persistentValuesGarbled && data.numValues != 0)
  			warning("Loading object reference lists from data is not implemented");
 -		}
  		loadData = false;
  		break;
  	case Data::Standard::ListVariableModifier::kContentsTypeVector:
-@@ -971,6 +1012,10 @@
+@@ -942,6 +983,9 @@
+ 	}
+ 
+ 	storage->_list->forceType(storage->_preferredContentType);
++
++	if (data.hasObjectSlots)
++		storage->_list->expandToMinimumSize(data.numValues);
+ 
+ 	if (loadData) {
+ 		if (!data.havePersistentData || data.numValues == 0)
+@@ -971,6 +1015,10 @@
  	return true;
  }
  
@@ -735,7 +785,7 @@
  bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value) {
  	ListVariableStorage *storage = static_cast<ListVariableStorage *>(_storage.get());
  
-@@ -978,6 +1023,7 @@
+@@ -978,6 +1026,7 @@
  		// Source value is a list.  In this case, it must be convertible, or an error occurs.
  		Common::SharedPtr<DynamicList> sourceList = value.getList();
  		Common::SharedPtr<DynamicList> newList(new DynamicList());
@@ -743,7 +793,7 @@
  
  		for (size_t i = 0; i < sourceList->getSize(); i++) {
  			DynamicValue sourceElement;
-@@ -1037,6 +1083,14 @@
+@@ -1037,6 +1086,14 @@
  	return true;
  }
  
@@ -758,7 +808,7 @@
  void ListVariableModifier::varGetValue(DynamicValue &dest) const {
  	dest.setObject(this->getSelfReference());
  }
-@@ -1053,6 +1107,19 @@
+@@ -1053,6 +1110,19 @@
  
  		size_t index = thread->getRuntime()->getRandom()->getRandomNumber(storage->_list->getSize() - 1);
  		return storage->_list->getAtIndex(index, result);
@@ -778,7 +828,7 @@
  	} else if (attrib == "shuffle") {
  		storage->_list = storage->_list->clone();
  
-@@ -1102,7 +1169,63 @@
+@@ -1102,7 +1172,63 @@
  	return Modifier::readAttributeIndexed(thread, result, attrib, index);
  }
  
@@ -842,7 +892,7 @@
  	if (attrib == "count") {
  		DynamicValueWriteFuncHelper<ListVariableModifier, &ListVariableModifier::scriptSetCount, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1111,8 +1234,40 @@
+@@ -1111,8 +1237,40 @@
  	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  
@@ -921,6 +971,92 @@
  	MiniscriptInstructionOutcome scriptSetCount(MiniscriptThread *thread, const DynamicValue &value);
  
  	Common::SharedPtr<Modifier> shallowClone() const override;
+--- a/engines/mtropolis/plugin/standard_data.cpp
++++ b/engines/mtropolis/plugin/standard_data.cpp
+@@ -70,7 +70,7 @@
+ }
+ 
+ DataReadErrorCode MediaCueMessengerModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 1)
++	if (prefix.plugInRevision != 1 && !(prefix.getRevision() == 2001 && prefix.plugInRevision == 2))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!enableWhen.load(reader) || !disableWhen.load(reader) || !sendEvent.load(reader)
+@@ -83,7 +83,7 @@
+ }
+ 
+ DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 0 && prefix.plugInRevision != 2)
++	if (prefix.plugInRevision != 0 && prefix.plugInRevision != 2 && prefix.plugInRevision != 3)
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	if (!setToSourceParentWhen.load(reader))
+@@ -117,7 +117,7 @@
+ }
+ 
+ DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision < 1 || prefix.plugInRevision > 3)
++	if (prefix.plugInRevision < 1 || (prefix.plugInRevision > 3 && prefix.plugInRevision != 5))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	int64 privateDataPos = reader.tell();
+@@ -127,10 +127,10 @@
+ 
+ 	persistentValuesGarbled = false;
+ 
+-	if (prefix.plugInRevision == 1 || prefix.plugInRevision == 3) {
++	if (prefix.plugInRevision == 1 || prefix.plugInRevision == 3 || prefix.plugInRevision == 5) {
+ 		if (prefix.plugInRevision == 1) {
+ 			havePersistentData = true;
+-		} else if (prefix.plugInRevision == 3) {
++		} else if (prefix.plugInRevision == 3 || prefix.plugInRevision == 5) {
+ 			PlugInTypeTaggedValue persistentFlag;
+ 			if (!persistentFlag.load(reader) || persistentFlag.type != PlugInTypeTaggedValue::kBoolean)
+ 				return kDataReadErrorReadFailed;
+@@ -144,6 +144,24 @@
+ 				return kDataReadErrorReadFailed;
+ 
+ 			numValues = static_cast<uint32>(numValuesVar.value.asInt);
++
++			if (contentsType == kContentsTypeObject && prefix.getRevision() == 1001 &&
++					prefix.plugInRevision == 3 && reader.getDataFormat() == kDataFormatWindows) {
++				// Windows EXTRAS reads nine untagged DWORDs per slot. The reader
++				// appends from a different buffer, so the IDs aren't live references.
++				uint8 row[9 * 4];
++				const int64 used = reader.tell() - privateDataPos;
++				if (used < 0 || used > prefix.subObjectSize ||
++						prefix.subObjectSize - used != int64(numValues) * int64(sizeof(row)))
++					return kDataReadErrorReadFailed;
++
++				for (uint32 i = 0; i < numValues; ++i) {
++					if (!reader.readBytes(row))
++						return kDataReadErrorReadFailed;
++				}
++				hasObjectSlots = true;
++				return kDataReadErrorNone;
++			}
+ 
+ 			values = new PlugInTypeTaggedValue[numValues];
+ 			for (size_t i = 0; i < numValues; i++) {
+@@ -182,7 +200,7 @@
+ }
+ 
+ DataReadErrorCode SysInfoModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) {
+-	if (prefix.plugInRevision != 0)
++	if (prefix.plugInRevision != 0 && !(prefix.getRevision() == 2001 && prefix.plugInRevision == 1 && prefix.subObjectSize == 0))
+ 		return kDataReadErrorUnsupportedRevision;
+ 
+ 	return kDataReadErrorNone;
+--- a/engines/mtropolis/plugin/standard_data.h
++++ b/engines/mtropolis/plugin/standard_data.h
+@@ -120,6 +120,7 @@
+ 	PlugInTypeTaggedValue *values;
+ 
+ 	bool persistentValuesGarbled;
++	bool hasObjectSlots = false;
+ 
+ protected:
+ 	DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override;
 --- a/engines/mtropolis/saveload.cpp
 +++ b/engines/mtropolis/saveload.cpp
 @@ -95,17 +95,22 @@

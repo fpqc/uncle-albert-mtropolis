@@ -470,7 +470,7 @@
 +	Common::SharedPtr<Graphics::ManagedSurface> image = _cachedImage->optimize(getRuntime());
 +	Common::Rect src(image->w, image->h);
 +	Common::Rect dst(_rect.width(), _rect.height());
-+	_transitionProps.applyZoom(dst);
++	_transitionProps.applyGeometry(src, dst);
 +	if (dst.isEmpty() || !clipScrolledMedia(src, dst, _scrollOffset, clip, _rect, Common::Point(0, 0)) || !dst.contains(x, y))
 +		return false;
 +
@@ -539,7 +539,7 @@
 +				&& renderRotatedCel(this, *window->getSurface(), *optimized, srcRect, getRuntime()->getGlobalPalette()))
 +			return;
 +
-+		_transitionProps.applyZoom(destRect);
++		_transitionProps.applyGeometry(srcRect, destRect);
 +		if (destRect.isEmpty())
 +			return;
 +		if (!clipScrolledMedia(srcRect, destRect, _scrollOffset, cropBounds(_imageClip), _rect, _cachedAbsoluteOrigin))
@@ -882,7 +882,7 @@
 +			if (destRect.isEmpty() || _rect.isEmpty())
 +				return;
 +			destRect.translate(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y);
-+			_transitionProps.applyZoom(destRect);
++			_transitionProps.applyGeometry(srcRect, destRect);
 +			if (destRect.isEmpty())
 +				return;
 +			if (!clipScrolledMedia(srcRect, destRect, _scrollOffset, _mediaSize.isEmpty() ? Common::Rect() : Common::Rect(_rect.width(), _rect.height()), _rect, _cachedAbsoluteOrigin))

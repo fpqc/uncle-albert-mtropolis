@@ -74,10 +74,17 @@ void collectRenderItems(Runtime *r, Bucket &normal, Bucket &direct) {
     normal = r->normal;
     direct = r->direct;
 }
-namespace EventIDs { enum EventID { kPause=801, kUnpause=802, kTogglePause=803 }; }
+namespace EventIDs { enum EventID { kPause=801, kUnpause=802, kTogglePause=803, kElementUpdatedCalculated=219 }; }
+enum { kProjectPlatformWindows = 1 };
 struct Receiver {
     Receiver *self = this, *msg = this;
     int eventType;
+    Receiver *runtime = this;
+    int platform = kProjectPlatformWindows;
+    Receiver *getProject() { return this; }
+    int getPlatform() const { return platform; }
+    bool _contentsDirty = false;
+    int update(int command);
     bool _paused = false;
     int changes = 0;
     void onPauseStateChanged() { ++changes; }
@@ -143,6 +150,11 @@ int main() {
     assert(item.send(802) == 802 && !item._paused);
     assert(item.send(803) == 801 && item._paused);
     assert(item.send(803) == 802 && !item._paused);
+    assert(item.update(219) == 0 && item._contentsDirty);
+    item._contentsDirty = false;
+    assert(item.update(218) == -1 && !item._contentsDirty);
+    item.platform = 0;
+    assert(item.update(219) == -1 && !item._contentsDirty);
     assert(item.changes == 4);
 }
 """
@@ -156,7 +168,16 @@ def harness(engine):
     # Only run the command body. Return the reply ID in place of message delivery.
     start = runtime.index("CORO_IF((params->msg->getEvent().eventType == EventIDs::kPause")
     state = runtime[start:runtime.index("Common::SharedPtr<MessageProperties>", start)]
+    start = runtime.index("CORO_ELSE_IF(params->msg->getEvent().eventType == EventIDs::kElementUpdatedCalculated")
+    update = runtime[start:runtime.index("CORO_END_IF", start)].replace("CORO_ELSE_IF", "CORO_IF")
     return SETUP + search + redraw + """
+int Receiver::update(int command) {
+    Receiver *params = this;
+    eventType = command;
+    """ + update + """
+    CORO_END_IF
+    return -1;
+}
 int Receiver::send(int command) {
     Receiver *params = this;
     eventType = command;
@@ -178,7 +199,7 @@ def main():
         test.write_text(harness(source), encoding="utf8")
         subprocess.run([args.cxx, "-std=c++14", str(test), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print("Passed spatial queries, pause notifications and redraw scheduling")
+    print("Passed spatial queries, pause notifications, visual refresh and redraw scheduling")
 
 
 if __name__ == "__main__":

@@ -161,8 +161,8 @@ runtime.cpp Runtime::addSceneStateTransition
 runtime.cpp Runtime::getSceneStack
 
 ## Visibility and mouse routing
-Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibility marks its transition sends in MessageProperties. The flag defaults to false for existing callers. A transition Hide still changes current visibility and sends notifications, preserving the default for re-entry. An explicit Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task.
-Return to Album Space Base via Workshop. Require a second Show on 1a2cb5 and check the telescope. World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
+Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibility marks its transition sends in MessageProperties. The flag defaults to false for existing callers. A transition Hide still changes current visibility and sends notifications, preserving the default for re-entry. An explicit Hide command clears default visibility even when already hidden. This preserves key selection and notebook warning hides across the initial visibility pass. Explicit Show remains available. Ignore duplicate Show or Hide commands and run scripted visible changes through the visibility task. Windows visuals receiving command 219 through the shared coroutine mark their drawing dirty without changing visibility. Text labels still handle calculated fields directly. See [the image test](timer-poll.md#updating-a-picture).
+Check World Broke’s two Lugnuts images and the name-entry label. Return to Album Space Base via Workshop. Require a second Show on 1a2cb5 and check the telescope. World Broke PD03EE keys and all three Albert notebooks. Toggle twice, click the visible target and ensure the hidden alternate stays hidden. Store a new print with another on the page, retrieve it and check both captions.
 runtime.cpp MessageProperties::MessageProperties
 runtime.cpp Runtime::applyDefaultVisibility
 runtime.h MessageProperties::MessageProperties
@@ -280,8 +280,10 @@ plugin/standard.h Standard::ObjectReferenceVariableModifier::consumeMessage
 plugin/standard.h Standard::ObjectReferenceVariableModifier::isObjectReferenceVariable
 
 ## List insertion and types
-Expose preferred list type for native loading. Preserve it on empty list value assignment. Empty and nonpersistent object lists initialize without a warning. Populated object imports remain unsupported. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
-Album opening. Insert between two entries, append and try an invalid index and failed conversion. Verify order and length.
+Expose preferred list type for native loading. Preserve it on empty list value assignment. Empty and nonpersistent object lists initialize without a warning. A persistent Windows 1001 object list in revision 3 uses nine untagged 32-bit words per row. Require exactly count times 36 remaining bytes. Read each row, set hasObjectSlots and expand the typed list with empty references. Native EXTRAS appends from an unrelated buffer. See [the original controls and format](timer-poll.md#the-wrong-buffer). Other populated object imports remain unsupported. Validate an indexed insert proxy, then append for normal conversion and shift to the requested position on assignment. A failed RHS must leave the list unchanged.
+Check World Broke’s 18 lists, 732 initial slots and Diode after startup. Album opening. Insert between two entries, append and try an invalid index and failed conversion. Verify order and length.
+plugin/standard_data.cpp Data::Standard::ListVariableModifier::load
+plugin/standard_data.h Data::Standard::ListVariableModifier::hasObjectSlots
 plugin/standard.cpp Standard::ListVariableModifier::load
 plugin/standard.cpp Standard::ListVariableModifier::varSetValue
 plugin/standard.cpp Standard::ListVariableModifier::getPreferredContentType
@@ -338,10 +340,12 @@ modifiers.h SimpleMotionModifier::notifyMotion
 modifiers.h SimpleMotionModifier::_to
 
 ## Timer fairness
-A due looping timer survives a peer Execute. Schedule positive delays from play time. For zero delay, scheduleMethod with nextPoll true parks the event until beginPoll inserts it in deadline order. Re-arm before sending so cancellation reaches the replacement. removeEvent searches both queues. Destruction detaches outstanding handles. Runtime::runFrame permits up to 16 passes before yielding for rendering and input. This is a fairness bound. The native player has no known limit of 16.
-Island attic. Repeat slow and ordinary notebook restores and verify reset_pos_plat finishes before the page deletes positions. Also test two equal-period timers.
+Execute replaces the pending deadline and input even when due. A Timer Messenger sets timerMessenger on scheduleMethod. After each immediate task chain runFrame activates the next consecutive due Timer Messenger before draining posts. Stop at a different event or a future deadline. A posted payload survives cancellation of the next pulse. Schedule positive delays from play time. For zero delay, scheduleMethod with nextPoll true parks the event until beginPoll inserts it in deadline order. Re-arm before sending so cancellation reaches the replacement. removeEvent searches both queues. Destruction detaches outstanding handles. Runtime::runFrame permits up to 16 passes before yielding for rendering and input. This is a fairness bound. The native player has no known limit of 16.
+Island attic. Repeat slow and ordinary notebook restores and verify reset_pos_plat finishes before the page deletes positions. Use check-timer-poll.py for two peers and mixed callbacks. Check Album’s fly and World Broke’s cows in timer-poll.md.
 modifiers.cpp TimerMessengerModifier::consumeMessage
 modifiers.cpp TimerMessengerModifier::trigger
+runtime.h ScheduledEvent::_timerMessenger
+runtime.h ScheduledEvent::isTimerMessenger
 runtime.h Scheduler::scheduleMethod
 runtime.h Scheduler::beginPoll
 runtime.h Scheduler::hasPendingPoll
@@ -886,16 +890,21 @@ Architecture. Choose the camera, disk and OK twice with a changed design. Decode
 plugin/hoologic.cpp Hoologic::exportBitmap
 plugin/hoologic.h Hoologic::SaveBitmapModifier::_exportImage
 
-## Element Zoom
-Clamp the current step and reverse conceal progress. Scale each edge about the integer midpoint of the destination, truncating distances separately. Image and mToon rendering use the resulting rectangle without moving the element. The identity scale leaves other transitions unchanged.
-Architecture. In buttons on, check Credits at 8/20 covers [79,365,146,393) and at 20/20 covers [28,344,197,415). Check Help and Quit reach full size too.
+## Element Zoom and Iris
+Pass Runtime through activation, tick and completion to select the Windows implementation. Clamp the current step and reverse conceal progress. Scale each edge about the integer midpoint of the destination, truncating distances separately. Image and mToon rendering use the resulting rectangle without moving the element. For rectangular Iris, scale the source and map the cropped edges into the full destination. Windows BASIC 1.x uses this same path for Oval Iris. Zero total steps selects the identity. Operate on local rectangles before scroll clipping. See [the mask controls](timer-poll.md#the-mask).
+Architecture. In buttons on, check Credits at 8/20 covers [79,365,146,393) and at 20/20 covers [28,344,197,415). Check Help and Quit reach full size too. World Broke. Wear both masks, check the 4/8 crop, Hide and completion.
+modifiers.cpp ElementTransitionModifier::consumeMessage
+modifiers.cpp ElementTransitionModifier::continueTransition
+modifiers.cpp ElementTransitionModifier::completeTransition
+modifiers.h ElementTransitionModifier::setTransitionProgress
 modifiers.cpp ElementTransitionModifier::setTransitionProgress
-runtime.cpp VisualElementTransitionProperties::applyZoom
-runtime.cpp VisualElementTransitionProperties::setZoom
-runtime.h VisualElementTransitionProperties::_zoomStep
-runtime.h VisualElementTransitionProperties::_zoomSteps
-runtime.h VisualElementTransitionProperties::applyZoom
-runtime.h VisualElementTransitionProperties::setZoom
+runtime.cpp VisualElementTransitionProperties::applyGeometry
+runtime.cpp VisualElementTransitionProperties::setGeometry
+runtime.h VisualElementTransitionProperties::_iris
+runtime.h VisualElementTransitionProperties::_geometryStep
+runtime.h VisualElementTransitionProperties::_geometrySteps
+runtime.h VisualElementTransitionProperties::applyGeometry
+runtime.h VisualElementTransitionProperties::setGeometry
 
 ## Printable bitmap pages
 Link and visit the source variable, match the authored event and honor the extra confirmation. Write a one-page RGB PDF using the runtime palette for indexed images. Support centered pages with automatic, portrait or landscape orientation and optional fit. Letter size and 96 dpi are portable defaults. No host printer is accessed.
@@ -1016,7 +1025,6 @@ data.cpp Data::FloatingPointVariableModifier::load
 data.cpp Data::PlugInModifier::load
 data.cpp Data::PointVariableModifier::load
 data.cpp Data::StringVariableModifier::load
-plugin/standard_data.cpp Data::Standard::ListVariableModifier::load
 plugin/standard_data.cpp Data::Standard::ObjectReferenceVariableModifier::load
 
 ## Embedded Windows palettes

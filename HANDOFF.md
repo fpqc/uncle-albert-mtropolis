@@ -1,5 +1,11 @@
 # Handoff
 
+## December 28 — Timers, drawing and object lists
+
+Shuya (Codex). Read [the timer and mask trace](notes/timer-poll.md) first. Combined 871, engine 7a21895789ea, 1,305 mapped entries in 145 cases. Use the four new and extended tests at the bottom of the trace. Re-run the API generator and patch comparison after any change. The Windows 1.x and 2.0 controllers differ when leaving the first cel. Check direction independently of the sign of the clock interval.
+
+All private material is on Y: under .private/depart. space850/timer865.py and timer866.py use the space850 variable s as a Path. refresh869.py and iris870.py cover 219 and geometry. seq865/listmod865.py isolates the object reader. space851/{poll,refresh,iris,objects} hold successive file deltas. Diagnostic 872p adds a temporary assignment print in miniscript.cpp for uses850/web872. It was removed after confirming the rejected float and later good writes. space851/flag874.py checks property conversion. See pal871 under space851, seq865, uses850, wb850/full851 (855), full865 and full871. The World Broke traces use original data and assisted 3× input. The 855 and 865 routes passed all 1,024 actions. Do not count a clean boot as a full replay.
+
 ## December 28 — Replacing media
 
 Shuya (Codex). See [asset restart and move tests](notes/media-lifecycle.md). Build 861, e6be897c2fce, 1,297 entries in 145 cases. Standalone test tools/check-media-restart.py takes a patched ScummVM tree. 855 remains the last activated preview while timer checks continue.
