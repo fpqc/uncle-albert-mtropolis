@@ -1,5 +1,15 @@
 # Handoff
 
+## December 28 — Scene history
+
+Shuya (Codex). Read [scene operands and return history](notes/scene-operands.md) first. Clean build 849, source 40c2b74b2335, preview be36e083837b. No additional game policy. Current public register has 1,247 entries in 141 cases. The notes below are previous checkpoints.
+
+Private .private/depart/wm847 on Y holds host.py, v2.py and extras.py for isolated calls with Unicorn and Capstone installed in deps. Run from the research root only against the matching local files. Time847.java in the private Ghidra scripts directory reopens the Keys815 project for the 2.0 comparison. pack.py op849p ran the 15 restores, with each case log pointing to its isolated run. Diagnostic op849p adds WM849 messages. Clean op849 has none. Private wb847 contains check849.py, warm-* and synth-ph-42. Album848 has preYellow and postYellow for the reward. seq848 has vmap849 and ipart849. Use suffix 850 or higher.
+
+The installed compiler lacks some C++ headers and requires static runtime flags. Use wm847/compile.cmd as --cxx with the existing UCRT64 bin on PATH, temp on Y. The asset-free scene test is tracked. wm847/pending.py adapts the older queue test with a tiny fixed array.
+
+Next useful question from Phlange is whether the original player stops timer d0294 while a final reply with no following list is playing. Compare message and audio completion order before changing scheduling. For manager queries check elementAtPoint at 66f0 and elementInRect at 6850 against native layer and mask behavior. No current evidence for a page-number fallback or for caching listError. Last full World Broke replay is on 826. Focused 849 evidence includes the real opening, menus, conversations and a separate synthetic return run.
+
 ## December 28 — Factory restore and point fields
 
 Shuya (Codex). Start with [six warning sites](notes/script-warnings.md). Build 845, series e4f37bc82e71, preview a8343fdc7253. All 15 checkpoint restores, four focused World Broke controls, eight clean starts and seven local manifests passed. There are 14 distinct policies including a new Album data repair. No general blank-name handling.

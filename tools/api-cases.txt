@@ -79,6 +79,18 @@ runtime.h WorldManagerInterface::getCursorHotspot
 runtime.h WorldManagerInterface::setAutoSharedScene
 runtime.h WorldManagerInterface::_cursorHotspot
 
+## World manager operands
+Read opInt and opPoint from the world manager. Point assignments and coordinate writes use the standard proxy. In Windows projects, writes to opInt accept integers and truncate in-range floating values toward zero. Keep the previous value on failure. Both operands reset on project unload. A valid currentScene assignment samples the mode without clearing it. Mode 7 retains the caller on the scene stack. Values at most 3 and mode 7 request a return entry. Other values request neither flag. A missing parent fails scene validation. See [native calls and limits](scene-operands.md).
+Use [the isolated scene test](../tools/check-scene-returns.py) and the [pending queue test](../tools/check-pending-scene.py). Set a mode once, change scene twice and check the saved callers. Verify point coordinates independently. Other platforms retain their former integer writer and one-shot bit tests.
+runtime.cpp WorldManagerInterface::WorldManagerInterface
+runtime.cpp WorldManagerInterface::readAttribute
+runtime.cpp WorldManagerInterface::resetOperands
+runtime.cpp WorldManagerInterface::setCurrentScene
+runtime.cpp WorldManagerInterface::setOpInt
+runtime.h WorldManagerInterface::_opPoint
+runtime.h WorldManagerInterface::resetOperands
+runtime.h WorldManagerInterface::setOpInt
+
 ## Scene stack and return
 Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and [use the last pending Windows 1.x main-scene request](six-cases.md#one-pending-destination). Replace the destination and both list flags together if the queue tail is another main-scene change. Other transition types remain barriers. An already dispatched request can still be followed by a fresh visit to the same page.
 Album laboratory and World Broke room return. Count starts, no-next and no-previous notifications. Return from a replaced overlay to the original caller. Run [the isolated queue test](../tools/check-pending-scene.py) on the patched source.
@@ -1204,8 +1216,8 @@ plugin/opal.cpp Opal::Encounter::lateCampaign
 plugin/opal.cpp Opal::Encounter::magic
 plugin/opal.cpp Opal::Encounter::margin
 
-## Nested returns in v2
-Consume the top return destination after copying it in v2. A second return must reach the caller of the encounter.
+## Nested returns
+After copying the latest return destination, consume it in Windows 1.x and all v2 projects. The next return must reach the preceding caller. The [Windows 1.x control](scene-operands.md#two-returns) uses the real player’s ten-byte history entries.
 King of Dragon Pass. Choose an escort leader, close the story and verify Food accepts another action.
 runtime.cpp Runtime::executeHighLevelSceneReturn
 
