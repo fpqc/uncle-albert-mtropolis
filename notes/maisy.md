@@ -140,17 +140,19 @@ The boot stream in data.mfx holds the following scripts.
 
 ### Activity checks
 
+See the [completion matrix](#completion-matrix) for the latest results across all three levels.
+
 From the foyer easel, use these coordinates after any voice interruption. Random layouts vary. A successful sample establishes only the action listed.
 
 | Button | Level and observed result | Next check |
 | --- | --- | --- |
 | 224,159 Gingerbread | 1–3 completed boards, decoration and PDF checks above | [Moved and removed a candy](#three-days-and-a-candy). Compare the retail crop |
-| 415,166 Window Game | 3 populated the wardrobe and equipped a striped shirt | [Level 1 completed three days](#three-days-and-a-candy). Finish higher levels |
+| 415,166 Window Game | 3 populated the wardrobe and equipped a striped shirt | [Three days per level](#the-higher-levels). More outfit combinations remain |
 | 225,246 Hide & Seek | 1–3 advanced to a second board. 2 reached a third board in 4CDD9 | Check later sets and voice timing |
-| 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | [All four rooms completed](#four-tidy-rooms) at level 1 |
-| 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | [Level 1 completed despite the empty broadcast](#train-and-the-empty-broadcast). Check higher levels |
-| 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | [Idle prompts restored](#painting-choice-idle-prompts). Check other hint groups |
-| 416,335 Outside Activity | [Boat to Pool and Bridge to Rain](#outside-colors). Level 3 accepted a multipart answer | Finish Camping |
+| 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | [Four rooms per level](#the-higher-levels). Check alternate layouts |
+| 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | [Completed all levels](#the-higher-levels). [199C9](#train-and-the-empty-broadcast) remains on 1 and 2 |
+| 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | [Idle prompts restored](#painting-choice-idle-prompts). [Level 3 fixed](#the-placeholder-that-stopped-painting) |
+| 416,335 Outside Activity | [Boat to Pool and Bridge to Rain](#outside-colors). Level 3 accepted a multipart answer | [Camping to House](#the-higher-levels). Other layouts remain |
 
 ### The silent reveal
 
@@ -229,3 +231,48 @@ The bedroom floor can be empty with one item left. A coordinate probe identified
 ### Build 775
 
 Clean Windows SHA-256 `42830844f6d4a319f8fb0b415c83a4f0efad5803329be3f042a4c5ff2f598235`. Same gameplay code as probe 773. House Exterior reached and seven earlier games passed isolated 65-second launches. Voyage still reports BA33B on chemin. No full regression replays. Ten patches matched 38 engine files. API checks covered 1,215 entries across 138 cases. Seven Windows launchers verified by hash.
+
+### The higher levels
+
+Windows full disc as hashed above. Private pointer harness, build 773 with the same engine as clean 775. The scene names and outgoing Activity Done (900,36) messages confirm the levels. Narration went to dummy audio. I used prompt filenames, screenshots and the event trace for answers. Layouts vary. Some menu clicks only stop an introduction, so check the scene before counting the run. No level or score edits.
+
+* **Outside 3, 164378.** RNG seed 787. This run switched from 1 to 3 via the panda and reentered Outside from the foyer. Wait for Ask. The Camping sequence was Tallulah’s dress (pink), Tallulah (yellow head and both arms), Cyril (brown head, tail and feet), backpack (dark purple), blanket (lavender), Charley (green head, tail and arm), Maisy’s pajamas (red). The blanket rejected light blue. Click the strip below the characters at 409,465. Seven Right Choice messages from 1D07C, then 9FB1F sent Activity Done and House asked for windows.
+* **Train 2, 187FE.** The trumpet flags look alike. Read the five Play Car for Animal targets from CA3F9. This train needed goose, duck, frog, sheep, pig. Snake got a retry. The background 199C9 warning persisted. **Train 3, 19402.** Count the groups. Load every member, waiting for each click to register. The sequence was eight birds, one snake, three geese, seven frogs and five pigs. Both levels reached 1153D and returned to the foyer.
+* **Window 2, 3B423.** Vegetable picking took the straw hat, red and green striped shirt, blue overalls and red boots. Queen took the crown, costume and scepter. Train took the blue hat, yellow shirt and blue overalls. **Window 3, 14DF44.** Picnic took the black and white striped shirt and drawstring shorts. Fancy Pink took the pink party dress, pink socks and red party shoes. Farm took the straw hat, blue overalls, boots and red and green striped shirt. CBE10 sent Activity Done three times on each level. Both returned to the foyer.
+* **Messy Room 2.** Playroom D9005, bedroom 190530, kitchen 18C817 and shed E237C each needed ten single-click matches. **Level 3.** D7EA3, 18C527, 192124 and DE9A5 needed fourteen each. Click to carry, move and click on the container. A bad drop snaps back. I used the object name from the mouse trace to choose containers for the later rooms. The tiny kitchen item missed at 390,304, then hit at 385,303 and went into the sink. Count 124FA2’s Item Matched to B616 and ACEF0’s Activity Done per room. Both levels returned to the foyer with no script errors.
+
+### The placeholder that stopped Painting
+
+In level 3 scene 8425, click an item after the introduction. Before the fix a swing (set 13) and a lemon (set 24 in a fresh process) both stopped scoring. 9FA11 sent Item Selected (900,167) to D571. The first listener 2C992 broadcast Disable Button. 9EAB9 sent Attrib Set (1200,6), cel = 1, to A303. Nothing reached the second listener 2AF3F. The screen kept drawing but no other picture would take a click.
+
+The English Windows data2.mxx record at **0x5A51749** in stream 40 is type 8, revision 1, GUID A303, named removed. It is a graphic with no cel property. The Windows boot listeners 2C992 and 2AF3F start at data.mfx 0x2AA45A and 0x2AA4FA. The original x86 Maisy.exe at RVA 6BAD0 handles 4B0 hex by resolving the property through 17010 and calling the virtual setter or 16070. The handled flag starts at one and neither setter result replaces it. This is static evidence, without a retail replay.
+
+In ScummVM, Structural::StructuralConsumeCommandCoroutine passed the failed lookup to CheckMiniscript in coroutine_exec.cpp, producing kVThreadError during the nested broadcast. For 2.0 Attrib Set, a failed writable reference lookup now ends only that receiver’s command. The enclosing send continues. Unresolved numeric attribute IDs, actual write failures, script assignments and earlier runtime versions keep their checks. This is a command delivery change, with no special case for a name, type or game.
+
+Probe 792 with seed 793 accepted balloon, rake and dog. Seed 794 rejected the washing machine, then accepted chicken coop, toy box and paint can. Both produced an answer at 2AF3F on every attempt and reached 7ED80’s Activity Done and the foyer. The initial menu and random state can affect reproduction even with a fixed seed.
+
+The same two processes returned to the easel and switched to 1 and 2 respectively. Level 1 accepted donkey, pink butterfly and little sheep. Level 2 accepted refrigerator, balloon and turtle, including recovery after scissors. Both reached Activity Done and returned to the foyer. No MiniScript errors were logged in either process.
+
+### Completion matrix
+
+Cumulative English Windows evidence from diagnostic builds through 792. Each cell represents at least one solved board or round. For Gingerbread the marker is Puzzle Done (900,215) to master 12E7E followed by decoration. Elsewhere the cells identify the receiver of Activity Done (900,36) in hex. The test covers all 21 combinations across builds. It does not exhaust randomized content or represent a single continuous replay.
+
+| Activity | Level 1 | Level 2 | Level 3 |
+| --- | --- | --- | --- |
+| [Gingerbread](#who-catches-the-click) | Puzzle Done | Puzzle Done | Puzzle Done |
+| [Window](#the-higher-levels) | 16BF50 | 3B423 | 14DF44 |
+| [Hide & Seek](#the-silent-reveal) | 169F5C | 4CDD9 | 50371 |
+| [Messy Room](#the-higher-levels) | 88E5, AC4F, 6433, 87D9 | D9005, 190530, 18C817, E237C | D7EA3, 18C527, 192124, DE9A5 |
+| [Train](#the-higher-levels) | E15FF | 187FE | 19402 |
+| [Painting](#the-placeholder-that-stopped-painting) | B62D | 7144 | 8425 |
+| [Outside](#the-higher-levels) | 189E59 | B0E06 | 164378 |
+
+### Save and input checks
+
+* Full-disc cold restore. After Window 2, quit through the panda menu and confirm. The game passed through Credits and Exit to Project Ended. Copy only the newly written maisy.maisy1.sav into a fresh profile. On relaunch, 9EFEC7 sent Restore Game (900,15) to 37B6. At the foyer the panda showed level 2 dimmed. This verifies the selected level only.
+* Keyboard. Scanned the Windows segments for type 302 hex, revision 2003. In the foyer and Outside, Space reached 48F2 and 4B71, and X and V reached the alphabet handler. Return reached 3069 in Gingerbread 2. Escape did not open a menu. The X and V records at data2.mxx 760A492 and 760A523, and 7C43D61 and 7C43DF2, sit beside editor placement notes. No corresponding show or hide command appeared during ordinary puzzle input. Treat those bindings as editor aids pending contrary evidence. The debug arrow handlers 3BEF and 47CA in data.mfx were not exercised. The harness sent key events directly to the runtime.
+* Cursors. CursorMod revision 2 records in the Windows streams reference labels 10005, 10009, 10010, 10011, 10013 and 10015. Boot log at debug level 9 confirms 26 Windows groups from the player and 35 from the plug-in path. All six exist in both Maisy.exe and mPlugins/CURSORS.C32 (SHA-256 `201fb19b742d2955620de186c1c2462e46a52a8fc1726c08ce34e31504aaff51`). The original player scans .c32 at 36FF0 and 10FF0 tries module handles until LoadCursorA succeeds. ScummVM loads the player first, then CursorGraphicCollection::addWinCursorGroup replaces duplicates with the plug-in groups. It prefers the second variant when available. To check exact shape and hotspot, compare the pointer over the same foyer control at 256 colors in retail and ScummVM. No missing resource or reason to change selection was demonstrated.
+
+### Build 795
+
+Clean Windows player SHA-256 `6fe04dfae717bf66a3c78fcfd4ce0e83ddc2daa96973b806347d69fe249a770a`. The Painting tests used the same runtime with private input instrumentation. The clean player reached House Exterior and the seven earlier games passed isolated 65-second startup checks. Voyage still logged the known BA33B chemin warning. Ten patches matched 38 engine files and 1,215 API entries passed in 138 cases. All seven local playtest folders use the same verified executable. No full earlier-game replays this pass.

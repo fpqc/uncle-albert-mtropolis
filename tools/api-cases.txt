@@ -38,8 +38,8 @@ runtime.cpp VariableModifier::VariableModifier
 modifiers.cpp StringVariableModifier::load
 
 ## Command queue and frame order
-Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay.
-Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4.
+Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay. For 2.0 Attrib Set commands, return from this receiver if the named property has no writable reference. Preserve the enclosing message and normal proxy writes. Direct script assignment still uses normal error handling.
+Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4. In [Painting level 3](maisy.md#the-placeholder-that-stopped-painting), verify that setting cel on graphic A303 does not prevent 2AF3F forwarding the answer.
 runtime.cpp Structural::StructuralConsumeCommandCoroutine
 runtime.cpp Runtime::runFrame
 

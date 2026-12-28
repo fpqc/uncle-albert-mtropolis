@@ -236,5 +236,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Verify [Outside colors](notes/maisy.md#outside-colors) on three levels and [restore Painting idle prompts](notes/maisy.md#painting-choice-idle-prompts). Check input resets and launch all eight on build 770.
 - [x] Check [Train’s broadcast](notes/maisy.md#train-and-the-empty-broadcast), complete level 1 Train, Window and [Messy Room](notes/maisy.md#four-tidy-rooms), move and remove a Gingerbread decoration.
 - [x] Fix [62FF on shared-scene replacement](notes/maisy.md#the-outgoing-registry) and launch all eight games on build 775.
-- [ ] Finish Camping, exercise higher levels of Train, Window and Messy Room and compare the retail print crop.
-- [ ] Check spoken prompts, timing, cursor resources, keyboard shortcuts and cold restore with complete media.
+- [x] [Finish Camping, Train, Window and Messy Room](notes/maisy.md#the-higher-levels) at the outstanding difficulty levels.
+- [x] [Repair Painting 3 and finish Painting 1–3](notes/maisy.md#the-placeholder-that-stopped-painting). Record [21 activity and difficulty combinations](notes/maisy.md#completion-matrix) across builds.
+- [x] [Cold restore on complete media, keyboard dispatch and cursor resource inventory](notes/maisy.md#save-and-input-checks). Verify build 795 launches all eight games.
+- [ ] Compare the Gingerbread print crop, cursor shapes and hotspots with retail. Check spoken timing and normal keyboard input with a visible player. Sample alternate randomized boards on the final build.

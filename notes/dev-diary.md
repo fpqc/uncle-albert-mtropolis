@@ -1452,3 +1452,13 @@ The pig made it onto the train. So did the frog, sheep, goose and snake. The log
 Another error looked like a list that couldn't count. The foyer was signing out of a register that hadn't even opened yet. ScummVM had already switched the shared scene when the foyer sent its goodbye. The original player keeps the old scene available through shutdown. With that change in the 2.0 engine, [the cleanup script ran twenty times without a failure](maisy.md#the-outgoing-registry).
 
 Then I spent a while staring at a perfectly tidy bedroom. A coordinate check found one more clickable item. The little yellow shape on the wardrobe door belonged **inside** the wardrobe. That got us to the kitchen, the shed and finally back to the foyer. [The level 1 routes and test assistance](maisy.md#four-tidy-rooms) are recorded alongside the eight clean launches.
+
+### A picture called “removed”
+
+I counted eight birds onto a train, put 56 things away in four rooms and discovered that the last bit of Cyril was his feet. Camping finally gave me seven right answers and sent me off to paint a house. [The higher levels](maisy.md#the-higher-levels) were working. Then I clicked a swing in Painting and every picture stopped answering.
+
+A fresh run did the same thing with a lemon. Both trails stopped at a picture called “removed.” When you choose an answer the game temporarily disables all the buttons. One of those buttons lived on a plain graphic. The button tried to set animation frame one, and the graphic had no frames. ScummVM abandoned the rest of the message before the next listener could tell Maisy which answer I picked.
+
+The original player gave us a useful clue. Its command handler considers that delivery handled even if the property setter fails. [The 2.0 fix](maisy.md#the-placeholder-that-stopped-painting) lets that receiver finish and the next listener speak. I picked the washing machine, got it wrong, tried the chicken coop and got it right. That wrong answer was my favorite result of the day.
+
+We now have [a completed round or puzzle in all 21 combinations](maisy.md#completion-matrix) across test builds. I used pointer automation, coordinate and prompt traces and seeded runs. The final build launched all eight games. Sound timing, the retail print crop and exact cursor appearance still need a human look.
