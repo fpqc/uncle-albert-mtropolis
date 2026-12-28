@@ -233,5 +233,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Follow compound assignment, incoming writes and indexed list targets through registration. Recheck 4BF9 and 90EE.
 - [x] [Complete Gingerbread boards on levels 1–3](notes/maisy.md#who-catches-the-click), place decorations and check capture before print, dimensions and a second export.
 - [x] Open all seven easel activities. [Complete a Hide & Seek round at every level](notes/maisy.md#the-silent-reveal) and two in a row on level 2.
-- [ ] Check the [remaining activity routes](notes/maisy.md#activity-checks), especially Outside colors, Train’s broadcast, Painting idle prompts and the print crop.
+- [x] Verify [Outside colors](notes/maisy.md#outside-colors) on three levels and [restore Painting idle prompts](notes/maisy.md#painting-choice-idle-prompts). Check input resets and launch all eight on build 770.
+- [ ] Check [Train’s Show Car broadcast](notes/maisy.md#activity-checks), finish Camping and Window clothing, inspect the print crop and trace 62FF on shared-scene replacement.
 - [ ] Resolve debug cleanup 62FF at shared-scene replacement. Check spoken prompts, timing, cursor resources, keyboard shortcuts and cold restore with complete media.

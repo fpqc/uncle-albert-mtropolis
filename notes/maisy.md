@@ -149,8 +149,8 @@ From the foyer easel, use these coordinates after any voice interruption. Random
 | 225,246 Hide & Seek | 1–3 advanced to a second board. 2 reached a third board in 4CDD9 | Check later sets and voice timing |
 | 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | Finish the bedroom and retest reward animations |
 | 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | Script 199C9 at 3F5CE7 sees a Show Car broadcast without a numeric payload in the far train. Check that path separately |
-| 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | Project userTimeout write 7B2E8 at 396553 failed. Check idle prompts against player 59330 and 598C0 |
-| 416,335 Outside Activity | 1 clicking the balloon and flower in 189E59 triggered Correct and Set Color | Confirm each region actually changes color. The flower still looked white after one click |
+| 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | [Idle prompts restored](#painting-choice-idle-prompts). Check other hint groups |
+| 416,335 Outside Activity | [Boat to Pool and Bridge to Rain](#outside-colors). Level 3 accepted a multipart answer | Finish Camping |
 
 ### The silent reveal
 
@@ -165,3 +165,29 @@ All three levels sent Activity Done and loaded a second set. The level 2 garden 
 ### Clean build
 
 Windows player 763 SHA-256 `eff57663c7bab04bef4f0494e82c23269338ec9fe0d0966b204d6910ffe5e266`. The clean full-disc run reached House Exterior Scene. The seven earlier titles stayed running for 65-second isolated launches. Voyage still reported BA33B on chemin. These checks do not cover full replays. The portable series matched the 38 files at the pin and the API inventory passed. Detection remains a separate developer opt-in.
+
+### Outside colors
+
+Full Windows disc, isolated input probes, prompt identification by AIF name in the dispatch trace with dummy audio. On level 1 in 189E59 I clicked the flower at 309,136 during OUt_L1BalloonCharley.AIF. Region 1EC16 answered Wrong Choice (900,340). The confusing part came next. Ask (900,335) caused 71F7A1 to send Correct (900,336) to mark the next target. In data.mfx, 71926D at 3776AA sets the level 1 paint color and A19E9 at 3ABDC0 sends Set Color (900,345) to the brush. Look for Right Choice (900,339) from 1D07C to score an answer.
+
+* Level 1, Boat layout. Wait for the shield to clear after the prompt. Tallulah’s boat at 246,419 turned yellow. Maisy at 464,323, Charley at 158,295 and four bushes completed the board. Pool accepted the sun at 234,78.
+* Level 2, B0E06 Bridge. Peach on the leopard produced Wrong Color (900,341). Yellow at 127,116 then 321,221 worked. Blue water (178,151 then 359,431), brown log (81,117 then 331,339), green grass (35,117 then 280,61) and blue shirt (182,116 then 519,216) led to Rain and the Tallulah prompt.
+* Level 3, 164378 Camping. Green on Charley’s head (418,206), tail (559,346) and arm (545,295) earned Right Choice only after all three. Maisy’s pajamas came next.
+
+No rendering change. Follow the current prompt when the layout varies.
+
+### Painting Choice idle prompts
+
+Same x86 player and Ghidra reference as above, addresses below are RVAs. Project attribute paths 59330 and 598C0 reach 5A240 and 5A220 for userTimeout at +92. Writes reset the timestamp at +96 via 5A200 (timeGetTime scaled to 60 ticks per second). Input paths include 9300, 93A0 and 9410. In 5A4B0 the 5A250 check requires a nonzero interval and a tick strictly beyond the deadline. Event 709 hex (1801,0) originates at project, shared scene first via 9610 then main via 9600 (compare 53F0 and 53E0). The player resets after delivery.
+
+The ScummVM implementation uses elapsed play time and rearms when queuing the pair. It skips transitions, accepts zero to disable and rejects negative intervals. Any queued input resets the clock. One original polling branch tests changes on both mouse axes. Single-axis parity and projects with a nonzero startup default remain unverified.
+
+Windows data.mfx boot stream 2, easel 222,337. Use the activity click at 321,240 to interrupt the introduction. Previously 7B2E8 at 396553 failed to set project.userTimeout on User Playing (900,166). Now its 5 × 60 write starts the clock. Diagnostic player results follow.
+
+* Level 1 project 216B reached shared 9F55 then main B62D. 7D30D at 396793 sets 8 × 60. 7EBA8 at 39689E sends Play Prompt VO (900,169), starting DRA_L01PromptVO.AIF. Nearby frame stamps put arming at about 67.8 seconds and hints at 72.8 and 80.8. 7FB4E at 396B04 disables the listener after two hints. Further timeout events still arrive.
+* Select the red sock at 217,376 for the next board. Armed near 119 seconds, moved to 301,321 near 122, hint near 127. This checks the input reset independently of the second hint.
+* Level 2 main 7144 requested Play Group Specific Prompt (900,283). Level 3 main 8425 used 900,169 like level 1. These checks establish dispatch, without judging the sound.
+
+### Build 770
+
+Clean Windows SHA-256 `8e293f49331b65be6e09edf1c088e4207b8bfc5f5c57cfbb923ea38032520b95`. House Exterior reached. Seven earlier games passed 65-second startup checks with the known Voyage BA33B chemin diagnostic. No full replays. Patch comparison and API verification passed (1,209 entries across 137 cases).

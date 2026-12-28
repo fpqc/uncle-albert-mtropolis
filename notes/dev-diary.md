@@ -1438,3 +1438,9 @@ I finished boards on all three difficulties. Tallulah got a blue bow. I printed 
 Then came [Hide & Seek](maisy.md#the-silent-reveal). I found everyone in the bedroom, and the game waited for a sound that didn’t exist. The authors had anticipated exactly that. A script asks whether the sound has an asset. We were answering with an empty name. Once the answer was “none,” the game sent its own completion message and took me outside.
 
 All seven easel buttons now open activities. The pencil-and-paper tally is four completed Hide & Seek rounds across three levels. I used a private pointer harness and coordinates to help find the last character behind a bush. The clean Windows build started all eight titles. There’s still a difference between opening an activity and [checking everything in it](maisy.md#activity-checks).
+
+### The question after the answer
+
+I clicked a flower, saw “Correct” in the log and started wondering why the petals stayed white. A few lines earlier the flower had already said “Wrong Choice.” The game wanted Charley’s balloon. “Correct” was the game privately telling the *next* target to be ready. Once I followed the prompt filenames, Tallulah’s boat turned yellow. On the next difficulty I painted the last shirt blue and the whole scene changed to rain.
+
+Painting had a real engine gap. I put the mouse down and waited. Five seconds later came a hint, then another eight seconds later. The game itself switches off the listener after two. On a fresh board I moved the mouse three seconds in and got the full five seconds back. [The trace](maisy.md#painting-choice-idle-prompts) covers the original player’s timer and our input-assisted checks. All eight titles launched on the clean build. Train’s empty message is next.

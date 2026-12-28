@@ -1738,3 +1738,19 @@ Maisy's Playhouse. Try [dropping a piece on and off target](maisy.md#who-catches
 runtime.cpp Runtime::recursiveFindMouseCollision
 runtime.h Runtime::recursiveFindMouseCollision
 runtime.h VisualElement::_redraw
+
+## Project inactivity timer
+Read or write project.userTimeout in 60 Hz ticks. A positive value arms a repeating timer. Zero disables it. A write or queued player input restarts the interval. After the deadline send User Timeout (1801,0) from the project to the shared scene and then the main scene. Dispatch waits through scene transitions. Scene scripts choose the prompt, change the interval and disable listeners.
+Maisy's Playhouse. See [Painting Choice](maisy.md#painting-choice-idle-prompts). Wait five seconds for a hint, then eight for another. Move the pointer during a new countdown and verify the delay restarts.
+runtime.cpp Project::checkUserTimeout
+runtime.cpp Project::readAttribute
+runtime.cpp Project::resetUserTimeout
+runtime.cpp Project::scriptSetUserTimeout
+runtime.cpp Project::writeRefAttribute
+runtime.cpp Runtime::queueOSEvent
+runtime.h Project::_lastInputTick
+runtime.h Project::_userTimeout
+runtime.h Project::checkUserTimeout
+runtime.h Project::readAttribute
+runtime.h Project::resetUserTimeout
+runtime.h Project::scriptSetUserTimeout
