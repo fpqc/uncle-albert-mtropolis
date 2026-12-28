@@ -82,7 +82,16 @@ def collect(data, edits):
     for lo, hi, prefix, sig in declarations(data):
         lines = [n for n in range(lo, hi + 1) if n in remaining]
         if lines:
-            result.append((lo, hi, prefix, sig, remaining[lines[0]], lines))
+            # Existing tagged unions and enums can gain several independent
+            # members in one patch. Each needs its own signature and link.
+            if sig.startswith(("enum TypeCode ", "union ValueUnion ")) or (
+                    prefix.endswith("PushValue::") and sig.startswith("enum DataType ")):
+                for n in lines:
+                    result.append((n, n, prefix + sig.split()[1] + "::",
+                                   data.splitlines()[n - 1].decode().strip().rstrip(",;"),
+                                   remaining[n], [n]))
+            else:
+                result.append((lo, hi, prefix, sig, remaining[lines[0]], lines))
             for n in lines:
                 del remaining[n]
     return sorted(result), remaining
@@ -140,10 +149,6 @@ def inventory(archive):
                     text = "\n".join(lines[i - 1] for i in changed)
                     if not text.strip(" \t\n{};"):
                         continue
-                    if sig.startswith(("enum TypeCode ", "union ValueUnion ")):
-                        prefix += sig.split()[1] + "::"
-                        sig = text.strip().rstrip(",;")
-                        lo = changed[0]
                     ident = key(name, prefix, sig)
                     # A private class can declare and define a method in one translation unit.
                     if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith((");", "const override;")) and "(*" not in sig:

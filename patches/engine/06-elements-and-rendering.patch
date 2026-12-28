@@ -1724,7 +1724,7 @@
  				if (visualElement->isDirectToScreen())
  					directBucket.push_back(item);
  				else
-@@ -261,13 +261,51 @@
+@@ -261,23 +261,56 @@
  	return a.sceneStackDepth < b.sceneStackDepth;
  }
  
@@ -1735,6 +1735,11 @@
 -
 -static void renderDirectElement(const RenderItem &item, Window *mainWindow) {
 -	renderNormalElement(item, mainWindow);	// Meh
+-}
+-
+-void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
+-	bool sceneChanged = runtime->isSceneGraphDirty();
+-
 +static void renderNormalElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
 +	auto *element = item.element;
 +	auto display = element->displayedBitmap.lock();
@@ -1780,10 +1785,71 @@
 +
 +static void renderDirectElement(Runtime *runtime, const RenderItem &item, Window *mainWindow) {
 +	renderNormalElement(runtime, item, mainWindow);	// Meh
- }
++}
++
++static void collectRenderItems(Runtime *runtime, Common::Array<RenderItem> &normalBucket, Common::Array<RenderItem> &directBucket) {
+ 	Common::Array<Structural *> scenes;
+ 	runtime->getScenesInRenderOrder(scenes);
+-
+-	Common::Array<RenderItem> normalBucket;
+-	Common::Array<RenderItem> directBucket;
  
- void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
-@@ -311,10 +349,10 @@
+ 	size_t sceneStackDepth = 0;
+ 	for (Common::Array<Structural *>::const_iterator it = scenes.begin(), itEnd = scenes.end(); it != itEnd; ++it) {
+@@ -287,6 +320,52 @@
+ 
+ 	Common::sort(normalBucket.begin(), normalBucket.end(), renderItemLess);
+ 	Common::sort(directBucket.begin(), directBucket.end(), renderItemLess);
++}
++
++static VisualElement *findInBucket(const Common::Array<RenderItem> &bucket, const Common::Point *point, const Common::Rect *rect) {
++	for (size_t i = bucket.size(); i > 0; --i) {
++		VisualElement *element = bucket[i - 1].element;
++		if (!element->isVisible())
++			continue; // Hidden capture sources are also in the draw list.
++
++		const Common::Point &origin = element->getCachedAbsoluteOrigin();
++		const Common::Rect &bounds = element->getRelativeRect();
++		if (point) {
++			// The point query tests shape and mask but needs no mouse handler.
++			if (!element->getLayer())
++				continue;
++			int32 x = point->x - origin.x + bounds.left;
++			int32 y = point->y - origin.y + bounds.top;
++			if (element->isMouseInsideDrawableArea(x, y) && element->isMouseCollisionAtPoint(x, y))
++				return element;
++		} else {
++			// Rectangle queries include layer zero and ignore transparent pixels.
++			Common::Rect absolute = bounds;
++			absolute.moveTo(origin.x, origin.y);
++			if (!absolute.isEmpty() && absolute.intersects(*rect))
++				return element;
++		}
++	}
++	return nullptr;
++}
++
++VisualElement *findElement(Runtime *runtime, const Common::Point *point, const Common::Rect *rect) {
++	assert((point != nullptr) != (rect != nullptr));
++	if (rect && rect->isEmpty())
++		return nullptr;
++
++	Common::Array<RenderItem> normalBucket, directBucket;
++	collectRenderItems(runtime, normalBucket, directBucket);
++	if (VisualElement *hit = findInBucket(directBucket, point, rect))
++		return hit;
++	return findInBucket(normalBucket, point, rect);
++}
++
++void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped) {
++	bool sceneChanged = runtime->isSceneGraphDirty();
++
++	Common::Array<RenderItem> normalBucket, directBucket;
++	collectRenderItems(runtime, normalBucket, directBucket);
+ 
+ 	if (!sceneChanged) {
+ 		for (Common::Array<RenderItem>::const_iterator it = normalBucket.begin(), itEnd = normalBucket.end(); it != itEnd; ++it) {
+@@ -311,10 +390,10 @@
  			*outSkipped = false;
  
  		for (Common::Array<RenderItem>::const_iterator it = normalBucket.begin(), itEnd = normalBucket.end(); it != itEnd; ++it)
@@ -1796,7 +1862,7 @@
  
  		for (const IPostEffect *postEffect : runtime->getPostEffects())
  			postEffect->renderPostEffect(*mainWindow->getSurface());
-@@ -325,6 +363,22 @@
+@@ -325,6 +404,22 @@
  
  	runtime->clearSceneGraphDirty();
  }
@@ -1819,7 +1885,7 @@
  
  class DissolveOrderedDitherPatternGenerator {
  public:
-@@ -430,6 +484,22 @@
+@@ -430,6 +525,22 @@
  	}
  }
  
@@ -1842,7 +1908,7 @@
  static void safeCopyRectToSurface(Graphics::ManagedSurface &surface, const Graphics::ManagedSurface &srcSurface, int destX, int destY, const Common::Rect &subRect) {
  	if (subRect.width() == 0 || subRect.height() == 0)
  		return;
-@@ -452,15 +522,35 @@
+@@ -452,15 +563,35 @@
  
  	switch (effect._transitionType) {
  	case SceneTransitionTypes::kPatternDissolve:
@@ -1883,7 +1949,7 @@
  	case SceneTransitionTypes::kSlide:
  	case SceneTransitionTypes::kPush: {
  			uint32 directionalOffset = 0;
-@@ -538,6 +628,9 @@
+@@ -538,6 +669,9 @@
  void convert32To16(Graphics::ManagedSurface &destSurface, const Graphics::ManagedSurface &srcSurface) {
  	const Graphics::PixelFormat srcFmt = srcSurface.format;
  	const Graphics::PixelFormat destFmt = destSurface.format;
@@ -1893,7 +1959,7 @@
  
  	assert(srcFmt.bytesPerPixel == 4);
  	assert(destFmt.bytesPerPixel == 2);
-@@ -570,7 +663,7 @@
+@@ -570,7 +704,7 @@
  			r = quantize8To5UShort(r, ditherOffset);
  			g = quantize8To5UShort(g, ditherOffset);
  			b = quantize8To5UShort(b, ditherOffset);
@@ -1902,3 +1968,29 @@
  		}
  	}
  }
+--- a/engines/mtropolis/render.h
++++ b/engines/mtropolis/render.h
+@@ -24,6 +24,7 @@
+ 
+ #include "common/events.h"
+ #include "common/ptr.h"
++#include "common/rect.h"
+ #include "common/scummsys.h"
+ 
+ #include "graphics/pixelformat.h"
+@@ -40,6 +41,7 @@
+ namespace MTropolis {
+ 
+ class CursorGraphic;
++class VisualElement;
+ class Runtime;
+ class Project;
+ struct SceneTransitionEffect;
+@@ -142,6 +144,7 @@
+ namespace Render {
+ 
+ uint32 resolveRGB(uint8 r, uint8 g, uint8 b, const Graphics::PixelFormat &fmt);
++VisualElement *findElement(Runtime *runtime, const Common::Point *point, const Common::Rect *rect);
+ void renderProject(Runtime *runtime, Window *mainWindow, bool *outSkipped);
+ void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame);
+ 

@@ -83,7 +83,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 5. Regression suite
 
-[Build 849](notes/scene-operands.md#regression-results) passed all 15 cold restores, 80 focused World Broke inputs at 3×, eight clean starts and seven preview manifest checks. The full 3× replay remains on 826. The [isolated tests](tools/check-scene-returns.py) cover 14 mode inputs and both Windows versions.
+[Build 855](notes/player-controls.md#regression-results) passed all 15 Albert restores, eight clean starts and seven local manifest checks. Toggle Pause now drives the fingers in IronWorks. See [the new asset-free controls](tools/check-player-controls.py). Baseline 849 completed the original-data World Broke replay at 3× including all 15 checkpoints. Recheck the complete route with 855.
+
+[Build 849](notes/scene-operands.md#regression-results) passed all 15 cold restores, 80 focused World Broke inputs at 3×, eight clean starts and seven preview manifest checks. The later 849 replay is recorded above. The [isolated tests](tools/check-scene-returns.py) cover 14 mode inputs and both Windows versions.
 
 [December 28 build 845](notes/script-warnings.md#build-and-evidence) passed all 15 cold restores, four normal-speed World Broke checks, the Factory delivery, Voyage map, Island key and Cabin controls and eight clean starts. Seven local playtest manifests verified. The prior full replay remains the long-run baseline.
 

@@ -38,7 +38,7 @@ runtime.cpp VariableModifier::VariableModifier
 modifiers.cpp StringVariableModifier::load
 
 ## Command queue and frame order
-Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay. For 2.0 Attrib Set commands, return from this receiver if the named property has no writable reference. Preserve the enclosing message and normal proxy writes. Direct script assignment still uses normal error handling.
+Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay. For 2.0 Attrib Set commands, return from this receiver if the named property has no writable reference. Preserve the enclosing message and normal proxy writes. Direct script assignment still uses normal error handling. For Pause (801), Unpause (802) and Toggle Pause (803), update the state on change and post the resulting 801 or 802 to the receiver’s modifiers. Redundant commands send no second notification. See [the IronWorks timers](player-controls.md#pause-commands).
 Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4. In [Painting level 3](maisy.md#the-placeholder-that-stopped-painting), verify that setting cel on graphic A303 does not prevent 2AF3F forwarding the answer.
 runtime.cpp Structural::StructuralConsumeCommandCoroutine
 runtime.cpp Runtime::runFrame
@@ -80,7 +80,7 @@ runtime.h WorldManagerInterface::setAutoSharedScene
 runtime.h WorldManagerInterface::_cursorHotspot
 
 ## World manager operands
-Read opInt and opPoint from the world manager. Point assignments and coordinate writes use the standard proxy. In Windows projects, writes to opInt accept integers and truncate in-range floating values toward zero. Keep the previous value on failure. Both operands reset on project unload. A valid currentScene assignment samples the mode without clearing it. Mode 7 retains the caller on the scene stack. Values at most 3 and mode 7 request a return entry. Other values request neither flag. A missing parent fails scene validation. See [native calls and limits](scene-operands.md).
+Read opInt and opPoint from the world manager. Point assignments and coordinate writes use the standard proxy. In Windows projects, writes to opInt accept integers and truncate in-range floating values toward zero. Keep the previous value on failure. All three operands, including opRect, reset on project unload. A valid currentScene assignment samples the mode without clearing it. Mode 7 retains the caller on the scene stack. Values at most 3 and mode 7 request a return entry. Other values request neither flag. A missing parent fails scene validation. See [native calls and limits](scene-operands.md).
 Use [the isolated scene test](../tools/check-scene-returns.py) and the [pending queue test](../tools/check-pending-scene.py). Set a mode once, change scene twice and check the saved callers. Verify point coordinates independently. Other platforms retain their former integer writer and one-shot bit tests.
 runtime.cpp WorldManagerInterface::WorldManagerInterface
 runtime.cpp WorldManagerInterface::readAttribute
@@ -90,6 +90,65 @@ runtime.cpp WorldManagerInterface::setOpInt
 runtime.h WorldManagerInterface::_opPoint
 runtime.h WorldManagerInterface::resetOperands
 runtime.h WorldManagerInterface::setOpInt
+
+## Rectangle values and spatial literals
+Decode internal tag 0x13 as four signed 16-bit coordinates. PushValue accepts points (0x10) and rectangles (0x13) via the existing platform readers. Retain inverted corners. DynamicValue appends a distinct rectangle kind with value equality, copying, destruction and homogeneous list storage. This is an in-memory kind, with no new saved-list tag. See [native conversion and limits](player-controls.md#spatial-queries).
+Run a two-instruction script with a negative top and left. Read back the cached operand and copy it through a list. No direct game use found in the eight-project scan.
+data.h Data::InternalTypeTaggedValue::TypeCode::kRect
+data.h Data::InternalTypeTaggedValue::ValueUnion::asRect
+miniscript.cpp MiniscriptInstructionLoader<MiniscriptInstructions::PushValue>::loadInstruction
+miniscript.cpp MiniscriptInstructions::PushValue::PushValue
+miniscript.cpp MiniscriptInstructions::PushValue::execute
+miniscript.h MiniscriptInstructions::PushValue::DataType::kDataTypePoint
+miniscript.h MiniscriptInstructions::PushValue::DataType::kDataTypeRect
+miniscript.h MiniscriptInstructions::PushValue::ValueUnion::point
+miniscript.h MiniscriptInstructions::PushValue::ValueUnion::rect
+runtime.cpp DynamicList::createContainerAndSetType
+runtime.cpp DynamicListDefaultSetter::defaultSet
+runtime.cpp DynamicListValueExporter::exportValue
+runtime.cpp DynamicListValueImporter::importValue
+runtime.cpp DynamicValue::clear
+runtime.cpp DynamicValue::getRect
+runtime.cpp DynamicValue::operator==
+runtime.cpp DynamicValue::setFromOther
+runtime.cpp DynamicValue::setRect
+runtime.h DynamicListDefaultSetter::defaultSet
+runtime.h DynamicListValueExporter::exportValue
+runtime.h DynamicListValueImporter::importValue
+runtime.h DynamicValue::ValueUnion::asRect
+runtime.h DynamicValue::getRect
+runtime.h DynamicValue::setRect
+runtime.h DynamicValueTypes::DynamicValueType
+
+## World manager spatial queries
+wm.opRect accepts a rectangle. wm.elementAtPoint and wm.elementInRect read stored operands. A matching index replaces the operand before the search. Other types leave it intact. Search visible elements from front to back, direct bucket first. A point needs a nonzero visual layer, drawable area and mask hit in parent coordinates. A rectangle needs strict overlap in project coordinates, including layer zero. A miss returns an empty object reference.
+Run [the isolated controls](../tools/check-player-controls.py) on the patched tree. Check a hidden capture, a transparent pixel, a translated parent, a layer-zero element, a touching edge and an inverted query.
+render.cpp Render::collectRenderItems
+render.cpp Render::findElement
+render.cpp Render::findInBucket
+render.h Render::findElement
+runtime.cpp WorldManagerInterface::readAttributeIndexed
+runtime.cpp WorldManagerInterface::setOpRect
+runtime.h WorldManagerInterface::_opRect
+runtime.h WorldManagerInterface::readAttributeIndexed
+runtime.h WorldManagerInterface::setOpRect
+
+## Repeated scene palettes
+Project::loadAssetDef reuses the registered immutable ColorTableAsset when a second scene loads the same ID and all 256 decoded colors match. Both owners then retain the same shared object until the last one unloads. The project index stays weak. No cache across projects or change to conflicting definitions.
+[World Broke IronWorks](player-controls.md#shared-palettes). Move from stream 748 to 750 and unload the earlier owner. Applying 14922 must still find a color table.
+runtime.cpp Project::loadAssetDef
+
+## Project redraw timing
+Hold the current project frame and preserve dirty state while wm.postponeRedraws is true. Keep servicing the screen and media. Clear the hold on a different main scene or project unload. With wm.combineRedraws false, a visible non-direct move outside transitions presents after updating child origins. That extra presentation does not tick media. Explicit capture and transition rendering retain separate paths.
+In [Fairy Tale and Maisy](player-controls.md#redraws), compare finished boards. Separately hold two frames, release, and compare combined and immediate moves. Include a transition and a missing window.
+runtime.cpp Runtime::presentFrame
+runtime.cpp Runtime::redrawAfterMove
+runtime.cpp VisualElement::offsetTranslate
+runtime.h Runtime::presentFrame
+runtime.h Runtime::redrawAfterMove
+runtime.h WorldManagerInterface::combinesRedraws
+runtime.h WorldManagerInterface::postponesRedraws
+runtime.h WorldManagerInterface::resumeRedraws
 
 ## Scene stack and return
 Preserve an additive caller while replacing its overlay. Allow no distinct shared scene when the first child is the destination. Queue shared lifecycle messages only for valid scenes, skip empty entries on enumeration and [use the last pending Windows 1.x main-scene request](six-cases.md#one-pending-destination). Replace the destination and both list flags together if the queue tail is another main-scene change. Other transition types remain barriers. An already dispatched request can still be followed by a fresh visit to the same page.

@@ -1,5 +1,13 @@
 # Handoff
 
+## December 28 — Animation timers and palette ownership
+
+Shuya (Codex). Start with [player controls](notes/player-controls.md). Series 259e826b4d27, build 855, preview 3a0feaabf5ce. API register 1,290 entries in 145 cases. No additional title policy. The standalone player controls test uses the same compiler wrapper as the scene history test below.
+
+Under .private/depart, space851/new holds eight clean 855 files. The 853p pack logs are in space851, 855p in space851/pal855, and the temporary indexed-script and held-frame checks used 854p. Native steps in space851/native.py and wb850/full803.py. wb850/full is the 849 replay and full851 is the 855 replay with input and passive tracing. The directory number predates the final palette patch. Do not publish local data. The full replay and validators are separate from the eight short boots.
+
+Next controls under uses850 and space851/child cover assignment of the same media and the pause flag across a change of parent. Keep private probes out of production. Compare actual routes before broadening lifecycle rules. The Windows Boolean flag conversion at 581d0 accepts numbers and strings in addition to Boolean values. Test that separately from script truth and plug-in conversions.
+
 ## December 28 — Scene history
 
 Shuya (Codex). Read [scene operands and return history](notes/scene-operands.md) first. Clean build 849, source 40c2b74b2335, preview be36e083837b. No additional game policy. Current public register has 1,247 entries in 141 cases. The notes below are previous checkpoints.
