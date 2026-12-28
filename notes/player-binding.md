@@ -1,6 +1,6 @@
 # What the Windows player does before the first Show
 
-[API and remaining exceptions](implementation-api.md#game-quirks) / [Earlier exception register](phase-2-audit.md#exception-register) / [Child order](quirks.md#element-order)
+[API and remaining exceptions](implementation-api.md#game-policies) / [Earlier exception register](phase-2-audit.md#exception-register) / [Child order](quirks.md#element-order)
 
 The shared patches replace two families of special cases. Explicit Hide participates in startup visibility. A MiniScript local that points to a modifier with the wrong name gets a second lookup. The [follow-up Windows trace](scheduler.md) supersedes the two scheduling exceptions discussed below.
 

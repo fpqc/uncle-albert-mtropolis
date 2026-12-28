@@ -3,11 +3,14 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 STUBS = """
-#include <cassert>
-#include <vector>
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+#include "common/array.h"
+#include <initializer_list>
+void error(const char *, ...) { abort(); }
 
 enum { kProjectPlatformWindows, otherPlatform, kRuntimeVersion200 = 200 };
 struct Project {
@@ -25,7 +28,7 @@ struct HighLevelSceneTransition {
 };
 struct Runtime {
     Project *_project;
-    std::vector<HighLevelSceneTransition> _pendingSceneTransitions;
+    Common::Array<HighLevelSceneTransition> _pendingSceneTransitions;
     void addSceneStateTransition(const HighLevelSceneTransition &);
 };
 """
@@ -80,7 +83,11 @@ def main():
         test = Path(work) / "test.cpp"
         exe = Path(work) / "test.exe"
         test.write_text(STUBS + method + TEST, encoding="utf8")
-        subprocess.run([args.cxx, "-std=c++14", str(test), "-o", str(exe)], check=True)
+        # These native tests only need the host byte order from configure.
+        config = Path(work) / "config.h"
+        config.write_text(f"#define SCUMM_{sys.byteorder.upper()}_ENDIAN 1\n", encoding="ascii")
+        subprocess.run([args.cxx, "-std=c++14", "-DHAVE_CONFIG_H", "-I", work,
+                        "-I", str(args.tree), str(test), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
     print("Pending scene, list flags, barriers and platform controls passed")
 

@@ -1,6 +1,6 @@
 # Why the frame stayed and the door disappeared
 
-20 December · English Windows · [API register](implementation-api.md#game-quirks)
+20 December · English Windows · [API register](implementation-api.md#game-policies)
 
 Two missing transitions accounted for the last explicit visibility callbacks. The door becomes visible when a script assigns media. The picture frame loses its live visibility when the photograph moves to another scene. Neither rule needs an object name, script ID or game detector.
 

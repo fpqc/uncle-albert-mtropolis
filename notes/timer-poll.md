@@ -76,7 +76,7 @@ ScummVM uses VisualElementTransitionProperties::setGeometry and applyGeometry be
 | Large | 0,0–262,141 | 66,35–196,105 | 143,141–405,282 | 209,176–339,246 |
 | Small | 0,0–177,129 | 44,32–132,96 | 186,153–363,282 | 230,185–318,249 |
 
-Both restore the full geometry before Hide. This last check sampled the property setter. It does not imply an extra full-size frame was displayed.
+The 1× serial controls rendered steps zero through seven and took 251 and 266 ms. Start the splash click at four seconds. At 3× the full route showed steps 0, 1, 3, 4 and 6 over 252 game ms. Drawing can skip intermediate steps under load. Both sizes restore the full geometry before Hide. This last check sampled the property setter. It does not imply an extra full-size frame was displayed.
 
 ## The wrong buffer
 
@@ -132,6 +132,9 @@ The last warning comes from MPX stream 319. In HR03EE, 93bbdc at d77b3a0 sends 9
 
 * [855](player-controls.md#regression-results) and 865 passed the 3× original-data World Broke replay. Build 865 took 29m41s, accepted 1,024 actions with no rejects and passed 15 checkpoints through a clean close. Same 1,856 scene starts and 104 pushes in order. In the full replay 19 pairs of cow timers polled together, compared with 20 interleaved pairs in 855. Warnings went from 181 to 182 as Kid 11 received one more timer pulse. This was before implementing 219.
 * Combined 871, digest 7a21895789ea561bbb6c717bfe9a686b420107545fe181a6ff6a17edb66c69cf, clean Windows executable SHA-256 7867d011701c9a5e6f1782f6ccec3105e65681c2f695a24b246a18629fc21643. All eight clean launches passed. The diagnostic variant passed the 15 Albert restores with the same counts as 865. Architecture’s Credits button grew through (79,365)–(146,393) and (58,357)–(167,402) to (28,344)–(197,415). All three buttons matched 865p. Click (425,215) opened construction and eight captures through edits matched. In Maisy Train e15ff, cdb6 postponed redraws and 1210d released the hold. Three captures matched 853p. The existing 199c9 arithmetic warning occurred once in both.
+
+* **871 full replay**. The instrumented player (executable SHA-256 `706e9f4986c841414ab157cab8e02fbff927df8b86879a1051215eeaf66d8ba9`) completed the assisted 3× World Broke route on original data in 29m41s. Both validators passed. All 1,024 actions arrived without a rejection, all 15 checkpoints passed and the project closed normally. Same 1,856 scene starts and 104 pushes in the same order as 865. All 19 pairs of cow timers polled together. The late engineer timer arrived. The player answered 11 toggles and every one of 528 duplicate palette comparisons matched.
+* **Warnings** fell from 182 on 865 to 141 on 871. The difference was exactly 18 object lists, 17 ignored Update Calculated messages and six unsupported transitions. No new warnings. The 18 lists started with 732 null slots in total. BC4BF and CB25 posted 219 on 19 occasions. Six script warnings at 509fd1 remain. [875](media-lifecycle.md#windows-replay-controls) reran the opening and Red Door after the subsequent animation changes.
 
 To reproduce the source-level controls run each of the following with Python 3, a patched ScummVM root and a C++14 compiler. The drivers use temporary source extracts from the caller’s tree. No game files required.
 

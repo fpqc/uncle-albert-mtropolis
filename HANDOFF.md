@@ -1,5 +1,12 @@
 # Handoff
 
+## December 28 — Two frames, two events
+
+Shuya (Codex). Start with [the Windows reverse and two-cel tests](notes/media-lifecycle.md#counting-backwards) and [the previous full replay](notes/timer-poll.md#gameplay-checks). The full 871 replay passed 1,024 actions and 15 checkpoints with 141 warnings. All seven local playtests now use clean 875, manifest c9234360caaa, engine fe811f32fc08. The API generator maps 1,305 entries to 145 cases. Run [the seven compiled checks](memories.md#run-the-asset-free-checks) on the patched tree. Verify the detector patches separately. 875 adds the reverse countdown and Windows 2.0 multi-cel departure notification. Its World Broke replay covered the first 58 actions. The short route exercised forward overflow only.
+
+Private files under .private/depart on Y:. Compare space851/tick/elements.cpp with the previous tick. See space851/pal875, uses850/changesame875.py and changesame2875.py (2.0 bee10). Insert l before .py for the short-range controls. Diagnostic runs live under seq865/{messy875,train875}, uses850/k875 and wb850/{full871,probe875}. uses850/time876.py bee10 resolves the +16a resets. Next measure the outer poll cadence on a one-cel loop and use a tiny authored 804 receiver for an end-to-end check. The door and toolbar animations establish dispatch order only.
+
+
 ## December 28 — Timers, drawing and object lists
 
 Shuya (Codex). Read [the timer and mask trace](notes/timer-poll.md) first. Combined 871, engine 7a21895789ea, 1,305 mapped entries in 145 cases. Use the four new and extended tests at the bottom of the trace. Re-run the API generator and patch comparison after any change. The Windows 1.x and 2.0 controllers differ when leaving the first cel. Check direction independently of the sign of the clock interval.
@@ -277,7 +284,7 @@ See [the cold-restore reproduction](notes/fresh-notebooks.md#why-the-paper-vanis
 
 ## Windows scheduler and image bounds, 20 December
 
-Start at [the scheduler investigation](notes/scheduler.md) and [the current register](notes/implementation-api.md#game-quirks). This supersedes the timer instructions below. The two timing fields are gone. A zero-period timer waits for the next host poll. Its queued send must reach the script before a waiting move. Preserve the low-level scene barrier. Check the camera after Garden restore and compare both Secret Cache save cycles. The pack now verifies toolbar release. The optional [scheduler test](patches/dev/scheduler-test.patch) goes on a separate diagnostic build only.
+Start at [the scheduler investigation](notes/scheduler.md) and [the current register](notes/implementation-api.md#game-policies). This supersedes the timer instructions below. The two timing fields are gone. A zero-period timer waits for the next host poll. Its queued send must reach the script before a waiting move. Preserve the low-level scene barrier. Check the camera after Garden restore and compare both Secret Cache save cycles. The pack now verifies toolbar release. The optional [scheduler test](patches/dev/scheduler-test.patch) goes on a separate diagnostic build only.
 
 Private evidence under .private/depart. Retail Album trace in .private/a179/DATA/passes.txt. Discarded diag180 reaches all 15 scenes but loses ten control releases. garden180.log fails and garden183.log passes. See race183.log, run183.log, grid183.log, end183*.log, warning183.log. Follow the first path line of each probe log to its startup.log. diag183 is the corrected Albert scheduler. wb185-* covers normal branches, wb187-* the four sequential rechecks and check187.log the combined validators. The 3x player is diag186 with r8run.py and r8launch.py. Use a fresh run directory. Keep capture off for this replay. Test input 194 relative to transition completion. Earlier runs 179, 181, 182, 184 and 185 stopped at different points.
 
@@ -287,13 +294,13 @@ Results on the final build. replay186/startup.log, driver186.log, 1,024/1,024 de
 
 ## Shared visibility and local binding, 20 December
 
-Start at [the player investigation](notes/player-binding.md) and the [current register](notes/implementation-api.md#game-quirks). Engine digest `8403ddaa7a07`, clean four-game executable `f7055d414397`. All three Windows playtests refreshed. The old visibility and copied modifier exceptions are gone. Leave structural Album references, clone deferral and Island timer catch-up scoped. Next isolate two same-pass timers and observe parent changes before altering the scheduler. Rerun the continuous 3x replay and seeded galleries against the new digest.
+Start at [the player investigation](notes/player-binding.md) and the [current register](notes/implementation-api.md#game-policies). Engine digest `8403ddaa7a07`, clean four-game executable `f7055d414397`. All three Windows playtests refreshed. The old visibility and copied modifier exceptions are gone. Leave structural Album references, clone deferral and Island timer catch-up scoped. Next isolate two same-pass timers and observe parent changes before altering the scheduler. Rerun the continuous 3x replay and seeded galleries against the new digest.
 
 Private evidence under .private/depart includes src177, diag177, smoke177.log, run177.log, warning177.log and end177{album,voyage,fresh}.log. Use fresh copies of the checkpoints. The harbor dispatch is in .private/voyage-test-kf_1bihs/startup.log and the rings in .private/voyage-test-k9rufztc/startup.log. Keep diagnostic builds separate from out177.
 
 ## Earlier quirk review before further regressions
 
-Read the [current register](notes/implementation-api.md#game-quirks) and edit tools/api-quirks.txt before regeneration. The first shared test is explicit Hide during activation in PD03EE and the notebook warnings. Next compare duplicate and stale locals separately, then timer deadlines versus reparent order. The existing replay173/startup.log lines 285863 through 285928 verify the immediate 113 and queued 340 in the [control bar trace](notes/implementation-api.md#control-bar-message-order). No player or save changes. The regression checkpoint below still applies.
+Read the [current register](notes/implementation-api.md#game-policies) and edit tools/api-quirks.txt before regeneration. The first shared test is explicit Hide during activation in PD03EE and the notebook warnings. Next compare duplicate and stale locals separately, then timer deadlines versus reparent order. The existing replay173/startup.log lines 285863 through 285928 verify the immediate 113 and queued 340 in the [control bar trace](notes/implementation-api.md#control-bar-message-order). No player or save changes. The regression checkpoint below still applies.
 
 ## Phase 5 regression checkpoint, 20 December
 

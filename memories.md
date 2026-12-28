@@ -97,9 +97,21 @@ git -C .private/upstream archive --format=tar FETCH_HEAD > .private/source.tar
 bash tools/build-windows-preview.sh .private/source.tar .private/stage-01
 ```
 
-The script checks the archive’s commit ID and builds in a fresh directory. The default `all` mode applies four [developer detector overrides](patches/dev/) and the [eight engine patches](patches/engine/) in [manifest order](patches/series). Only the matching English Windows rows are enabled for testing. This does not change upstream support status. For a single-title diagnostic build, append one launcher argument from the table. Use a fresh stage name for each invocation. Set `JOBS=2` to reduce parallelism. BUILD.txt records the pin, detector selection and ordered patch hashes. SHA256SUMS covers the executable, runtime DLLs and fonts.
+The script checks the archive’s commit ID and builds in a fresh directory. The default `all` mode applies seven [developer detector overrides](patches/dev/) and the [ten engine patches](patches/engine/) in [manifest order](patches/series). Only the matching English Windows rows are enabled for testing. This does not change upstream support status. To enable just one experimental detector, append its name from the build script. Architecture already has a detector at the pin. Use a fresh stage name for each invocation. Set `JOBS=2` to reduce parallelism. BUILD.txt records the pin, detector selection and ordered patch hashes. SHA256SUMS covers the executable, runtime DLLs and fonts.
 
 The packaging step expects the SDL2 compatibility DLL backed by SDL3, PNG, iconv, both zlib DLL names and their license directories in /ucrt64. If packaging fails, check the filenames in [the build script](tools/build-windows-preview.sh) against your MSYS2 packages. Use a checkout with LF patch files.
+
+### Run the asset-free checks
+
+From the repository root, use the source directory printed as “Build directory” by the build script. Substitute that directory for the example below. The [test runner](tools/check-engine.py) compiles small harnesses with your local C++14 compiler. Run it in the same UCRT64 shell. No disc or save is needed.
+
+```sh
+tree=.private/album-win64-build/album-win64.EXAMPLE
+python -B tools/check-series.py .private/source.tar --compare "$tree"
+python -B tools/check-engine.py "$tree" --cxx g++
+```
+
+The first command checks the engine files against the pinned archive, excluding detector overrides. The second runs seven tests covering scene changes, history, properties, animation, timers, transition drawing and object-list records. Launch tests and actual playthroughs are separate.
 
 ## One player, four directories
 

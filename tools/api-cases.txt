@@ -627,8 +627,8 @@ elements.cpp MToonElement::isMouseCollisionAtPoint
 elements.cpp MToonElement::getRelativeCollisionRect
 
 ## Media cue ranges
-Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries.
-World Broke animation sequences. Check a one-cel marker and a named range at entry, exit and loop.
+Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries. In Windows reverse playback, count down from an out-of-bounds logical cel after switching media. Suppress First Cel on simple reentry. In Windows 2.0 a multi-cel range sends First Cel when leaving its initial cel, before Last Cel on a two-cel step. See [the tick controls](media-lifecycle.md#counting-backwards).
+World Broke animation sequences. Check a one-cel marker and a named range at entry, exit and loop. Run check-media-restart.py with reverse, loop, deadline and non-Windows controls.
 runtime.h Element::resolveMediaMarkerRange
 plugin/standard.cpp Standard::MediaCueMessengerModifier::consumeMessage
 elements.cpp MToonElement::resolveMediaMarkerRange

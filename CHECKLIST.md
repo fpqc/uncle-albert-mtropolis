@@ -34,7 +34,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
-- [x] Review the [four-game quirk register](notes/implementation-api.md#game-quirks) against the callers and distinguish asset repairs from proposed engine work.
+- [x] Review the [four-game quirk register](notes/implementation-api.md#quirks) against the callers and distinguish asset repairs from proposed engine work.
 
 ## 4. Outstanding gameplay work
 
@@ -82,6 +82,11 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [check the Woodlice crash](notes/phase-4-gameplay.md#windows-verification-after-the-save-fixes) in ScummVM. No crash during automated clicks. Human review remains open above.
 
 ## 5. Regression suite
+
+- [x] [871 on original World Broke data](notes/timer-poll.md#gameplay-checks) passed the full assisted 3× replay in 29m41s. Both validators confirmed all 1,024 actions, 15 checkpoints and a clean close. Warnings fell from 182 to 141 compared with 865.
+- [x] Activate clean 875 in all seven local Windows playtests after verifying manifest `c9234360caaa`. Keep 855 available.
+- [x] [Check reverse countdown and paired First and Last Cel](notes/media-lifecycle.md#counting-backwards) in original controllers. On 875 pass eight clean launches, 15 Albert cold restores, 58 World Broke actions, Maisy Train and Messy Room controls and Dragon Pass through Sea 1330.
+- [ ] Measure the Windows 2.0 outer poll rate on a one-cel loop. Test with a receiver for both events before changing this case. [Latch behavior and experiments](notes/media-lifecycle.md#one-cel-at-the-same-time-twice).
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
 - [x] Compare 219 on text and images, crop both masks against the Windows BASIC drawing calls and read all 732 World Broke object slots. Check 871 on eight launches and 15 Albert restores. [Checks and limits](notes/timer-poll.md#gameplay-checks).
@@ -144,7 +149,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Observe Album binding and World Broke bar reactivation in the original players](notes/retail-binding.md). Remove the card override and keep the bar correction. Check the two-item save, keypad, Hall, doors, thumbnails, Istanbul and Cabin. All 13 policies classified.
 - [ ] Retest page 6 on a period Windows guest to distinguish the original mask fault from a modern-host or translated-save issue. Compare interleaved shared and main requests before relaxing queue barriers.
 - [x] Compare [paused and stopped media and child pause on a move](notes/media-lifecycle.md) with both Windows hosts. Check both red door directions, repeated textures, the Island inventory and a short replacement at a late cel.
-- [ ] Compare the briefing randomizer cadence to retail. Confirm reverse playback outside the new bounds and retained-subtree behavior before implementing addToWorld.
+- [x] [Reverse playback after a shorter replacement](notes/media-lifecycle.md#counting-backwards). Check both Windows hosts and extra First Cel delivery in 2.0. Repeat Train, Messy Room and the clan questionnaire.
+- [ ] Compare the briefing randomizer cadence to retail. Check single-cel tick scheduling, large time jumps and retained-subtree behavior before implementing addToWorld.
 - [x] [Trace the point reader and image restart](notes/windows-streams.md). Replace the three list IDs, two Mask pairs and one movie ID. Check both cold reloads, both mask fittings, delayed background Show, the logo and the terminal. Run the [trace checker](tools/check-windows-streams.py) on private inputs.
 - [ ] Check mode zero and an intentionally stopped image in another Windows 1.x project. Confirm the red door's unpause receiver independently of image restart.
 - [ ] Compare [lingering empty cards](notes/fresh-notebooks.md#loose-frames), monkey key pursuit and telescope control. Separate transient artwork from progression.
@@ -162,7 +168,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 ## 7. Reproducibility and packaging
 
 - [ ] Retest from a fresh public clone with no private helpers. Install each game using only published instructions. Check the portable Windows package and dependency licenses.
-- [ ] Add asset-free build checks, validate Linux and document macOS requirements where feasible. Record toolchain versions and release hashes.
+- [x] Add [one-command asset-free checks](memories.md#run-the-asset-free-checks). Compare the pinned engine and verify the seven developer detector patches separately.
+- [ ] Validate Linux and document macOS requirements where feasible. Record toolchain versions and release hashes.
 
 ## 8. Release
 

@@ -9,6 +9,7 @@ import tempfile
 
 SETUP = r"""
 #include <assert.h>
+#include <stddef.h>
 #include <initializer_list>
 enum { kProjectPlatformWindows, kOtherPlatform, kRuntimeVersion200 = 200 };
 enum MiniscriptInstructionOutcome {
@@ -52,7 +53,14 @@ struct VisualElement : Structural {
     void changeVisibilityTask(const ChangeFlagTaskData &d) { change(d.desiredFlag); }
     MiniscriptInstructionOutcome restartAssignedAsset(MiniscriptThread *, bool);
 };
+struct MediaCueState {
+    void checkTimestampChange(Runtime *, int, int, bool, bool) { assert(false); }
+};
 struct MToonElement : VisualElement {
+    int _cel = 1;
+    bool _loop = false;
+    std::initializer_list<MediaCueState *> _mediaCues = {};
+    void tick(int maxCel, bool isReversed, size_t framesAdvanced = 1);
     bool _isStopped, _contentsDirty = false;
     int _celStartTimeMSec = 6700;
     MiniscriptInstructionOutcome finishAssetAssignment(MiniscriptThread *);
@@ -66,6 +74,45 @@ struct MToonElement : VisualElement {
 TEST = r"""
 int main() {
     Runtime r;
+    for (int version : {110, 200}) {
+        r.version = version;
+        MToonElement m;
+        m.runtime = &r;
+        m._cel = 12;
+        m._paused = false;
+        for (int cel = 11; cel >= 1; --cel) {
+            m.events = 0;
+            m.tick(8, true);
+            assert(m._cel == cel && !m._paused);
+            assert(m.events == (cel == 1 ? 5 : version == 200 && cel == 7 ? 4 : 0));
+        }
+        m.tick(8, true);
+        assert(m.events == 51 && m._paused && m._cel == 1);
+        m.events = 0;
+        m._paused = false;
+        m._cel = 12;
+        m.tick(8, false);
+        assert(m._cel == 12 && m.events == 1 && m._paused);
+        for (bool reverse : {false,true}) {
+            m._cel = reverse ? 2 : 1;
+            m._paused = false;
+            m._loop = true;
+            m.events = 0;
+            m.tick(2, reverse);
+            assert(m.events == (version == 200 ? 45 : 5));
+            m.events = 0;
+            m.tick(2, reverse);
+            assert(m.events == 4 && m._cel == (reverse ? 2 : 1));
+        }
+    }
+    r.platform = kOtherPlatform;
+    MToonElement control;
+    control.runtime = &r;
+    control._cel = 12;
+    control._paused = false;
+    control.tick(8, true);
+    assert(control._cel == 8 && control.events == 4);
+    r.platform = kProjectPlatformWindows;
     for (int flags = 0; flags < 16; ++flags) {
         VisualElement v;
         v._visible = flags & 1;
@@ -131,7 +178,21 @@ def harness(engine):
     send = coro.index("Common::SharedPtr<MessageProperties>")
     end = coro.index("CORO_END_IF", send)
     assert "EventIDs::kAtFirstCel" in coro[send:end]
-    return (SETUP + body(runtime, "void VisualElement::resetStateOnSceneChange(")
+    # Isolate a tick between the clock and the next deadline. Use short
+    # ordered codes for the actual First Cel (4), Last Cel (5) and Pause (1).
+    tick = body(elements, "void MToonElement::playMedia(")
+    tick = tick[tick.index("bool ranPastEnd = false;"):tick.index("if (_maintainRate")]
+    for event, code in [("kAtFirstCel", 4), ("kAtLastCel", 5), ("kPause", 1)]:
+        start = tick.index("Common::SharedPtr<MessageProperties>")
+        stop = tick.index("runtime->queueMessage(dispatch);", start) + len("runtime->queueMessage(dispatch);")
+        assert "EventIDs::" + event in tick[start:stop]
+        tick = tick[:start] + f"signal({code});" + tick[stop:]
+    tick = """
+void MToonElement::tick(int maxCel, bool isReversed, size_t framesAdvanced) {
+    int minCel = 1, targetCel = _cel, sanitizeMaxCel = maxCel;
+    Runtime *project = runtime;
+""" + tick + "}\n"
+    return (SETUP + tick + body(runtime, "void VisualElement::resetStateOnSceneChange(")
             + body(runtime, "bool VisualElement::canRestartAssignedAsset(")
             + body(elements, "MiniscriptInstructionOutcome MToonElement::finishAssetAssignment(")
             + """
@@ -158,7 +219,7 @@ def main():
         test.write_text(harness(source), encoding="utf8")
         subprocess.run([args.cxx, "-std=c++14", str(test), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print("Passed reparent flags and media restart notifications")
+    print("Passed reparenting, restart, reverse traversal and paired cel events")
 
 
 if __name__ == "__main__":

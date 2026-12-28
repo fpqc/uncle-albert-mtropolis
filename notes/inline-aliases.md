@@ -1,6 +1,6 @@
 # Why the terminal keys share a result
 
-English Windows, 20 December. [API register](implementation-api.md#game-quirks) · [Previous tests](generic-operations.md#regression-results). Addresses below are hexadecimal RVAs in x86 PE32 images at base 400000. This pass used a fresh Ghidra 12.2 analysis of TDTWB.EXE and compared the decompiled functions with [VOYAGE.EXE and Extras](generic-operations.md). Both players enter at 67d40. No new execution of the retail players.
+English Windows, 20 December. [API register](implementation-api.md#game-policies) · [Previous tests](generic-operations.md#regression-results). Addresses below are hexadecimal RVAs in x86 PE32 images at base 400000. This pass used a fresh Ghidra 12.2 analysis of TDTWB.EXE and compared the decompiled functions with [VOYAGE.EXE and Extras](generic-operations.md). Both players enter at 67d40. No new execution of the retail players.
 
 | Original file | SHA-256 |
 | --- | --- |

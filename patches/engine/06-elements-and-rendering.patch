@@ -996,18 +996,28 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1768,7 +2416,8 @@
+@@ -1768,7 +2416,14 @@
  
  		bool ranPastEnd = false;
  
 -		size_t framesRemainingToOnePastEnd = isReversed ? (_cel - minCel + 1) : (maxCel + 1 - _cel);
 +		const bool beyondMedia = !isReversed && _cel > sanitizeMaxCel;
++		// On Windows a shorter replacement can leave the logical cel above
++		// the media. Reverse playback counts down through those skipped draws.
++		const bool windows = project->getPlatform() == kProjectPlatformWindows;
++		const bool returningToMedia = windows && isReversed && _cel > sanitizeMaxCel;
++		const bool firstOnDeparture = windows && project->getRuntimeVersion() >= kRuntimeVersion200 &&
++				minCel < maxCel && _cel == (isReversed ? maxCel : minCel);
 +		size_t framesRemainingToOnePastEnd = beyondMedia ? 0 : (isReversed ? (_cel - minCel + 1) : (maxCel + 1 - _cel));
  		bool alreadyAtLastCel = (framesRemainingToOnePastEnd == 1);
  		if (framesRemainingToOnePastEnd <= framesAdvanced) {
  			ranPastEnd = true;
-@@ -1784,7 +2433,14 @@
- 		if (targetCel > sanitizeMaxCel)
+@@ -1781,23 +2436,35 @@
+ 
+ 		if (targetCel < 1)
+ 			targetCel = 1;
+-		if (targetCel > sanitizeMaxCel)
++		if (targetCel > sanitizeMaxCel && !returningToMedia)
  			targetCel = sanitizeMaxCel;
  
 +		// On an out-of-bounds replacement a non-looping player pauses
@@ -1021,7 +1031,27 @@
  			_cel = targetCel;
  			_contentsDirty = true;
  		}
-@@ -1957,6 +2613,14 @@
+ 
+ 		// Events play control events even if no cel advance occurs
+-		bool atFirstCel = (targetCel == (isReversed ? maxCel : minCel));
++		const bool atFirstCel = firstOnDeparture ||
++				(targetCel == (isReversed ? maxCel : minCel) && (!returningToMedia || ranPastEnd));
+ 		bool atLastCel = (targetCel == (isReversed ? minCel : maxCel)) && !(ranPastEnd && alreadyAtLastCel);
+ 
+ 		if (atFirstCel) {
+ 			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kAtFirstCel, 0), DynamicValue(), getSelfReference()));
+ 			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, this, false, true, false));
+ 			runtime->queueMessage(dispatch);
+-		} else if (atLastCel) {		// These can not fire from the same frame transition (see notes)
++		}
++
++		// A two-cel animation in 2.0 can leave the first and reach the last
++		// in a single tick. Preserve the delivery order in that case.
++		if (atLastCel && (!atFirstCel || firstOnDeparture)) {
+ 			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kAtLastCel, 0), DynamicValue(), getSelfReference()));
+ 			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, this, false, true, false));
+ 			runtime->queueMessage(dispatch);
+@@ -1957,6 +2624,14 @@
  		if (caseInsensitiveEqual(frameRange.name, *nameStrPtr)) {
  			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
  			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
@@ -1036,7 +1066,7 @@
  		}
  	}
  
-@@ -1995,6 +2659,7 @@
+@@ -1995,6 +2670,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -1044,7 +1074,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2669,7 @@
+@@ -2004,6 +2680,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -1052,7 +1082,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2687,29 @@
+@@ -2021,6 +2698,29 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1082,7 +1112,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2741,10 @@
+@@ -2052,6 +2752,10 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1093,7 +1123,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2785,7 @@
+@@ -2092,6 +2796,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -1101,7 +1131,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2796,258 @@
+@@ -2102,10 +2807,258 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1361,7 +1391,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,126 +3071,7 @@
+@@ -2129,126 +3082,7 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1489,7 +1519,7 @@
  	}
  
  	Graphics::ManagedSurface *target = window->getSurface().get();
-@@ -2256,13 +3079,40 @@
+@@ -2256,13 +3090,40 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1531,7 +1561,7 @@
  		_renderedText->setPalette(drawPalette, 0, 2);
  		target->transBlitFrom(*_renderedText.get(), srcRect, destRect, 0);
  	}
-@@ -2318,12 +3168,20 @@
+@@ -2318,12 +3179,20 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
@@ -1554,7 +1584,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3212,7 @@
+@@ -2354,6 +3223,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1562,7 +1592,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3222,16 @@
+@@ -2363,26 +3233,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1599,7 +1629,7 @@
  	return true;
  }
  
-@@ -2434,6 +3283,10 @@
+@@ -2434,6 +3294,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1610,7 +1640,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2444,6 +3297,19 @@
+@@ -2444,6 +3308,19 @@
  }
  
  bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1630,7 +1660,7 @@
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3591,9 @@
+@@ -2725,10 +3602,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {

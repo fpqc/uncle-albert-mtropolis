@@ -193,6 +193,11 @@ def coverage(rows, cases):
     return sections, owners
 
 
+def section_anchor(title):
+    # GitHub drops punctuation in these plain-text section titles.
+    return re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+
+
 def quirk_register(owners):
     # Keep signatures in their subsystem tables. Link each policy to its owner.
     prefix = "hacks.h GameQuirks::"
@@ -205,7 +210,7 @@ def quirk_register(owners):
 
     def reference(match):
         name = match[1]
-        anchor = policies[name].lower().replace(" ", "-")
+        anchor = section_anchor(policies[name])
         return f"[`{name}`](#{anchor})"
 
     return re.sub(r"@([A-Za-z_]\w*)", reference, text).splitlines()
@@ -216,8 +221,14 @@ def render(archive):
     cases = (ROOT / "tools/api-cases.txt").read_text(encoding="utf-8").strip()
     sections, owners = coverage(rows, cases)
 
+    titles = {title for title, _, _, _ in sections}
+    if len({section_anchor(title) for title in titles}) != len(sections):
+        raise ValueError("Ambiguous case heading")
+
     def link(title):
-        return f"[{title}](#{title.lower().replace(' ', '-')})"
+        if title not in titles:
+            raise ValueError(f"Unknown case heading: {title}")
+        return f"[{title}](#{section_anchor(title)})"
 
     def references(members):
         return ", ".join(link(t) for t in sorted({owners[m] for m in members}))
@@ -289,7 +300,7 @@ def render(archive):
         "can load with unbound references. Without a valid slot and path their messages have no effect.", "",
         "For a photograph follow " + " -> ".join(link(x) for x in (
             "Bitmap capture and compositing", "Bitmap variable and storage", "Bitmap scaling",
-            "Bitmap files", "Photo path lookup", "Bitmap display and removal")) + ". "
+            "Bitmap files", "Bitmap display and removal")) + ". "
         "Capture can be copied in the same dispatch before the renderer supplies the pixels. "
         "File import is the cold-start path.", "",
         "**Album example.** In the [English Windows camera trace](album-camera.md#camera), "
