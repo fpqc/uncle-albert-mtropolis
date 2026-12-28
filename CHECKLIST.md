@@ -22,6 +22,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Replace five startup visibility IDs, four copied-reference substitutions and the duplicate-ID option with [shared player behavior](notes/player-binding.md). Check ten independent lookup controls.
 - [x] Trace [multiple zero-period timers and the parent queue](notes/scheduler.md#native-order) in retail Album. Replace both timing exceptions. Check the Garden handoff and 77 saved positions through two saves.
 - [ ] Before upstreaming, compare live timer registration and mixed move/Kill cases in small projects. Check unrelated titles with pending media events and transitions.
+- [x] Trace [Windows keyboard focus and pattern dissolves](notes/keyboard-dispatch.md). Retire the Fairy Tale messenger ID and World Broke duration preset. Check the [36 photo comparison sites](notes/keyboard-dispatch.md#thirty-six-comparisons) against the three English editions.
+- [x] Verify [failed If Messenger evaluation](notes/keyboard-dispatch.md#an-unfinished-condition) does not dispatch a message using an unfinished expression.
+- [ ] Before upstreaming, compare pattern holds against guest frame times and check a native keypad, Ctrl/Alt and loss of focus during key repeat.
 
 ## 3. Implementation inventory
 
@@ -77,6 +80,13 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [check the Woodlice crash](notes/phase-4-gameplay.md#windows-verification-after-the-save-fixes) in ScummVM. No crash during automated clicks. Human review remains open above.
 
 ## 5. Regression suite
+
+[December 27–28 regression details](notes/keyboard-dispatch.md#regression-evidence) distinguish the original player, the replay build and the final fixes.
+
+- [x] Pass the original-data 3× route on the eight-title baseline and the revised pattern clock. Both runs matched 1,024 inputs and all 15 checkpoints. Verify both normal-speed retirement photo routes with the revised clock.
+- [x] Pass all 15 published cold restores with toolbar release on 831 and 835. Verify that the four Island restores still report nine failed conditions and send zero unintended key messages on 835.
+- [x] Launch all eight in isolated profiles on clean 835. Verify all seven local preview manifests. Check [World Broke text colors](notes/keyboard-dispatch.md#world-broke) against the two authored ink states.
+- [x] Exercise fresh names with Backspace and Return in all three Alberts, cross the photo boundary, and check all three assisted endings from saved games. Reopen the Fairy Tale test entry in another process.
 
 [Scheduler rerun](notes/scheduler.md#regression-results). All 15 restores released the controls, all three checkpoint endings and all 20 seeded gallery cases passed with retries. The 12 normal-speed branches passed across the two revisions. The guarded build passed the complete 3× replay with 1,024 deliveries and no rejects. The results below are earlier baselines.
 

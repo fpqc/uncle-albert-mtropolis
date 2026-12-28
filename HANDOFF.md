@@ -1,5 +1,16 @@
 # Handoff
 
+## December 28 — Windows controls and transitions
+
+Start with [keyboard dispatch, dissolves and notebook guards](notes/keyboard-dispatch.md) and its [test matrix](notes/keyboard-dispatch.md#regression-evidence). Current clean build 835, series 92c8e3c2016b, preview 7c77768037de. The 795 results below are historical. The register now lists 13 distinct policies, zero classified hacks. This count covers the register, not every partial plug-in.
+
+Private reproduction on Y uses .private/depart/op835 and op835p, the latter for diagnostic input only. The build-tree driver is .private/depart/key815/make.sh with an opNNNp argument for the probe or opNNN for production. Run production last to restore mtropolis.cpp. Check against the source tar before exporting. Use a new suffix. Keep the Ghidra projects, guest pilots, game folders, logs and screenshots private.
+
+* World Broke wb812/full is the 795 baseline. wb812/repeat is the 826 timing rerun. wb812/wear and wear-small contain normal-speed slot-five photo tests. Do not time the opening transition as the photo. See also wb812/text831 for the indexed text build.
+* Album album813 contains fresh, capacity, limitagain, Grotto and ret831. seq814 includes paired 818/826/835 Cabin controls, fresh Voyage and Island validation and the Gallery D tests. key831 and key835 contain the 15-case pack logs. Each case log begins with its private test path.
+* Fairy Tale key832 wrote the journal and key833 reopened it. Windows 95 frames are in .private/pcem-album/test/56428 for the isolated characters and 37560 for the Voyage guest Edit focus. The first Voyage guest, 49764, deliberately posted to the wrong control. For a physical keyboard test target the focused control through the guest input queue.
+* Follow up the World Broke idle warnings with live object paths, then check palette and focus changes on unrelated projects. The failed condition guard leaves the underlying Island num_page warning visible. Do not special-case the attic timer or invent a page number.
+
 ## Maisy's Playhouse
 
 Read [the full-disc trace](notes/maisy.md#full-disc) and [remaining routes](notes/maisy.md#activity-checks). Clean 795, engine f1290d96eaa5, Windows preview 21d207c022c5. All eight start. Seven local launchers refreshed. The World Broke smoke used the original data in a separate directory. Maisy Playtest/Play.cmd is ready. The local z_data includes data2.mxx from the disc root. Never commit it. Original player and plug-in analysis under .private/maisy stays private.

@@ -162,8 +162,13 @@ Album tool selection. Compare two references to one owner, then clear one and co
 miniscript.cpp MiniscriptInstructions::resolveComparisonOperand
 miniscript.cpp MiniscriptInstructions::UnorderedCompareInstruction::execute
 
+## Failed If Messenger conditions
+When a condition failed during execution, treat it as a non-send and continue the surrounding message dispatch. The return value of evaluateTruthOfResult indicates whether dispatch can proceed. The output parameter is false. Do not coerce a partial stack to a successful condition. Preserve the original script warning and the normal checks for a successfully completed expression.
+[Island attic](keyboard-dispatch.md#an-unfinished-condition). Restore the Cabin with the key while grenier1 is current. On a missing num_page, 2D2F1 must not emit 900/3099. Verify subsequent object clones and toolbar release. Test a successful If Messenger separately.
+miniscript.cpp MiniscriptThread::evaluateTruthOfResult
+
 ## Notebook capacity
-The notebook hook adjusts numeric operands after coercion. Search 105a87 uses an exclusive upper bound of 41. Guards 10b190 and 109ab1 accept slots through 40. Each shutter compares against actual availability in liste_photos.occupe so a gap permits reuse and a full roll takes the existing 884 warning branch. Other comparisons keep their original operands.
+The notebook hook receives the current instruction and adjusts numeric operands after coercion. Match its address against the compiled program at the verified zero-based index. Require the script GUID and an upper bound of 40 or 51. Shutters also require the project-specific site list. See [36 comparisons](keyboard-dispatch.md#thirty-six-comparisons). Search 105a87 uses an exclusive upper bound of 41. Guards 10b190 and 109ab1 accept slots through 40. Each shutter compares against actual availability in liste_photos.occupe so a gap permits reuse and a full roll takes the existing 884 warning branch. Other comparisons keep their original operands.
 All three Alberts. Fill the last slot, refuse another picture, save, restart, delete one print and reuse the gap. Check that no bitmap changes on refusal.
 miniscript.cpp MiniscriptInstructions::OrderedCompareInstruction::execute
 hacks.h GameQuirks::adjustComparison
@@ -541,12 +546,17 @@ Album dormant pages. Verify a hot lookup adds no audio.
 elements.cpp SoundElement::load
 
 ## Text focus and editing
-Subscribe the label to keyboard events on Enable Edit. Select arms replacement and Deselect cancels replacement. Handle printable ASCII and Backspace on keydown. Disable and deactivation release the listener. Direct text and line writes invalidate calculated display. For version 2 projects a numeric assignment to text uses decimal integer or %g float formatting, as for the Dragon Pass status bar.
+Subscribe the label to keyboard events on Enable Edit. Select arms replacement and Deselect cancels replacement. Handle printable ASCII and Backspace on keydown. Disable and deactivation release the listener. Only active text subscribers report text input. While editing, the translated character belongs to the editor. A Return key reaches the project keyboard messengers once. Direct text and line writes invalidate calculated display. For version 2 projects a numeric assignment to text uses decimal integer or %g float formatting, as for the Dragon Pass status bar.
 Album first notebook and World Broke terminal. Type a, b, Backspace, c and expect ac. Disable editing and confirm subsequent keystrokes do nothing.
 elements.cpp TextLabelElement::TextLabelElement
 elements.cpp TextLabelElement::~TextLabelElement
 elements.cpp TextLabelElement::activate
 elements.cpp TextLabelElement::asyncConsumeCommand
+runtime.h IKeyboardEventReceiver::isTextInput
+runtime.h KeyboardEventSignaller::hasTextInput
+runtime.cpp KeyboardEventSignaller::hasTextInput
+runtime.h Project::hasTextInput
+elements.h TextLabelElement::isTextInput
 elements.cpp TextLabelElement::onKeyboardEvent
 elements.cpp TextLabelElement::deactivate
 elements.cpp TextLabelElement::scriptSetText
@@ -558,7 +568,7 @@ elements.h TextLabelElement::_editSignaller
 elements.h TextLabelElement::_replaceOnType
 
 ## Calculated labels and fonts
-Expand angle-bracket variable names from scope into cached display text for string and integer values. Refresh on activation or Update Calculated. Skip bitmap text and formatted Mac spans. Use optional mono strikes for notebook fallback when the requested font is unavailable.
+Expand angle-bracket variable names from scope into cached display text for string and integer values. Refresh on activation or Update Calculated. Skip bitmap text and formatted Mac spans. Use optional mono strikes for notebook fallback when the requested font is unavailable. On indexed windows without a local palette, map the glyph mask to the closest global ink color, testing transparency before remapping. Keep bitmap text on its original path.
 Albert counters and names. Change a variable, request recalculation and check wrapping with and without the fallback font.
 elements.cpp TextLabelElement::updateCalculatedFields
 elements.cpp TextLabelElement::render
@@ -568,7 +578,7 @@ elements.h TextLabelElement::updateCalculatedFields
 hacks.h GameQuirks::useMonoStrikes
 
 ## Transitions and palettes
-Keep indexed pixels and the outgoing palette. Convert for optional RGB presentation using transfer tables for blending. Only program the host palette in indexed output. Fade the outgoing frame to black then bring up the incoming frame. The World Broke eight-step 2000 ms pattern uses 450 ms.
+Keep indexed pixels and the outgoing palette. Convert for optional RGB presentation using transfer tables for blending. Only program the host palette in indexed output. Fade the outgoing frame to black then bring up the incoming frame. The [Windows 1.1.2 pattern dissolve](keyboard-dispatch.md#the-retirement-photo) draws a transposed 8×8 ordered dither, starting with one group. Divide 64 by the step count, treating zero or over 64 as 64. Wait floor(rate / 100000) ticks at 60 Hz after each complete group. Round total time up to milliseconds. Finish any partial group at the end. The optional RGB blend uses the same duration.
 World Broke intro. Compare default and worldbroke_linear with a palette change and check both endpoints and the fade midpoint.
 runtime.cpp WorldBrokeTransfer
 runtime.cpp WorldBrokeTransfer::decode
@@ -582,7 +592,16 @@ runtime.h Runtime::_outgoingPalette
 render.cpp Render::fadeFrame
 render.cpp Render::renderSceneTransition
 hacks.h GameQuirks::linearPresentation
-hacks.h GameQuirks::patternDissolveMS
+modifiers.cpp SceneTransitionModifier::consumeMessage
+runtime.h SceneTransitionEffect::_duration
+runtime.h SceneTransitionEffect::_patternGroupSize
+render.cpp Render::WindowsDissolvePattern
+render.cpp Render::WindowsDissolvePattern::WindowsDissolvePattern
+render.cpp Render::WindowsDissolvePattern::getNext
+render.cpp Render::WindowsDissolvePattern::nextLine
+render.cpp Render::WindowsDissolvePattern::_pattern
+render.cpp Render::WindowsDissolvePattern::_x
+render.cpp Render::WindowsDissolvePattern::_y
 
 ## World Broke registration
 Register presentation, Boolean and message callbacks for the English Windows boot ID. The [exception register](phase-2-audit.md#the-day-the-world-broke) lists each nested lambda predicate and its control.
@@ -813,11 +832,11 @@ elements.cpp TextLabelElement::writeRefAttribute
 elements.h TextLabelElement::_editable
 
 ## Keyboard control characters
-Encode printable keys as Windows-1252 in Windows projects and Mac Roman otherwise. Supply Backspace, Return and Escape as single-byte characters. A scoped messenger policy pairs Backspace and Return for the Fairy Tale Windows journal.
-Type abc, Backspace, d, Return, ef. Check abd and ef on separate lines.
-hacks.h GameQuirks::pairedControlKeyMessenger
+Encode printable keys as Windows-1252 in Windows projects and Mac Roman otherwise. Supply Backspace, Return and Escape as bytes 8, 13 and 27, and Windows keypad Enter as 3. On Windows runtime 1.1.2, queue a [second keyboard messenger traversal](keyboard-dispatch.md) for Backspace, Return and keypad Enter down or repeat without Ctrl or Alt when no text editor owns input. Each pass discovers listeners anew. Runtime::runFrame forwards only the physical event to raw subscribers. Key up stays single.
+Fairy Tale journal. Type abc, Backspace, d, Return, ef. Check abd and ef on separate lines after reopening. On Maisy 2.0 require one Return at 3069. Check raw editable fields delete once.
+runtime.cpp MainWindow::onKeyboardEvent
+runtime.h OSEventType
 modifiers.cpp KeyboardMessengerModifier::checkKeyEventTrigger
-modifiers.cpp KeyboardMessengerModifier::dispatchMessage
 
 ## Project close notification
 On the first close command queue Project Ended on the root and drain messages before quitting.

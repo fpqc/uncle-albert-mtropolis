@@ -606,7 +606,7 @@
  
 +	const GameQuirks &game = thread->getRuntime()->getHacks().game;
 +	if (game.adjustComparison)
-+		game.adjustComparison(thread, leftValue, rightValue);
++		game.adjustComparison(thread, this, leftValue, rightValue);
  	lsDest.setBool(this->compareFloat(leftValue, rightValue));
  	thread->popValues(1);
  
@@ -699,7 +699,7 @@
  }
  
  MiniscriptInstructionOutcome Jump::execute(MiniscriptThread *thread) const {
-@@ -1990,14 +2334,22 @@
+@@ -1990,17 +2334,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -725,7 +725,18 @@
  }
  
  bool MiniscriptThread::evaluateTruthOfResult(bool &isTrue) {
-@@ -2033,13 +2385,23 @@
++	// If Messenger only sends after a successful evaluation. A failed
++	// property read can leave its receiver as the sole stack value.
++	// Do not test that object or abort the rest of the message dispatch.
++	if (_failed) {
++		isTrue = false;
++		return true;
++	}
++
+ 	if (_stack.size() != 1) {
+ 		this->error("Miniscript program didn't return a result");
+ 		return false;
+@@ -2033,13 +2393,23 @@
  }
  
  MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {

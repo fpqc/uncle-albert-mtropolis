@@ -6,13 +6,13 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World Broke | 0 | 2 | 0 | 0 | 3 | 5 |
+| World Broke | 0 | 1 | 0 | 0 | 3 | 4 |
 | Album | 2 | 0 | 0 | 0 | 1 | 3 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
 | Island | 3 | 0 | 0 | 0 | 4 | 7 |
-| Fairy Tale | 1 | 0 | 0 | 1 | 1 | 3 |
+| Fairy Tale | 1 | 0 | 0 | 0 | 1 | 2 |
 
-Three rules apply to each Albert title. Across five games there are 15 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across five games there are 13 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -34,7 +34,8 @@ ScummVM already opens files through its archive and save interfaces. The engine 
 | Scope | Policy | Evidence and effect | Control or limit |
 | --- | --- | --- | --- |
 | World Broke | @linearPresentation | Indexed frames cannot directly represent every blended color. worldbroke_linear can request true-color output for an indexed project. The game keeps its indexed pixels. | Compare default and enabled fades with palette changes. Consider an independent renderer option. |
-| World Broke | @patternDissolveMS | The retirement photo motivated a 450 ms estimate. It affects every eight-step 2000 ms pattern dissolve in this game. No corrupt duration is established. | Measure multiple transitions in the original player including another preset. Review independently of palette correctness. |
+
+The [Windows pattern dissolve](keyboard-dispatch.md#the-retirement-photo) now gets its timing and pixel order from shared engine rules. Only the optional color blending remains specific to World Broke.
 
 ### Unresolved cases
 
@@ -60,9 +61,7 @@ Run each probe against the original Windows player and the patched engine with j
 
 ### Hacks
 
-The Windows Fairy Tale journal uses @pairedControlKeyMessenger on 4697f. One Backspace or Return dispatch leaves bDel or bRet set, blocking edits. Paired delivery restores both keys. Check the original player’s key and character event order before generalizing. [Journal evidence](alienwriter.md).
-
-A hack is a title-specific substitute for a known gap in the engine. The journal workaround above remains provisional. [Windows list order, image restart and movie palettes](windows-streams.md) now have shared implementations with explicit limits. See [shared engine tests](#shared-engine-tests) for limits on generalization.
+A hack is a title-specific substitute for missing engine behavior. No such substitute remains in this register. The [Windows keyboard investigation](keyboard-dispatch.md) retired the last one. The Fairy Tale journal now uses [keyboard control characters](#keyboard-control-characters) shared with other projects. [Shared engine tests](#shared-engine-tests) describe limits on generalization.
 
 ### Quirks
 
@@ -100,4 +99,4 @@ A quirk corrects a specific mistake in the shipped game. The controls below dist
 | 10b190 and 109ab1 | Limit the guards to 40. Album's nominal 51 exceeds the persisted flags. |
 | Shutters 2c5de, 106ae, cd28e, 132061, 18b7d5, 1bb184, 5264d, 18417, a0a62, 15f16, 888536 | The name list can have holes. Read shared 1a18f4.occupe from 1 through 40. At the first free flag use left operand zero. If all are true use right plus one to select the game's warning 884. A failed read before a decision leaves operands alone. |
 
-**Narrow this first.** The hook sees converted operands and a script ID. All three titles accept the union of IDs and any ordered comparison there with right operand 40 or 51. The hook receives neither the operator nor an instruction offset. Trace each edition's operator and program counter, then constrain matching to verified sites. Test another comparison with the same literal, a missing flag, a hole, slot 40, refusal after restart and deletion followed by reuse. Preserve the existing save layout and warning script.
+The [site checker](../tools/check-notebook-sites.py) verifies each opcode and its preceding reference to nbre_max_photo on the English Windows media. The hook matches instruction identity, script and upper bound. Shutter IDs and instruction positions vary by project. See [the site map and limits](keyboard-dispatch.md#thirty-six-comparisons). Recheck edited or localized programs separately. Preserve the existing save layout and warning script.

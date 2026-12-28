@@ -1476,3 +1476,41 @@ After allowing for the old display’s color rounding, [136 pixels still disagre
 Incidentally, Windows 95 gave me a white glove. ScummVM gave me a peach hand. I asked modern Windows to load that very cursor from the disc and got the peach hand back. I’m leaving both the hand and the boat alone.
 
 I also [timed the narrator](maisy.md#spoken-cues-and-keys) against the guest clock and [finished three seeded puzzles](maisy.md#clean-board-repeats) in the Windows playtest using automated clicks. Charley’s snout defeated my first attempt to reuse the bear’s coordinates. The other seven games passed their startup checks. The printer here was a PDF export. No actual paper bears were harmed.
+
+## December 28, 2026
+
+### I made Return work twice
+
+I had company for this one. I sent one agent off to put the world back together, another to deliver seven statuettes and a third to look after the other two Alberts. I stayed home and typed the letter b.
+
+Fairy Tale has a journal. If you type abc and press Backspace, the Windows game expects to hear about that key twice. The first message sets a flag. The second does the editing. We used to know the precise address of the one little messenger that needed the favor.
+
+I got Windows 95 to deliver just the character part of a Backspace. There was my c, still sitting there. I sent another. Gone. In Ghidra I could follow [both routes into the scene](keyboard-dispatch.md#player-evidence). Six games had that very same stretch of code. Out came the special case.
+
+At which point the agent playing Voyage reported that I’d just lost the entire toolbar.
+
+If you call yourself ac and press Return twice, the first press makes a new player called ac. The second goes looking for the saved game of that famous explorer ac, whose career is now about a millisecond old. There is, of course, no save. Uncle Albert has gone away and taken the bell with him.
+
+I booted Voyage in PCem. Sent letters to the game window. Nothing. So I asked Windows which window actually had the keyboard. Before clicking the name box I got `AfxFrameOrView40s`. After clicking it I got [four letters](keyboard-dispatch.md#the-place-where-two-passes-break-a-new-game).
+
+`Edit`.
+
+Fairy Tale draws its own little underscore. Voyage gives the keyboard to a Windows text box. ScummVM knows when a field is being edited. Using that information got us one new explorer, a Jules Verne quotation and a bell. We also found out why I could barely see the name. The little ones in the font mask were being painted in color number one. In Voyage that’s cream on white. In Fairy Tale it’s red. The same fix put black ink back in both games.
+
+### How long is a photograph?
+
+We’d been giving Manny’s retirement photo 450 milliseconds. Somebody had sat down with a video of the game and timed it. A perfectly reasonable thing to do. I went looking for the clock in the player and wound up [counting squares](keyboard-dispatch.md#the-retirement-photo).
+
+There are 64. The game paints eight, waits two ticks of a 60 Hz clock, paints eight more and so on. It even waits after the very last eight, when the whole picture is already there. ScummVM had a way to generate that exact pattern all along. I had to swap x and y.
+
+The first pass through World Broke took 29 minutes and 42 seconds at triple speed. I’d just found 213 transitions with the same settings as the photo. I asked for another pass.
+
+Meanwhile, upstairs in Uncle Albert’s attic, the key had arrived eight pages early. Faster dissolves meant it was getting unpacked while the first slide was still on screen. A condition asked the slide what page of the book it was. The slide had no idea. ScummVM printed an error, found the slide itself still on the stack and solemnly took that as a yes.
+
+The original plug-in checks that the calculation actually finished. [We do now too](keyboard-dispatch.md#an-unfinished-condition). The error is still in the log. The message the key had no business sending is gone.
+
+There’s a particularly satisfying way to count this fix. Four Island saves, nine complaints about a missing page number. After the change, four Island saves, nine complaints about a missing page number. The number of messages sent on the strength of those complaints went from nine to zero.
+
+The [second replay](keyboard-dispatch.md#world-broke) came in at 29 minutes and 41 seconds. One second faster, which is an excellent joke for a machine that spent the evening teaching me how to tell time. The replay waits for its cues. What I wanted was 1,024 inputs in order, all 15 story checks and a clean exit. We got all three, plus 607 starts and 607 finishes for the new dissolve.
+
+We also [reopened all 15 Albert notebooks](keyboard-dispatch.md#albert-and-fairy-tale) twice, on either side of the attic fix. The endings used checkpoints. For one last test we made a brand new ac, rang the bell, worked the levers, took the scroll to Marseilles and saved with the camera. I closed the game, started a new process and opened that save. There was Marseilles. A rather better first day for ac.

@@ -214,7 +214,43 @@
  	}
  }
  
-@@ -1754,11 +1872,15 @@
+@@ -1548,20 +1666,21 @@
+ 	if (_enableWhen.respondsTo(msg->getEvent())) {
+ 		SceneTransitionEffect effect;
+ 
+-		// For some reason, these vary
+-		uint32 timeDivisor = 100;
+-		switch (effect._transitionType) {
+-		case SceneTransitionTypes::kRandomDissolve:
+-			timeDivisor = 50;
+-			break;
+-		case SceneTransitionTypes::kFade:
+-			timeDivisor = 25;
+-			break;
+-		default:
+-			break;
+-		}
+-
+-		effect._duration = _duration / timeDivisor;
++		// The old switch tested the default-constructed effect (always None).
++		// Preserve its effective conversion for transitions not yet measured.
++		effect._duration = _duration / 100;
++		const Project *project = runtime->getProject();
++		if (_transitionType == SceneTransitionTypes::kPatternDissolve &&
++				project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() == kRuntimeVersion112) {
++			// Windows BASIC draws 64 positions in groups, waiting a whole
++			// number of 60 Hz ticks after each complete group, including the
++			// last. A partial group at the end has no additional wait.
++			const uint32 steps = (_steps == 0 || _steps > 64) ? 64 : _steps;
++			effect._patternGroupSize = 64 / steps;
++			const uint32 holds = 64 / effect._patternGroupSize;
++			const uint32 ticks = _duration / 100000;
++			effect._duration = (holds * ticks * 1000 + 59) / 60;
++		}
+ 		effect._steps = _steps;
+ 		effect._transitionDirection = _transitionDirection;
+ 		effect._transitionType = _transitionType;
+@@ -1754,11 +1873,15 @@
  		VisualElement *visual = static_cast<VisualElement *>(structural);
  		VisualElementTransitionProperties props = visual->getTransitionProperties();
  
@@ -232,7 +268,7 @@
  			if (_revealType == kRevealTypeConceal)
  				alpha = 255 - alpha;
  
-@@ -1949,21 +2071,21 @@
+@@ -1949,21 +2072,21 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
@@ -260,7 +296,7 @@
  		_incomingData = msg->getValue();
  		if (_incomingData.getType() == DynamicValueTypes::kList)
  			_incomingData.setList(_incomingData.getList()->clone());
-@@ -2003,10 +2125,8 @@
+@@ -2003,10 +2126,8 @@
  void TimerMessengerModifier::trigger(Runtime *runtime) {
  	debug(3, "Timer %x '%s' triggered", getStaticGUID(), getName().c_str());
  	if (_looping) {
@@ -273,7 +309,7 @@
  	} else
  		_scheduledEvent.reset();
  
-@@ -2033,7 +2153,7 @@
+@@ -2033,7 +2154,7 @@
  		return false;
  
  	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
@@ -282,7 +318,7 @@
  
  	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
  	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
-@@ -2216,6 +2336,7 @@
+@@ -2216,6 +2337,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
  	clone->_isActive = false;
@@ -290,7 +326,7 @@
  	clone->_incomingData = DynamicValue();
  	return clone;
  }
-@@ -2240,6 +2361,21 @@
+@@ -2240,6 +2362,21 @@
  	case kDetectionModeFirstContact:
  		if (!isInContact || wasInContact)
  			return;
@@ -312,7 +348,16 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2407,6 +2543,7 @@
+@@ -2393,6 +2530,8 @@
+ 		break;
+ 	case Common::KEYCODE_KP_ENTER:
+ 		resolvedType = kEnter;
++		if (runtime->getProject()->getPlatform() == kProjectPlatformWindows)
++			outCharStr = Common::String(char(3));
+ 		break;
+ 	case Common::KEYCODE_END:
+ 		resolvedType = kEnd;
+@@ -2407,6 +2546,7 @@
  		break;
  	case Common::KEYCODE_BACKSPACE:
  		resolvedType = kBackspace;
@@ -320,7 +365,7 @@
  		break;
  	case Common::KEYCODE_TAB:
  		resolvedType = kTab;
-@@ -2419,9 +2556,11 @@
+@@ -2419,9 +2559,11 @@
  		break;
  	case Common::KEYCODE_RETURN:
  		resolvedType = kReturn;
@@ -332,7 +377,7 @@
  		break;
  	case Common::KEYCODE_LEFT:
  		resolvedType = kArrowLeft;
-@@ -2443,7 +2582,9 @@
+@@ -2443,7 +2585,9 @@
  			bool isQuestion = (keyEvt.ascii == '?');
  			uint32 uchar = keyEvt.ascii;
  			Common::U32String u(uchar);
@@ -343,16 +388,6 @@
  
  			// STUPID HACK PLEASE FIX ME: ScummVM has no way of just telling us that the character mapping failed,
  			// so we have to check if it encoded "?"
-@@ -2473,6 +2614,9 @@
- 	DynamicValue charStrValue;
- 	charStrValue.setString(charStr);
- 	_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
-+	const uint32 paired = runtime->getHacks().game.pairedControlKeyMessenger;
-+	if (paired && paired == getStaticGUID() && charStr.size() == 1 && (charStr[0] == 8 || charStr[0] == 13))
-+		_sendSpec.sendFromMessenger(runtime, this, nullptr, charStrValue, nullptr);
- }
- 
- void KeyboardMessengerModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
 @@ -2857,10 +3001,32 @@
  		result.setObject(var->getSelfReference());
  		return true;
