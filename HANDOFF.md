@@ -2,13 +2,15 @@
 
 ## Maisy's Playhouse
 
-Read [the full-disc trace](notes/maisy.md#full-disc) and [remaining routes](notes/maisy.md#activity-checks). Clean 770, engine e821fcd1b881, Windows preview 5e8116025461. All eight start. Seven local launchers refreshed. The World Broke smoke used the original data in a separate directory. Maisy Playtest/Play.cmd is ready. The local z_data includes data2.mxx from the disc root. Never commit it. Original player and plug-in analysis under .private/maisy stays private.
+Read [the full-disc trace](notes/maisy.md#full-disc) and [remaining routes](notes/maisy.md#activity-checks). Clean 775, engine 06af6cbde71d, Windows preview f62f679e2899. All eight start. Seven local launchers refreshed. The World Broke smoke used the original data in a separate directory. Maisy Playtest/Play.cmd is ready. The local z_data includes data2.mxx from the disc root. Never commit it. Original player and plug-in analysis under .private/maisy stays private.
 
-Start next with Train 418,249 in E15FF. Inspect .private/depart/maisy746/console.log at 199C9. 171DA broadcasts Show Car (900,415) without a payload. Script 199C9 at data.mfx 3F5CE7 uses incoming + 1 to index element.childElem. The cars still receive the broadcast. Check the original arithmetic and broadcast paths before assuming null means zero. See the checklist for remaining routes. Keep the detector separate.
+Start with Outside level 3 Camping, then the higher Train, Window and Messy Room levels. Check the level in the scene name before proceeding. Wait for the foyer narration or repeat the menu click. See [the activity table](notes/maisy.md#activity-checks) and checklist. Keep the detector separate.
+
+Private traces .private/depart/maisy771 and 772 completed Train and Window level 1 before the shared-scene fix. See 773 for Train entry, House, full Messy Room and return with 20 successful 62FF calls, 774 for Gingerbread candy removal. The 199C9 error agrees with BASIC.X32 for null + 1. Leave it alone unless the incoming value proves different in retail.
 
 Outside 764–766 and Painting 767–769 are documented [here](notes/maisy.md#outside-colors). The white flower was a wrong answer. Use Right Choice to score.
 
-Private reproduction uses .private/maisy/activities.py TEST BUILD X Y [LEVEL] and ctl.py TEST with a Python command string, e.g. pieces() or act("c",535,264). Use a fresh TEST number above 770. The private input-hook build 767 shares gameplay code with 770. Use act("q") to end it. Review .private/depart/maisy739–743 for piece placement and printing, 746–751 for other activities, 755–758 for indexed variables and 760–762 for the three Hide & Seek routes. The clean .private/kodp-original/make.sh uses maisy-standard.cpp and ordinary mtropolis.cpp. Export from all 38 files, including modifiers.cpp and modifiers.h in the build tree. Earlier partial-data tests are historical.
+Private reproduction uses .private/maisy/activities.py TEST BUILD X Y [LEVEL] and ctl.py TEST with a Python command string, e.g. pieces() or act("c",535,264). Use a fresh TEST number above 775. The private input-hook build 773 shares gameplay code with 775. Use act("q") to end it. Review .private/depart/maisy739–743 for piece placement and printing, 746–751 for other activities, 755–758 for indexed variables and 760–762 for the three Hide & Seek routes. The clean .private/kodp-original/make.sh uses maisy-standard.cpp and ordinary mtropolis.cpp. Export from all 38 files, including modifiers.cpp and modifiers.h in the build tree. Earlier partial-data tests are historical.
 
 ## King of Dragon Pass, Windows original
 

@@ -1444,3 +1444,11 @@ All seven easel buttons now open activities. The pencil-and-paper tally is four 
 I clicked a flower, saw “Correct” in the log and started wondering why the petals stayed white. A few lines earlier the flower had already said “Wrong Choice.” The game wanted Charley’s balloon. “Correct” was the game privately telling the *next* target to be ready. Once I followed the prompt filenames, Tallulah’s boat turned yellow. On the next difficulty I painted the last shirt blue and the whole scene changed to rain.
 
 Painting had a real engine gap. I put the mouse down and waited. Five seconds later came a hint, then another eight seconds later. The game itself switches off the listener after two. On a fresh board I moved the mouse three seconds in and got the full five seconds back. [The trace](maisy.md#painting-choice-idle-prompts) covers the original player’s timer and our input-assisted checks. All eight titles launched on the clean build. Train’s empty message is next.
+
+### Who gets the goodbye?
+
+The pig made it onto the train. So did the frog, sheep, goose and snake. The log was still complaining about addition. The original BASIC plug-in also rejects an empty message plus one, and the other cars heard the broadcast just fine. I left the warning alone.
+
+Another error looked like a list that couldn't count. The foyer was signing out of a register that hadn't even opened yet. ScummVM had already switched the shared scene when the foyer sent its goodbye. The original player keeps the old scene available through shutdown. With that change in the 2.0 engine, [the cleanup script ran twenty times without a failure](maisy.md#the-outgoing-registry).
+
+Then I spent a while staring at a perfectly tidy bedroom. A coordinate check found one more clickable item. The little yellow shape on the wardrobe door belonged **inside** the wardrobe. That got us to the kitchen, the shed and finally back to the foyer. [The level 1 routes and test assistance](maisy.md#four-tidy-rooms) are recorded alongside the eight clean launches.

@@ -134,7 +134,7 @@ Click the picture at 125,50 after decorating. In segment 2 stream 41, event 900,
 
 The boot stream in data.mfx holds the following scripts.
 
-* At 24AFE5, 4BF9 assigns the incoming compound to DebugRegistration. Player 672F0 calls 671E0 to walk fields by name. ScummVM now copies matching members, including nested compounds and object references. At 24BBE9, 90EE has a write flag on object but only the index flag on the following value. GetChild preserves the proxy. Neither error recurred. Unregistration 62FF at 24C4FD can still subtract one from an empty list after shared-scene replacement. Compare the lifetime of the two registries and the destination of the outgoing scene’s message. Do not clamp the list count to hide this.
+* At 24AFE5, 4BF9 assigns the incoming compound to DebugRegistration. Player 672F0 calls 671E0 to walk fields by name. ScummVM now copies matching members, including nested compounds and object references. At 24BBE9, 90EE has a write flag on object but only the index flag on the following value. GetChild preserves the proxy. Neither error recurred. The remaining 62FF error came from [shared-scene replacement](#the-outgoing-registry).
 * Hide & Seek scripts 9FA3EB, 9F5C27 and 9F44B9 at 38842C, 388970 and 3891C6 choose a set and fill master.aCurSet by index. Window Game uses CAFF6 at 3B53C5 and scene.aClothesTypes, including 3C5D7 at 36CDE2. Both forms need the same named variable lookup as an unindexed access followed by its indexed value. The empty wardrobe filled after enabling those operations. Calc Hang C95B4 at 3B68B9 also reads sortAscend. EXTRAS.R32, x86, SHA-256 `2a4be198cd1c02fca0c921442c0f9c622838a7e14b5423b96ebf6c285b32f5f9`, RVAs 19570, 1A160 and 23900 give the count and sort the list. The implementation handles integers.
 * Maisy.exe at 33340 registers named operations. Word, WordCount, Paragraph and ParagraphCount at 32370, 323B0, 32420 and 32460 use 31B50, 31C40 and 31CD0. Word collapses runs of space, tab, LF and CR. Paragraph splits on individual CR and LF bytes. Count discounts an initial delimiter and omits a trailing empty field. Extraction keeps empty paragraphs. Indices start at one. Negative indices count backwards. Ranges span the two bounds. These four calls account for 39 occurrences in the scanned revision 2003 scripts. The scan also found EqualStrings, CharToAscii, InsertString and Lowercase. The implementations follow 32640, 32EC0, 328E0 and 32FD0 for byte strings. Non-ASCII case folding, all argument coercions and the latter four functions in play still need checks.
 
@@ -144,11 +144,11 @@ From the foyer easel, use these coordinates after any voice interruption. Random
 
 | Button | Level and observed result | Next check |
 | --- | --- | --- |
-| 224,159 Gingerbread | 1–3 completed boards, decoration and PDF checks above | Move and remove decorations, compare the retail crop |
-| 415,166 Window Game | 3 populated the wardrobe and equipped a striped shirt | Complete an outfit and a day |
+| 224,159 Gingerbread | 1–3 completed boards, decoration and PDF checks above | [Moved and removed a candy](#three-days-and-a-candy). Compare the retail crop |
+| 415,166 Window Game | 3 populated the wardrobe and equipped a striped shirt | [Level 1 completed three days](#three-days-and-a-candy). Finish higher levels |
 | 225,246 Hide & Seek | 1–3 advanced to a second board. 2 reached a third board in 4CDD9 | Check later sets and voice timing |
-| 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | Finish the bedroom and retest reward animations |
-| 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | Script 199C9 at 3F5CE7 sees a Show Car broadcast without a numeric payload in the far train. Check that path separately |
+| 321,242 Messy Room | 1 cleared the playroom. The drum and horn went to the shelf and scene 88E5 advanced to AC4F | [All four rooms completed](#four-tidy-rooms) at level 1 |
+| 418,249 Train Sequence | 1 matched the snake to its flag in E15FF. The train moved on | [Level 1 completed despite the empty broadcast](#train-and-the-empty-broadcast). Check higher levels |
 | 222,337 Painting Choice | 1 selected the red flower. Maisy repainted it blue and presented pigs | [Idle prompts restored](#painting-choice-idle-prompts). Check other hint groups |
 | 416,335 Outside Activity | [Boat to Pool and Bridge to Rain](#outside-colors). Level 3 accepted a multipart answer | Finish Camping |
 
@@ -191,3 +191,41 @@ Windows data.mfx boot stream 2, easel 222,337. Use the activity click at 321,240
 ### Build 770
 
 Clean Windows SHA-256 `8e293f49331b65be6e09edf1c088e4207b8bfc5f5c57cfbb923ea38032520b95`. House Exterior reached. Seven earlier games passed 65-second startup checks with the known Voyage BA33B chemin diagnostic. No full replays. Patch comparison and API verification passed (1,209 entries across 137 cases).
+
+### Train and the empty broadcast
+
+English Windows full disc, input-hook build 767. On entry to E15FF, 11AC9 sends Show Train (900,392). 171DA broadcasts Show Car (900,415) to 593D8 without a value. In data.mfx at 3F5CE7, 199C9 tries to index element.childElem with incoming + 1. That listener fails. The same broadcast still reaches the cars. For example 20837 sends Enter to the snake car 670C9.
+
+In the matching x86 BASIC.X32 Ghidra export cited above, RVA 19EA0 handles opcode C9 by getting two operands via 19DC0 and calling 1AE80. Its scalar path calls 19AA0. Null type 0 can acquire type 3 or 19 hex from the opposite operand, but cannot acquire integer type 1 that way. The mismatched addition returns FFF2 hex. This supports rejecting null + 1. It does not establish how the original player reported the error. Keep the diagnostic. Changing null to zero would introduce a new send to child 1.
+
+After the close-up and the scrolling flags, click the matching animal once. This layout accepted pig (347,406), frog (135,377), sheep (179,429), goose (518,359) and snake (529,398). Wait for the train to stop between clicks. 1153D sent Activity Done (900,36), the populated reward train crossed the screen and the foyer returned. Pointer replay with isolated saves. No script edits.
+
+### Three days and a candy
+
+* Window, 16BF50. Confirm the scene level in the log. An attempted level 3 menu click landed during narration, so this run counts as level 1. Use the DressFor audio filename to identify the day. The swimsuit produced Wrong04 on Bike. The yellow shirt (129,213) and striped shorts (108,208) advanced to Snow. Coat, hat, shoes and blue trousers completed that day. Red shirt (166,216) and green shorts (205,212) completed Ball. CBE10 sent Activity Done and the foyer returned.
+* Gingerbread, 10E48, build 773. A coordinate probe assisted the three panda placements. Once past narration, click the green candy at 486,150, move and click at 325,235. Pick it up again and place it at 352,278. Returning it to 486,150 left the bear bare. Verified each position in a frame. Print at 120,48 produced a PDF. This checks removal and export, without a retail crop comparison.
+
+### The outgoing registry
+
+Windows data.mfx boot stream 2, script 62FF at 24C4FD. Before the fix, F07F ran on Scene Ended, then E591 sent unRegister Debug (900,20) carrying B795 to 1937C. ScummVM materialized that shared scene during cleanup. It had no matching entries. 5125 iterated the lists and 62FF tried to shorten empty lists. The foyer had been using 37B6.
+
+Original Maisy.exe RVAs 9610 and 7EE0 read and install the shared scene at +9E. At 81B0 the player retains that pointer through a virtual call at +234 and delivery of Parent Disabled (2002) via 6B730, then clears it. This is static evidence for lifetime, without a retail message trace. In ScummVM the transition planner assigned the destination before draining the old scene’s queued events.
+
+Runtime::setTransitionSharedScene keeps a separate outgoing reference for 2.0 lookups until the old shared scene’s unload action. Project close also clears it. The planner can still schedule the destination. Earlier versions and list bounds checks are unchanged. Repeating the foyer exit sent B795 to 37B6. The diagnostic build entered Train, returned via House, entered Messy Room and separately reached Gingerbread with no 62FF errors. The Train arithmetic warning reproduced independently.
+
+### Four tidy rooms
+
+Build 773, same process after leaving Train. At the easel select 321,242. Wait for the animation after each selection. The level 1 arrangement in this run was as follows.
+
+| Scene | Successful pointer targets |
+| --- | --- |
+| Playroom 88E5 | Guitar, horn, coat, crown, crane and horse |
+| Bedroom AC4F | Red laundry, hat, pajamas, two books and the yellow hanging item at 405,128 |
+| Kitchen 6433 | Milk, butter, rolling pin, jar, carrots and plate |
+| Shed 87D9 | Paint can, shovel, broom, boards, drill and paintbrush |
+
+The bedroom floor can be empty with one item left. A coordinate probe identified visible wardrobe item 7AE6. Clicking the yellow shape on the door sent Mouse Down to that item and opened the wardrobe. In each room ACEF0 sent Activity Done (900,36). Maisy appeared in the shed and the foyer reloaded. Across both activities 62FF ran 20 times with no failures. Only the known Train 199C9 script warning remained.
+
+### Build 775
+
+Clean Windows SHA-256 `42830844f6d4a319f8fb0b415c83a4f0efad5803329be3f042a4c5ff2f598235`. Same gameplay code as probe 773. House Exterior reached and seven earlier games passed isolated 65-second launches. Voyage still reports BA33B on chemin. No full regression replays. Ten patches matched 38 engine files. API checks covered 1,215 entries across 138 cases. Seven Windows launchers verified by hash.

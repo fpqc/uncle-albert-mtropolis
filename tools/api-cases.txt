@@ -1754,3 +1754,13 @@ runtime.h Project::checkUserTimeout
 runtime.h Project::readAttribute
 runtime.h Project::resetUserTimeout
 runtime.h Project::scriptSetUserTimeout
+
+## Shared scene during teardown
+In mTropolis 2.0, retain the outgoing shared scene for script lookup while the planner schedules its replacement. Release that reference at the old scene’s unload action or on project close. The transition planner continues to use the target. Earlier runtimes keep their previous lookup order.
+Maisy's Playhouse. See [the outgoing registry](maisy.md#the-outgoing-registry). Check the receiver of unRegister Debug when leaving the foyer. The old registry must release its own entries.
+runtime.cpp Runtime::executeLowLevelSceneStateTransition
+runtime.cpp Runtime::getActiveSharedScene
+runtime.cpp Runtime::setTransitionSharedScene
+runtime.cpp Runtime::unloadProject
+runtime.h Runtime::_outgoingSharedScene
+runtime.h Runtime::setTransitionSharedScene
