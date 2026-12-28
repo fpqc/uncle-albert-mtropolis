@@ -94,7 +94,7 @@ There was no local disc. The private test paired the original first segment with
 
 Use a clean profile. Allow the intro to advance without clicks. Wait for the overlay to clear on House Exterior Scene (6425). Click the door at 318,352. Wait for PLA Foyer (290A62). Open and close the easel at 42,42, then open the panda at 597,46. Level 1 starts dimmed. Click 378,245 for level 2. During narration the first click may interrupt the voice. Check that 12402B receives the button action. Reopen the panda and confirm level 2 is dimmed. Select Quit at 264,298 and Yes at 226,338. Credits Scene (6EB8) triggers 9EF812 to send 900,14 to the shared scene. Save modifier 9F2B72 writes maisy.maisy1.sav. Wait through Exit Scene for Project Ended. Start with only that save in a fresh profile. Intro Scene 0 sends 900,15 and the panda should show level 2 selected. The easel and level evidence comes from pointer input through a private diagnostic player. A separate forced save test changed 2 to 1 and restored 2 before the UI route worked.
 
-The 27 unresolved cue warnings in this route are accounted for. Four ten-listener groups have 5, 1, 2 and 5 markers respectively in the actual audio headers. Only the trailing listeners fail. For example the house warns on 3–10. Cue 1 posts 900,6 with argument 1. Do not fabricate extra markers. Check spoken synchronization against complete media.
+The 27 unresolved cue warnings in this route are accounted for. Four ten-listener groups have 5, 1, 2 and 5 markers respectively in the actual audio headers. Only the trailing listeners fail. For example the house warns on 3–10. Cue 1 posts 900,6 with argument 1. Do not fabricate extra markers. See [the full-disc voice samples](#spoken-cues-and-keys).
 
 Clean player 725 (SHA-256 01223ab44f736b39bfe42cdb1e753711a6a07c8558a18d183fb07d434f56a330) reached the exterior without the input hook. The same executable passed 65-second cold launches of the seven earlier targets. Voyage retained the known BA33B chemin diagnostic. No full replays in this pass. The engine series matched all 38 files against the pin, and the seven separate developer overrides reproduced the detector after line-ending normalization.
 
@@ -128,7 +128,7 @@ Click a piece once, move the pointer and click again. A misplaced piece should r
 
 ### Print check
 
-Click the picture at 125,50 after decorating. In segment 2 stream 41, event 900,39 reached 2A753 (hlCaptureBitmap, 7613DD0) before 2E030 (hlPrintBitmap, 7613E35). Stream 43 repeated that order at 82CACC1/30C44 and 82CAD26/2DE70. Existing plugin/hoologic.cpp exportBitmap and render.cpp captured the temporary frame. The first two level 1 PDFs in the save folder contained different 496 by 452 images. Rendering both confirmed the bow on page one and the added dress on page two. The level 3 PDF included the sprinkles. The project hides bowls and buttons. Loose decorations still appear at the crop edges. Compare the same arrangement with retail before changing the crop. No physical printer was used.
+Click the picture at 125,50 after decorating. In segment 2 stream 41, event 900,39 reached 2A753 (hlCaptureBitmap, 7613DD0) before 2E030 (hlPrintBitmap, 7613E35). Stream 43 repeated that order at 82CACC1/30C44 and 82CAD26/2DE70. Existing plugin/hoologic.cpp exportBitmap and render.cpp captured the temporary frame. The first two level 1 PDFs in the save folder contained different 496 by 452 images. Rendering both confirmed the bow on page one and the added dress on page two. The level 3 PDF included the sprinkles. The project hides bowls and buttons. Loose decorations still appear at the crop edges. The [retail frame](#the-edge-of-the-page) confirms the crop. No physical printer was used.
 
 ### Sets and lists
 
@@ -271,8 +271,56 @@ Cumulative English Windows evidence from diagnostic builds through 792. Each cel
 
 * Full-disc cold restore. After Window 2, quit through the panda menu and confirm. The game passed through Credits and Exit to Project Ended. Copy only the newly written maisy.maisy1.sav into a fresh profile. On relaunch, 9EFEC7 sent Restore Game (900,15) to 37B6. At the foyer the panda showed level 2 dimmed. This verifies the selected level only.
 * Keyboard. Scanned the Windows segments for type 302 hex, revision 2003. In the foyer and Outside, Space reached 48F2 and 4B71, and X and V reached the alphabet handler. Return reached 3069 in Gingerbread 2. Escape did not open a menu. The X and V records at data2.mxx 760A492 and 760A523, and 7C43D61 and 7C43DF2, sit beside editor placement notes. No corresponding show or hide command appeared during ordinary puzzle input. Treat those bindings as editor aids pending contrary evidence. The debug arrow handlers 3BEF and 47CA in data.mfx were not exercised. The harness sent key events directly to the runtime.
-* Cursors. CursorMod revision 2 records in the Windows streams reference labels 10005, 10009, 10010, 10011, 10013 and 10015. Boot log at debug level 9 confirms 26 Windows groups from the player and 35 from the plug-in path. All six exist in both Maisy.exe and mPlugins/CURSORS.C32 (SHA-256 `201fb19b742d2955620de186c1c2462e46a52a8fc1726c08ce34e31504aaff51`). The original player scans .c32 at 36FF0 and 10FF0 tries module handles until LoadCursorA succeeds. ScummVM loads the player first, then CursorGraphicCollection::addWinCursorGroup replaces duplicates with the plug-in groups. It prefers the second variant when available. To check exact shape and hotspot, compare the pointer over the same foyer control at 256 colors in retail and ScummVM. No missing resource or reason to change selection was demonstrated.
+* Cursors. CursorMod revision 2 records in the Windows streams reference labels 10005, 10009, 10010, 10011, 10013 and 10015. Boot log at debug level 9 confirms 26 Windows groups from the player and 35 from the plug-in path. All six exist in both Maisy.exe and mPlugins/CURSORS.C32 (SHA-256 `201fb19b742d2955620de186c1c2462e46a52a8fc1726c08ce34e31504aaff51`). The original player scans .c32 at 36FF0 and 10FF0 tries module handles until LoadCursorA succeeds. ScummVM loads the player first, then CursorGraphicCollection::addWinCursorGroup replaces duplicates with the plug-in groups. It prefers the second variant when available. The [same-control comparison](#hands-and-hotspots) explains the color difference.
 
 ### Build 795
 
 Clean Windows player SHA-256 `6fe04dfae717bf66a3c78fcfd4ce0e83ddc2daa96973b806347d69fe249a770a`. The Painting tests used the same runtime with private input instrumentation. The clean player reached House Exterior and the seven earlier games passed isolated 65-second startup checks. Voyage still logged the known BA33B chemin warning. Ten patches matched 38 engine files and 1,215 API entries passed in 138 cases. All seven local playtest folders use the same verified executable. No full earlier-game replays this pass.
+
+### Retail comparison
+
+I used the [English Windows disc](#full-disc) in PCem v16 with Windows 95 at 640 × 480, 256 colors. A disposable guest disk held the first segment, player and plug-ins. The mounted disc supplied segment 2. A separate guest helper moved the pointer, sent clicks and sampled the guest clock and cursor. The comparison player was the clean Windows build 795, windowed on an isolated desktop with fresh profiles, ordinary Windows input messages and no engine input hooks. Each player rendered its own audio to a private file. All media, profiles, recordings, screenshots and exports stayed local.
+
+#### The edge of the page
+
+Choose the Panda puzzle on level 1, complete it, put a green candy on the chest and click the picture beside the house. In retail the buttons vanished for one sampled frame. The boat, crown, wand and loose sweets stayed in place. The buttons came straight back. No print dialog appeared in this guest. This checks the composition at capture time. Paper size, printer margins and physical output remain untested.
+
+* In data2.mxx stream 41 the 64-byte Print Frame record at 7613BC1, GUID 10CB0, contains (72,15) to (568,467) twice. Modifier 158CF sets the position from printPos and 133B7 shows the frame. The [capture and print messages](#print-check) follow.
+* In the shipped x86 Bitmap.r32 (SHA-256 `9492053f007a95225d5b0e557382c7f49e7340cde2ce22e4899542eb29dd5cf5`, image base 10000000), Ghidra shows RVA 17D0 using the active window's child DC. BitBlt starts at the supplied left and top, with width and height calculated by subtraction. The print routine at RVA 4120 passes the full DIB from (0,0) to StretchDIBits after printer setup. There is no second trim to the character outline in this path.
+* Compare the PDF's embedded DeviceRGB image directly, before page scaling. The best registration of the 496 × 452 image in the PCem capture was (73,16). The guest display has a one-pixel inset. Moving the comparison a pixel sideways produced over 8,000 mismatches. With the green candy aligned, 224,056 of 224,192 pixels agreed within three levels per RGB channel. The other 136 were exactly the opaque mask of cursor 10005 at the picture button. The PDF correctly excludes the system pointer.
+* The clean run with seed 802 produced an undecorated page first because the introduction intercepted the first pickup. After decoration, the candy was one pixel left of the reference. Picking it up at (322,219) and dropping at (323,219) moved it one pixel. The third PDF then matched the diagnostic export byte for byte. Three distinct files survived. Keep the compositor bounds and the loose decorations.
+
+#### Hands and hotspots
+
+Retail at the easel (42,43) and the print button (120,48) matches all 136 opaque pixels of the monochrome 10005 hand from [CURSORS.C32](#save-and-input-checks). GetIconInfo gave (6,1). At the same easel the clean ScummVM frame matches all 136 pixels of the 8-bit variant within display rounding, with the same hotspot. The fill is white on Windows 95 and peach on ScummVM. As a control, loading CURSORS.C32 as data on the current Windows host and calling LoadCursorA on 10005 returned the peach version too. Switching the engine to the first resource would impose one Windows configuration on every game.
+
+The retail puzzle hover at (160,241) matched all 179 opaque pixels of 10010 with hotspot (7,5). The guest helper also saw (7,5) while carrying a piece. The arrow at (160,241) on a different board matched 10011 at (0,0). A shared hotspot alone cannot distinguish 10009 from 10010. The other resource variants have no exhaustive on-screen comparison.
+
+#### Spoken cues and keys
+
+The two sampled sound elements use 22,050 Hz, 8-bit mono data. Offsets refer to the Windows second segment. Durations use sample counts.
+
+| Cue | Stream | Sound record / GUID | Audio record / asset | Samples | Duration |
+| --- | --- | --- | --- | ---: | ---: |
+| INT_HouseIntro.AIF | 12 | 3AACB9 / 313CEE | 3AC0CC / 674 | 130431 | 5.915 s |
+| PLA_FoyerIntro.AIF | 14 | 3E1EC2 / 311988 | 3E58D5 / 673 | 523970 | 23.763 s |
+
+I matched short windows of each original voice clip against each player's output with normalized cross-correlation, using 160 ms windows and approximately 100 ms steps. I used guest GetTickCount samples alongside PCem frames. Host recording time alone makes speech seem several seconds too long when the emulator slows down.
+
+* The first fully drawn house and first speech match were about 0.45 s apart in the guest and about 0.28 s apart on the clean player in a separate cold start. The sampling interval was roughly a quarter second. A point 5.5 s into the clip arrived about 5.4 guest seconds after onset and 5.50 s into ScummVM playback. No evidence for a timer adjustment.
+* In the foyer both players matched early, middle and late speech. On the clean build the distance between source positions 0.1 and 23.39 s was 23.29 s in the output. The guest clock sampler paused during scripted pointer and key actions, including Space near the end of the line. Late audio matches are less conclusive there. This test would catch a missing line or gross drift. Exact synchronization of every prompt remains unverified.
+* In the clean House Exterior window, Windows key messages for Space, X, V and Escape reached 48F2. Return reached 3069 and reset the word. Escape did not open a menu. These messages passed through SDL. The [earlier probe checks](#save-and-input-checks) used direct runtime input.
+
+#### Clean board repeats
+
+Use fresh profiles and pass `--random-seed=N` to the [Windows command](#build-and-play). Let the house and foyer introductions finish. Use the panda for level 3, then open the easel and choose Gingerbread. Repeat a click if it only stops the narration. Click once to pick up and again to drop. On each board the first pickup needed a retry. All three clean runs posted Puzzle Done (900,215) to 12E7E and advanced to decoration without a MiniScript error.
+
+| Seed | Level and board | Pickup → drop in 640 × 480 game coordinates |
+| --- | --- | --- |
+| 801 | 1, Charley | (481,182) → (271,203), (112,324) → (356,316), (485,299) → (262,286) |
+| 802 | 1, Panda | (160,241) → (339,367), (445,222) → (273,280), (154,354) → (322,213) |
+| 803 | 3, Charley | (121,391) → (236,198), (547,296) → (371,360), (91,201) → (307,316), (458,215) → (260,369), (128,308) → (317,269), (494,378) → (252,263) |
+
+Two false failures mattered. The probe's initial guess near (320,286) missed Charley. Its placed pieces report (286,285), while Panda reports (323,292). And on an inactive desktop, Windows returned the pointer to the desktop cursor position between posted events. Aligning the private window with each requested position before sending the input removed those jumps. Neither failure calls for changing the game.
+
+Build 795 also repeated the seven 65-second startup checks, including original-data World Broke. The known Voyage BA33B chemin warning persisted. All seven local Windows packages matched their 26-file manifests. The patch and API checks repeated the [same results](#build-795). These checks cover launches and the named activities. The 21-cell table remains cumulative.

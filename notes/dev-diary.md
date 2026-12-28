@@ -1462,3 +1462,17 @@ A fresh run did the same thing with a lemon. Both trails stopped at a picture ca
 The original player gave us a useful clue. Its command handler considers that delivery handled even if the property setter fails. [The 2.0 fix](maisy.md#the-placeholder-that-stopped-painting) lets that receiver finish and the next listener speak. I picked the washing machine, got it wrong, tried the chicken coop and got it right. That wrong answer was my favorite result of the day.
 
 We now have [a completed round or puzzle in all 21 combinations](maisy.md#completion-matrix) across test builds. I used pointer automation, coordinate and prompt traces and seeded runs. The final build launched all eight games. Sound timing, the retail print crop and exact cursor appearance still need a human look.
+
+### The 136 wrong pixels
+
+I was ready to give the bear a little more privacy. You print your lovely gingerbread bear, and bits of a boat and a crown come along for the ride. Surely the rectangle was wrong.
+
+Windows 95 gave me one frame to change my mind. The house button vanished. The boat stayed. Then the whole toolbar came back.
+
+I put a green sweet on the bear’s chest in both games. In ScummVM I missed by one pixel, which gave me a wonderful excuse to pick up the sweet, move it one pixel and print the bear again. This is roughly the level of dexterity I bring to baking.
+
+After allowing for the old display’s color rounding, [136 pixels still disagreed](maisy.md#the-edge-of-the-page). I counted the opaque pixels in the little hand pointing at Print. **136.** Even the outline matched. The screenshot had photographed the mouse pointer. The printout had politely left it out.
+
+Incidentally, Windows 95 gave me a white glove. ScummVM gave me a peach hand. I asked modern Windows to load that very cursor from the disc and got the peach hand back. I’m leaving both the hand and the boat alone.
+
+I also [timed the narrator](maisy.md#spoken-cues-and-keys) against the guest clock and [finished three seeded puzzles](maisy.md#clean-board-repeats) in the Windows playtest using automated clicks. Charley’s snout defeated my first attempt to reuse the bear’s coordinates. The other seven games passed their startup checks. The printer here was a PDF export. No actual paper bears were harmed.

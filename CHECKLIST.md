@@ -239,4 +239,6 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Finish Camping, Train, Window and Messy Room](notes/maisy.md#the-higher-levels) at the outstanding difficulty levels.
 - [x] [Repair Painting 3 and finish Painting 1–3](notes/maisy.md#the-placeholder-that-stopped-painting). Record [21 activity and difficulty combinations](notes/maisy.md#completion-matrix) across builds.
 - [x] [Cold restore on complete media, keyboard dispatch and cursor resource inventory](notes/maisy.md#save-and-input-checks). Verify build 795 launches all eight games.
-- [ ] Compare the Gingerbread print crop, cursor shapes and hotspots with retail. Check spoken timing and normal keyboard input with a visible player. Sample alternate randomized boards on the final build.
+- [x] Compare [the Gingerbread print frame](notes/maisy.md#the-edge-of-the-page) and [cursor shapes and hotspots](notes/maisy.md#hands-and-hotspots) with Windows 95. Verify repeated exports and explain the white and peach hands.
+- [x] Compare [house and foyer speech](notes/maisy.md#spoken-cues-and-keys) and verify Windows keyboard dispatch on the clean player. Sampling limits apply to the end of the retail foyer clip.
+- [x] Repeat [three seeded boards](notes/maisy.md#clean-board-repeats) on clean 795. Check startup in the other seven games, active Windows packages, patch series and API inventory.
