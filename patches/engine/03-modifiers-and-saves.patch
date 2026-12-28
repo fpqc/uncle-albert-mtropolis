@@ -463,16 +463,49 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3457,7 +3642,7 @@
- 		return kMiniscriptInstructionOutcomeContinue;
- 	}
+@@ -3433,11 +3618,11 @@
+ bool PointVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
+ 	PointVariableStorage *storage = static_cast<PointVariableStorage *>(_storage.get());
  
+-	if (attrib == "x") {
++	if (isPointXAttribute(attrib)) {
+ 		result.setInt(storage->_value.x);
+ 		return true;
+ 	}
+-	if (attrib == "y") {
++	if (isPointYAttribute(attrib)) {
+ 		result.setInt(storage->_value.y);
+ 		return true;
+ 	}
+@@ -3448,16 +3633,17 @@
+ MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
+ 	PointVariableStorage *storage = static_cast<PointVariableStorage *>(_storage.get());
+ 
+-	if (attrib == "x") {
+-		DynamicValueWriteIntegerHelper<int16>::create(&storage->_value.x, writeProxy);
+-		return kMiniscriptInstructionOutcomeContinue;
+-	}
+-	if (attrib == "y") {
+-		DynamicValueWriteIntegerHelper<int16>::create(&storage->_value.y, writeProxy);
+-		return kMiniscriptInstructionOutcomeContinue;
+-	}
+-
 -	return writeRefAttribute(thread, writeProxy, attrib);
++	if (attrib.empty() && thread) {
++		const GameQuirks &game = thread->getRuntime()->getHacks().game;
++		if (game.restoreMissingPointX && game.restoreMissingPointX(thread))
++			return pointWriteRefAttrib(storage->_value, thread, writeProxy, "x");
++	}
++
++	MiniscriptInstructionOutcome outcome = pointWriteRefAttrib(storage->_value, thread, writeProxy, attrib);
++	if (outcome != kMiniscriptInstructionOutcomeFailed)
++		return outcome;
++
 +	return VariableModifier::writeRefAttribute(thread, writeProxy, attrib);
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3785,9 @@
+@@ -3600,6 +3786,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;

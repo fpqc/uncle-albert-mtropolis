@@ -7,12 +7,12 @@ The register groups the policies in [07-game-quirks.patch](../patches/engine/07-
 | Game | Compatibility | Presentation | Unresolved | [Hacks](#hacks) | [Quirks](#quirks) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | World Broke | 0 | 1 | 0 | 0 | 3 | 4 |
-| Album | 2 | 0 | 0 | 0 | 1 | 3 |
+| Album | 2 | 0 | 0 | 0 | 2 | 4 |
 | Voyage | 3 | 0 | 0 | 0 | 1 | 4 |
 | Island | 3 | 0 | 0 | 0 | 4 | 7 |
 | Fairy Tale | 1 | 0 | 0 | 0 | 1 | 2 |
 
-Three rules apply to each Albert title. Across five games there are 13 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
+Three rules apply to each Albert title. Across five games there are 14 distinct policies. [The retail checks](retail-binding.md) retired the Album local override and confirmed the World Broke bar fault. [The pending scene slot](six-cases.md#one-pending-destination) replaces Album’s page filter. The two weight repairs and one missing asset name remain in code and are classified by their shipped data defects. [Moving between scenes and restarting media](visibility-lifecycle.md) replace the thumbnail and door hooks. [Variable .object](variable-object.md) now uses the Windows BASIC rule. The [cursor setter and Element destination](owner-and-cursor.md) now use Windows player rules. [Terminal variable sharing](inline-aliases.md), [image sizing, rotation and clone assignment](generic-operations.md), [scheduling](scheduler.md) and [startup visibility](player-binding.md) now live in shared code.
 
 ### Registration and shared notebook policies
 
@@ -66,6 +66,10 @@ A hack is a title-specific substitute for missing engine behavior. No such subst
 ### Quirks
 
 A quirk corrects a specific mistake in the shipped game. The controls below distinguish direct evidence from a matching script in another edition.
+
+#### Album
+
+@restoreMissingPointX repairs an [empty point field in the Factory](script-warnings.md#the-factory-belt). Only the Windows album41 suite installs it. Require a blank member write on a point variable by script 19efe3 with exactly four attributes in order, `etat`, `debug`, empty, `y`. Use the ordinary x proxy there. Both manual turn scripts explicitly write x. With the damaged script, a restored belt could face down and still pass horizontal parcels. Test rejection on a vertical belt, then turn it and deliver to Z. No saved fields change.
 
 #### Fairy Tale
 

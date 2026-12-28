@@ -8,7 +8,7 @@
  #include "mtropolis/modifiers.h"
  #include "mtropolis/saveload.h"
  
-@@ -75,7 +76,191 @@
+@@ -75,7 +76,200 @@
  	saveLoadMechanismHooks.push_back(hooks);
  }
  
@@ -122,6 +122,15 @@
 +void addMagicalAlbumQuirks(const MTropolisGameDescription &desc, Hacks &hacks) {
 +	GameQuirks &q = hacks.game;
 +	q.expectedProject = "album41";
++	// Factory belt restore lost the x field name. Both manual turn
++	// scripts (0xfb5a8 and 0x69fe9) set x at the corresponding sites.
++	q.restoreMissingPointX = [](MiniscriptThread *thread) {
++		if (!thread->getModifier() || thread->getModifier()->getStaticGUID() != 0x19efe3)
++			return false;
++		const auto &fields = thread->getProgram()->getAttributes();
++		return fields.size() == 4 && fields[0].name == "etat" && fields[1].name == "debug" &&
++				fields[2].name.empty() && fields[3].name == "y";
++	};
 +	addNotebookQuirks(q);
 +}
 +
@@ -210,7 +219,7 @@
  #include "common/ptr.h"
  #include "common/hashmap.h"
  
-@@ -36,6 +37,36 @@
+@@ -36,6 +37,37 @@
  class SaveLoadMechanismHooks;
  struct IAutoSaveProvider;
  struct MTropolisGameDescription;
@@ -234,6 +243,7 @@
 +	bool linearPresentation = false;
 +	const char *(*rangeAlias)(uint32, const Common::String &) = nullptr;
 +	uint32 integerPointVariable = 0;
++	bool (*restoreMissingPointX)(MiniscriptThread *) = nullptr;
 +
 +	bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr;
 +	bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr;
@@ -247,7 +257,7 @@
  
  struct Hacks {
  	Hacks();
-@@ -61,6 +92,7 @@
+@@ -61,6 +93,7 @@
  	uint midiVolumeScale;	// 256 = 1.0
  
  	uint32 minTransitionDuration;
@@ -255,7 +265,7 @@
  
  	Common::Point reportDisplaySize;	// If X or Y is non-zero, report this as the display size
  	Common::Point mainWindowOffset;		// Coordinate offset of the main window
-@@ -76,6 +108,12 @@
+@@ -76,6 +109,12 @@
  
  namespace HackSuites {
  

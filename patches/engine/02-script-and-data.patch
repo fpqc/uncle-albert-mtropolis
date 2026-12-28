@@ -655,6 +655,18 @@
  			if (indexableValueSlot.value.getType() == DynamicValueTypes::kObject) {
  				Common::SharedPtr<RuntimeObject> obj = indexableValueSlot.value.getObject().object.lock();
  				if (!obj) {
+@@ -1545,9 +1868,9 @@
+ MiniscriptInstructionOutcome GetChild::readRValueAttrib(MiniscriptThread *thread, DynamicValue &valueSrcDest, const Common::String &attrib) const {
+ 	switch (valueSrcDest.getType()) {
+ 	case DynamicValueTypes::kPoint:
+-		if (attrib == "x")
++		if (isPointXAttribute(attrib))
+ 			valueSrcDest.setInt(valueSrcDest.getPoint().x);
+-		else if (attrib == "y")
++		else if (isPointYAttribute(attrib))
+ 			valueSrcDest.setInt(valueSrcDest.getPoint().y);
+ 		else {
+ 			thread->error("Point has no attribute '" + attrib + "'");
 @@ -1581,6 +1904,15 @@
  				thread->error("Unable to read object attribute '" + attrib + "' from invalid object");
  				return kMiniscriptInstructionOutcomeFailed;

@@ -154,7 +154,20 @@ miniscript.cpp MiniscriptInstructions::VectorCreate::execute
 miniscript.h MiniscriptInstructions::VectorCreate
 miniscript.h MiniscriptInstructions::VectorCreate::execute
 modifiers.cpp VectorVariableModifier::writeRefAttribute
+
+## Point fields
+Read a point or a point variable with x or h for horizontal and y or v for vertical. Compare each single letter case-insensitively. Select the same signed coordinate proxy on point variables and list elements. Position, global position, center and size still run the existing element setters. See [the player and tests](script-warnings.md#point-fields). The Album hook handles one malformed restore program before normal variable fallback.
+Read (-21,14) through all eight spellings, write each field to 63 and preserve its neighbor. Reject blank and horizontal outside the Album repair. Check both Factory directions after cold restore.
+hacks.h GameQuirks::restoreMissingPointX
+modifiers.cpp PointVariableModifier::readAttribute
 modifiers.cpp PointVariableModifier::writeRefAttribute
+runtime.cpp DynamicValueWritePointHelper::refAttrib
+runtime.cpp VisualElement::scriptWriteRefCenterPositionAttribute
+runtime.cpp VisualElement::scriptWriteRefPositionAttribute
+runtime.cpp VisualElement::scriptWriteRefSizeAttribute
+runtime.cpp pointWriteRefAttrib
+runtime.h isPointXAttribute
+runtime.h isPointYAttribute
 
 ## Reference comparison
 Before unordered comparison, try reading object on each variable operand. Normalize an expired object to null on both sides of equality and inequality, including an explicit .object result. Preserve the typed object for assignment. Leave other operands alone. See [the drag regression](generic-operations.md#empty-object-references).

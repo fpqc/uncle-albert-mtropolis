@@ -23,6 +23,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] Trace [multiple zero-period timers and the parent queue](notes/scheduler.md#native-order) in retail Album. Replace both timing exceptions. Check the Garden handoff and 77 saved positions through two saves.
 - [ ] Before upstreaming, compare live timer registration and mixed move/Kill cases in small projects. Check unrelated titles with pending media events and transitions.
 - [x] Trace [Windows keyboard focus and pattern dissolves](notes/keyboard-dispatch.md). Retire the Fairy Tale messenger ID and World Broke duration preset. Check the [36 photo comparison sites](notes/keyboard-dispatch.md#thirty-six-comparisons) against the three English editions.
+- [x] [Trace six script warnings](notes/script-warnings.md). Add the h/v point aliases and repair the missing Factory field in Album. Verify the belt rejects and passes parcels in the correct directions after loading.
 - [x] Verify [failed If Messenger evaluation](notes/keyboard-dispatch.md#an-unfinished-condition) does not dispatch a message using an unfinished expression.
 - [ ] Before upstreaming, compare pattern holds against guest frame times and check a native keypad, Ctrl/Alt and loss of focus during key repeat.
 
@@ -80,6 +81,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] **Album** — [check the Woodlice crash](notes/phase-4-gameplay.md#windows-verification-after-the-save-fixes) in ScummVM. No crash during automated clicks. Human review remains open above.
 
 ## 5. Regression suite
+
+[December 28 build 845](notes/script-warnings.md#build-and-evidence) passed all 15 cold restores, four normal-speed World Broke checks, the Factory delivery, Voyage map, Island key and Cabin controls and eight clean starts. Seven local playtest manifests verified. The prior full replay remains the long-run baseline.
 
 [December 27–28 regression details](notes/keyboard-dispatch.md#regression-evidence) distinguish the original player, the replay build and the final fixes.
 

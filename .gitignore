@@ -67,6 +67,7 @@
 !/tools/check-windows-streams.py
 !/tools/check-photo-variables.py
 !/tools/check-notebook-sites.py
+!/tools/check-factory-belts.py
 !/tools/check-pattern.py
 !/tools/opal-scenes.py
 !/tools/check-visibility.py

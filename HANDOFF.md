@@ -1,5 +1,13 @@
 # Handoff
 
+## December 28 — Factory restore and point fields
+
+Shuya (Codex). Start with [six warning sites](notes/script-warnings.md). Build 845, series e4f37bc82e71, preview a8343fdc7253. All 15 checkpoint restores, four focused World Broke controls, eight clean starts and seven local manifests passed. There are 14 distinct policies including a new Album data repair. No general blank-name handling.
+
+Private Y workspace under .private/depart contains trace843 (pack.py, logs, scan.py and Ghidra output), album841 (manual, base, candidate), wb840 (focus.py for 3× tracing, op845.py and check845.py for 1×) and seq842 (vmap845, ikey845, ipart845, icap845). Use op845 for production. The private op845p probe adds BELT843 logging. The 846p isolated point test is a diagnostic sibling of 845. Use a new suffix above 846. All probes were removed from the clean tree. The tracked Factory checker accepts a local album411.MPL.
+
+For another engine pass, check palette and focus on unrelated projects or build a tiny authoring control for opInt and listError as described in the trace. No current evidence ties those two differences to a playable failure. To extend World Broke evidence, capture Phlange's final missing token separately. Diode S22 is accounted for. The historical full replay below predates this change.
+
 ## December 28 — Windows controls and transitions
 
 Start with [keyboard dispatch, dissolves and notebook guards](notes/keyboard-dispatch.md) and its [test matrix](notes/keyboard-dispatch.md#regression-evidence). Current clean build 835, series 92c8e3c2016b, preview 7c77768037de. The 795 results below are historical. The register now lists 13 distinct policies, zero classified hacks. This count covers the register, not every partial plug-in.
@@ -9,7 +17,7 @@ Private reproduction on Y uses .private/depart/op835 and op835p, the latter for 
 * World Broke wb812/full is the 795 baseline. wb812/repeat is the 826 timing rerun. wb812/wear and wear-small contain normal-speed slot-five photo tests. Do not time the opening transition as the photo. See also wb812/text831 for the indexed text build.
 * Album album813 contains fresh, capacity, limitagain, Grotto and ret831. seq814 includes paired 818/826/835 Cabin controls, fresh Voyage and Island validation and the Gallery D tests. key831 and key835 contain the 15-case pack logs. Each case log begins with its private test path.
 * Fairy Tale key832 wrote the journal and key833 reopened it. Windows 95 frames are in .private/pcem-album/test/56428 for the isolated characters and 37560 for the Voyage guest Edit focus. The first Voyage guest, 49764, deliberately posted to the wrong control. For a physical keyboard test target the focused control through the guest input queue.
-* Follow up the World Broke idle warnings with live object paths, then check palette and focus changes on unrelated projects. The failed condition guard leaves the underlying Island num_page warning visible. Do not special-case the attic timer or invent a page number.
+* World Broke idle follow-up is recorded above. The failed condition guard leaves the underlying Island num_page warning visible. Do not special-case the attic timer or invent a page number.
 
 ## Maisy's Playhouse
 
