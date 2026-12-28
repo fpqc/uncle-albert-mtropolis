@@ -133,10 +133,12 @@ runtime.h WorldManagerInterface::_opRect
 runtime.h WorldManagerInterface::readAttributeIndexed
 runtime.h WorldManagerInterface::setOpRect
 
-## Repeated scene palettes
-Project::loadAssetDef reuses the registered immutable ColorTableAsset when a second scene loads the same ID and all 256 decoded colors match. Both owners then retain the same shared object until the last one unloads. The project index stays weak. No cache across projects or change to conflicting definitions.
-[World Broke IronWorks](player-controls.md#shared-palettes). Move from stream 748 to 750 and unload the earlier owner. Applying 14922 must still find a color table.
-runtime.cpp Project::loadAssetDef
+## Overlapping scene assets
+Project::assignAssets registers each instance weakly in catalog order of arrival, discards expired registrations on the next load and applies asset hooks once per newly loaded instance. Project::getAssetByID returns the oldest live registration or an empty weak pointer. Streams keep independent payload offsets and caches. Scene teardown can expose the next copy without pinning the prior one. Supersedes the palette-only reuse in [the earlier test](player-controls.md#shared-palettes).
+Check the [Hall of Records sound and IronWorks palettes](idle-and-owners.md#the-sound-in-the-second-scene). Run check-asset-owners.py for overlapping loads, both teardown orders, a retained owner, ID errors and repeated reentry.
+runtime.cpp Project::assignAssets
+runtime.cpp Project::getAssetByID
+runtime.h Project::AssetDesc
 
 ## Project redraw timing
 Hold the current project frame and preserve dirty state while wm.postponeRedraws is true. Keep servicing the screen and media. Clear the hold on a different main scene or project unload. With wm.combineRedraws false, a visible non-direct move outside transitions presents after updating child origins. That extra presentation does not tick media. Explicit capture and transition rendering retain separate paths.
@@ -627,12 +629,24 @@ elements.cpp MToonElement::isMouseCollisionAtPoint
 elements.cpp MToonElement::getRelativeCollisionRect
 
 ## Media cue ranges
-Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries. In Windows reverse playback, count down from an out-of-bounds logical cel after switching media. Suppress First Cel on simple reentry. In Windows 2.0 a multi-cel range sends First Cel when leaving its initial cel, before Last Cel on a two-cel step. See [the tick controls](media-lifecycle.md#counting-backwards).
+Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries. In Windows reverse playback, count down from an out-of-bounds logical cel after switching media. Suppress First Cel on simple reentry. In Windows 2.0 a multi-cel range sends First Cel when leaving its initial cel, before Last Cel on a two-cel step. For a one-cel loop the first due poll sends Last Cel. Later polls send First then Last without advancing the deadline. A nonlooping one-cel range sends Last then Pause. See [the tick controls](media-lifecycle.md#counting-backwards) and [the outer loop](idle-and-owners.md#the-idle-loop).
 World Broke animation sequences. Check a one-cel marker and a named range at entry, exit and loop. Run check-media-restart.py with reverse, loop, deadline and non-Windows controls.
 runtime.h Element::resolveMediaMarkerRange
 plugin/standard.cpp Standard::MediaCueMessengerModifier::consumeMessage
 elements.cpp MToonElement::resolveMediaMarkerRange
 elements.cpp MToonElement::playMedia
+elements.h MToonElement::_singleCelLoopStarted
+elements.cpp MToonElement::onPauseStateChanged
+elements.cpp MToonElement::scriptSetRate
+elements.cpp MToonElement::scriptSetCel
+
+## Animation range assignments
+Windows range writes order and clip the endpoints, move to the first cel in the authored direction and request a redraw, including repeated assignments. Windows 2.0 tries scalar values as marker names after the normal range, point and label forms. An unmatched scalar leaves playback alone and permits the next instruction. A numeric 1.0 is a different marker from integer 1. The lookup shares the case-insensitive, one-based endpoint conversion with cues.
+[Bedroom buttons and Bathroom towel](idle-and-owners.md#the-bedroom-buttons). Test a missing scalar, a matching string, a repeated interval, reversed endpoints and the independent Fairy Tale fallback.
+elements.cpp MToonElement::scriptSetRange
+elements.cpp MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange &intRangeRef)
+elements.cpp MToonElement::findFrameRange
+elements.h MToonElement::findFrameRange
 elements.h MToonElement::resolveMediaMarkerRange
 
 ## Sound activation
@@ -861,7 +875,7 @@ runtime.cpp Project::forceLoadAsset
 ## Missing host animation range
 Install the Windows Fairy Tale range lookup on that boot ID only. Prefer real labels. On a miss, consult the scoped alias before failing.
 Open Set Builder and check the host requests chesttap. Leave unrelated unknown ranges unresolved.
-elements.cpp MToonElement::scriptSetRangeTyped
+elements.cpp MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Label &label)
 hacks.cpp HackSuites::addFairyTaleQuirks
 hacks.h GameQuirks::rangeAlias
 hacks.h HackSuites::addFairyTaleQuirks
@@ -869,7 +883,8 @@ hacks.h HackSuites::addFairyTaleQuirks
 ## Scrolled media and viewport geometry
 Keep scrolloffset separate from position. Apply directional commands with a default distance of 20. Intersect the shifted media with its authored viewport and the visible area. A large cel can supply several tiles.
 Hold the forest edge to reach the house. In Jigsaw check six distinct cropped tiles and drag them to completion.
-elements.cpp MToonElement::MToonElement
+elements.cpp MToonElement::MToonElement()
+elements.cpp MToonElement::MToonElement(const MToonElement &other)
 elements.cpp MToonElement::load
 elements.cpp clipScrolledMedia
 elements.h MToonElement::_mediaSize

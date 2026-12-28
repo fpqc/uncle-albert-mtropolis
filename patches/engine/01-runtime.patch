@@ -2173,7 +2173,17 @@
  }
  
  void Project::loadFromDescription(const ProjectDescription &desc, const Hacks &hacks) {
-@@ -7994,8 +9024,12 @@
+@@ -7990,12 +9020,21 @@
+ 	if (desc == nullptr)
+ 		return Common::WeakPtr<Asset>();
+ 
+-	return desc->asset;
++	// Preserve the first registration until its last owner unloads.
++	for (const Common::WeakPtr<Asset> &instance : desc->instances) {
++		if (!instance.expired())
++			return instance;
++	}
++	return Common::WeakPtr<Asset>();
  }
  
  void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets) {
@@ -2186,7 +2196,7 @@
  
  	size_t streamIndex = streamID - 1;
  
-@@ -8009,20 +9043,15 @@
+@@ -8009,20 +9048,15 @@
  
  	const Data::PlugInModifierRegistry &plugInDataLoaderRegistry = _plugInRegistry.getDataLoaderRegistry();
  
@@ -2211,7 +2221,7 @@
  
  	AssetDefLoaderContext assetDefLoader;
  	loadAssetDef(streamIndex, assetDefLoader, *dataObject.get());
-@@ -8163,6 +9192,21 @@
+@@ -8163,6 +9197,21 @@
  Common::SharedPtr<KeyboardEventSignaller> Project::notifyOnKeyboardEvent(IKeyboardEventReceiver *receiver) {
  	_keyboardEventSignaller->addReceiver(receiver);
  	return _keyboardEventSignaller;
@@ -2233,7 +2243,7 @@
  }
  
  const char *Project::findAuthorMessageName(uint32 id) const {
-@@ -8389,7 +9433,18 @@
+@@ -8389,7 +9438,18 @@
  		if (!factory)
  			error("Unknown or unsupported modifier type, or non-modifier encountered where a modifier was expected");
  
@@ -2253,30 +2263,33 @@
  	}
  	if (!modifier)
  		error("Modifier object failed to load");
-@@ -8719,6 +9774,17 @@
- 		warning("An asset failed to load");
- 		return;
- 	}
-+	// A scene may repeat an immutable palette while its predecessor is
-+	// still live. Keep the registered copy alive for both scene owners.
-+	if (asset->getAssetType() == kAssetTypeColorTable) {
-+		Common::SharedPtr<Asset> live = getAssetByID(asset->getAssetID()).lock();
-+		if (live && live->getAssetType() == kAssetTypeColorTable) {
-+			const ColorRGB8 *oldColors = static_cast<ColorTableAsset *>(live.get())->getColors();
-+			const ColorRGB8 *newColors = static_cast<ColorTableAsset *>(asset.get())->getColors();
-+			if (memcmp(oldColors, newColors, 256 * sizeof(ColorRGB8)) == 0)
-+				asset = live;
+@@ -8489,12 +9549,16 @@
+ 			continue;
+ 		}
+ 
+-		if (desc->asset.expired()) {
+-			desc->asset = asset;
+-
+-			for (const Common::SharedPtr<AssetHooks> &hook : hacks.assetHooks)
+-				hook->onLoaded(asset.get(), desc->name);
+-		}
++		// Keep independent stream offsets and caches. Prune dead registrations
++		// here so revisiting the same scenes cannot grow the list indefinitely.
++		for (size_t i = desc->instances.size(); i > 0; --i) {
++			if (desc->instances[i - 1].expired())
++				desc->instances.remove_at(i - 1);
 +		}
-+	}
- 	context.assets.push_back(asset);
++		desc->instances.push_back(asset);
++
++		for (const Common::SharedPtr<AssetHooks> &hook : hacks.assetHooks)
++			hook->onLoaded(asset.get(), desc->name);
+ 	}
  }
  
-@@ -8858,6 +9924,47 @@
- void VisualElementTransitionProperties::setAlpha(uint8 alpha) {
- 	_isDirty = true;
+@@ -8860,6 +9924,47 @@
  	_alpha = alpha;
-+}
-+
+ }
+ 
 +void VisualElementTransitionProperties::setGeometry(uint32 step, uint32 steps, bool iris) {
 +	_geometryStep = steps ? MIN(step, steps) : 1;
 +	_geometrySteps = steps ? steps : 1;
@@ -2316,10 +2329,12 @@
 +		dest.left += int64(source.left - full.left) * w / sw;
 +		dest.top += int64(source.top - full.top) * h / sh;
 +	}
- }
- 
++}
++
  bool VisualElementTransitionProperties::isDirty() const {
-@@ -8980,13 +10087,13 @@
+ 	return _isDirty;
+ }
+@@ -8980,13 +10085,13 @@
  }
  
  VisualElement::VisualElement()
@@ -2336,7 +2351,7 @@
  	, _bottomRightBevelShading(other._bottomRightBevelShading), _interiorShading(other._interiorShading), _bevelSize(other._bevelSize)
  	, _dragProps(nullptr), _renderProps(other._renderProps), _primaryGraphicModifier(nullptr), _transitionProps(other._transitionProps)
  	, _palette(other._palette), _prevRect(other._prevRect), _contentsDirty(true) {
-@@ -9006,6 +10113,16 @@
+@@ -9006,6 +10111,16 @@
  
  bool VisualElement::isVisibleByDefault() const {
  	return _visibleByDefault;
@@ -2353,7 +2368,7 @@
  }
  
  void VisualElement::setVisible(Runtime *runtime, bool visible) {
-@@ -9043,7 +10160,10 @@
+@@ -9043,7 +10158,10 @@
  
  	CORO_BEGIN_FUNCTION
  		CORO_IF(Event(EventIDs::kElementShow, 0).respondsTo(params->msg->getEvent()))
@@ -2365,7 +2380,7 @@
  				params->self->_visible = true;
  				params->runtime->setSceneGraphDirty();
  			}
-@@ -9055,7 +10175,16 @@
+@@ -9055,7 +10173,16 @@
  
  			CORO_RETURN;
  		CORO_ELSE_IF(Event(EventIDs::kElementHide, 0).respondsTo(params->msg->getEvent()))
@@ -2383,7 +2398,7 @@
  				params->self->_visible = false;
  
  				if (params->self->_hooks)
-@@ -9069,6 +10198,12 @@
+@@ -9069,6 +10196,12 @@
  
  			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
  
@@ -2396,7 +2411,7 @@
  			CORO_RETURN;
  		CORO_END_IF
  
-@@ -9077,6 +10212,24 @@
+@@ -9077,6 +10210,24 @@
  CORO_END_DEFINITION
  
  VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
@@ -2421,7 +2436,7 @@
  	runtime->getVThread().pushCoroutine<VisualElementConsumeCommandCoroutine>(this, runtime, msg);
  	return kVThreadReturn;
  }
-@@ -9105,6 +10258,11 @@
+@@ -9105,6 +10256,11 @@
  }
  
  bool VisualElement::isMouseInsideDrawableArea(int32 relativeX, int32 relativeY) const {
@@ -2433,7 +2448,7 @@
  	if (relativeX < _rect.left || relativeX >= _rect.right || relativeY < _rect.top || relativeY >= _rect.bottom)
  		return false;
  
-@@ -9233,6 +10391,14 @@
+@@ -9233,6 +10389,14 @@
  }
  
  bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -2448,7 +2463,7 @@
  	if (attrib == "visible") {
  		result.setBool(_visible);
  		return true;
-@@ -9254,7 +10420,10 @@
+@@ -9254,7 +10418,10 @@
  	} else if (attrib == "height") {
  		result.setInt(_rect.bottom - _rect.top);
  		return true;
@@ -2460,7 +2475,7 @@
  		result.setPoint(getGlobalPosition());
  		return true;
  	} else if (attrib == "layer") {
-@@ -9266,11 +10435,24 @@
+@@ -9266,11 +10433,24 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2485,7 +2500,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
-@@ -9383,12 +10565,12 @@
+@@ -9383,12 +10563,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -2504,7 +2519,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9472,8 +10654,56 @@
+@@ -9472,8 +10652,56 @@
  }
  #endif
  
@@ -2562,7 +2577,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10713,11 @@
+@@ -9483,8 +10711,11 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -2576,7 +2591,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9498,7 +10731,8 @@
+@@ -9498,7 +10729,8 @@
  
  	_name = name;
  	_guid = guid;
@@ -2586,7 +2601,7 @@
  	_directToScreen = ((elementFlags & Data::ElementFlags::kNotDirectToScreen) == 0);
  	_streamLocator = streamLocator;
  	_sectionID = sectionID;
-@@ -9513,6 +10747,35 @@
+@@ -9513,6 +10745,35 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  	return kMiniscriptInstructionOutcomeFailed;
@@ -2622,7 +2637,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -9638,6 +10901,7 @@
+@@ -9638,6 +10899,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -2630,7 +2645,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10916,9 @@
+@@ -9652,6 +10914,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -2640,7 +2655,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9683,11 +10950,23 @@
+@@ -9683,11 +10948,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -2666,7 +2681,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetPositionY, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9696,10 +10975,10 @@
+@@ -9696,10 +10973,10 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2679,7 +2694,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetCenterPositionY, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9708,10 +10987,10 @@
+@@ -9708,10 +10985,10 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2692,7 +2707,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetHeight, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9738,8 +11017,11 @@
+@@ -9738,8 +11015,11 @@
  		}
  	}
  
@@ -2705,7 +2720,7 @@
  }
  
  Common::Point VisualElement::getCenterPosition() const {
-@@ -10057,6 +11339,32 @@
+@@ -10057,6 +11337,32 @@
  }
  
  bool Modifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -2738,7 +2753,7 @@
  	if (attrib == "parent") {
  		result.setObject(_parent);
  		return true;
-@@ -10100,16 +11408,44 @@
+@@ -10100,16 +11406,44 @@
  		return true;
  	}
  
@@ -2784,7 +2799,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10316,7 +11652,8 @@
+@@ -10316,7 +11650,8 @@
  VariableModifier::VariableModifier(const Common::SharedPtr<VariableStorage> &storage) : _storage(storage) {
  }
  
@@ -2794,7 +2809,7 @@
  }
  
  bool VariableModifier::isVariable() const {
-@@ -10334,6 +11671,21 @@
+@@ -10334,6 +11669,21 @@
  
  const Common::SharedPtr<VariableStorage> &VariableModifier::getStorage() const {
  	return _storage;
@@ -3176,6 +3191,17 @@
  	struct LabelSuperGroup {
  		LabelSuperGroup();
  
+@@ -2582,8 +2649,8 @@
+ 		size_t id;
+ 		Common::String name;
+ 
+-		// If the asset is live, this will be its asset info
+-		Common::WeakPtr<Asset> asset;
++		// Overlapping scene streams can each define the same catalog ID.
++		Common::Array<Common::WeakPtr<Asset> > instances;
+ 	};
+ 
+ 	void loadBootStream(size_t streamIndex, const Hacks &hacks);
 @@ -2638,6 +2705,10 @@
  	ProjectPlatform _platform;
  

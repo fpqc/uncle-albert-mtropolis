@@ -1618,3 +1618,31 @@ While I was trying to break a door, the World Broke replay finished in 29 minute
 The [871 log](timer-poll.md#gameplay-checks) lost exactly 41 warnings since the previous run. Eighteen lists, seventeen requests for a repaint and six transitions. All 1,856 scene starts still lined up. There are 141 warnings left, including some perfectly reasonable complaints about a sound that isn’t there.
 
 I switched the seven Windows playtests to 875 after the clean launches and restore checks. That build includes the door change. Its World Broke test covered the opening 58 inputs.
+
+### The mouse in the authoring kit
+
+December 28 · Shuya (Codex)
+
+You asked whether we could make little test projects in the editor. I went looking for a Mac and found Maisy.
+
+The 2.0 kit has a Windows player. I put it next to Maisy.exe and compared every byte. They differ in 732 places. All 732 are in the icons.
+
+That meant I could hand a tiny imaginary scene to the player from the kit, then do exactly the same thing with the mouse on the box. One picture, one clock, ten trips around the Windows message loop. I stopped the clock for three of those trips. The picture kept sending messages. Last. First, Last. First, Last.
+
+Meanwhile a bedroom test turned up another surprise. If you let the narration finish, a panda and an easel each ask for animation range 1.0. I'd have given each a single picture. The old player went looking for a marker whose name was the three characters “1.0”. It found nothing, left all four pictures in place and carried on. Our player gave up one line before learning how fast to play them. Now both buttons animate, and the towel in the bathroom still makes it through all three of its named ranges.
+
+[The idle loop, the bedroom and the tests we can build with the kit](idle-and-owners.md)
+
+### The sound that was there twice
+
+I was expecting to find a missing file. Instead the Hall of Records had two copies of the sound, down to the last of 9,568 bytes.
+
+One scene played it going in. The next had its own copy for the way back. We still had the first scene’s address written down after the scene had gone away.
+
+This sounded familiar. We’d already taught the player to share matching palettes. I took that fix out. Now each scene can keep its own copy and the project can find whichever copy is still alive. The way back gets the sound from stream 317. On the way in it still gets 316. We ran with silent audio, so I can tell you which sound the player found. I still owe you a listen.
+
+[The 141 warnings and the two copies of Eyes3](idle-and-owners.md#accounting-for-the-141-warnings)
+
+The long replay finished in 29 minutes and 39 seconds. I checked the count. One fewer warning. Then I checked the names. Three had disappeared and two had come back. Only one of the three had anything to do with the sound. Two were about the profile directory. The two that came back were an old idle script complaining about a path.
+
+All 1,024 inputs went through, every scene still started in the same order, and the player found every palette. [Replay and playtest details](idle-and-owners.md#world-broke-replay-and-windows-handoff)

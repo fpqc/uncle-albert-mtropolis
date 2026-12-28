@@ -110,7 +110,8 @@ def key(name, prefix, sig):
     else:
         ident = re.split(r"\(| = |\{| : |\[", sig)[0].split()[-1].lstrip("&*")
     # Distinguish default construction from copy construction in the register.
-    if ident == "VisualElement::VisualElement":
+    if ident in ("VisualElement::VisualElement", "MToonElement::MToonElement",
+                 "MToonElement::scriptSetRangeTyped"):
         ident += sig[sig.index("("):sig.index(")") + 1]
     return name + " " + prefix + ident
 

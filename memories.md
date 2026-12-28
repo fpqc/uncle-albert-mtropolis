@@ -111,7 +111,7 @@ python -B tools/check-series.py .private/source.tar --compare "$tree"
 python -B tools/check-engine.py "$tree" --cxx g++
 ```
 
-The first command checks the engine files against the pinned archive, excluding detector overrides. The second runs seven tests covering scene changes, history, properties, animation, timers, transition drawing and object-list records. Launch tests and actual playthroughs are separate.
+The first command checks the engine files against the pinned archive, excluding detector overrides. The second runs eight tests covering scene changes, history, properties, animation, overlapping asset owners, timers, transition drawing and object-list records. The [authoring controls](notes/idle-and-owners.md#authoring-controls) describe original kit comparisons and a separate editor experiment. Launch tests and actual playthroughs are separate.
 
 ## One player, four directories
 

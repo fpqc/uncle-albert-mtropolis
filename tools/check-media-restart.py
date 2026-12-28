@@ -10,10 +10,64 @@ import tempfile
 SETUP = r"""
 #include <assert.h>
 #include <stddef.h>
+#include <stdint.h>
+using int32 = int32_t;
+using uint32 = uint32_t;
+using uint64 = uint64_t;
 #include <initializer_list>
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+template<class T> T CLIP(T v, T lo, T hi) { return v < lo ? lo : v > hi ? hi : v; }
+namespace Common {
+struct String {
+    char text[64];
+    String(const char *s = "") { assert(strlen(s) < sizeof(text)); strcpy(text, s); }
+    size_t size() const { return strlen(text); }
+    char operator[](size_t i) const { return text[i]; }
+    bool contains(char c) const { return strchr(text, c) != nullptr; }
+    void operator+=(const char *s) {
+        assert(size() + strlen(s) < sizeof(text));
+        strcat(text, s);
+    }
+    template<class T> static String format(const char *spec, T v) {
+        char b[64];
+        snprintf(b, sizeof(b), spec, v);
+        return String(b);
+    }
+};
+struct Point { int x, y; };
+}
+bool caseInsensitiveEqual(const Common::String &x, const Common::String &y) {
+    if (x.size() != y.size()) return false;
+    for (size_t i = 0; i < x.size(); ++i)
+        if (tolower(x[i]) != tolower(y[i])) return false;
+    return true;
+}
+struct IntRange {
+    int min, max;
+    IntRange(int lo, int hi) : min(lo), max(hi) {}
+};
+struct Label {};
+namespace DynamicValueTypes {
+enum { kIntegerRange, kPoint, kLabel, kInteger, kFloat, kBoolean, kString, kOther };
+}
+struct DynamicValue {
+    int type;
+    double number = 0;
+    const char *text = "";
+    int getType() const { return type; }
+    int getInt() const { return int(number); }
+    double getFloat() const { return number; }
+    bool getBool() const { return number != 0; }
+    const char *getString() const { return text; }
+    Label getLabel() const { return {}; }
+    Common::Point getPoint() const { return {3,6}; }
+    IntRange getIntRange() const { return {2,7}; }
+};
 enum { kProjectPlatformWindows, kOtherPlatform, kRuntimeVersion200 = 200 };
 enum MiniscriptInstructionOutcome {
-    kMiniscriptInstructionOutcomeContinue, kMiniscriptInstructionOutcomeYieldToVThread
+    kMiniscriptInstructionOutcomeContinue, kMiniscriptInstructionOutcomeYieldToVThread, kMiniscriptInstructionOutcomeFailed
 };
 struct Structural {
     Structural *parent = nullptr;
@@ -21,16 +75,21 @@ struct Structural {
     Structural *get() { return this; }
 };
 struct Runtime {
+    void error(const char *) {}
     int platform = kProjectPlatformWindows, version = 110;
     Structural main, shared;
     Runtime *getProject() { return this; }
     Runtime *getRuntime() { return this; }
     int getPlatform() { return platform; }
     int getRuntimeVersion() { return version; }
-    int getPlayTime() { return 10000; }
+    uint32 now = 10000;
+    uint32 getPlayTime() { return now; }
+    bool ignoreMToonMaintainRateFlag = false;
+    Runtime &getHacks() { return *this; }
     Structural &getActiveMainScene() { return main; }
     Structural &getActiveSharedScene() { return shared; }
 };
+using Project = Runtime;
 using MiniscriptThread = Runtime;
 struct VisualElement : Structural {
     Runtime *runtime;
@@ -60,9 +119,32 @@ struct MToonElement : VisualElement {
     int _cel = 1;
     bool _loop = false;
     std::initializer_list<MediaCueState *> _mediaCues = {};
-    void tick(int maxCel, bool isReversed, size_t framesAdvanced = 1);
+    bool _singleCelLoopStarted = false, _isPlaying = true, _maintainRate = false;
+    int _rateTimes100000 = 1000000;
+    IntRange _playRange{1,1};
+    struct Marker { Common::String name; int startFrame, endFrame; };
+    struct Meta { struct Frames { int n = 1; int size() const { return n; } } frames;
+        Marker frameRanges[4] = {{"1",0,1},{"1.0",2,3},{"true",4,5},{"Spin",6,9}};
+    } meta, *_metadata = &meta;
+    bool findFrameRange(const Common::String &, int32 &, int32 &) const;
+    MiniscriptInstructionOutcome scriptSetRange(Runtime *, const DynamicValue &);
+    MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const IntRange &);
+    MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const Common::Point &);
+    MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const Label &) {
+        assert(false);
+        return kMiniscriptInstructionOutcomeFailed;
+    }
+    void playMedia(Runtime *, Project *);
+    void onPauseStateChanged();
+    void tick(int maxCel, bool isReversed) {
+        _visible = true;
+        _playRange.max = meta.frames.n = maxCel;
+        _rateTimes100000 = isReversed ? -1000000 : 1000000;
+        runtime->now = _celStartTimeMSec + 100;
+        playMedia(runtime, runtime);
+    }
     bool _isStopped, _contentsDirty = false;
-    int _celStartTimeMSec = 6700;
+    uint32 _celStartTimeMSec = 6700;
     MiniscriptInstructionOutcome finishAssetAssignment(MiniscriptThread *);
 };
 #define CORO_IF(c) if (c) {
@@ -113,6 +195,74 @@ int main() {
     control.tick(8, true);
     assert(control._cel == 8 && control.events == 4);
     r.platform = kProjectPlatformWindows;
+    // Feed the real playback clock the same ten idle turns as the x86 control.
+    for (bool loop : {false, true}) {
+        MToonElement one;
+        one.runtime = &r;
+        one._loop = loop;
+        one._visible = true;
+        one._paused = one._isPlaying = false;
+        int calls = 0;
+        for (uint32 t : {10110,10209,10210,10210,10210,10211,10212,10220,10245,10310}) {
+            r.now = t;
+            one.events = 0;
+            one.playMedia(&r, &r);
+            int expected = calls < 2 ? 0 : calls == 2 ? (loop ? 5 : 51) : (loop ? 45 : 0);
+            assert(one.events == expected && one._cel == 1);
+            ++calls;
+        }
+        one._paused = false;
+        one.events = 0;
+        one.onPauseStateChanged();
+        one.playMedia(&r, &r);
+        assert(!one.events);
+        r.now += 100;
+        one.playMedia(&r, &r);
+        assert(one.events == (loop ? 5 : 51));
+    }
+    // Handwritten markers use distinct endpoints for 1 and 1.0.
+    using namespace DynamicValueTypes;
+    MToonElement btn;
+    btn.runtime = &r;
+    btn.meta.frames.n = 12;
+    btn._cel = 5;
+    btn._playRange = IntRange(2,7);
+    auto check = [&](DynamicValue value, int lo, int hi, int cel) {
+        auto result = btn.scriptSetRange(&r, value);
+        assert(result == kMiniscriptInstructionOutcomeContinue);
+        assert(btn._playRange.min == lo && btn._playRange.max == hi);
+        assert(btn._cel == cel && btn.events == 0);
+    };
+    check({kIntegerRange}, 2,7,2);
+    check({kPoint}, 3,6,3);
+    check({kInteger,1}, 1,2,1);
+    check({kFloat,1.0}, 3,4,3);
+    check({kBoolean,1}, 5,6,5);
+    check({kString,0,"sPIN"}, 7,10,7);
+    btn._cel = 9;
+    btn._contentsDirty = false;
+    check({kFloat,2.5}, 7,10,9);
+    assert(!btn._contentsDirty);
+    assert(btn.scriptSetRange(&r, {kOther}) == kMiniscriptInstructionOutcomeFailed);
+    for (int version : {110,200}) {
+        r.version = version;
+        btn._cel = 5;
+        btn._singleCelLoopStarted = true;
+        btn.scriptSetRangeTyped(&r, IntRange(3,6));
+        assert(btn._cel == 3 && btn._contentsDirty && !btn._singleCelLoopStarted);
+        btn.scriptSetRangeTyped(&r, IntRange(6,3));
+        assert(btn._cel == 6 && btn._rateTimes100000 < 0 && !btn.events);
+        btn.scriptSetRangeTyped(&r, IntRange(0,13));
+        assert(btn._cel == 1 && btn._rateTimes100000 > 0 && btn._playRange.max == 12);
+        if (version == 110)
+            assert(btn.scriptSetRange(&r, {kFloat,1.0}) == kMiniscriptInstructionOutcomeFailed);
+    }
+    r.platform = kOtherPlatform;
+    btn._cel = 5;
+    check({kIntegerRange}, 2,7,5);
+    assert(btn.scriptSetRange(&r, {kInteger,1}) == kMiniscriptInstructionOutcomeFailed);
+    r.platform = kProjectPlatformWindows;
+    r.now = 10000;
     for (int flags = 0; flags < 16; ++flags) {
         VisualElement v;
         v._visible = flags & 1;
@@ -178,20 +328,19 @@ def harness(engine):
     send = coro.index("Common::SharedPtr<MessageProperties>")
     end = coro.index("CORO_END_IF", send)
     assert "EventIDs::kAtFirstCel" in coro[send:end]
-    # Isolate a tick between the clock and the next deadline. Use short
+    # Keep the production clock and deadline checks. Use short
     # ordered codes for the actual First Cel (4), Last Cel (5) and Pause (1).
     tick = body(elements, "void MToonElement::playMedia(")
-    tick = tick[tick.index("bool ranPastEnd = false;"):tick.index("if (_maintainRate")]
     for event, code in [("kAtFirstCel", 4), ("kAtLastCel", 5), ("kPause", 1)]:
         start = tick.index("Common::SharedPtr<MessageProperties>")
         stop = tick.index("runtime->queueMessage(dispatch);", start) + len("runtime->queueMessage(dispatch);")
         assert "EventIDs::" + event in tick[start:stop]
         tick = tick[:start] + f"signal({code});" + tick[stop:]
-    tick = """
-void MToonElement::tick(int maxCel, bool isReversed, size_t framesAdvanced) {
-    int minCel = 1, targetCel = _cel, sanitizeMaxCel = maxCel;
-    Runtime *project = runtime;
-""" + tick + "}\n"
+    tick += body(elements, "void MToonElement::onPauseStateChanged(")
+    for name in ("bool MToonElement::findFrameRange(", "MiniscriptInstructionOutcome MToonElement::scriptSetRange(",
+                 "MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange",
+                 "MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Common::Point"):
+        tick += body(elements, name)
     return (SETUP + tick + body(runtime, "void VisualElement::resetStateOnSceneChange(")
             + body(runtime, "bool VisualElement::canRestartAssignedAsset(")
             + body(elements, "MiniscriptInstructionOutcome MToonElement::finishAssetAssignment(")
@@ -219,7 +368,7 @@ def main():
         test.write_text(harness(source), encoding="utf8")
         subprocess.run([args.cxx, "-std=c++14", str(test), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print("Passed reparenting, restart, reverse traversal and paired cel events")
+    print("Passed reparenting, restart, reverse traversal, paired cel events, one-cel polling and scalar markers")
 
 
 if __name__ == "__main__":

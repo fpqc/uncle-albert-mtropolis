@@ -79,6 +79,7 @@
 !/tools/check-element-geometry.py
 !/tools/check-object-slots.py
 !/tools/check-engine.py
+!/tools/check-asset-owners.py
 !/tools/check-retail-binding.py
 !/patches/dev/fairytale-win-en-detector.patch
 !/patches/dev/kodp-win-en-detector.patch

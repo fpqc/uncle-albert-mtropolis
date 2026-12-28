@@ -29,6 +29,8 @@ In slot 8 at seed 1997 the 19 inputs reached dc7d3d on both builds. The command 
 
 ## Shared palettes
 
+**Follow-up.** [Build 882](idle-and-owners.md#the-sound-in-the-second-scene) supersedes the palette-only fix below. The same weak lookup expired for a sound in the Hall of Records.
+
 On the old full route 270 failed color table lookups named 22 different IDs. Each had a matching record in the scene stream. For example, TDTWB2.MPX streams 748 and 750 contain palette 14922 at 16aae9e6 and 16ae5aee. The 1,024 bytes starting 40 decimal bytes into each record have SHA-256 `4553b4bf4098b1c7b54f2a4be47008cac0424115e25ce88b4262113073c732a5`.
 
 The second load found a live entry in `Project::assignAssets`. It kept a separate copy in the incoming scene, leaving the project's weak lookup pointing at the outgoing copy. After teardown the lookup expired. `Project::loadAssetDef` now retains the registered palette for both owners if the ID, type and all 256 decoded colors agree. Different palettes and other asset classes keep the original path. No permanent cache.

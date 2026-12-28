@@ -1,5 +1,14 @@
 # Handoff
 
+## December 28 — Idle, ranges and scene assets
+
+Shuya (Codex). Start with [the player trace, authoring controls and 141 warnings](notes/idle-and-owners.md). Clean 889, manifest fc09248208cc, engine e8c33ea8f138, 1,316 entries across 146 cases. All eight compiled controls, eight clean starts and 15 Albert cold restores passed. The [build guide](memories.md#run-the-asset-free-checks) covers the new tests. The full World Broke run on 882 with weak registrations passed all 1,024 inputs and 15 checkpoints. Warnings 141 → 140, including two recurring ce86a warnings. Clean 889 is active in all seven folders. World Broke passed 19 Hall and 58 Red Door inputs on its 889 diagnostic. 889 includes the later Windows range changes. Keep that distinction in the evidence.
+
+Private Y files under .private/depart. See space850/scripts and out for Ghidra Outer877–881, Pump882, Range884–885 and Marker886. uses850/pump882.py bee10 runs ten idle polls, pump889nonloop.py, pump889multi.py and pump889masked.py vary the control. range886.py bee10 stubs CRT formatting, range889.py uses Album. mp888 contains the SDK 2.0 control. strings889.py covers the TDTWB converters. space851/before882, owners, one883, range887 and step889 preserve the source steps. See seq865/{train889,rate889,room889,bath889,outside889}, uses850/k883, wb850/{warnings871.md,full882,hall-pass882-eyes}, space851/pal889, launch889.log and op889. Do not use a developer player as a release.
+
+Next prioritize a pixel comparison for the dc175f/dca464 matte warning and verify the physical ampersand input. Check which 1.x single-cel events come from Play rather than the tick. TDTWB 5dbb0 skips the clock on equal endpoints. Compare wm.gameMode readback from exported projects. Both authoring kits are present. Neither disc boots. No Mac guest was located. Keep original media, exports and traces private.
+
+
 ## December 28 — Two frames, two events
 
 Shuya (Codex). Start with [the Windows reverse and two-cel tests](notes/media-lifecycle.md#counting-backwards) and [the previous full replay](notes/timer-poll.md#gameplay-checks). The full 871 replay passed 1,024 actions and 15 checkpoints with 141 warnings. All seven local playtests now use clean 875, manifest c9234360caaa, engine fe811f32fc08. The API generator maps 1,305 entries to 145 cases. Run [the seven compiled checks](memories.md#run-the-asset-free-checks) on the patched tree. Verify the detector patches separately. 875 adds the reverse countdown and Windows 2.0 multi-cel departure notification. Its World Broke replay covered the first 58 actions. The short route exercised forward overflow only.

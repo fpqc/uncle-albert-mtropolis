@@ -83,10 +83,17 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 5. Regression suite
 
+- [x] [882 full World Broke replay and 889 handoff](notes/idle-and-owners.md#world-broke-replay-and-windows-handoff). All 1,024 actions and 15 checkpoints passed. Scene history matched, the missing sound resolved and all 528 palette comparisons passed. 889 passed the Hall and Red Door controls. Seven Windows previews activated with 875 retained.
+
 - [x] [871 on original World Broke data](notes/timer-poll.md#gameplay-checks) passed the full assisted 3× replay in 29m41s. Both validators confirmed all 1,024 actions, 15 checkpoints and a clean close. Warnings fell from 182 to 141 compared with 865.
 - [x] Activate clean 875 in all seven local Windows playtests after verifying manifest `c9234360caaa`. Keep 855 available.
 - [x] [Check reverse countdown and paired First and Last Cel](notes/media-lifecycle.md#counting-backwards) in original controllers. On 875 pass eight clean launches, 15 Albert cold restores, 58 World Broke actions, Maisy Train and Messy Room controls and Dragon Pass through Sea 1330.
-- [ ] Measure the Windows 2.0 outer poll rate on a one-cel loop. Test with a receiver for both events before changing this case. [Latch behavior and experiments](notes/media-lifecycle.md#one-cel-at-the-same-time-twice).
+- [x] [Count Windows 2.0 idle calls](notes/idle-and-owners.md#the-idle-loop) in Maisy and the original kit. Observe both events with synthetic receivers and two shipped loading animations.
+- [x] [Fix 18 scalar marker assignments](notes/idle-and-owners.md#the-bedroom-buttons) and verify the bedroom menus and towel. Check repeated range assignment in both Windows versions.
+- [x] [Account for all 141 World Broke warnings](notes/idle-and-owners.md#accounting-for-the-141-warnings). Replace the palette workaround with weak registrations for overlapping scene assets. Verify the reverse Hall of Records lookup.
+- [x] Verify [889](notes/idle-and-owners.md#build-and-gameplay-checks) on eight launches, 15 Albert restores, five Maisy controls, Dragon Pass, Architecture, Fairy Tale and the Hall of Records.
+- [ ] Listen to the reverse Hall of Records sequence. Compare the ambiguous color keys at dc175f and dca464 to retail. Check physical ampersand text entry.
+- [ ] When bootable classic Mac media is available, [export the two-counter fixture](notes/idle-and-owners.md#authoring-controls). Measure the cost of unconsumed one-cel events with tracing off.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
 - [x] Compare 219 on text and images, crop both masks against the Windows BASIC drawing calls and read all 732 World Broke object slots. Check 871 on eight launches and 15 Albert restores. [Checks and limits](notes/timer-poll.md#gameplay-checks).
@@ -168,7 +175,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 ## 7. Reproducibility and packaging
 
 - [ ] Retest from a fresh public clone with no private helpers. Install each game using only published instructions. Check the portable Windows package and dependency licenses.
-- [x] Add [one-command asset-free checks](memories.md#run-the-asset-free-checks). Compare the pinned engine and verify the seven developer detector patches separately.
+- [x] Add [one command for eight asset-free checks](memories.md#run-the-asset-free-checks). Compare the pinned engine and verify the seven developer detector patches separately.
 - [ ] Validate Linux and document macOS requirements where feasible. Record toolchain versions and release hashes.
 
 ## 8. Release

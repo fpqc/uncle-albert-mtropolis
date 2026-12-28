@@ -73,6 +73,8 @@ Build 875 changes MToonElement::playMedia. Retain the logical cel on the way bac
 
 ### One cel at the same time twice
 
+**Follow-up.** [Idle-loop control and the kit player](idle-and-owners.md#the-idle-loop) resolve Windows 2.0 polling. Build 883 implements the one-cel case. See also [the 889 bedroom controls](idle-and-owners.md#the-bedroom-buttons).
+
 Maisy.exe, x86 entry RVA 91820, SHA-256 `a72b353d62932da2f273c495c6df4fc7bb5fdb1de035984bd446951fe218c5b0`. Use the synthetic loop above, vtable RVA bee10, range 0 through 0, rate 1000000. In 19310, the due check at 19348 precedes the equal-endpoint branch at 19362. That branch skips the usual clock advance. A looping animation reads a latch at +16a and sets it at 1958a. The event observer gave the following results.
 
 | Milliseconds | Operation before calling +2d8 | Deadline | Notifications |
