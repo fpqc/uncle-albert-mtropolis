@@ -195,6 +195,36 @@ int main() {
     control.tick(8, true);
     assert(control._cel == 8 && control.events == 4);
     r.platform = kProjectPlatformWindows;
+    // Play dispatched First separately. A Windows 1.x clock must not
+    // manufacture a second First, a Last, or a Pause on equal endpoints.
+    for (int version : {100,110,112}) {
+        r.version = version;
+        for (bool loop : {false,true}) {
+            for (int cel : {1,3}) {
+                MToonElement one;
+                one.runtime = &r;
+                one._visible = true;
+                one._paused = false;
+                one._loop = loop;
+                one.meta.frames.n = cel == 1 ? 1 : 5;
+                one._playRange = IntRange(cel,cel);
+                one._cel = cel;
+                one._celStartTimeMSec = 100;
+                for (uint32 t : {100,200,201,2000}) {
+                    r.now = t;
+                    one.playMedia(&r,&r);
+                    assert(!one.events && one._cel == cel && !one._paused);
+                }
+            }
+        }
+    }
+    r.version = 200;
+    MToonElement missing;
+    missing._metadata = nullptr;
+    assert(missing.scriptSetRangeTyped(&r, IntRange(1,2)) == kMiniscriptInstructionOutcomeFailed);
+    missing._metadata = &missing.meta;
+    missing.meta.frames.n = 0;
+    assert(missing.scriptSetRangeTyped(&r, IntRange(1,2)) == kMiniscriptInstructionOutcomeFailed);
     // Feed the real playback clock the same ten idle turns as the x86 control.
     for (bool loop : {false, true}) {
         MToonElement one;

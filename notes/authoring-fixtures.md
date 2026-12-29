@@ -2,9 +2,47 @@
 
 [Why count animation events?](idle-and-owners.md#the-bedroom-buttons) · [Open tests](../CHECKLIST.md) · [Diary](dev-diary.md)
 
+## Results on 906
+
+[Downloadable controls and run instructions](../fixtures/cel-events/README.md) · [Automated test](../tools/check-cel-fixtures.py) · [Engine register](implementation-api.md)
+
+These are four independently authored Windows exports and the corresponding Mac sources. The clean player can run the folders directly. In `boot.cpp`, an explicit Windows boot script naming the main segment can omit the original executable. With no EXE, skip player resource and cursor discovery. Plug-in selection stays explicit. Ordinary game detection is unchanged.
+
+| Export | Windows 95 kit player | ScummVM 906p, short sample of First / Last listeners | Visible result on both |
+|---|---|---:|---|
+| Log111 | First once | 1 / 0 | Red disc, LogF |
+| PairLog1 | alternating | 7 / 6 | Disc and diamond, LogFLFL… |
+| CelLog | alternating | 51 / 51 | Red disc, LogFLFL… |
+| CelOnce | one pair | 1 / 1 | Red disc, LogFL |
+
+Counts are sample lengths. The test compares the sequence and whether it repeats. All four ran without script errors. Images were checked separately. In Log111, CelLog and CelOnce the 64 × 64 cel matched the PCem capture after aligning the rectangles (offsets 0,−2 for 1.1 and +1,+1 for 2.0) and ignoring the two low bits per color channel for the 6-bit display DAC. Text was readable with the expected letters. Fallback font metrics and rasterization still differ. No exact text pixel match is claimed.
+
+### What changed
+
+1. **Play and the media clock.** Ghidra, Windows x86 `TDTWB.EXE` SHA-256 `c5d694b8f1f187db256235623d522fecdf37ba669de519c3585f96f4afea7f91`, RVA `0x5dbb0`, compares endpoints at +0x140 and +0x144 before advancing time. [Earlier trace](idle-and-owners.md#the-idle-loop). Log111 under MTPLAY95 confirmed one First on entry. In `elements.cpp`, `MToonElement::playMedia` now skips clock work for equal endpoints on Windows before 2.0. Play can still send 804. The separate Windows 2.0 poll path keeps 804 then 805 even on one cel. The automated source test includes an equal range within a longer animation. A native title with this selection is still worth checking.
+2. **Writing append.** Ghidra, Windows x86 `Maisy.exe` SHA-256 `a72b353d62932da2f273c495c6df4fc7bb5fdb1de035984bd446951fe218c5b0`. The code span at file offset 0x400, length 0xbc800, matches MTPLAY32 byte for byte (SHA-256 `a4bb27c627e0716128b9f5d94df34b3b261e1699a390f1258fb88dba9c1f175d`). RVA 0x463f0 registers append (0x66, 2). Setter 0x46aa0 compares at 0x46d9f. It shares conversion 0x57fe0 with replacement, uses 0x49bb0 in place of 0x49b00, then refreshes via virtual slot +0x318 on success. CelOnce demonstrates two successive string writes. The 1.1 editor rejected this at runtime. `TextLabelElement::writeRefAttribute` exposes `scriptAppend` from 2.0. `scriptWriteText` shares conversion and invalidation with text replacement and retains existing formatting spans on append. Numeric conversion, new characters’ style inheritance and maximum length still need native edge tests.
+3. **Seeing what ran.** An intermediate trace already held LogFL in memory while the page looked black. In `runtime.cpp`, `Runtime::runFrame` selects the initial color table in asset 1 for indexed Windows 2.0 as well as 1.x. The four titles in table order have a revision 0 color table of size 0x428 at absolute offsets 0x28d, 0x2a9, 0x2659 and 0x265a. In `elements.cpp`, `TextLabelElement::render` paints the background of plain Windows fields with default ink before drawing the glyphs. Bitmap labels and explicit transparent ink keep their existing treatment.
+
+### The broken second picture
+
+Two111 crashed twice in the original player. Its Readout f728 at 0x9dd refers to text ID 3 at +46. IDs 2 and 3 have stale stream 1 offsets 0x95e and 0x9e4. ScummVM warned and started with empty text. The listeners could still add FL.
+
+In the 1.1 editor, make a separate copy of Log11, relink Pair11, remove unused assets and build a fresh title. PairLog1.MPL (4,253 bytes, SHA-256 `165c963030857fabfd8f198be4fedbbb19b82471d0f269ca510dc088d5621179`) has stream 4 element a8f9 at 0x831, First c35f at 0x875, Last f090 at 0x928 and Readout f728 at 0x9da. ID 2 is deleted, ID 3 resolves at 0xb20 and animation ID 4 at 0xa1c. The final 1,288 compressed picture bytes match Two111 exactly. Both pictures and the growing log appeared on Windows 95. This favors a catalog problem. The precise fault in the original player remains unknown. Only the working rebuild is distributed.
+
+The test creates two temporary copies of PairLog1. It changes one little-endian ID to 2 in each. At 0x9da + 46 this removes the initial text. Expect a warning and repeating FL without the literal Log. At 0x831 + 52 this removes the animation. 905p exited with 0xc0000005. `Project::getAssetNameByID` checked the index but dereferenced an empty slot. On 906 an absent entry yields an empty name. Missing frame data is guarded in `MToonElement`, including range writes and collision tests. Expect a warning, an empty picture and LogF in scene bec5. The two copies are disposable and only ever use our own artwork. The automated checks cover warnings, liveness, listeners and script errors. The visible strings above come from diagnostic captures.
+
+### Regression evidence
+
+The gameplay runs used existing saves or replay input and diagnostic builds. They cover the changed paths. No complete game replay was attempted in this pass.
+
+- **Alberts, 904p** with the clock, text and palette changes. All 15 cold restores reached the expected pages and passed ordered page and release checks. Across the samples First posts fell from 510 to 384, with zero listeners in either run. Last posts were 255 and 252. All 37 consumptions matched per handler and save. The same missing sound and script warnings remained. In matched five-second windows Album’s Dragon delivery rond_mt (1a2baf) and Spiderweb toile_mt (1a057c) each fell from 68 First posts to one at Play. **905p** added the standalone boot and media guards. Asteroids, Cairo and Gallery C repeated with the same 3, 1 and 19 Last listener calls.
+- **World Broke, 905p**, original data at normal speed with audio muted. Both IronWorks combinations, Red Door and the Hall of Records passed over 78 replay inputs. Both Door borders consumed 222, 804, 802, 805, 801, 223. Hall reached 137ab. The four IronWorks First listeners still fired 5, 3, 13 and 5 times at 1d3c60, 1c3fb3, 1d6e44 and 1c8155. Sound dispatch was observed. No new warning strings.
+- **Maisy, 905p**, Train level 1, seed 42. All five animals and the return to the foyer passed with 14 Last events at 1197b1.
+- **906** adds the empty-slot name check to 905. All eight engine checks and six standalone cases passed. The clean Windows executable (SHA-256 `c4a5d5f84e9ebc672ae690501f2cd7219e94614fbfcf439607df744630bf44f0`) passed fresh launches for all eight games. Seven local previews switched to 906 with 889 retained. The ten patches applied to the pin with engine digest `53127d3b6e6d9cd6f927ad79575dc68e10202e2f164026b37f3a6cfed7126bf2`.
+
 ## Lab
 
-Use a disposable, offline PowerPC guest. Keep the Mac system, both authoring kits, registration information, disk images, projects, generated titles, players and traces outside Git. The only fixture input required from this repository is [the PICT generator](../tools/make-mtoon-cels.py). No game is required.
+Use a disposable, offline PowerPC guest. Keep the Mac system, both authoring kits, registration information, disk images, players and traces outside Git. The reviewed [source projects and Windows segments](../fixtures/cel-events/README.md) use only our own artwork and scripts. The [PICT generator](../tools/make-mtoon-cels.py) recreates both input images.
 
 The December 28 run used QEMU 9.2.0 for Windows (2024-12-20), OpenBIOS, Apple Mac OS 9.2.1 and a single 1 GiB raw startup disk. Use a fresh image for Drive Setup. Never point the guest at a physical disk. The relevant [PowerMac](https://www.qemu.org/docs/master/system/ppc/powermac.html) configuration was
 
@@ -43,7 +81,7 @@ Use a new output directory. Transfer both files as data forks with Macintosh typ
 3. Import Cel02 in the same window. Confirm cel 2 shows the diamond. Immediately use **Save As** for **Pair11**. Keep Solo11 unchanged.
 4. Keep the fixed image rectangle. Automatic trimming would introduce a change in position as well as time.
 
-Both imports and the change of cel number were visible in the 1.1 editor. Recreating the data forks from the public script matched the guest inputs byte for byte. These input files are safe to regenerate. The editor's saved mToons stay private.
+Both imports and the change of cel number were visible in the 1.1 editor. Recreating the data forks from the public script matched the guest inputs byte for byte. These input files are safe to regenerate. The saved mToons are included with the source projects.
 
 The guest shut down normally before the host read its HFS Plus catalog. The two files are `Toon` / `MfMf`, both with empty resource forks. These are standalone animation files. Their fields line up with the inner header read by `Data::MToonAsset::load` in `engines/mtropolis/data.cpp`.
 
@@ -89,22 +127,20 @@ The original Mac editors used Command-T. Windows used the kit players in a 64 Mi
 | CelLog, Solo11 looping, 2.0 | FL repeated | FL repeated | 53 pairs delivered, 106 failed writes |
 | CelOnce, Solo11 loop off, 2.0 | FL once | FL once | 1 pair delivered, 2 failed writes, then Pause |
 
-The text starts with Log. F and L are the suffixes. The first Windows run left an error dialog below the readout in the two later controls. The readouts remained legible. A second boot launched Two111 first and still failed. The cause is unknown. Rebuild with **Uncompressed to mFactory Animation** disabled, then make a fresh project linking Pair11 directly. That separates conversion from Save As and relinking. Do not count Two111 as a Windows playback reference yet.
+The text starts with Log. F and L are the suffixes. The first Windows run left an error dialog below the readout in the two later controls. The readouts remained legible. A second boot launched Two111 first and still failed. See the [fresh build](#the-broken-second-picture) for the successful Windows comparison.
 
 Kit executables, SHA-256
 
 - MTPLAY95.EXE, Windows 95/NT, `fd7acfff76503a2d4620de5ac2fbe3242b5b88025234d59bc7e092921d8504f3`
 - MTPLAY32.EXE, Win32, `ae979e657d73c6885d4bcb26abe00b11011d4706885af333350f43da52a01792`
 
-For ScummVM put a single Windows title, matching player EXE and companion directory in an isolated folder. Add a plain `mtropolis_boot_win.txt` containing `addPlugIn(kPlugInStandard);`. Use `--path=<folder> --platform=windows mtropolis:mtropolis`. No game detector change. The first automated Log111 capture targeted startup scene 0 too early and timed out. Waiting for scene bec5 fixed capture. The 2.0 scene is 22ab. The diagnostic used SDL dummy video and audio, isolated profiles and the existing frame and script trace.
+For ScummVM 889 put a single Windows title, matching player EXE and companion directory in an isolated folder. Add a plain `mtropolis_boot_win.txt` containing `addPlugIn(kPlugInStandard);`. Use `--path=<folder> --platform=windows mtropolis:mtropolis`. No game detector change. The first automated Log111 capture targeted startup scene 0 too early and timed out. Waiting for scene bec5 fixed capture. The 2.0 scene is 22ab. The diagnostic used SDL dummy video and audio, isolated profiles and the existing frame and script trace.
 
-**The picture still fails in ScummVM.** The 1.1 screenshots show the disc without the readout. Two111 logged a missing text asset 3. The 2.0 captures contain only the pointer against black. CelOnce stayed black even with both boot depths forced to 8. None of the four ScummVM screenshots establishes correct text rendering.
+**Rendering on 889 failed.** The 1.1 screenshots show the disc without the readout. Two111 logged a missing text asset 3. The 2.0 captures contain only the pointer against black. CelOnce stayed black even with both boot depths forced to 8. None of the four ScummVM screenshots establishes correct text rendering.
 
-### Engine follow-up
+### Original element records
 
-- `engines/mtropolis/data.cpp`, `MToonElement::load`. Stream 4 contains element a8f9, revision 2 at 0x815 and 0x834, then 3881, revision 3 at 0x2bf6 and 0x2bf7 respectively in table order. All have rate 1500000 at record +56. Animation flags at +26 are 0x2a000000 for all three looping controls and 0x22000000 for CelOnce. Asset IDs at +52 are 2, 4, 2, 2.
-- `engines/mtropolis/elements.cpp`, `MToonElement::playMedia`. Windows 2.0 already has a special equal-endpoint path. In the earlier version a looping end overrun can reset targetCel to minCel and satisfy atFirstCel again. Trace initial Play separately. Test suppression of subsequent clock-driven messages only for the proven case. Compare a one-cel selection in a **multi-cel** title before generalizing. Preserve the 2.0 F/L ordering and run World Broke’s IronWorks and Hall routes before accepting a change.
-- Same file, `TextLabelElement::writeRefAttribute` recognizes text and editable. The 2.0 listeners reach the correct branches but fail on append. Test append to empty, styled and noneditable labels before choosing conversion and layout behavior. The 1.1 Message Log supplies a negative control. Investigate missing text and black output separately. Check the scene’s asset lookup, palette and dirty regions with a plain visible background and no scripts. The two script errors alone cannot explain a missing red disc.
+`engines/mtropolis/data.cpp`, `MToonElement::load`. Stream 4 contains element a8f9, revision 2 at 0x815 and 0x834, then 3881, revision 3 at 0x2bf6 and 0x2bf7 respectively in table order. All have rate 1500000 at record +56. Animation flags at +26 are 0x2a000000 for all three looping controls and 0x22000000 for CelOnce. Asset IDs at +52 are 2, 4, 2, 2.
 
 ## Separate the questions
 

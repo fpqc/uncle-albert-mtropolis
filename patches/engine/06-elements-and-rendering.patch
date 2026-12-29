@@ -672,7 +672,17 @@
  	if (attrib == "cel") {
  		result.setInt(_cel);
  		return true;
-@@ -1399,7 +1856,89 @@
+@@ -1392,14 +1849,98 @@
+ 			result.setInt(0);
+ 		return true;
+ 	} else if (attrib == "regpoint") {
+-		result.setPoint(_cachedMToon->getMetadata()->registrationPoint);
++		if (!_metadata)
++			return false;
++		result.setPoint(_metadata->registrationPoint);
+ 		return true;
+ 	}
+ 
  	return VisualElement::readAttribute(thread, result, attrib);
  }
  
@@ -762,7 +772,7 @@
  	if (attrib == "cel") {
  		DynamicValueWriteFuncHelper<MToonElement, &MToonElement::scriptSetCel, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -1469,6 +2008,16 @@
+@@ -1469,6 +2010,16 @@
  	return kVThreadReturn;
  }
  
@@ -779,16 +789,22 @@
  void MToonElement::activate() {
  	Project *project = getRuntime()->getProject();
  	Common::SharedPtr<Asset> asset = project->getAssetByID(_assetID).lock();
-@@ -1487,6 +2036,8 @@
+@@ -1486,7 +2037,14 @@
+ 	uint hackFlags = 0;
  
  	_cachedMToon = static_cast<MToonAsset *>(asset.get())->loadAndCacheMToon(getRuntime(), hackFlags);
++	if (!_cachedMToon || _cachedMToon->getMetadata()->frames.empty()) {
++		warning("mToon asset %u has no frames", _assetID);
++		_cachedMToon.reset();
++		return;
++	}
  	_metadata = _cachedMToon->getMetadata();
 +
 +	applyEmbeddedPalette();
  
  	_playMediaSignaller = project->notifyOnPlayMedia(this);
  	_playRange = IntRange(1, _metadata->frames.size());
-@@ -1513,6 +2064,46 @@
+@@ -1513,6 +2071,46 @@
  
  bool MToonElement::canAutoPlay() const {
  	return _visible && !_paused;
@@ -835,7 +851,7 @@
  }
  
  void MToonElement::render(Window *window) {
-@@ -1524,9 +2115,13 @@
+@@ -1524,9 +2122,13 @@
  	if (_cachedMToon) {
  		_cachedMToon->optimize(getRuntime());
  
@@ -851,7 +867,7 @@
  		_cachedMToon->getOrRenderFrame(_renderedFrame, frame, _renderSurface);
  
  		const Palette *palette = nullptr;
-@@ -1549,6 +2144,24 @@
+@@ -1549,6 +2151,24 @@
  		if (inkMode == VisualElementRenderProperties::kInkModeInvisible)
  			return;
  
@@ -876,7 +892,7 @@
  		if (_renderSurface) {
  			Common::Rect srcRect;
  			Common::Rect destRect;
-@@ -1562,7 +2175,24 @@
+@@ -1562,7 +2182,24 @@
  				// Frame rect is a sub-area of the rendered rect
  				srcRect = Common::Rect(frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
  			}
@@ -902,7 +918,7 @@
  
  			if (inkMode == VisualElementRenderProperties::kInkModeBackgroundMatte || inkMode == VisualElementRenderProperties::kInkModeBackgroundTransparent) {
  				ColorRGB8 transColorRGB8 = _renderProps.getBackColor();
-@@ -1571,23 +2201,7 @@
+@@ -1571,23 +2208,7 @@
  				if (_renderSurface->format.bytesPerPixel == 1) {
  					assert(palette);
  
@@ -927,8 +943,13 @@
  				} else
  					transColor = _renderSurface->format.ARGBToColor(255, transColorRGB8.r, transColorRGB8.g, transColorRGB8.b);
  
-@@ -1604,17 +2218,37 @@
+@@ -1602,19 +2223,42 @@
+ }
+ 
  bool MToonElement::isMouseCollisionAtPoint(int32 relativeX, int32 relativeY) const {
++	if (!_metadata || _renderedFrame >= _metadata->frames.size())
++		return false;
++
  	relativeX -= _rect.left;
  	relativeY -= _rect.top;
 +	if (!_mediaSize.isEmpty() && !Common::Rect(_rect.width(), _rect.height()).contains(relativeX, relativeY))
@@ -968,16 +989,19 @@
  
  			if (frameRect.width() == _renderSurface->w && frameRect.height() == _renderSurface->h) {
  				// Frame rect is the size of the render surface, meaning the frame is floating and we need to adjust to its coordinates
-@@ -1639,7 +2273,7 @@
+@@ -1639,7 +2283,10 @@
  }
  
  Common::Rect MToonElement::getRelativeCollisionRect() const {
 -	Common::Rect colRect = _metadata->frames[_renderedFrame].rect;
++	if (!_metadata || _renderedFrame >= _metadata->frames.size())
++		return Common::Rect();
++
 +	Common::Rect colRect = scaleMToonFrame(_metadata->frames[_renderedFrame].rect, _metadata->rect, _rect);
  	colRect.translate(_rect.left, _rect.top);
  	return colRect;
  }
-@@ -1717,6 +2351,27 @@
+@@ -1717,6 +2364,27 @@
  		CORO_END_IF
  	CORO_END_FUNCTION
  CORO_END_DEFINITION
@@ -1005,7 +1029,18 @@
  
  void MToonElement::playMedia(Runtime *runtime, Project *project) {
  	if (_paused)
-@@ -1739,6 +2394,9 @@
+@@ -1733,12 +2401,20 @@
+ 
+ 	int32 minCel = _playRange.min;
+ 	int32 maxCel = _playRange.max;
++	// The Windows 1.x player sends First Cel from Play, but does not
++	// run its frame clock for a range with equal endpoints.
++	if (minCel == maxCel && project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() < kRuntimeVersion200)
++		return;
++
+ 	int32 sanitizeMaxCel = _metadata->frames.size();
+ 	int32 targetCel = _cel;
+ 
  	uint64 playTime = runtime->getPlayTime();
  	if (!_isPlaying) {
  		_isPlaying = true;
@@ -1015,7 +1050,7 @@
  		_celStartTimeMSec = runtime->getPlayTime();
  	}
  
-@@ -1768,9 +2426,22 @@
+@@ -1768,9 +2444,22 @@
  
  		bool ranPastEnd = false;
  
@@ -1040,7 +1075,7 @@
  			ranPastEnd = true;
  			if (_loop)
  				targetCel = isReversed ? maxCel : minCel;
-@@ -1781,23 +2452,35 @@
+@@ -1781,23 +2470,35 @@
  
  		if (targetCel < 1)
  			targetCel = 1;
@@ -1080,7 +1115,7 @@
  			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kAtLastCel, 0), DynamicValue(), getSelfReference()));
  			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, this, false, true, false));
  			runtime->queueMessage(dispatch);
-@@ -1809,6 +2492,13 @@
+@@ -1809,6 +2510,13 @@
  			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kPause, 0), DynamicValue(), getSelfReference()));
  			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, this, false, true, false));
  			runtime->queueMessage(dispatch);
@@ -1094,7 +1129,20 @@
  		}
  
  		if (_maintainRate && !runtime->getHacks().ignoreMToonMaintainRateFlag)
-@@ -1838,6 +2528,7 @@
+@@ -1819,6 +2527,12 @@
+ }
+ 
+ MiniscriptInstructionOutcome MToonElement::scriptSetCel(MiniscriptThread *thread, const DynamicValue &value) {
++	if (!_metadata || !_metadata->frames.size()) {
++		if (thread)
++			thread->error("Missing mToon frame data");
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++
+ 	int32 newCel = 0;
+ 	if (!value.roundToInt(newCel)) {
+ 		thread->error("Attempted to set mToon cel to an invalid value");
+@@ -1838,6 +2552,7 @@
  		newCel = 1;
  
  	if (newCel != _cel) {
@@ -1102,7 +1150,7 @@
  		_cel = newCel;
  		_contentsDirty = true;
  	}
-@@ -1853,6 +2544,40 @@
+@@ -1853,6 +2568,40 @@
  	if (value.getType() == DynamicValueTypes::kLabel)
  		return scriptSetRangeTyped(thread, value.getLabel());
  
@@ -1143,9 +1191,16 @@
  	if (thread)
  		thread->error("Invalid type for mToon range");
  
-@@ -1897,16 +2622,23 @@
+@@ -1896,17 +2645,30 @@
+ }
  
  MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange &intRangeRef) {
++	if (!_metadata || !_metadata->frames.size()) {
++		if (thread)
++			thread->error("Missing mToon frame data");
++		return kMiniscriptInstructionOutcomeFailed;
++	}
++
  	IntRange intRange = intRangeRef;
 +	_singleCelLoopStarted = false;
  
@@ -1173,7 +1228,7 @@
  
  	if (isInvertedRange) {
  		// coverity[swapped_arguments]
-@@ -1919,14 +2651,16 @@
+@@ -1919,14 +2681,16 @@
  			_rateTimes100000 = -_rateTimes100000;
  	}
  
@@ -1192,7 +1247,7 @@
  		_cel = newCel;
  		_contentsDirty = true;
  	}
-@@ -1953,11 +2687,14 @@
+@@ -1953,11 +2717,14 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -1212,7 +1267,7 @@
  	}
  
  	if (thread)
-@@ -1968,6 +2705,7 @@
+@@ -1968,6 +2735,7 @@
  
  void MToonElement::onPauseStateChanged() {
  	_celStartTimeMSec = getRuntime()->getPlayTime();
@@ -1220,7 +1275,7 @@
  }
  
  MiniscriptInstructionOutcome MToonElement::scriptSetRate(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -1983,6 +2721,7 @@
+@@ -1983,6 +2751,7 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  	_celStartTimeMSec = thread->getRuntime()->getPlayTime();
@@ -1228,7 +1283,7 @@
  
  	return kMiniscriptInstructionOutcomeContinue;
  }
-@@ -1995,6 +2734,7 @@
+@@ -1995,6 +2764,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -1236,7 +1291,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2744,7 @@
+@@ -2004,6 +2774,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -1244,7 +1299,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2762,29 @@
+@@ -2021,6 +2792,29 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1274,7 +1329,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2816,10 @@
+@@ -2052,6 +2846,14 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1282,10 +1337,14 @@
 +		DynamicValueWriteBoolHelper::create(&_editable, writeProxy);
 +		return kMiniscriptInstructionOutcomeContinue;
 +	}
++	if (attrib == "append" && thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200) {
++		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptAppend, true>::create(this, writeProxy);
++		return kMiniscriptInstructionOutcomeContinue;
++	}
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2860,7 @@
+@@ -2092,6 +2894,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -1293,7 +1352,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2871,258 @@
+@@ -2102,10 +2905,258 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1553,7 +1612,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,126 +3146,7 @@
+@@ -2129,126 +3180,7 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1681,12 +1740,15 @@
  	}
  
  	Graphics::ManagedSurface *target = window->getSurface().get();
-@@ -2256,13 +3154,40 @@
+@@ -2256,13 +3188,43 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
-+	if (_renderProps.getInkMode() == VisualElementRenderProperties::kInkModeCopy) {
-+		// Copy ink paints the full field, including the area outside glyphs.
++	// A plain Windows text field starts opaque even without a Graphic
++	// modifier. Bitmap labels and explicit transparent inks keep their masks.
++	const VisualElementRenderProperties::InkMode ink = _renderProps.getInkMode();
++	if (ink == VisualElementRenderProperties::kInkModeCopy ||
++			(ink == VisualElementRenderProperties::kInkModeDefault && !_isBitmap && getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows)) {
 +		const ColorRGB8 &bg = _renderProps.getBackColor();
 +		uint32 pixel;
 +		if (target->format.bytesPerPixel == 1) {
@@ -1723,30 +1785,50 @@
  		_renderedText->setPalette(drawPalette, 0, 2);
  		target->transBlitFrom(*_renderedText.get(), srcRect, destRect, 0);
  	}
-@@ -2318,12 +3243,20 @@
+@@ -2318,16 +3280,39 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
 -	if (value.getType() != DynamicValueTypes::kString) {
++	return scriptWriteText(thread, value, false);
++}
++
++MiniscriptInstructionOutcome TextLabelElement::scriptAppend(MiniscriptThread *thread, const DynamicValue &value) {
++	return scriptWriteText(thread, value, true);
++}
++
++MiniscriptInstructionOutcome TextLabelElement::scriptWriteText(MiniscriptThread *thread, const DynamicValue &value, bool append) {
++	Common::String text;
 +	if (value.getType() == DynamicValueTypes::kString) {
-+		_text = value.getString();
++		text = value.getString();
 +	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
 +			value.getType() == DynamicValueTypes::kInteger) {
-+		_text = Common::String::format("%d", value.getInt());
++		text = Common::String::format("%d", value.getInt());
 +	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
 +			value.getType() == DynamicValueTypes::kFloat) {
-+		_text = Common::String::format("%g", static_cast<double>(value.getFloat()));
++		text = Common::String::format("%g", static_cast<double>(value.getFloat()));
 +	} else {
  		thread->error("Tried to set a text label element's text to something that wasn't a string");
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
 -	_text = value.getString();
++	if (append) {
++		_text += text;
++	} else {
++		_text = text;
++		_macFormattingSpans.clear();
++	}
++
 +	_hasCalculatedText = false;
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2354,6 +3287,7 @@
+-	_macFormattingSpans.clear();
+ 
+ 	return kMiniscriptInstructionOutcomeContinue;
+ }
+@@ -2354,6 +3339,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1754,7 +1836,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3297,16 @@
+@@ -2363,26 +3349,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1791,7 +1873,7 @@
  	return true;
  }
  
-@@ -2434,6 +3358,10 @@
+@@ -2434,6 +3410,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1802,7 +1884,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2444,6 +3372,19 @@
+@@ -2444,6 +3424,19 @@
  }
  
  bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1822,7 +1904,7 @@
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3666,9 @@
+@@ -2725,10 +3718,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {
@@ -1954,7 +2036,13 @@
  
  	bool isTextLabel() const override;
  
-@@ -377,11 +404,19 @@
+@@ -373,15 +400,25 @@
+ 	};
+ 
+ 	MiniscriptInstructionOutcome scriptSetText(MiniscriptThread *thread, const DynamicValue &value);
++	MiniscriptInstructionOutcome scriptAppend(MiniscriptThread *thread, const DynamicValue &value);
++	MiniscriptInstructionOutcome scriptWriteText(MiniscriptThread *thread, const DynamicValue &value, bool append);
+ 	MiniscriptInstructionOutcome scriptSetLine(MiniscriptThread *thread, size_t lineIndex, const DynamicValue &value);
  
  	bool findLineRange(size_t lineNum, uint32 &outStartPos, uint32 &outEndPos) const;
  	size_t countLines() const;

@@ -21,7 +21,7 @@ One experimental Windows x64 build starts eight English Windows games. Playabili
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
-[Original editor tests](notes/authoring-fixtures.md) compare four small projects in mTropolis 1.1, 2.0 and ScummVM. The [picture generator](tools/make-mtoon-cels.py) needs no game assets.
+[Run four tiny projects](fixtures/cel-events/README.md) without a game or authoring kit. Compare the [original Windows players and ScummVM](notes/authoring-fixtures.md#results-on-906).
 
 ## Help test
 

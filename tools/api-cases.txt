@@ -1,5 +1,5 @@
 ## Boot and project policy
-Install the edition suite at player startup. Before project events, Windows 1.x indexed projects select boot asset 1 if it is a color table. Later color table messages still override it. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
+Install the edition suite at player startup. Before project events, Windows 1.x and 2.0 indexed projects select boot asset 1 if it is a color table. Later color table messages still override it. Notebook defaults are shared, then specialized by project. World Broke can request RGB output while the game stays indexed. The root policy is checked again in runFrame. Expected notebook names are album41, voyage and ile_myst.
 All four. Launch from separate cold directories, then try a mismatched project and verify no notebook remap.
 hacks.cpp HackSuites::addNotebookQuirks
 hacks.cpp HackSuites::addMagicalAlbumQuirks
@@ -134,9 +134,10 @@ runtime.h WorldManagerInterface::readAttributeIndexed
 runtime.h WorldManagerInterface::setOpRect
 
 ## Overlapping scene assets
-Project::assignAssets registers each instance weakly in catalog order of arrival, discards expired registrations on the next load and applies asset hooks once per newly loaded instance. Project::getAssetByID returns the oldest live registration or an empty weak pointer. Streams keep independent payload offsets and caches. Scene teardown can expose the next copy without pinning the prior one. Supersedes the palette-only reuse in [the earlier test](player-controls.md#shared-palettes).
+Project::getAssetNameByID returns an empty name for a deleted or out-of-bounds slot. This lets scene loading continue to normal missing-media handling. Project::assignAssets registers each instance weakly in catalog order of arrival, discards expired registrations on the next load and applies asset hooks once per newly loaded instance. Project::getAssetByID returns the oldest live registration or an empty weak pointer. Streams keep independent payload offsets and caches. Scene teardown can expose the next copy without pinning the prior one. Supersedes the palette-only reuse in [the earlier test](player-controls.md#shared-palettes).
 Check the [Hall of Records sound and IronWorks palettes](idle-and-owners.md#the-sound-in-the-second-scene). Run check-asset-owners.py for overlapping loads, both teardown orders, a retained owner, ID errors and repeated reentry.
 runtime.cpp Project::assignAssets
+runtime.cpp Project::getAssetNameByID
 runtime.cpp Project::getAssetByID
 runtime.h Project::AssetDesc
 
@@ -629,7 +630,7 @@ elements.cpp MToonElement::isMouseCollisionAtPoint
 elements.cpp MToonElement::getRelativeCollisionRect
 
 ## Media cue ranges
-Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries. In Windows reverse playback, count down from an out-of-bounds logical cel after switching media. Suppress First Cel on simple reentry. In Windows 2.0 a multi-cel range sends First Cel when leaving its initial cel, before Last Cel on a two-cel step. For a one-cel loop the first due poll sends Last Cel. Later polls send First then Last without advancing the deadline. A nonlooping one-cel range sends Last then Pause. See [the tick controls](media-lifecycle.md#counting-backwards) and [the outer loop](idle-and-owners.md#the-idle-loop).
+Allow a single marker to supply both endpoints. Resolve an mToon label case-insensitively against frame range names, convert zero-based bounds to one-based cels and check cues at playback boundaries. In Windows reverse playback, count down from an out-of-bounds logical cel after switching media. Suppress First Cel on simple reentry. Windows 1.x sends First Cel on Play and skips clock advancement for equal endpoints. In Windows 2.0 a multi-cel range sends First Cel when leaving its initial cel, before Last Cel on a two-cel step. For a one-cel loop the first due poll sends Last Cel. Later polls send First then Last without advancing the deadline. A nonlooping one-cel range sends Last then Pause. See [the tick controls](media-lifecycle.md#counting-backwards) and [the outer loop](idle-and-owners.md#the-idle-loop).
 World Broke animation sequences. Check a one-cel marker and a named range at entry, exit and loop. Run check-media-restart.py with reverse, loop, deadline and non-Windows controls.
 runtime.h Element::resolveMediaMarkerRange
 plugin/standard.cpp Standard::MediaCueMessengerModifier::consumeMessage
@@ -668,7 +669,6 @@ runtime.h Project::hasTextInput
 elements.h TextLabelElement::isTextInput
 elements.cpp TextLabelElement::onKeyboardEvent
 elements.cpp TextLabelElement::deactivate
-elements.cpp TextLabelElement::scriptSetText
 elements.cpp TextLabelElement::scriptSetLine
 elements.h TextLabelElement
 elements.h TextLabelElement::asyncConsumeCommand
@@ -677,7 +677,7 @@ elements.h TextLabelElement::_editSignaller
 elements.h TextLabelElement::_replaceOnType
 
 ## Calculated labels and fonts
-Expand angle-bracket variable names from scope into cached display text for string and integer values. Refresh on activation or Update Calculated. Skip bitmap text and formatted Mac spans. Use optional mono strikes for notebook fallback when the requested font is unavailable. On indexed windows without a local palette, map the glyph mask to the closest global ink color, testing transparency before remapping. Keep bitmap text on its original path.
+Expand angle-bracket variable names from scope into cached display text for string and integer values. Refresh on activation or Update Calculated. Skip bitmap text and formatted Mac spans. Use optional mono strikes for notebook fallback when the requested font is unavailable. On indexed windows without a local palette, map the glyph mask to the closest global ink color, testing transparency before remapping. Keep bitmap text on its original path. Plain Windows text with default ink paints the field background before its glyphs.
 Albert counters and names. Change a variable, request recalculation and check wrapping with and without the fallback font.
 elements.cpp TextLabelElement::updateCalculatedFields
 elements.cpp TextLabelElement::render
@@ -1070,10 +1070,24 @@ miniscript.cpp NamedFunction::_name
 miniscript.cpp NamedFunction::execute
 miniscript.cpp NamedFunction::execute (declaration)
 
+## Text replacement and append
+The 2.0 append attribute is a write target. Convert the value as for text assignment and add it to the current source string without a separator. Keep existing formatting on append and clear spans on replacement. Invalidate calculated text and redraw. Preserve the absence of this target in 1.x.
+Run [CelOnce and CelLog](authoring-fixtures.md). Expect LogFL once and repeated FL respectively. Check that Log11 still uses text assignment in the earlier version.
+elements.cpp TextLabelElement::scriptSetText
+elements.cpp TextLabelElement::scriptAppend
+elements.h TextLabelElement::scriptAppend
+elements.cpp TextLabelElement::scriptWriteText
+elements.h TextLabelElement::scriptWriteText
+
+## Standalone Windows projects
+An explicit main segment in a Windows boot script can run with no player EXE. In that case skip player and plug-in cursor resource discovery. Continue to load the named engine plug-ins. If executables exist, keep the original validation and selection rules.
+Open each [cel control](authoring-fixtures.md) with the generic Windows target. Check that a missing startup file still fails and a normal game still loads its cursors.
+boot.cpp bootProject
+boot.cpp Boot::findWindowsPlayer
+
 ## Opal startup
 Register for the Windows boot ID. Check server events and Mercury record sizes. Expose the platform, session preferences, writable name and indexed letter codes. Read a shared campaign per kit. HotText revision 4 validates tagged data, fonts, colors, runs, links and trailer. Links and styled text are inactive.
 King of Dragon Pass. Compare edited name to stockade label, then open and close the spiral controls.
-boot.cpp bootProject
 plugin/opal.cpp Opal::Component
 plugin/opal.cpp Opal::Component::_type
 plugin/opal.cpp Opal::Component::consumeMessage

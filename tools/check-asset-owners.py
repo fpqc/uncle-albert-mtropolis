@@ -32,6 +32,7 @@ struct Project {
         Common::Array<Common::WeakPtr<Asset> > instances;
     };
     Common::Array<AssetDesc *> _assetsByID;
+    int getAssetNameByID(uint32) const;
     Common::WeakPtr<Asset> getAssetByID(uint32) const;
     void assignAssets(const Common::Array<Common::SharedPtr<Asset> > &, const Hacks &);
 };
@@ -44,6 +45,11 @@ int main() {
     p._assetsByID.push_back(nullptr);
     p._assetsByID.push_back(&slot);
     Hacks h;
+    // A deleted catalog slot remains in bounds. Empty and missing
+    // names both use the default-constructed value.
+    p._assetsByID.push_back(nullptr);
+    assert(p.getAssetNameByID(0) == 0 && p.getAssetNameByID(1) == 42);
+    assert(p.getAssetNameByID(2) == 0 && p.getAssetNameByID(3) == 0);
     h.assetHooks.push_back(Common::SharedPtr<AssetHooks>(new AssetHooks()));
     using Owner = Common::SharedPtr<Asset>;
     auto load = [&](uint32 id, uint32 stream) {
@@ -54,7 +60,8 @@ int main() {
     };
     load(0, 1);
     load(2, 1);
-    assert(warnings == 2 && p.getAssetByID(0).expired() && p.getAssetByID(2).expired());
+    load(3, 1);
+    assert(warnings == 3 && p.getAssetByID(0).expired() && p.getAssetByID(2).expired());
     assert(!h.assetHooks[0]->count);
     Owner a = load(1, 10);
     Owner b = load(1, 20);
@@ -84,7 +91,10 @@ def main():
     parser.add_argument("--cxx", default="c++")
     args = parser.parse_args()
     source = (args.tree / "engines/mtropolis/runtime.cpp").read_text(encoding="utf8")
-    method = ""
+    # The stand-in catalog uses integer names. Keep the real lookup and
+    # substitute only the name type so this test needs no text libraries.
+    start = source.index("Common::String Project::getAssetNameByID(")
+    method = source[start:source.index("\n}", start) + 2].replace("Common::String", "int") + "\n"
     for name in ("Common::WeakPtr<Asset> Project::getAssetByID(", "void Project::assignAssets("):
         start = source.index(name)
         method += source[start:source.index("\n}", start) + 2] + "\n"

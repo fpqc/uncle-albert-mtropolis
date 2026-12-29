@@ -91,7 +91,68 @@
  	},
  	// The Magic School Bus Explores the World of Animals - Windows - English
  	{
-@@ -3370,6 +3376,9 @@
+@@ -2543,13 +2549,16 @@
+ 	return kPlayerTypeNone;
+ }
+ 
+-void findWindowsPlayer(Common::Archive &fs, Common::Path &resolvedPath, PlayerType &resolvedPlayerType) {
++void findWindowsPlayer(Common::Archive &fs, Common::Path &resolvedPath, PlayerType &resolvedPlayerType, bool allowMissing) {
+ 	Common::ArchiveMemberList executableFiles;
+ 
+ 	fs.listMatchingMembers(executableFiles, "*.exe", true);
+ 
+-	if (executableFiles.size() == 0)
++	if (executableFiles.empty()) {
++		if (allowMissing)
++			return;
+ 		error("No executable files were found");
++	}
+ 
+ 	Common::ArchiveMemberPtr bestPlayer;
+ 	PlayerType bestPlayerType = kPlayerTypeNone;
+@@ -3234,7 +3243,10 @@
+ 		Boot::findMacPlayer(*vfs, playerLocation, playerType);
+ 		Boot::findMacMainSegment(*vfs, mainSegmentLocation, isV2Project);
+ 	} else if (gameDesc.desc.platform == Common::kPlatformWindows) {
+-		Boot::findWindowsPlayer(*vfs, playerLocation, playerType);
++		// An author can supply just the exported segment and a boot script.
++		// Without a player there are no executable cursor resources to scan.
++		const bool standalone = gameDesc.bootID == MTBOOT_USE_BOOT_SCRIPT && !bootScriptContext.getMainSegmentFileOverride().empty();
++		Boot::findWindowsPlayer(*vfs, playerLocation, playerType, standalone);
+ 		Boot::findWindowsMainSegment(*vfs, bootScriptContext,  mainSegmentLocation, isV2Project);
+ 	}
+ 
+@@ -3242,11 +3254,13 @@
+ 		isV2Project = (bootScriptContext.getRuntimeVersion() >= Boot::BootScriptContext::kRuntimeVersion200);
+ 
+ 	{
+-		Common::StringArray pathComponents = playerLocation.splitComponents();
+-		pathComponents.pop_back();
+-		playerDirectory = Common::Path::joinComponents(pathComponents);
+-
+-		pathComponents = mainSegmentLocation.splitComponents();
++		if (playerType != Boot::kPlayerTypeNone) {
++			Common::StringArray playerComponents = playerLocation.splitComponents();
++			playerComponents.pop_back();
++			playerDirectory = Common::Path::joinComponents(playerComponents);
++		}
++
++		Common::StringArray pathComponents = mainSegmentLocation.splitComponents();
+ 		pathComponents.pop_back();
+ 		mainSegmentDirectory = Common::Path::joinComponents(pathComponents);
+ 	}
+@@ -3267,8 +3281,8 @@
+ 
+ 	Common::SharedPtr<CursorGraphicCollection> cursorGraphics(new CursorGraphicCollection());
+ 
+-	// Load plug-ins
+-	{
++	// Scan player and plug-in resources when a player is present.
++	if (playerType != Boot::kPlayerTypeNone) {
+ 		Common::ArchiveMemberList pluginFiles;
+ 		Common::Array<Common::Path> pluginPathsSorted;
+ 
+@@ -3370,6 +3384,9 @@
  		}
  	}
  

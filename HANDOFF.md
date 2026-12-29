@@ -1,5 +1,13 @@
 # Handoff
 
+## December 28 — Four playable controls, 906 active
+
+Shuya (Codex). Start with [the results](notes/authoring-fixtures.md#results-on-906) and [the fixtures](fixtures/cel-events/README.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op906/scummvm.exe`. Four Windows exports and two deleted-slot tests pass without proprietary software. Clean 906 (3c05ae6ed716) launched all eight games and is active in seven preview folders. Previous is 889. Diagnostic 904p/905p passed the 15 Albert restores, focused repeats, World Broke controls and Maisy Train described in the results. No new game exception.
+
+Private on Y under .private/depart, lab903 contains build and launch logs, space850/out the Append903 decompilation, lowrest914 the Albert results, wbcel the World Broke traces and seq865/train905 the Maisy test. See .private/mac9 for *-p906 captures and review notes. PairLog is in the stopped Research guest. Preserve both overlays as below. The working PairLog1 supersedes Two111. Only use the disposable missing-reference variations with ScummVM.
+
+Next useful controls are a bounded counter, an equal subrange of Pair11, styled append on an empty field and gameMode write/read. Keep fallback font comparisons separate from palette comparisons. The 1.1 editor accepted append syntax but rejected it at playback. Do not enable that setter globally.
+
 ## December 28 — Original editor controls
 
 Shuya (Codex). [Cel fixture instructions, offsets, results and next experiments](notes/authoring-fixtures.md). No engine changes. 889 remains active. Start with Log111's extra 804s and the missing 2.0 text append setter. Separate render failures from message delivery. The original Windows 1.1 player crashed on Two111 twice. Do not infer a Windows two-cel trace from the Mac preview.

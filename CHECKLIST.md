@@ -95,7 +95,9 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [ ] Listen to the reverse Hall of Records sequence. Compare the ambiguous color keys at dc175f and dca464 to retail. Check physical ampersand text entry.
 - [x] [Boot Mac OS 9.2.1 and both PowerPC editors](notes/authoring-fixtures.md). Generate original cels and export four Windows titles with First and Last listeners.
 - [x] [Compare the four titles](notes/authoring-fixtures.md#player-comparison) with the original Windows players and the 889 diagnostic. Two111 reproduced a player failure on two boots.
-- [ ] Resolve repeated 1.1 First Cel events, 2.0 append and missing output in the generic boot controls. Retest Two111 without conversion and with a fresh link.
+- [x] [Fix the Windows 1.x clock, 2.0 append, palette and field rendering](notes/authoring-fixtures.md#results-on-906). Rebuild the two-picture control with a fresh link. The compressed artwork matches exactly and the rebuilt title runs on Windows 95.
+- [x] [Publish four independent projects](fixtures/cel-events/README.md) and exercise two deleted asset references. Guard absent frames and the missing asset name. Run [eight launches, 15 restores, World Broke and Maisy controls](notes/authoring-fixtures.md#regression-evidence). Activate 906 in seven previews.
+- [ ] Compare styled and empty append targets, numeric conversion and fallback font layout against the original player.
 - [ ] Add a bounded two-counter log and a one-cel range inside a multi-cel title. Test gameMode readback and measure unconsumed event cost with tracing off.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

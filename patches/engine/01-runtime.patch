@@ -973,9 +973,9 @@
  
  			_project->loadFromDescription(*desc, getHacks());
  
-+			// Windows 1.x selects color table asset 1 before project events.
++			// Indexed Windows titles select color table asset 1 before project events.
 +			// There may be no color table modifier at all.
-+			if (_project->getPlatform() == kProjectPlatformWindows && _project->getRuntimeVersion() < kRuntimeVersion200 &&
++			if (_project->getPlatform() == kProjectPlatformWindows &&
 +					getFakeColorDepth() <= kColorDepthMode8Bit) {
 +				Common::SharedPtr<Asset> initial = _project->getAssetByID(1).lock();
 +				if (initial && initial->getAssetType() == kAssetTypeColorTable)
@@ -2173,6 +2173,15 @@
  }
  
  void Project::loadFromDescription(const ProjectDescription &desc, const Hacks &hacks) {
+@@ -7976,7 +9006,7 @@
+ }
+ 
+ Common::String Project::getAssetNameByID(uint32 assetID) const {
+-	if (assetID >= _assetsByID.size())
++	if (assetID >= _assetsByID.size() || !_assetsByID[assetID])
+ 		return Common::String();
+ 
+ 	return _assetsByID[assetID]->name;
 @@ -7990,12 +9020,21 @@
  	if (desc == nullptr)
  		return Common::WeakPtr<Asset>();

@@ -4,3 +4,8 @@
 /patches/series text eol=lf
 
 playtesting/albert-checkpoints.zip binary
+
+fixtures/cel-events/mac/** binary
+fixtures/cel-events/windows/**/*.MPL binary
+fixtures/cel-events/windows/**/*.mfw binary
+fixtures/cel-events/windows/**/mtropolis_boot_win.txt text eol=lf
