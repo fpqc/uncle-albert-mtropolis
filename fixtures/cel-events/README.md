@@ -1,6 +1,6 @@
 # Animation and MiniScript controls
 
-Thirty-two tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
+Thirty-four tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
 
 From the repository root in PowerShell, set `$player` to your [patched build](../../memories.md). For example
 
@@ -10,12 +10,14 @@ python -B tools/check-cel-fixtures.py $player
 & $player --path=fixtures/cel-events/windows/CelOnce --platform=windows --no-fullscreen mtropolis:mtropolis
 ```
 
-The automated check uses level 3 logging and dummy SDL drivers. It runs 110 cases including [15 deletion and relay checks](../../notes/kill-callbacks.md), six Cache variants, 15 temporary Send and Get variants and 26 relay variants. Two relay tests [request deletion while a message is waiting](../../notes/queued-kill.md). Check the second Move send manually. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
+The automated check uses level 3 logging and dummy SDL drivers. It runs 129 cases including [19 nested removal checks](../../notes/removing-elements.md), [15 deletion and relay checks](../../notes/kill-callbacks.md), six Cache variants, 15 temporary Send and Get variants and 26 relay variants. Two relay tests [request deletion while a message is waiting](../../notes/queued-kill.md). Check the second Move send manually. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
 
 | Folder | Editor source | Expected picture and text |
 |---|---|---|
 | [Cache111](windows/Cache111) | [Cache11](mac/Studio/Cache11) | A88,3TwinSpotB88,3 |
 | [Cache20](windows/Cache20) | [Cache20](mac/Studio/Cache20) | A88,3TwinTwinB3,3. [Why the script sees Twin twice](../../notes/remembering-a-variable.md). |
+| [Tree111](windows/Tree111) | [Tree11](mac/Studio/Tree11) | IJBbAa. Request B, then its container A. |
+| [Tree20](windows/Tree20) | [Tree20](mac/Studio/Tree20) | IJBbAa. Request A, then B. |
 | [Now111](windows/Now111) | [Now11](mac/Studio/Now11) | IJAaBb. Each Kill sends immediately. |
 | [Now20](windows/Now20) | [Now20](mac/Studio/Now20) | IJBbAa. B leaves first. |
 | [Plus111](windows/Plus111) | [Plus11](mac/Studio/Plus11) | IJabAaBb. Before posts two extra messages. |
@@ -47,6 +49,8 @@ The automated check uses level 3 logging and dummy SDL drivers. It runs 110 case
 | [Matte20](windows/Matte20) | 2.0 [Matte20](mac/Studio/Matte20) | Same test as Matte111. |
 | [Plain20](windows/Plain20) | 2.0 [Plain20](mac/Studio/Plain20) | Same test as Plain111. |
 
+Keep [Tree11](../../notes/removing-elements.md#project-identities) in the supplied order in the original editor and player. We reordered the two requests in our 1.1 source and export after the opposite order produced a Windows error. The runner tests both orders in ScummVM. The 1.1.2 override checks an inference from a shipping player.
+
 For [Kill callbacks](../../notes/kill-callbacks.md), keep the two sends from ByeA and ByeB immediate when using the original players. Queuing from a dying script can crash the original player. The runner keeps the recovery test in a temporary ScummVM project.
 
 The [relay tests](../../notes/message-relays.md) change one hop at a time. C runs inside Pass, B on return. Change a name while waiting, compare Set with a MiniScript assignment and check what a second reader sees. The temporary variants use code from our Send and Relay controls.
@@ -65,6 +69,7 @@ The files under [mac](mac) are unmodified **data forks**. Resource forks were em
 
 | Files | Type | Creator |
 |---|---|---|
+| Studio/Tree11, Studio/Tree20 | MFff | MfMf |
 | Studio/Now11, Studio/Now20, Studio/Plus11, Studio/Plus20 | MFff | MfMf |
 | Studio/Cache11, Studio/Cache20, Studio/Move11, Studio/Move20 | MFff | MfMf |
 | Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20, Studio/Order11, Studio/Matte11, Studio/Plain11, Studio/Matte20, Studio/Plain20, Studio/Feed11, Studio/Feed20, Studio/Div20, Studio/Send11, Studio/Send20, Studio/Get11, Studio/Get20, Studio/Relay11, Studio/Relay20 | MFff | MfMf |

@@ -25,12 +25,12 @@ Hold the current project frame and preserve dirty state while wm.postponeRedraws
 | --- | --- | --- |
 | [runtime.cpp:5561](../../patches/engine/01-runtime.patch#L1405) | Added | `void Runtime::presentFrame()` |
 | [runtime.cpp:5554](../../patches/engine/01-runtime.patch#L1398) | Added | `void Runtime::redrawAfterMove()` |
-| [runtime.cpp:11147](../../patches/engine/01-runtime.patch#L3031) | Changed | `void VisualElement::offsetTranslate(int32 xDelta, int32 yDelta, bool cachedOriginOnly)` |
-| [runtime.h:1877](../../patches/engine/01-runtime.patch#L3369) | Added | `Runtime`<br>`void presentFrame()` |
-| [runtime.h:1619](../../patches/engine/01-runtime.patch#L3345) | Added | `Runtime`<br>`void redrawAfterMove()` |
-| [runtime.h:2187](../../patches/engine/01-runtime.patch#L3454) | Added | `WorldManagerInterface`<br>`bool combinesRedraws() const` |
-| [runtime.h:2186](../../patches/engine/01-runtime.patch#L3453) | Added | `WorldManagerInterface`<br>`bool postponesRedraws() const` |
-| [runtime.h:2188](../../patches/engine/01-runtime.patch#L3455) | Added | `WorldManagerInterface`<br>`void resumeRedraws()` |
+| [runtime.cpp:11175](../../patches/engine/01-runtime.patch#L3103) | Changed | `void VisualElement::offsetTranslate(int32 xDelta, int32 yDelta, bool cachedOriginOnly)` |
+| [runtime.h:1877](../../patches/engine/01-runtime.patch#L3441) | Added | `Runtime`<br>`void presentFrame()` |
+| [runtime.h:1619](../../patches/engine/01-runtime.patch#L3417) | Added | `Runtime`<br>`void redrawAfterMove()` |
+| [runtime.h:2187](../../patches/engine/01-runtime.patch#L3526) | Added | `WorldManagerInterface`<br>`bool combinesRedraws() const` |
+| [runtime.h:2186](../../patches/engine/01-runtime.patch#L3525) | Added | `WorldManagerInterface`<br>`bool postponesRedraws() const` |
+| [runtime.h:2188](../../patches/engine/01-runtime.patch#L3527) | Added | `WorldManagerInterface`<br>`void resumeRedraws()` |
 
 ## Loops and display updates
 
@@ -66,14 +66,14 @@ Keep indexed pixels and the outgoing palette. Convert for optional RGB presentat
 | [runtime.cpp:5508](../../patches/engine/01-runtime.patch#L1352) | Added | `WorldBrokeTransfer`<br>`byte mix(byte a, byte b, uint weight) const` |
 | [runtime.cpp:5513](../../patches/engine/01-runtime.patch#L1357) | Added | `static void presentIndexed(OSystem *system, const Graphics::ManagedSurface &surface, const Common::Rect &src, int left, int top, const byte *palette, const Graphics::ManagedSurface *old, const byte *oldPalette, uint weight)` |
 | [runtime.cpp:5548](../../patches/engine/01-runtime.patch#L1393) | Changed | `void Runtime::drawFrame()` |
-| [runtime.cpp:7821](../../patches/engine/01-runtime.patch#L2002) | Changed | `void Runtime::setGlobalPalette(const Palette &palette)` |
-| [runtime.h:2067](../../patches/engine/01-runtime.patch#L3404) | Added | `Runtime`<br>`Palette _outgoingPalette` |
+| [runtime.cpp:7849](../../patches/engine/01-runtime.patch#L2065) | Changed | `void Runtime::setGlobalPalette(const Palette &palette)` |
+| [runtime.h:2067](../../patches/engine/01-runtime.patch#L3476) | Added | `Runtime`<br>`Palette _outgoingPalette` |
 | [render.cpp:529](../../patches/engine/06-elements-and-rendering.patch#L2304) | Added | `Render`<br>`template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
 | [render.cpp:551](../../patches/engine/06-elements-and-rendering.patch#L2327) | Changed | `Render`<br>`void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
 | [hacks.h:57](../../patches/engine/07-game-quirks.patch#L243) | Added | `GameQuirks`<br>`bool linearPresentation = false` |
 | [modifiers.cpp:1685](../../patches/engine/03-modifiers-and-saves.patch#L328) | Changed | `VThreadState SceneTransitionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| [runtime.h:1405](../../patches/engine/01-runtime.patch#L3280) | Changed | `SceneTransitionEffect`<br>`uint32 _duration` |
-| [runtime.h:1407](../../patches/engine/01-runtime.patch#L3282) | Added | `SceneTransitionEffect`<br>`uint8 _patternGroupSize = 0` |
+| [runtime.h:1405](../../patches/engine/01-runtime.patch#L3352) | Changed | `SceneTransitionEffect`<br>`uint32 _duration` |
+| [runtime.h:1407](../../patches/engine/01-runtime.patch#L3354) | Added | `SceneTransitionEffect`<br>`uint8 _patternGroupSize = 0` |
 | [render.cpp:409](../../patches/engine/06-elements-and-rendering.patch#L2282) | Added | `Render`<br>`class WindowsDissolvePattern` |
 | [render.cpp:411](../../patches/engine/06-elements-and-rendering.patch#L2284) | Added | `Render::WindowsDissolvePattern`<br>`WindowsDissolvePattern()` |
 | [render.cpp:415](../../patches/engine/06-elements-and-rendering.patch#L2288) | Added | `Render::WindowsDissolvePattern`<br>`uint8 getNext()` |
@@ -134,9 +134,9 @@ Keep scrolloffset separate from position. Apply directional commands with a defa
 | [elements.cpp:1842](../../patches/engine/06-elements-and-rendering.patch#L690) | Changed | `bool MToonElement::load(ElementLoaderContext &context, const Data::MToonElement &data)` |
 | [elements.cpp:1541](../../patches/engine/06-elements-and-rendering.patch#L414) | Added | `static bool clipScrolledMedia(Common::Rect &src, Common::Rect &dst, Common::Point offset, Common::Rect clip, const Common::Rect &canvas, Common::Point origin)` |
 | [elements.h:346](../../patches/engine/06-elements-and-rendering.patch#L2076) | Added | `MToonElement`<br>`Common::Rect _mediaSize` |
-| [runtime.cpp:10360](../../patches/engine/01-runtime.patch#L2734) | Changed | `VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| [runtime.cpp:10539](../../patches/engine/01-runtime.patch#L2771) | Changed | `bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| [runtime.h:3097](../../patches/engine/01-runtime.patch#L3693) | Added | `VisualElement`<br>`Common::Point _scrollOffset` |
+| [runtime.cpp:10388](../../patches/engine/01-runtime.patch#L2797) | Changed | `VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| [runtime.cpp:10567](../../patches/engine/01-runtime.patch#L2834) | Changed | `bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| [runtime.h:3097](../../patches/engine/01-runtime.patch#L3765) | Added | `VisualElement`<br>`Common::Point _scrollOffset` |
 
 ## Cropped scrolling images
 
@@ -146,8 +146,8 @@ Expose cropSize as a writable point separate from size and scrollOffset. A posit
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:3098](../../patches/engine/01-runtime.patch#L3694) | Added | `VisualElement`<br>`Common::Point _cropSize` |
-| [runtime.h:3100](../../patches/engine/01-runtime.patch#L3696) | Added | `VisualElement`<br>`Common::Rect cropBounds(const Common::Rect &fallback) const` |
+| [runtime.h:3098](../../patches/engine/01-runtime.patch#L3766) | Added | `VisualElement`<br>`Common::Point _cropSize` |
+| [runtime.h:3100](../../patches/engine/01-runtime.patch#L3768) | Added | `VisualElement`<br>`Common::Rect cropBounds(const Common::Rect &fallback) const` |
 
 ## Element Zoom and Iris
 
@@ -162,13 +162,13 @@ Pass Runtime through activation, tick and completion to select the Windows imple
 | [modifiers.cpp:1872](../../patches/engine/03-modifiers-and-saves.patch#L369) | Changed | `void ElementTransitionModifier::completeTransition(Runtime *runtime)` |
 | [modifiers.h:661](../../patches/engine/03-modifiers-and-saves.patch#L685) | Changed | `ElementTransitionModifier`<br>`void setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void setTransitionProgress(uint32 steps, uint32 maxSteps)` |
 | [modifiers.cpp:1890](../../patches/engine/03-modifiers-and-saves.patch#L374) | Changed | `void ElementTransitionModifier::setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void ElementTransitionModifier::setTransitionProgress(uint32 step, uint32 maxSteps)` |
-| [runtime.cpp:10082](../../patches/engine/01-runtime.patch#L2616) | Added | `void VisualElementTransitionProperties::applyGeometry(Common::Rect &source, Common::Rect &dest) const` |
-| [runtime.cpp:10075](../../patches/engine/01-runtime.patch#L2609) | Added | `void VisualElementTransitionProperties::setGeometry(uint32 step, uint32 steps, bool iris)` |
-| [runtime.h:2835](../../patches/engine/01-runtime.patch#L3613) | Added | `VisualElementTransitionProperties`<br>`bool _iris = false` |
-| [runtime.h:2833](../../patches/engine/01-runtime.patch#L3611) | Added | `VisualElementTransitionProperties`<br>`uint32 _geometryStep = 1` |
-| [runtime.h:2834](../../patches/engine/01-runtime.patch#L3612) | Added | `VisualElementTransitionProperties`<br>`uint32 _geometrySteps = 1` |
-| [runtime.h:2827](../../patches/engine/01-runtime.patch#L3605) | Added | `VisualElementTransitionProperties`<br>`void applyGeometry(Common::Rect &source, Common::Rect &dest) const` |
-| [runtime.h:2826](../../patches/engine/01-runtime.patch#L3604) | Added | `VisualElementTransitionProperties`<br>`void setGeometry(uint32 step, uint32 steps, bool iris)` |
+| [runtime.cpp:10110](../../patches/engine/01-runtime.patch#L2679) | Added | `void VisualElementTransitionProperties::applyGeometry(Common::Rect &source, Common::Rect &dest) const` |
+| [runtime.cpp:10103](../../patches/engine/01-runtime.patch#L2672) | Added | `void VisualElementTransitionProperties::setGeometry(uint32 step, uint32 steps, bool iris)` |
+| [runtime.h:2835](../../patches/engine/01-runtime.patch#L3685) | Added | `VisualElementTransitionProperties`<br>`bool _iris = false` |
+| [runtime.h:2833](../../patches/engine/01-runtime.patch#L3683) | Added | `VisualElementTransitionProperties`<br>`uint32 _geometryStep = 1` |
+| [runtime.h:2834](../../patches/engine/01-runtime.patch#L3684) | Added | `VisualElementTransitionProperties`<br>`uint32 _geometrySteps = 1` |
+| [runtime.h:2827](../../patches/engine/01-runtime.patch#L3677) | Added | `VisualElementTransitionProperties`<br>`void applyGeometry(Common::Rect &source, Common::Rect &dest) const` |
+| [runtime.h:2826](../../patches/engine/01-runtime.patch#L3676) | Added | `VisualElementTransitionProperties`<br>`void setGeometry(uint32 step, uint32 steps, bool iris)` |
 
 ## Windows 2.0 effects and save destinations
 

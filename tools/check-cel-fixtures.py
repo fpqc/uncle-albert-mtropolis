@@ -41,6 +41,8 @@ CASES = {
     "Get111": (None, None, "CGPA", False),
     "Get20": (None, None, "CGPA", True),
     "Relay111": (None, None, "CFGPTA", False),
+    "Tree111": (None, None, "CBbAa", False),
+    "Tree20": (None, None, "CBbAa", False),
     "Now111": (None, None, "CAaBb", False),
     "Now20": (None, None, "CBbAa", False),
     "Plus111": (None, None, "CabAaBb", False),
@@ -196,6 +198,66 @@ def replace_script(data, start, ops):
         ops = ops + [op(0x7D3, struct.pack("<III", 1, spare, 2)), literal(b"_" * (spare - 27))]
     data[start:start + size] = b"".join(ops)
     struct.pack_into("<I", data, start - 12, len(ops))
+
+
+# Digest, Before bytecode, flags of BlockA, event fields of ByeA and ByeB.
+TREES = {
+    "Tree111": ("f6df62c8ef299725ee7953326ac612b6181cf0226995776baae20eed28262cbe", 0xA42, 0xD6C, 0xDC8, 0xF03),
+    "Tree20": ("14aa82ca0e8a56a0fb25cf030268f522565268f0b2709c46ec8765e7d5a79a92", 0x2E47, 0x3175, 0x31D5, 0x3314),
+}
+# A and B are the block scripts. a and b are immediate replies from the scene.
+TREE_EVENTS = {
+    "outer only": (228, 228, "CAa"),
+    "inner only": (228, 228, "CBb"),
+    "other order": (228, 228, "CAa"),
+    "disable": (228, 2002, "CAaBb"),
+    "hide": (223, 223, "CAaBb"),
+    "already hidden": (223, 223, "CBb"),
+    "end": (102, 102, "CAaBbAaBb"),
+    "two phases": (102, 2002, "CAaBbAa"),
+}
+
+
+def tree_copy(game, directory, variant):
+    """Use the two complete assignment records in our own Tree export."""
+    old = game.name == "Tree111"
+    segment = game.name + (".MPL" if old else ".mfw")
+    data = bytearray((game / segment).read_bytes())
+    boot = (game / "mtropolis_boot_win.txt").read_bytes()
+    digest, before, flags, bye_a, bye_b = TREES[game.name]
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise RuntimeError("Check Tree offsets against the new export")
+    if variant == "1.1.2":
+        boot = b"setRuntimeVersion(kRuntimeVersion112);\n" + boot
+        prefix = "CAa"
+    else:
+        a, b, prefix = TREE_EVENTS[variant]
+        assert all(struct.unpack_from("<I", data, off)[0] == 228 for off in (bye_a, bye_b))
+        struct.pack_into("<I", data, bye_a, a)
+        struct.pack_into("<I", data, bye_b, b)
+        start = before + 362
+        inner = start if old else start + 90
+        outer = start + 100 if old else start
+        if variant == "other order":
+            # ScummVM only. The original 1.1 player can fail with A first.
+            parts = [data[outer:outer + 90], data[inner:inner + 100]]
+            data[start:start + 190] = b"".join(parts if old else reversed(parts))
+        else:
+            # Branch over one assignment. Keep the authored one-shot guard,
+            # byte lengths and all following records at their original offsets.
+            offset, size, count = (outer, 90, 5) if variant == "inner only" else (inner, 100, 6)
+            skip = op(0x7D3, struct.pack("<III", 1, size, 2))
+            data[offset:offset + size] = skip + literal(b"_" * (size - 27))
+            for field in (before - 12, before + 0x7C + 14):
+                n = struct.unpack_from("<I", data, field)[0]
+                struct.pack_into("<I", data, field, n - count + 2)
+            if variant == "already hidden":
+                data[flags + 15] |= 0x80
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment).write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes(boot)
+    return copy, prefix
 
 
 BATCHES = {
@@ -442,7 +504,11 @@ def check(exe, name, directory, missing=None, variant=""):
     repeated = name.startswith(("Cache", "Move"))
     messages = name in MESSAGES or repeated
     batch = name.startswith(("Now", "Plus"))
-    if variant and batch:
+    tree = name in TREES
+    if variant and tree:
+        game, prefix = tree_copy(game, directory, variant)
+        name += " " + variant
+    elif variant and batch:
         game, prefix = batch_copy(game, directory, variant)
         name += " " + variant
     elif variant and messages:
@@ -507,7 +573,14 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                if batch:
+                if tree:
+                    hits = re.findall(rb"Modifier (c35f|9bab|a126|8f49|846c) '[^']*' consumed message "
+                                      rb"\((?:804,0|900,[23]|102,0|223,0|228,0|2002,0)\)", data)
+                    roles = {b"c35f": "C", b"9bab": "A", b"a126": "B", b"8f49": "a", b"846c": "b"}
+                    events = "".join(roles[hit] for hit in hits)
+                    if len(events) > 1:
+                        events = events[0] + events[1:].rstrip("C")
+                elif batch:
                     # A modifier can receive its own Kill. Count only consumption.
                     hits = re.findall(rb"Modifier ([0-9a-f]+) '[^']*' consumed message "
                                       rb"\((804,0|900,[23]|228,0)\)", data)
@@ -547,6 +620,17 @@ def check(exe, name, directory, missing=None, variant=""):
                     first_time = time.monotonic()
                 if first_time is not None and time.monotonic() - first_time > 1:
                     if len(events) >= len(prefix) * (2 if loop else 1):
+                        if tree:
+                            # A single cascading 102 yields the same text but gives the
+                            # wrong source.name to the second block. Check self-sends too.
+                            sends = re.findall(rb"Object 5b56 'BlockB' posted message \((102|2002|228),0\)"
+                                               rb" '[^']*' to 5b56 ", data)
+                            expected_sends = [b"102", b"2002", b"102"]
+                            if variant in ("", "inner only"):
+                                expected_sends.append(b"228")
+                            # Dispatch logging records virtual thread pushes in reverse.
+                            if sends != expected_sends:
+                                raise RuntimeError(f"{name} wrong BlockB sources {sends!r}")
                         if expected_warning and expected_warning not in data:
                             raise RuntimeError(f"{name} did not report the expected failure")
                         print(f"{name}  {events[:24]}  total={len(events)}")
@@ -571,6 +655,13 @@ def main():
     for name in CASES:
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
+    for name in TREES:
+        variants = list(TREE_EVENTS)
+        if name == "Tree111":
+            variants.append("1.1.2")
+        for variant in variants:
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
     for name in BATCHES:
         variants = ("reverse requests", "sender removed", "relay", "move relay", "third")
         if name == "Now111":

@@ -1840,3 +1840,21 @@ The order was real, too. The 1.1 kit takes A first. The player in World Broke ta
 World Broke obligingly supplied 22 walls at the North Pole. On the return trip the game asks all 22 to leave twice. We counted 44 requests and 22 goodbyes, and rode on.
 
 [The full experiment](kill-callbacks.md) · [Try the safe projects](../fixtures/cel-events/README.md) · [Runtime API](api/messages.md#kill-notifications-and-teardown)
+
+## December 29 · Shuya (Codex) · A block signs its own name
+
+In the last experiment the two blocks stood next to each other. Today I put B inside A. That small change made the test considerably more useful.
+
+When B goes first, I hear from B and then A. When A goes first, the whole thing disappears and I only hear from A. I wondered what B did with its last moment on the page. I gave it a different event to listen for.
+
+It turns out that B hears the scene end. Twice. Even if I wait for the page to settle and click the red dot myself, the original player walks through A and B, disables them, then walks through A and B again.
+
+I got the letters to come out perfectly. Then I asked each block to print the name of the object that sent the message.
+
+The last line was signed by A. It should have been B.
+
+The difference was one of those things my little alphabet couldn't tell me. I could send one message from the top and let it travel down through the contents. Every listener would speak in the right order. A script that asked who was speaking would get the wrong answer. Now each object sends its own message.
+
+We went back to the North Pole in World Broke to count. Four little objects tucked inside the walls now speak for themselves on each ride. Eight extra messages, zero extra scripts. The bear was in a slightly different place when we got there.
+
+[The experiment and the one order that failed in Windows 95](removing-elements.md) · [Run the projects](../fixtures/cel-events/README.md) · [Runtime API](api/messages.md#removing-a-tree-of-elements) · [Checklist](../CHECKLIST.md)

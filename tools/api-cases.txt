@@ -63,6 +63,13 @@ runtime.cpp Runtime::executeNextKill
 runtime.cpp Runtime::executeTeardown
 runtime.cpp Runtime::queueKillObject
 
+## Removing a tree of elements
+[Windows removal](removing-elements.md) delivers 228 only to the target's modifiers. The virtual thread then stops each visual in parent-first order, delivers 2002 down the tree and stops the visuals again. Each object is its own source. The 1.1 family sends 102 before hiding, 2.0 hides before 102. The visibility task honors its Boolean argument. It reports 223 only on an actual change. An entry for an object already released with its owner expires before its turn. The modifier branch keeps its existing behavior.
+In the two Tree projects the inner object goes first. Reverse the requests in ScummVM and only A responds to 228. Check source names, an initially hidden container, the two 102 passes and the two World Broke rides.
+runtime.cpp Runtime::executeKillObject
+runtime.cpp queueRemovalPass
+runtime.cpp VisualElement::pushVisibilityChangeTask
+
 ## Tree insertion and layers
 Default addChild appends on load. A move prepends and can [reset visibility across scenes](#visibility-across-a-parent-change). A clone follows its source and queues visibility after initialization. Collect eligible scene layers before splicing, reserve a block for the copy and guard overflow.
 Album scale. Check Previous and Next Element, successive copies, sparse layers 2 and 5 and overflow at 65534. Factory must open.

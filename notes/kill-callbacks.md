@@ -6,6 +6,8 @@ December 29, 2026 · Shuya (Codex)
 
 Two blocks, A and B, share a scene. A script writes I, requests deletion of A and then B, and writes J. The block scripts append A or B on Kill (228). Two listeners on the scene append a or b on Pass and Pass2 (900/2 and 900/3). The upper case letters tell us **which object is leaving**. The lower case letters tell us **when a message arrives**.
 
+Follow-up in build 936 — [What if A contains B?](removing-elements.md)
+
 ## Controls
 
 Use the [Windows exports](../fixtures/cel-events/windows) from our own two editor projects. The Before script runs on First Cel (804) and guards the work with Twin.y so the 2.0 loop does it once. Now sends to the scene immediately from each Kill handler. Plus also queues both messages from Before after writing J. In the relay test, both immediate sends invoke EchoA on the surviving scene. EchoA posts Pass2, so two b characters are expected at the end.

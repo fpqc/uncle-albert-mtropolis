@@ -17,6 +17,7 @@ Project close notification
 engine | messages | Messages and scheduling | Delivery order, binding, incoming values, timers and script sends
 Command queue and frame order
 Kill notifications and teardown
+Removing a tree of elements
 Timer fairness
 Project inactivity timer
 Messenger variables and incoming data

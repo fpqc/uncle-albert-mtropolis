@@ -10,6 +10,7 @@ Direct EventIDs and AttributeIDs references in added lines, resolved against run
 | --- | ---: | --- |
 | `kAttribLoop` | 57 | [Element identity and loop](runtime.md#element-identity-and-loop) |
 | `kSceneStarted` | 101 | [Scene stack and return](runtime.md#scene-stack-and-return) |
+| `kSceneEnded` | 102 | [Removing a tree of elements](messages.md#removing-a-tree-of-elements) |
 | `kStop` | 202 | [Movie commands and ranges](media.md#movie-commands-and-ranges) |
 | `kElementEnableEdit` | 207 | [Text focus and editing](interaction.md#text-focus-and-editing) |
 | `kElementSelect` | 209 | [Text focus and editing](interaction.md#text-focus-and-editing) |
@@ -17,7 +18,7 @@ Direct EventIDs and AttributeIDs references in added lines, resolved against run
 | `kElementUpdatedCalculated` | 219 | [Text focus and editing](interaction.md#text-focus-and-editing), [Visibility and mouse routing](interaction.md#visibility-and-mouse-routing) |
 | `kElementDisableEdit` | 220 | [Text focus and editing](interaction.md#text-focus-and-editing) |
 | `kClone` | 226 | [Command queue and frame order](messages.md#command-queue-and-frame-order) |
-| `kKill` | 228 | [Command queue and frame order](messages.md#command-queue-and-frame-order) |
+| `kKill` | 228 | [Command queue and frame order](messages.md#command-queue-and-frame-order), [Removing a tree of elements](messages.md#removing-a-tree-of-elements) |
 | `kMouseDown` | 301 | [Tracker input](thereware.md#tracker-input) |
 | `kMouseUp` | 302 | [Tracker input](thereware.md#tracker-input) |
 | `kMouseTracking` | 307 | [Painter and writable cels](hoologic.md#painter-and-writable-cels), [Tracker input](thereware.md#tracker-input) |
@@ -40,7 +41,7 @@ Direct EventIDs and AttributeIDs references in added lines, resolved against run
 | `kUserTimeout` | 1801 | [Project inactivity timer](messages.md#project-inactivity-timer) |
 | `kProjectEnded` | 1803 | [Project close notification](runtime.md#project-close-notification) |
 | `kParentEnabled` | 2001 | [Rubber band selection](fairy.md#rubber-band-selection), [Scene stack and return](runtime.md#scene-stack-and-return) |
-| `kParentDisabled` | 2002 | [Rubber band selection](fairy.md#rubber-band-selection) |
+| `kParentDisabled` | 2002 | [Removing a tree of elements](messages.md#removing-a-tree-of-elements), [Rubber band selection](fairy.md#rubber-band-selection) |
 
 Additional context includes Show 222, Hide 223 and Parent Changed 227. Movie Stop 202 replaces Pause 801 in the modified notification. Attribute 57 is loop. Other existing attribute codes include width 2, height 3, range 5, text 7 and visible 58. Get 1300 and Set 1200 are events. Script name lookup also works independently of numeric IDs. For Author Message 900, World Broke info 488 selects the ambient repair and 113 can enqueue 340. At Last Cel 805 uses info zero for Manny. See the [exact predicates](../phase-2-audit.md#the-day-the-world-broke).
 

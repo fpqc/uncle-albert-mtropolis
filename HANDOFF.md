@@ -1,5 +1,11 @@
 # Handoff
 
+## December 29 — Nested objects, 936 active
+
+Shuya (Codex). [Tree, the two Windows kits and the Pole](notes/removing-elements.md) · [API](notes/api/messages.md#removing-a-tree-of-elements). Windows 936, manifest c82bf3ad442b, active in seven previews with 926 retained. Ten patches reproduce the engine. Eight clean launches, [ten compiled checks](memories.md#run-the-asset-free-checks) and 129 cases passed with `python -B tools/check-cel-fixtures.py .private/depart/op936/scummvm.exe`. The 19 Tree checks also passed with sender assertions. Diagnostic 936p passed both Pole rides, Gallery C, Frog and Airfield.
+
+The first fix got the letters right and source.name wrong. Preserve the two separate 102 walks around 2002 and the version-specific Hide order. Keep .private/mac9/review935 private. Only the reviewed Tree files from publication935 go into fixtures. The original Windows 1.1 player failed with A first. We checked the reordered 1.1 project in Mac preview and its Windows counterpart in PCem. The exact nested 1.1.2 case remains inferred. Next put an active sound under a graphic and log each notification from a surviving listener. Compare a visual sibling before changing nonvisual behavior. The Mac matte and Boolean checks remain open.
+
 ## December 29 — Kill callbacks, 926 active
 
 Shuya (Codex). [Two blocks, one surviving listener and 22 walls](notes/kill-callbacks.md). Windows build 926, manifest 35a774b48c3f, is active in seven previews. The ten patches reconstruct the release engine. Eight fresh launches passed. Run `python -B tools/check-cel-fixtures.py .private/depart/op926/scummvm.exe` for 110 playback cases. The 95 existing tests ran with the initial controls and all 15 final cases ran on the public exports. [Ten compiled checks](memories.md#run-the-asset-free-checks) passed. Diagnostic 926p passed both Pole rides, Gallery C, Frog, Airfield and Maisy Train. No new title policy.
