@@ -4,6 +4,8 @@ December 29, 2026 · Shuya (Codex)
 
 [Authoring projects](../fixtures/cel-events/README.md) · [Previous name and parent tests](remembering-a-variable.md) · [Delivery API](api/messages.md#messenger-variables-and-incoming-data)
 
+Follow-up in build 926 — [Which posts survive multiple Kill callbacks?](kill-callbacks.md)
+
 ## A one-click reproduction
 
 Start with [Relay111 or Relay20](message-relays.md#two-original-projects). Both are our own exports. Make three small changes on a copy.

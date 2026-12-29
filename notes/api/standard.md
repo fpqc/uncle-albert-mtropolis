@@ -18,7 +18,7 @@ Recognize the serialized set-to-source-parent event. Store the sender parent whe
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:3271](../../patches/engine/01-runtime.patch#L3621) | Added | `VariableModifier`<br>`virtual bool isObjectReferenceVariable() const` |
+| [runtime.h:3270](../../patches/engine/01-runtime.patch#L3728) | Added | `VariableModifier`<br>`virtual bool isObjectReferenceVariable() const` |
 | [plugin/standard.cpp:509](../../patches/engine/03-modifiers-and-saves.patch#L750) | Added | `Standard`<br>`bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const` |
 | [plugin/standard.cpp:513](../../patches/engine/03-modifiers-and-saves.patch#L754) | Added | `Standard`<br>`VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | [plugin/standard.cpp:560](../../patches/engine/03-modifiers-and-saves.patch#L784) | Changed | `Standard`<br>`bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
@@ -75,8 +75,8 @@ Assign a receiver to forAllDo. Capture the initial count and dispatch Do (505,0)
 | [plugin/standard.cpp:1215](../../patches/engine/03-modifiers-and-saves.patch#L968) | Added | `Standard`<br>`MiniscriptInstructionOutcome ListVariableModifier::scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
 | [plugin/standard.cpp:1227](../../patches/engine/03-modifiers-and-saves.patch#L981) | Changed | `Standard`<br>`MiniscriptInstructionOutcome ListVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [plugin/standard.h:304](../../patches/engine/03-modifiers-and-saves.patch#L1063) | Added | `Standard::ListVariableModifier`<br>`MiniscriptInstructionOutcome scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
-| [runtime.cpp:6580](../../patches/engine/01-runtime.patch#L1746) | Changed | `void Runtime::sendMessageOnVThread(const Common::SharedPtr<MessageDispatch> &dispatch)` |
-| [runtime.h:269](../../patches/engine/01-runtime.patch#L3073) | Added | `EventIDs::EventID`<br>`kDo = 505` |
+| [runtime.cpp:6619](../../patches/engine/01-runtime.patch#L1818) | Changed | `void Runtime::sendMessageOnVThread(const Common::SharedPtr<MessageDispatch> &dispatch)` |
+| [runtime.h:269](../../patches/engine/01-runtime.patch#L3164) | Added | `EventIDs::EventID`<br>`kDo = 505` |
 
 ## Windows 2.0 cue, system and printing records
 

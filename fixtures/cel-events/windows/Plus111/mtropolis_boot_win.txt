@@ -1,0 +1,2 @@
+addPlugIn(kPlugInStandard);
+setMainSegmentFile("workspace/Plus111.MPL");

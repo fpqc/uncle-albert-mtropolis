@@ -115,7 +115,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Split the API reference](notes/implementation-api.md) into engine and plug-in guides. Keep all assignments, signature links, regression cases and the separate hack and quirk sections.
 - [x] Verify 922 on 93 fixture cases, nine compiled checks, eight isolated launches and all seven preview manifests. [Focused gameplay checks](notes/remembering-a-variable.md#game-checks).
 - [x] [Check deferred deletion and the native high-bit filter](notes/queued-kill.md). Compare the pending post, the last native callbacks, a fresh lookup and a cached recipient. Verify the readout on both Windows kit players. Build 924 passed 95 playback cases, ten compiled controls, eight launches and seven manifest checks.
-- [ ] Check posts originating in a Kill callback with two pending removals. Avoid changing order within the batch on the strength of a preexisting post.
+- [x] [Check posts from Kill with multiple removals](notes/kill-callbacks.md). Separate order, surviving relays, a parent request and a nested deletion. Record the original crashes and the recovery rule. Build 926 passed 110 playback cases across two runs, ten compiled controls, eight launches and seven manifest checks.
+- [ ] Check a parent and child both awaiting removal in each request order. Record whether the child gets a separate Kill, using immediate sends from each callback. Keep the 1.1.2 nested case marked as inferred until observed in a shipping player.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

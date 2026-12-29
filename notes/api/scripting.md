@@ -83,7 +83,7 @@ Read childElem and childMod in separate one-based structural and modifier lists.
 | [modifiers.cpp:3040](../../patches/engine/03-modifiers-and-saves.patch#L536) | Changed | `bool CompoundVariableModifier::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
 | [modifiers.cpp:3072](../../patches/engine/03-modifiers-and-saves.patch#L552) | Changed | `MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
 | [modifiers.h:1171](../../patches/engine/03-modifiers-and-saves.patch#L711) | Added | `CompoundVariableModifier`<br>`Modifier *findChildByIndex(const DynamicValue &index) const` |
-| [runtime.cpp:3956](../../patches/engine/01-runtime.patch#L907) | Changed | `bool Structural::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
+| [runtime.cpp:3956](../../patches/engine/01-runtime.patch#L916) | Changed | `bool Structural::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
 | [runtime.cpp:3007](../../patches/engine/01-runtime.patch#L462) | Changed | `bool RuntimeObject::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
 | [runtime.cpp:3061](../../patches/engine/01-runtime.patch#L477) | Changed | `MiniscriptInstructionOutcome RuntimeObject::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
 | [runtime.cpp:2992](../../patches/engine/01-runtime.patch#L446) | Added | `static Modifier *findIndexedVariable(RuntimeObject *owner, const Common::String &attrib)` |
@@ -97,8 +97,8 @@ Resolve behavior children by case-insensitive name. A child variable yields its 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:11442](../../patches/engine/01-runtime.patch#L2952) | Changed | `bool Modifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| [runtime.cpp:11524](../../patches/engine/01-runtime.patch#L3000) | Changed | `MiniscriptInstructionOutcome Modifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:11487](../../patches/engine/01-runtime.patch#L3043) | Changed | `bool Modifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| [runtime.cpp:11569](../../patches/engine/01-runtime.patch#L3091) | Changed | `MiniscriptInstructionOutcome Modifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [modifiers.h:1126](../../patches/engine/03-modifiers-and-saves.patch#L702) | Added | `CompoundVariableModifier`<br>`IModifierContainer *getMessagePropagationContainer() override` |
 
 ## Names and display properties
@@ -115,8 +115,8 @@ Revision 4 aliases inherit the template name so copied local references can bind
 | [modifiers.cpp:671](../../patches/engine/03-modifiers-and-saves.patch#L219) | Changed | `bool AliasModifier::load(ModifierLoaderContext &context, const Data::AliasModifier &data)` |
 | [modifiers.h:289](../../patches/engine/03-modifiers-and-saves.patch#L664) | Added | `AliasModifier`<br>`bool _inheritsTemplateName = false` |
 | [modifiers.h:273](../../patches/engine/03-modifiers-and-saves.patch#L656) | Added | `AliasModifier`<br>`bool inheritsTemplateName() const` |
-| [runtime.cpp:7308](../../patches/engine/01-runtime.patch#L1825) | Changed | `void Runtime::instantiateIfAlias(Common::SharedPtr<Modifier> &modifier, const Common::WeakPtr<RuntimeObject> &relinkParent)` |
-| [runtime.cpp:3465](../../patches/engine/01-runtime.patch#L807) | Changed | `bool SystemInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| [runtime.cpp:7347](../../patches/engine/01-runtime.patch#L1897) | Changed | `void Runtime::instantiateIfAlias(Common::SharedPtr<Modifier> &modifier, const Common::WeakPtr<RuntimeObject> &relinkParent)` |
+| [runtime.cpp:3465](../../patches/engine/01-runtime.patch#L816) | Changed | `bool SystemInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 
 ## World manager operands
 
@@ -126,15 +126,15 @@ Read opInt and opPoint from the world manager. Point assignments and coordinate 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:3196](../../patches/engine/01-runtime.patch#L552) | Changed | `WorldManagerInterface::WorldManagerInterface()` |
-| [runtime.cpp:3207](../../patches/engine/01-runtime.patch#L568) | Changed | `bool WorldManagerInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| [runtime.cpp:3514](../../patches/engine/01-runtime.patch#L821) | Changed | `MiniscriptInstructionOutcome SystemInterface::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| [runtime.cpp:3199](../../patches/engine/01-runtime.patch#L555) | Added | `void WorldManagerInterface::resetOperands()` |
-| [runtime.cpp:3358](../../patches/engine/01-runtime.patch#L705) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::setCurrentScene(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:3343](../../patches/engine/01-runtime.patch#L684) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setOpInt(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:2208](../../patches/engine/01-runtime.patch#L3367) | Added | `WorldManagerInterface`<br>`Common::Point _opPoint` |
-| [runtime.h:2186](../../patches/engine/01-runtime.patch#L3345) | Added | `WorldManagerInterface`<br>`void resetOperands()` |
-| [runtime.h:2198](../../patches/engine/01-runtime.patch#L3357) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setOpInt(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:3196](../../patches/engine/01-runtime.patch#L561) | Changed | `WorldManagerInterface::WorldManagerInterface()` |
+| [runtime.cpp:3207](../../patches/engine/01-runtime.patch#L577) | Changed | `bool WorldManagerInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| [runtime.cpp:3514](../../patches/engine/01-runtime.patch#L830) | Changed | `MiniscriptInstructionOutcome SystemInterface::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| [runtime.cpp:3199](../../patches/engine/01-runtime.patch#L564) | Added | `void WorldManagerInterface::resetOperands()` |
+| [runtime.cpp:3358](../../patches/engine/01-runtime.patch#L714) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::setCurrentScene(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:3343](../../patches/engine/01-runtime.patch#L693) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setOpInt(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:2207](../../patches/engine/01-runtime.patch#L3474) | Added | `WorldManagerInterface`<br>`Common::Point _opPoint` |
+| [runtime.h:2185](../../patches/engine/01-runtime.patch#L3452) | Added | `WorldManagerInterface`<br>`void resetOperands()` |
+| [runtime.h:2197](../../patches/engine/01-runtime.patch#L3464) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setOpInt(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Rectangle values and spatial literals
 
@@ -162,13 +162,13 @@ Decode internal tag 0x13 as four signed 16-bit coordinates. For local variables 
 | [runtime.cpp:1739](../../patches/engine/01-runtime.patch#L240) | Changed | `bool DynamicValue::operator==(const DynamicValue &other) const` |
 | [runtime.cpp:1920](../../patches/engine/01-runtime.patch#L259) | Changed | `void DynamicValue::setFromOther(const DynamicValue &other)` |
 | [runtime.cpp:1542](../../patches/engine/01-runtime.patch#L226) | Added | `void DynamicValue::setRect(const Common::Rect &value)` |
-| [runtime.h:594](../../patches/engine/01-runtime.patch#L3116) | Added | `DynamicListDefaultSetter`<br>`static void defaultSet(Common::Rect &value)` |
-| [runtime.h:631](../../patches/engine/01-runtime.patch#L3132) | Added | `DynamicListValueExporter`<br>`static void exportValue(DynamicValue &dynValue, const Common::Rect &value)` |
-| [runtime.h:616](../../patches/engine/01-runtime.patch#L3124) | Added | `DynamicListValueImporter`<br>`static bool importValue(const DynamicValue &dynValue, const Common::Rect *&outPtr)` |
-| [runtime.h:901](../../patches/engine/01-runtime.patch#L3156) | Added | `DynamicValue::ValueUnion`<br>`Common::Rect asRect` |
-| [runtime.h:848](../../patches/engine/01-runtime.patch#L3140) | Added | `DynamicValue`<br>`const Common::Rect &getRect() const` |
-| [runtime.h:864](../../patches/engine/01-runtime.patch#L3148) | Added | `DynamicValue`<br>`void setRect(const Common::Rect &value)` |
-| [runtime.h:192](../../patches/engine/01-runtime.patch#L3065) | Added | `DynamicValueTypes`<br>`enum DynamicValueType { kInvalid = 0, kNull = 1, kInteger = 2, kFloat = 3, kPoint = 4, kIntegerRange = 5, kBoolean = 6, kVector = 7, kLabel = 8, kEvent = 9, kString = 12, kList = 13, kObject = 14, kWriteProxy = 15, kUnspecified = 16, kRect = 17, }` |
+| [runtime.h:594](../../patches/engine/01-runtime.patch#L3207) | Added | `DynamicListDefaultSetter`<br>`static void defaultSet(Common::Rect &value)` |
+| [runtime.h:631](../../patches/engine/01-runtime.patch#L3223) | Added | `DynamicListValueExporter`<br>`static void exportValue(DynamicValue &dynValue, const Common::Rect &value)` |
+| [runtime.h:616](../../patches/engine/01-runtime.patch#L3215) | Added | `DynamicListValueImporter`<br>`static bool importValue(const DynamicValue &dynValue, const Common::Rect *&outPtr)` |
+| [runtime.h:901](../../patches/engine/01-runtime.patch#L3247) | Added | `DynamicValue::ValueUnion`<br>`Common::Rect asRect` |
+| [runtime.h:848](../../patches/engine/01-runtime.patch#L3231) | Added | `DynamicValue`<br>`const Common::Rect &getRect() const` |
+| [runtime.h:864](../../patches/engine/01-runtime.patch#L3239) | Added | `DynamicValue`<br>`void setRect(const Common::Rect &value)` |
+| [runtime.h:192](../../patches/engine/01-runtime.patch#L3156) | Added | `DynamicValueTypes`<br>`enum DynamicValueType { kInvalid = 0, kNull = 1, kInteger = 2, kFloat = 3, kPoint = 4, kIntegerRange = 5, kBoolean = 6, kVector = 7, kLabel = 8, kEvent = 9, kString = 12, kList = 13, kObject = 14, kWriteProxy = 15, kUnspecified = 16, kRect = 17, }` |
 
 ## World manager spatial queries
 
@@ -182,11 +182,11 @@ wm.opRect accepts a rectangle. wm.elementAtPoint and wm.elementInRect read store
 | [render.cpp:352](../../patches/engine/06-elements-and-rendering.patch#L2243) | Added | `Render`<br>`VisualElement *findElement(Runtime *runtime, const Common::Point *point, const Common::Rect *rect)` |
 | [render.cpp:325](../../patches/engine/06-elements-and-rendering.patch#L2216) | Added | `Render`<br>`static VisualElement *findInBucket(const Common::Array<RenderItem> &bucket, const Common::Point *point, const Common::Rect *rect)` |
 | [render.h:147](../../patches/engine/06-elements-and-rendering.patch#L2404) | Added | `Render`<br>`VisualElement *findElement(Runtime *runtime, const Common::Point *point, const Common::Rect *rect)` |
-| [runtime.cpp:3254](../../patches/engine/01-runtime.patch#L599) | Added | `bool WorldManagerInterface::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
-| [runtime.cpp:3336](../../patches/engine/01-runtime.patch#L677) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setOpRect(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:2209](../../patches/engine/01-runtime.patch#L3368) | Added | `WorldManagerInterface`<br>`Common::Rect _opRect` |
-| [runtime.h:2193](../../patches/engine/01-runtime.patch#L3352) | Added | `WorldManagerInterface`<br>`bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
-| [runtime.h:2197](../../patches/engine/01-runtime.patch#L3356) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setOpRect(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:3254](../../patches/engine/01-runtime.patch#L608) | Added | `bool WorldManagerInterface::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
+| [runtime.cpp:3336](../../patches/engine/01-runtime.patch#L686) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setOpRect(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:2208](../../patches/engine/01-runtime.patch#L3475) | Added | `WorldManagerInterface`<br>`Common::Rect _opRect` |
+| [runtime.h:2192](../../patches/engine/01-runtime.patch#L3459) | Added | `WorldManagerInterface`<br>`bool readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) override` |
+| [runtime.h:2196](../../patches/engine/01-runtime.patch#L3463) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setOpRect(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Vectors and point writes
 
@@ -218,11 +218,11 @@ Read a point or a point variable with x or h for horizontal and y or v for verti
 | [modifiers.cpp:3638](../../patches/engine/03-modifiers-and-saves.patch#L595) | Changed | `bool PointVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | [modifiers.cpp:3653](../../patches/engine/03-modifiers-and-saves.patch#L618) | Changed | `MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [runtime.cpp:2214](../../patches/engine/01-runtime.patch#L293) | Changed | `MiniscriptInstructionOutcome DynamicValueWritePointHelper::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib)` |
-| [runtime.cpp:11078](../../patches/engine/01-runtime.patch#L2914) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| [runtime.cpp:11066](../../patches/engine/01-runtime.patch#L2901) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| [runtime.cpp:11090](../../patches/engine/01-runtime.patch#L2927) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:11123](../../patches/engine/01-runtime.patch#L3005) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:11111](../../patches/engine/01-runtime.patch#L2992) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:11135](../../patches/engine/01-runtime.patch#L3018) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [runtime.cpp:554](../../patches/engine/01-runtime.patch#L112) | Changed | `MiniscriptInstructionOutcome pointWriteRefAttrib(Common::Point &point, MiniscriptThread *thread, DynamicValueWriteProxy &proxy, const Common::String &attrib)` |
-| [runtime.h:330](../../patches/engine/01-runtime.patch#L3082) | Added | `inline bool isPointXAttribute(const Common::String &name)` |
-| [runtime.h:334](../../patches/engine/01-runtime.patch#L3086) | Added | `inline bool isPointYAttribute(const Common::String &name)` |
+| [runtime.h:330](../../patches/engine/01-runtime.patch#L3173) | Added | `inline bool isPointXAttribute(const Common::String &name)` |
+| [runtime.h:334](../../patches/engine/01-runtime.patch#L3177) | Added | `inline bool isPointYAttribute(const Common::String &name)` |
 
 [API index](../implementation-api.md) · [Events](lookup.md#events-and-numeric-attributes) · [Attributes](lookup.md#script-attributes) · [Hacks](../implementation-api.md#hacks) · [Quirks](../implementation-api.md#quirks)

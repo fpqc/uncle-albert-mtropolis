@@ -41,6 +41,10 @@ CASES = {
     "Get111": (None, None, "CGPA", False),
     "Get20": (None, None, "CGPA", True),
     "Relay111": (None, None, "CFGPTA", False),
+    "Now111": (None, None, "CAaBb", False),
+    "Now20": (None, None, "CBbAa", False),
+    "Plus111": (None, None, "CabAaBb", False),
+    "Plus20": (None, None, "CabBbAa", False),
     "Relay20": (None, None, "CFGPTA", True),
 }
 EVENT = re.compile(rb"Modifier ([0-9a-f]+) '[^']*' consumed message \(80([45]),0\)")
@@ -192,6 +196,78 @@ def replace_script(data, start, ops):
         ops = ops + [op(0x7D3, struct.pack("<III", 1, spare, 2)), literal(b"_" * (spare - 27))]
     data[start:start + size] = b"".join(ops)
     struct.pack_into("<I", data, start - 12, len(ops))
+
+
+BATCHES = {
+    "Now111": ("f5b08906b0ffa31187e7ff6ac8407556435431ca432af9835ed930e48b345a42", 0x896, 0xBB5, 0xDE5, 0xF20),
+    "Now20": ("a1765239e48f2ff00d94b58e5dbdd9e9edd2bdf55959a40247b746d2f865f880", 0x2C93, 0x2FBA, 0x31F2, 0x3331),
+}
+BATCH_ROLES = {
+    (b"c35f", b"804,0"): "C", (b"9bab", b"228,0"): "A", (b"a126", b"228,0"): "B",
+    (b"8f49", b"900,2"): "a", (b"846c", b"900,3"): "b", (b"8f49", b"228,0"): "K",
+}
+
+
+def batch_copy(game, directory, variant):
+    """Vary one send path or the kill order on our own two-block project."""
+    old = game.name == "Now111"
+    segment = game.name + (".MPL" if old else ".mfw")
+    data = bytearray((game / segment).read_bytes())
+    boot = (game / "mtropolis_boot_win.txt").read_bytes()
+    digest, echo, request, a, b = BATCHES[game.name]
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise RuntimeError("Check Now offsets against the new export")
+    if variant.endswith("1.1.2"):
+        boot = b"setRuntimeVersion(kRuntimeVersion112);\n" + boot
+    if variant == "reverse requests":
+        # Swap the attribute indices in Before. The scene tree stays put.
+        data[request + 6], data[request + 96] = data[request + 96], data[request + 6]
+        prefix = "CBbAa" if old else "CAaBb"
+    elif variant == "sender removed":
+        # ScummVM-only recovery test. Keep the direct-post variant temporary.
+        for start in (a, b):
+            struct.pack_into("<H", data, start + 146 + 2, 4)
+        prefix = "CAB" if old else "CBA"
+    elif variant == "relay":
+        # Both notify EchoA immediately. EchoA survives and posts twice to EchoB.
+        struct.pack_into("<I", data, b + 146 + 10, 2)
+        replace_script(data, echo, [literal(b"p"), op(0x192, struct.pack("<I", 7)),
+                                    op(0x898, struct.pack("<II", 900, 3), 4)])
+        prefix = "CAaBabb" if old else "CBaAabb"
+    elif variant == "move relay":
+        # The first callback notifies EchoA and moves it to Readout. The
+        # second appends its letter. Only then should EchoB get the post.
+        first, last = (a, b) if old else (b, a)
+        scene = op(0x192, struct.pack("<I", 7))
+        post = [literal(b"p"), scene, op(0x898, struct.pack("<II", 900, 3), 4)]
+        replace_script(data, echo, post)
+        names = b"\x06\0echoa\0\x07\0parent\0\x08\0readout\0"
+        size = 177 - len(names)
+        data[first + size:first + 177] = names
+        struct.pack_into("<IIII", data, first - 16, size, 0, 0, 3)
+        move = [op(0x192, struct.pack("<I", 7), 1), op(0x135, struct.pack("<I", 0), 1),
+                op(0x135, struct.pack("<I", 1), 1), scene, op(0x135, struct.pack("<I", 2)), op(0x834)]
+        replace_script(data, first, [literal(b"p"), scene, op(0x898, struct.pack("<II", 900, 2))] + move)
+        offsets = (0, 10, 20, 30, 40, 50, 60, 70, 76, 82)
+        replace_script(data, last, [data[last + i:last + j] for i, j in zip(offsets, offsets[1:])])
+        prefix = "CAaBb" if old else "CBaAb"
+    elif variant.startswith("third"):
+        # Retain B's nine append instructions. Replace its send with
+        # scene.EchoA.kill := true. EchoA now listens for Kill.
+        struct.pack_into("<II", data, echo - 40, 228, 0)
+        extra = b"\x06\0echoa\0\x05\0kill\0"
+        code = (op(0x192, struct.pack("<I", 7), 1) + op(0x135, struct.pack("<I", 2), 1)
+                + op(0x135, struct.pack("<I", 3), 1) + op(0x191, struct.pack("<HB", 0x1A, 1) + bytes(18))
+                + op(0x834))
+        assert len(code) + len(extra) == 160 - 82
+        data[b + 82:b + 177] = code + data[b + 160:b + 177] + extra
+        struct.pack_into("<IIII", data, b - 16, 160 - len(extra), 14, 0, 4)
+        prefix = "CBA" if variant.endswith("1.1.2") else "CABK" if old else "CBKA"
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment).write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes(boot)
+    return copy, prefix
 
 
 def relay_sets(data, old, after, report):
@@ -365,7 +441,11 @@ def check(exe, name, directory, missing=None, variant=""):
     feed = name in ("Feed111", "Feed20")
     repeated = name.startswith(("Cache", "Move"))
     messages = name in MESSAGES or repeated
-    if variant and messages:
+    batch = name.startswith(("Now", "Plus"))
+    if variant and batch:
+        game, prefix = batch_copy(game, directory, variant)
+        name += " " + variant
+    elif variant and messages:
         game = message_copy(game, directory, variant)
         if name.startswith("Relay"):
             prefix = RELAY_VARIANTS[variant]
@@ -427,7 +507,14 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                if messages:
+                if batch:
+                    # A modifier can receive its own Kill. Count only consumption.
+                    hits = re.findall(rb"Modifier ([0-9a-f]+) '[^']*' consumed message "
+                                      rb"\((804,0|900,[23]|228,0)\)", data)
+                    events = "".join(BATCH_ROLES.get(hit, "") for hit in hits)
+                    if "A" in events and "B" in events:
+                        events = events.rstrip("C")
+                elif messages:
                     # "posted message" is logged on dispatch, including synchronous sends.
                     hits = re.findall(rb"(?:Modifier|Object) ([0-9a-f]+) '[^']*' (?:consumed|posted) message "
                                       rb"\((804,0|900,[23]|1300,1|2001,0|228,0)\)", data)
@@ -484,6 +571,13 @@ def main():
     for name in CASES:
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
+    for name in BATCHES:
+        variants = ("reverse requests", "sender removed", "relay", "move relay", "third")
+        if name == "Now111":
+            variants += ("third 1.1.2",)
+        for variant in variants:
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
     for name in MESSAGES:
         variants = ("value", "swap") if name.startswith("Send") else ("value", "posted", "wrong ID", "missing ID", "zero ID")
         if name.startswith("Relay"):

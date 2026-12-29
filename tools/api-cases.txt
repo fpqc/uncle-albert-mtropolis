@@ -50,6 +50,19 @@ Run the Relay kill variant in both versions. Require the Report before Kill. Alb
 runtime.cpp Structural::StructuralConsumeCommandCoroutine
 runtime.cpp Runtime::runFrame
 
+## Kill notifications and teardown
+[Windows deletion batches](kill-callbacks.md) begin after pending posts drain. A Kill callback can send immediately. At the next idle boundary, remove queued sends originating in the dying subtree and unlink that one object. Dropping such sends is safe recovery. Both original Windows players crash in that control. Process the remaining kills before moves, clones or surviving posts from the callbacks. Walk forward in the 1.1 kit, backward over a fixed batch in 1.1.2 and backward over a live list in 2.0. Use the normal weak references. Unloading the project clears pending requests.
+Compare the Now and Plus exports, the surviving relay and the nested request. World Broke’s Pole ride queues the last of 22 wall removals and repeats the requests on the return trip.
+runtime.cpp RuntimeObject::ParentWriteProxyInterface::resolveObjectParent
+runtime.h RuntimeObject::ParentWriteProxyInterface
+runtime.cpp resolveObjectParent
+runtime.h Runtime::executeNextKill
+runtime.h Runtime::inWindowsKillBatch
+runtime.cpp Runtime::inWindowsKillBatch
+runtime.cpp Runtime::executeNextKill
+runtime.cpp Runtime::executeTeardown
+runtime.cpp Runtime::queueKillObject
+
 ## Tree insertion and layers
 Default addChild appends on load. A move prepends and can [reset visibility across scenes](#visibility-across-a-parent-change). A clone follows its source and queues visibility after initialization. Collect eligible scene layers before splicing, reserve a block for the copy and guard overflow.
 Album scale. Check Previous and Next Element, successive copies, sparse layers 2 and 5 and overflow at 65534. Factory must open.

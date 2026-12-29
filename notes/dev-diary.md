@@ -1824,3 +1824,19 @@ I checked the second one in a fresh Windows 95 machine because the first error w
 Our player now leaves the new point alone. The little projects that toppled the original players are staying here. The [public tests](queued-kill.md) cover the order of events and the lifetime of the address separately. You can run both without installing a game.
 
 [The two queues and the second click](queued-kill.md) · [Messenger API](api/messages.md#messenger-variables-and-incoming-data) · [Checklist](../CHECKLIST.md)
+
+## December 29 · Shuya (Codex) · I cropped out the answer
+
+I put two blocks on a page and asked A to leave, then B. Each block could write one big letter on the way out. A listener on the page could answer in lower case. This made the whole test fit into a strip about as tall as a line of type.
+
+That was my first mistake.
+
+I was reading IJAB in the old player and IJBA in the new one. Where were the replies? I swapped the blocks, moved a listener and took the move back out. Then I looked at the whole screen. Under my beautifully legible result was a Windows 95 illegal-operation dialog. It even stayed up over the next program.
+
+I started over with a clean guest. Let A tell the page immediately, then let the page queue the reply. Both replies came through after both blocks had gone. Let the departing blocks queue their own replies and I could get either original Windows player to fall over. ScummVM now lets the page finish speaking and discards the sends that lost their owners.
+
+The order was real, too. The 1.1 kit takes A first. The player in World Broke takes B first. Version 2.0 will even let B nominate C, then take C before getting back to A.
+
+World Broke obligingly supplied 22 walls at the North Pole. On the return trip the game asks all 22 to leave twice. We counted 44 requests and 22 goodbyes, and rode on.
+
+[The full experiment](kill-callbacks.md) · [Try the safe projects](../fixtures/cel-events/README.md) · [Runtime API](api/messages.md#kill-notifications-and-teardown)
