@@ -91,6 +91,7 @@
 !/tools/journal-test-pictures.py
 !/tools/make-mtoon-cels.py
 !/tools/check-cel-fixtures.py
+!/tools/make-sound-controls.py
 !/tools/check-script-arithmetic.py
 
 # Independently authored cel projects. Exclude all other exports and software.

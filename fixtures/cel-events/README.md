@@ -51,6 +51,8 @@ The automated check uses level 3 logging and dummy SDL drivers. It runs 129 case
 
 Keep [Tree11](../../notes/removing-elements.md#project-identities) in the supplied order in the original editor and player. We reordered the two requests in our 1.1 source and export after the opposite order produced a Windows error. The runner tests both orders in ScummVM. The 1.1.2 override checks an inference from a shipping player.
 
+Optional [sound experiments](../../notes/sound-removal.md) derive ten private projects from Tree. Use the click and audio instructions there. These experiments are outside the pass count.
+
 For [Kill callbacks](../../notes/kill-callbacks.md), keep the two sends from ByeA and ByeB immediate when using the original players. Queuing from a dying script can crash the original player. The runner keeps the recovery test in a temporary ScummVM project.
 
 The [relay tests](../../notes/message-relays.md) change one hop at a time. C runs inside Pass, B on return. Change a name while waiting, compare Set with a MiniScript assignment and check what a second reader sees. The temporary variants use code from our Send and Relay controls.

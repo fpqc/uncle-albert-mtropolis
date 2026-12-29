@@ -60,6 +60,8 @@ Windows x86. Hex RVAs relative to image base 400000. Offsets with a plus sign re
 
 In engines/mtropolis/runtime.cpp, Runtime::executeKillObject now delivers 228 locally for a Windows structural target. queueRemovalPass schedules each element as its own source, visiting the enclosing object first. Two visual shutdown passes surround the 2002 traversal. VisualElement::pushVisibilityChangeTask now honors its argument. Previously even a request to hide queued true. The visibility argument fix is shared. The Windows order is specific to Windows. The separate modifier branch is unchanged. The two passes were observed on active visual elements. Nonvisual elements, inactive scenes, and a full Mac-target ScummVM comparison remain outside this test.
 
+For nonvisual elements see the [sound experiment](sound-removal.md).
+
 ## At the Pole
 
 Use the [original English Windows segment hash and route](kill-callbacks.md#world-broke-at-the-pole). In TDTWB2.MPX stream 760, Wall1 (2cc40b at 16bfaba6) owns Stopper (2d15a0 at 16bfacbf). Wall19 owns another Stopper (2d1498 at 16bfe439). Wall9 (2cad6b) contains Wall10, 10a, 10b and 11. Wall11 contains 12 through 19. Wall10 and Wall12 have children 23b33f and 2460b4. The two Stoppers carry the collision messengers that start the changes.

@@ -1,5 +1,9 @@
 # Handoff
 
+## December 29 — Sound experiment, 936 remains active
+
+Shuya (Codex). [Audio and callback results](notes/sound-removal.md). No engine changes. Run `python -B tools/make-sound-controls.py` for ten temporary projects. The eight Cels946 and first two Cels947 segments matched the generator. In the private PCem directory the corresponding snd folders contain guest audio, with frame-to-byte positions in the Cels logs. The sound in these controls is synthetic. Do not make the 2002 result a permanent expectation yet. Use an imported short PCM sound with the original editor next. Verify a listener can send to a surviving scene before testing direct removal. The kit players cut the loop short when removing A, but a direct B request left the loop playing. No need for another name-only trial.
+
 ## December 29 — Nested objects, 936 active
 
 Shuya (Codex). [Tree, the two Windows kits and the Pole](notes/removing-elements.md) · [API](notes/api/messages.md#removing-a-tree-of-elements). Windows 936, manifest c82bf3ad442b, active in seven previews with 926 retained. Ten patches reproduce the engine. Eight clean launches, [ten compiled checks](memories.md#run-the-asset-free-checks) and 129 cases passed with `python -B tools/check-cel-fixtures.py .private/depart/op936/scummvm.exe`. The 19 Tree checks also passed with sender assertions. Diagnostic 936p passed both Pole rides, Gallery C, Frog and Airfield.

@@ -117,7 +117,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Check deferred deletion and the native high-bit filter](notes/queued-kill.md). Compare the pending post, the last native callbacks, a fresh lookup and a cached recipient. Verify the readout on both Windows kit players. Build 924 passed 95 playback cases, ten compiled controls, eight launches and seven manifest checks.
 - [x] [Check posts from Kill with multiple removals](notes/kill-callbacks.md). Separate order, surviving relays, a parent request and a nested deletion. Record the original crashes and the recovery rule. Build 926 passed 110 playback cases across two runs, ten compiled controls, eight launches and seven manifest checks.
 - [x] [Compare both orders of removal for nested elements](notes/removing-elements.md). Check sender names, repeated Scene Ended, Hide order, duplicate requests at the Pole and both original kits. Record the 1.1 error and the inferred 1.1.2 case. Build 936 passed 129 playback cases, ten compiled checks, eight launches and seven manifest checks.
-- [ ] Test a nonvisual child, starting with an active sound, under a departing graphic. Record 102, 2002 and playback state independently before extending the visual shutdown rule.
+- [x] [Measure a sound under a departing graphic](notes/sound-removal.md). Check 102 and 2002 separately, verify actual output in Windows 95 and compare the direct request. Keep 936 active.
+- [ ] Repeat with a native sound export. Establish a positive script reply from the sound before changing the Windows nonvisual traversal.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
