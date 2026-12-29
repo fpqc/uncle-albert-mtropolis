@@ -12,6 +12,7 @@ CHECKS = (
     "scene-returns",
     "player-controls",
     "media-restart",
+    "script-arithmetic",
     "asset-owners",
     "timer-poll",
     "element-geometry",

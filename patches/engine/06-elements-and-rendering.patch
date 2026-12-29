@@ -1142,7 +1142,7 @@
  	int32 newCel = 0;
  	if (!value.roundToInt(newCel)) {
  		thread->error("Attempted to set mToon cel to an invalid value");
-@@ -1838,6 +2552,7 @@
+@@ -1838,11 +2552,35 @@
  		newCel = 1;
  
  	if (newCel != _cel) {
@@ -1150,7 +1150,35 @@
  		_cel = newCel;
  		_contentsDirty = true;
  	}
-@@ -1853,6 +2568,40 @@
+ 
+ 	return kMiniscriptInstructionOutcomeContinue;
++}
++
++// Windows 2.0 uses the same scalar conversion for named animation
++// ranges and text fields. A float needs a decimal point even at 1.0.
++static bool formatWindowsScalar(const DynamicValue &value, Common::String &text) {
++	switch (value.getType()) {
++	case DynamicValueTypes::kString:
++		text = value.getString();
++		return true;
++	case DynamicValueTypes::kInteger:
++		text = Common::String::format("%i", static_cast<int>(value.getInt()));
++		return true;
++	case DynamicValueTypes::kFloat:
++		text = Common::String::format("%g", static_cast<double>(value.getFloat()));
++		if (!text.contains('.'))
++			text += ".0";
++		return true;
++	case DynamicValueTypes::kBoolean:
++		text = value.getBool() ? "true" : "false";
++		return true;
++	default:
++		return false;
++	}
+ }
+ 
+ MiniscriptInstructionOutcome MToonElement::scriptSetRange(MiniscriptThread *thread, const DynamicValue &value) {
+@@ -1853,6 +2591,25 @@
  	if (value.getType() == DynamicValueTypes::kLabel)
  		return scriptSetRangeTyped(thread, value.getLabel());
  
@@ -1159,22 +1187,7 @@
 +	Project *project = getRuntime()->getProject();
 +	if (project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() >= kRuntimeVersion200) {
 +		Common::String name;
-+		switch (value.getType()) {
-+		case DynamicValueTypes::kString:
-+			name = value.getString();
-+			break;
-+		case DynamicValueTypes::kInteger:
-+			name = Common::String::format("%i", static_cast<int>(value.getInt()));
-+			break;
-+		case DynamicValueTypes::kFloat:
-+			name = Common::String::format("%g", static_cast<double>(value.getFloat()));
-+			if (!name.contains('.'))
-+				name += ".0";
-+			break;
-+		case DynamicValueTypes::kBoolean:
-+			name = value.getBool() ? "true" : "false";
-+			break;
-+		default:
++		if (!formatWindowsScalar(value, name)) {
 +			if (thread)
 +				thread->error("Invalid type for mToon range");
 +			return kMiniscriptInstructionOutcomeFailed;
@@ -1191,7 +1204,7 @@
  	if (thread)
  		thread->error("Invalid type for mToon range");
  
-@@ -1896,17 +2645,30 @@
+@@ -1896,17 +2653,30 @@
  }
  
  MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange &intRangeRef) {
@@ -1228,7 +1241,7 @@
  
  	if (isInvertedRange) {
  		// coverity[swapped_arguments]
-@@ -1919,14 +2681,16 @@
+@@ -1919,14 +2689,16 @@
  			_rateTimes100000 = -_rateTimes100000;
  	}
  
@@ -1247,7 +1260,7 @@
  		_cel = newCel;
  		_contentsDirty = true;
  	}
-@@ -1953,11 +2717,14 @@
+@@ -1953,12 +2725,20 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -1256,6 +1269,7 @@
 -			// Frame ranges in the metadata are 0-based, but setting the range is 1-based, so add 1
 -			return scriptSetRangeTyped(thread, IntRange(frameRange.startFrame + 1, frameRange.endFrame + 1));
 -		}
+-	}
 +	int32 first, last;
 +	if (findFrameRange(*nameStrPtr, first, last))
 +		return scriptSetRangeTyped(thread, IntRange(first, last));
@@ -1264,10 +1278,16 @@
 +	if (const char *replacement = alias ? alias(getStaticGUID(), *nameStrPtr) : nullptr) {
 +		if (findFrameRange(replacement, first, last))
 +			return scriptSetRangeTyped(thread, IntRange(first, last));
- 	}
++	}
++
++	// Windows accepts a group-3 label even when this asset has no such
++	// marker. In that case neither the playhead nor the clock is reset.
++	if (label.superGroupID == 3 && getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows)
++		return kMiniscriptInstructionOutcomeContinue;
  
  	if (thread)
-@@ -1968,6 +2735,7 @@
+ 		thread->error("mToon range was assigned to a label but the label doesn't exist in the mToon data");
+@@ -1968,6 +2748,7 @@
  
  void MToonElement::onPauseStateChanged() {
  	_celStartTimeMSec = getRuntime()->getPlayTime();
@@ -1275,7 +1295,7 @@
  }
  
  MiniscriptInstructionOutcome MToonElement::scriptSetRate(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -1983,6 +2751,7 @@
+@@ -1983,6 +2764,7 @@
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  	_celStartTimeMSec = thread->getRuntime()->getPlayTime();
@@ -1283,7 +1303,7 @@
  
  	return kMiniscriptInstructionOutcomeContinue;
  }
-@@ -1995,6 +2764,7 @@
+@@ -1995,6 +2777,7 @@
  
  TextLabelElement::TextLabelElement(const TextLabelElement &other)
  	: VisualElement(other), _cacheBitmap(other._cacheBitmap), _needsRender(other._needsRender), _isBitmap(other._isBitmap)
@@ -1291,7 +1311,7 @@
  	, _assetID(other._assetID), _text(other._text), _macFontID(other._macFontID), _fontFamilyName(other._fontFamilyName)
  	, _size(other._size), _alignment(other._alignment), _styleFlags(other._styleFlags), _macFormattingSpans(other._macFormattingSpans)
  	, _renderedText(nullptr) {
-@@ -2004,6 +2774,7 @@
+@@ -2004,6 +2787,7 @@
  }
  
  TextLabelElement::~TextLabelElement() {
@@ -1299,7 +1319,7 @@
  }
  
  bool TextLabelElement::isTextLabel() const {
-@@ -2021,6 +2792,29 @@
+@@ -2021,6 +2805,29 @@
  }
  
  bool TextLabelElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1329,7 +1349,7 @@
  	if (attrib == "text") {
  		result.setString(_text);
  		return true;
-@@ -2052,6 +2846,14 @@
+@@ -2052,6 +2859,14 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -1344,7 +1364,7 @@
  	if (attrib == "text") {
  		DynamicValueWriteFuncHelper<TextLabelElement, &TextLabelElement::scriptSetText, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
-@@ -2092,6 +2894,7 @@
+@@ -2092,6 +2907,7 @@
  	}
  
  	TextAsset *textAsset = static_cast<TextAsset *>(asset.get());
@@ -1352,7 +1372,7 @@
  
  	if (textAsset->isBitmap()) {
  		_renderedText = textAsset->getBitmapSurface();
-@@ -2102,10 +2905,258 @@
+@@ -2102,10 +2918,258 @@
  		_isBitmap = false;
  		_text = textAsset->getString();
  		_macFormattingSpans = textAsset->getMacFormattingSpans();
@@ -1612,7 +1632,7 @@
  }
  
  void TextLabelElement::render(Window *window) {
-@@ -2129,126 +3180,7 @@
+@@ -2129,126 +3193,7 @@
  		_renderedText->create(renderWidth, renderHeight, Graphics::PixelFormat::createFormatCLUT8());
  		_renderedText->fillRect(Common::Rect(0, 0, renderWidth, renderHeight), 0);
  
@@ -1740,7 +1760,7 @@
  	}
  
  	Graphics::ManagedSurface *target = window->getSurface().get();
-@@ -2256,13 +3188,43 @@
+@@ -2256,13 +3201,43 @@
  	Common::Rect destRect(_cachedAbsoluteOrigin.x, _cachedAbsoluteOrigin.y, _cachedAbsoluteOrigin.x + _rect.width(), _cachedAbsoluteOrigin.y + _rect.height());
  
  	// TODO: Need to handle more modes
@@ -1785,11 +1805,12 @@
  		_renderedText->setPalette(drawPalette, 0, 2);
  		target->transBlitFrom(*_renderedText.get(), srcRect, destRect, 0);
  	}
-@@ -2318,16 +3280,39 @@
+@@ -2318,16 +3293,46 @@
  }
  
  MiniscriptInstructionOutcome TextLabelElement::scriptSetText(MiniscriptThread *thread, const DynamicValue &value) {
 -	if (value.getType() != DynamicValueTypes::kString) {
+-		thread->error("Tried to set a text label element's text to something that wasn't a string");
 +	return scriptWriteText(thread, value, false);
 +}
 +
@@ -1799,16 +1820,23 @@
 +
 +MiniscriptInstructionOutcome TextLabelElement::scriptWriteText(MiniscriptThread *thread, const DynamicValue &value, bool append) {
 +	Common::String text;
-+	if (value.getType() == DynamicValueTypes::kString) {
++	Project *project = getRuntime()->getProject();
++	const bool version2 = project->getRuntimeVersion() >= kRuntimeVersion200;
++	if (version2 && project->getPlatform() == kProjectPlatformWindows) {
++		if (!formatWindowsScalar(value, text)) {
++			if (thread)
++				thread->error("Unsupported value for a text field");
++			return kMiniscriptInstructionOutcomeFailed;
++		}
++	} else if (value.getType() == DynamicValueTypes::kString) {
 +		text = value.getString();
-+	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
-+			value.getType() == DynamicValueTypes::kInteger) {
++	} else if (version2 && value.getType() == DynamicValueTypes::kInteger) {
 +		text = Common::String::format("%d", value.getInt());
-+	} else if (thread && thread->getRuntime()->getProject()->getRuntimeVersion() >= kRuntimeVersion200 &&
-+			value.getType() == DynamicValueTypes::kFloat) {
++	} else if (version2 && value.getType() == DynamicValueTypes::kFloat) {
 +		text = Common::String::format("%g", static_cast<double>(value.getFloat()));
 +	} else {
- 		thread->error("Tried to set a text label element's text to something that wasn't a string");
++		if (thread)
++			thread->error("Tried to set a text label element's text to something that wasn't a string");
  		return kMiniscriptInstructionOutcomeFailed;
  	}
  
@@ -1828,7 +1856,7 @@
  
  	return kMiniscriptInstructionOutcomeContinue;
  }
-@@ -2354,6 +3339,7 @@
+@@ -2354,6 +3359,7 @@
  		_text += derefValue.getString();
  	}
  
@@ -1836,7 +1864,7 @@
  	_needsRender = true;
  	_isBitmap = false;
  	_contentsDirty = true;
-@@ -2363,26 +3349,16 @@
+@@ -2363,26 +3369,16 @@
  }
  
  bool TextLabelElement::findLineRange(size_t lineIndex, uint32 &outStartPos, uint32 &outEndPos) const {
@@ -1873,7 +1901,7 @@
  	return true;
  }
  
-@@ -2434,6 +3410,10 @@
+@@ -2434,6 +3430,10 @@
  		return false;
  
  	_paused = ((data.soundFlags & Data::SoundElement::kPaused) != 0);
@@ -1884,7 +1912,7 @@
  	_loop = ((data.soundFlags & Data::SoundElement::kLoop) != 0);
  	_leftVolume = data.leftVolume;
  	_rightVolume = data.rightVolume;
-@@ -2444,6 +3424,19 @@
+@@ -2444,6 +3444,19 @@
  }
  
  bool SoundElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -1904,7 +1932,7 @@
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3718,9 @@
+@@ -2725,10 +3738,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {

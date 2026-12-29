@@ -21,7 +21,7 @@ One experimental Windows x64 build starts eight English Windows games. Playabili
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
-[Run four tiny projects](fixtures/cel-events/README.md) without a game or authoring kit. Compare the [original Windows players and ScummVM](notes/authoring-fixtures.md#results-on-906).
+[Run ten tiny projects](fixtures/cel-events/README.md) without a game or authoring kit. Compare [animation and rendering](notes/authoring-fixtures.md#results-on-906) and [script behavior](notes/labels-and-numbers.md) with the original Windows players.
 
 ## Help test
 

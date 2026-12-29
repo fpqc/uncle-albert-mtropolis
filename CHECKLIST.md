@@ -97,8 +97,12 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Compare the four titles](notes/authoring-fixtures.md#player-comparison) with the original Windows players and the 889 diagnostic. Two111 reproduced a player failure on two boots.
 - [x] [Fix the Windows 1.x clock, 2.0 append, palette and field rendering](notes/authoring-fixtures.md#results-on-906). Rebuild the two-picture control with a fresh link. The compressed artwork matches exactly and the rebuilt title runs on Windows 95.
 - [x] [Publish four independent projects](fixtures/cel-events/README.md) and exercise two deleted asset references. Guard absent frames and the missing asset name. Run [eight launches, 15 restores, World Broke and Maisy controls](notes/authoring-fixtures.md#regression-evidence). Activate 906 in seven previews.
-- [ ] Compare styled and empty append targets, numeric conversion and fallback font layout against the original player.
-- [ ] Add a bounded two-counter log and a one-cel range inside a multi-cel title. Test gameMode readback and measure unconsumed event cost with tracing off.
+- [x] [Build six new controls and compare to Windows 95](notes/labels-and-numbers.md). Bound the log with a shared counter and check a single selected cel inside a two-cel animation. Compare wm and system gameMode reads and writes in both players.
+- [x] [Check numeric and styled append](notes/labels-and-numbers.md#integer-and-floating-results). Preserve Windows 2.0 integer results and share scalar conversion. Test Food and Slaughter in Dragon Pass.
+- [x] [Accept a missing marker on a known animation label](notes/labels-and-numbers.md#a-real-label-with-no-marker). Verify why the Fairy Tale corrections still matter. Run nine compiled checks, 18 playback checks, eight clean starts and [targeted regressions](notes/labels-and-numbers.md#regression-checks). Refresh seven Windows previews.
+- [ ] Measure unconsumed event cost with tracing off. Use separate First and Last counters to time long-running loops.
+- [ ] Compare a licensed bold fallback against Empty20. Check mixed style spans and the 2.0 floating div and mod cases independently.
+- [ ] Test an unbound Set modifier between two Hidden listeners. Compare callback order and page release with the missing v_totem references in Voyage and Island.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
 - [x] Compare 219 on text and images, crop both masks against the Windows BASIC drawing calls and read all 732 World Broke object slots. Check 871 on eight launches and 15 Albert restores. [Checks and limits](notes/timer-poll.md#gameplay-checks).

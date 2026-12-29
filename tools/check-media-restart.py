@@ -26,6 +26,7 @@ struct String {
     size_t size() const { return strlen(text); }
     char operator[](size_t i) const { return text[i]; }
     bool contains(char c) const { return strchr(text, c) != nullptr; }
+    void operator+=(const String &s) { *this += s.text; }
     void operator+=(const char *s) {
         assert(size() + strlen(s) < sizeof(text));
         strcat(text, s);
@@ -48,7 +49,7 @@ struct IntRange {
     int min, max;
     IntRange(int lo, int hi) : min(lo), max(hi) {}
 };
-struct Label {};
+struct Label { uint32 superGroupID = 3; };
 namespace DynamicValueTypes {
 enum { kIntegerRange, kPoint, kLabel, kInteger, kFloat, kBoolean, kString, kOther };
 }
@@ -86,11 +87,28 @@ struct Runtime {
     uint32 getPlayTime() { return now; }
     bool ignoreMToonMaintainRateFlag = false;
     Runtime &getHacks() { return *this; }
+    struct Game {
+        const char *(*rangeAlias)(uint32, const Common::String &) = nullptr;
+    } game;
+    Common::String labelName = "missing";
+    const Common::String *findNameOfLabel(const Label &) {
+        return labelName.size() ? &labelName : nullptr;
+    }
     Structural &getActiveMainScene() { return main; }
     Structural &getActiveSharedScene() { return shared; }
 };
 using Project = Runtime;
 using MiniscriptThread = Runtime;
+struct TextLabelElement {
+    Runtime *runtime;
+    Runtime *getRuntime() const { return runtime; }
+    Common::String _text;
+    struct { bool cleared = false; void clear() { cleared = true; } } _macFormattingSpans;
+    bool _hasCalculatedText = true, _isBitmap = true, _needsRender = false, _contentsDirty = false;
+    MiniscriptInstructionOutcome scriptWriteText(Runtime *, const DynamicValue &, bool);
+    MiniscriptInstructionOutcome scriptSetText(Runtime *, const DynamicValue &);
+    MiniscriptInstructionOutcome scriptAppend(Runtime *, const DynamicValue &);
+};
 struct VisualElement : Structural {
     Runtime *runtime;
     bool _visible, _visibleByDefault, _initiallyVisible, _paused, _initiallyPaused;
@@ -130,10 +148,8 @@ struct MToonElement : VisualElement {
     MiniscriptInstructionOutcome scriptSetRange(Runtime *, const DynamicValue &);
     MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const IntRange &);
     MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const Common::Point &);
-    MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const Label &) {
-        assert(false);
-        return kMiniscriptInstructionOutcomeFailed;
-    }
+    uint32 getStaticGUID() const { return 123; }
+    MiniscriptInstructionOutcome scriptSetRangeTyped(Runtime *, const Label &);
     void playMedia(Runtime *, Project *);
     void onPauseStateChanged();
     void tick(int maxCel, bool isReversed) {
@@ -250,6 +266,37 @@ int main() {
         one.playMedia(&r, &r);
         assert(one.events == (loop ? 5 : 51));
     }
+    // Compare the actual text written by the Nums20, Ints20 and Empty20 controls.
+    {
+        using namespace DynamicValueTypes;
+        TextLabelElement field;
+        field.runtime = &r;
+        r.version = 200;
+        auto write = [&](bool append, DynamicValue v) {
+            auto out = append ? field.scriptAppend(&r, v) : field.scriptSetText(&r, v);
+            assert(out == kMiniscriptInstructionOutcomeContinue);
+            assert(field._contentsDirty && field._needsRender && !field._isBitmap && !field._hasCalculatedText);
+            field._needsRender = field._contentsDirty = false;
+        };
+        write(false, {kFloat,0});
+        assert(field._macFormattingSpans.cleared);
+        field._macFormattingSpans.cleared = false;
+        write(true, {kString,0," "});
+        write(true, {kInteger,6});
+        write(true, {kString,0," "});
+        write(true, {kFloat,2.0});
+        assert(!strcmp(field._text.text, "0.0 6 2.0") && !field._macFormattingSpans.cleared);
+        write(false, {kString,0,""});
+        write(true, {kString,0,"A"});
+        write(true, {kBoolean,0});
+        write(true, {kString,0,"BL"});
+        assert(!strcmp(field._text.text, "AfalseBL"));
+        assert(field.scriptAppend(&r, {kOther}) == kMiniscriptInstructionOutcomeFailed);
+        assert(!strcmp(field._text.text, "AfalseBL") && !field._contentsDirty);
+        r.version = 110;
+        assert(field.scriptSetText(&r, {kInteger,6}) == kMiniscriptInstructionOutcomeFailed);
+        r.version = 200;
+    }
     // Handwritten markers use distinct endpoints for 1 and 1.0.
     using namespace DynamicValueTypes;
     MToonElement btn;
@@ -278,6 +325,20 @@ int main() {
         r.version = version;
         btn._cel = 5;
         btn._singleCelLoopStarted = true;
+        btn._playRange = IntRange(2,7);
+        btn._contentsDirty = false;
+        r.labelName = "missing";
+        check({kLabel}, 2,7,5);
+        assert(btn._singleCelLoopStarted && !btn._contentsDirty);
+        assert(btn.scriptSetRangeTyped(&r, Label{2}) == kMiniscriptInstructionOutcomeFailed);
+        r.labelName = "";
+        assert(btn.scriptSetRange(&r, {kLabel}) == kMiniscriptInstructionOutcomeFailed);
+        r.game.rangeAlias = [](uint32 id, const Common::String &) { assert(id == 123); return "Spin"; };
+        r.labelName = "missing";
+        check({kLabel}, 7,10,7);
+        r.labelName = "1";
+        check({kLabel}, 1,2,1);
+        r.game.rangeAlias = nullptr;
         btn.scriptSetRangeTyped(&r, IntRange(3,6));
         assert(btn._cel == 3 && btn._contentsDirty && !btn._singleCelLoopStarted);
         btn.scriptSetRangeTyped(&r, IntRange(6,3));
@@ -290,6 +351,8 @@ int main() {
     r.platform = kOtherPlatform;
     btn._cel = 5;
     check({kIntegerRange}, 2,7,5);
+    r.labelName = "missing";
+    assert(btn.scriptSetRange(&r, {kLabel}) == kMiniscriptInstructionOutcomeFailed);
     assert(btn.scriptSetRange(&r, {kInteger,1}) == kMiniscriptInstructionOutcomeFailed);
     r.platform = kProjectPlatformWindows;
     r.now = 10000;
@@ -367,8 +430,13 @@ def harness(engine):
         assert "EventIDs::" + event in tick[start:stop]
         tick = tick[:start] + f"signal({code});" + tick[stop:]
     tick += body(elements, "void MToonElement::onPauseStateChanged(")
-    for name in ("bool MToonElement::findFrameRange(", "MiniscriptInstructionOutcome MToonElement::scriptSetRange(",
+    for name in ("static bool formatWindowsScalar(",
+                 "MiniscriptInstructionOutcome TextLabelElement::scriptWriteText(",
+                 "MiniscriptInstructionOutcome TextLabelElement::scriptSetText(",
+                 "MiniscriptInstructionOutcome TextLabelElement::scriptAppend(",
+                 "bool MToonElement::findFrameRange(", "MiniscriptInstructionOutcome MToonElement::scriptSetRange(",
                  "MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange",
+                 "MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Label",
                  "MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const Common::Point"):
         tick += body(elements, name)
     return (SETUP + tick + body(runtime, "void VisualElement::resetStateOnSceneChange(")
@@ -398,7 +466,7 @@ def main():
         test.write_text(harness(source), encoding="utf8")
         subprocess.run([args.cxx, "-std=c++14", str(test), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print("Passed reparenting, restart, reverse traversal, paired cel events, one-cel polling and scalar markers")
+    print("Passed reparenting, restart, reverse traversal, paired cel events, one-cel polling, text writes and markers")
 
 
 if __name__ == "__main__":

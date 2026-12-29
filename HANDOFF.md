@@ -1,5 +1,13 @@
 # Handoff
 
+## December 28 — Labels and numbers, 910 active
+
+Shuya (Codex). [Test record](notes/labels-and-numbers.md) · [Original controls](fixtures/cel-events/README.md). Start with `python -B tools/check-cel-fixtures.py .private/depart/op910/scummvm.exe`. Nine compiled controls, 18 playback cases and eight clean starts passed. The seven previews use c932ba227b5c. No new game policy or removal. Real hover exits need Fairy Tale’s enable correction. Do not suppress all bad attribute errors. Windows 1.x stops on writing gameMode. 2.0 reads false after a successful write.
+
+Private Y paths under .private/depart. lab907 contains logs and labels.py. space850/out contains Math907, Fields907, Range907 and Label908 Ghidra results. See lowrest914 for kfood.py and Albert checks, wbcel for paint.py and validate908.py, seq865 for train908. Under .private/mac9 see review907 and review910. PCem captures are in .private/pcem-album/test/Cels908-69428, Cels909-45132, Cels910-58488 and Cels911-49848. Research overlay shut down. Keep the frozen base and the interactive overlay isolated as below. Avoid Mac preview of ModeFix and Mode20. Mode111 is another stale catalog. Use ModeFix1.
+
+Next most useful test is a missing Set destination. Restore target 1a1246 dispatches Hidden to Set 7979c before page release. The destination 7d238 (v_totem) is in Album and absent from the sequels. Check stream 6 MPX 35786, 35b14 and 367a6 respectively, destination +5e. Place a Set between two Hidden scripts appending A and B to a sibling field. Compare the healthy copy with an unresolved reference in our own disposable variant. Check when B appears relative to the next redraw. VThread error may cost a frame even with identical final text. Also keep the duplicate palette index matte control and physical ampersand on the list.
+
 ## December 28 — Four playable controls, 906 active
 
 Shuya (Codex). Start with [the results](notes/authoring-fixtures.md#results-on-906) and [the fixtures](fixtures/cel-events/README.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op906/scummvm.exe`. Four Windows exports and two deleted-slot tests pass without proprietary software. Clean 906 (3c05ae6ed716) launched all eight games and is active in seven preview folders. Previous is 889. Diagnostic 904p/905p passed the 15 Albert restores, focused repeats, World Broke controls and Maisy Train described in the results. No new game exception.

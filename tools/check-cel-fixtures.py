@@ -1,6 +1,7 @@
 """Smoke test the independent Windows cel fixtures using a patched ScummVM binary."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -17,14 +18,55 @@ CASES = {
     "PairLog1": ("c35f", "f090", "FL", True),
     "CelOnce": ("77d9", "8924", "FL", False),
     "CelLog": ("77d9", "8924", "FL", True),
+    "SpanCap1": ("c35f", "f090", "F", False),
+    "ModeFix1": ("c35f", "f090", "F", False),
+    "Mode20": ("77d9", "8924", "FL", False),
+    "Ints20": ("77d9", "8924", "FL", False),
+    "Empty20": ("77d9", "8924", "FL", False),
+    "Nums20": ("77d9", "8924", "FL", False),
 }
 EVENT = re.compile(rb"Modifier ([0-9a-f]+) '[^']*' consumed message \(80([45]),0\)")
 
 
-def check(exe, name, directory, missing=None):
+def mode_copy(game, directory, variant):
+    """Change only a known control, retaining script offsets and branch sizes."""
+    old = game.name == "ModeFix1"
+    start = 0x8AB if old else 0x2C8E
+    segment = game.name + (".MPL" if old else ".mfw")
+    expected = ("f390bc7e6a4b38098f866f9b82c7581d65c24da4ed77de516d5d0dcf71327c55" if old else
+                "d91bc4d4f2c3019cb759827cd570a9a59492541d2011f8ac3695ddfd8252b8b1")
+    data = bytearray((game / segment).read_bytes())
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise RuntimeError("Recheck gameMode script offsets before varying this export")
+    if variant == "wm false":
+        data[start + 89] = 0
+    if variant.endswith("read only"):
+        # Replace the five setter instructions with an equally long text assignment.
+        msg = b"READ".ljust(45)
+        push = struct.pack("<HHHH", 0x193, 0, len(msg) + 9, len(msg)) + msg + b"\0"
+        data[start + 51:start + 135] = data[start:start + 30] + push
+    if variant.startswith("system"):
+        # Grow the attribute table by four bytes, paid for by the first literal.
+        data = data.replace(b"\x03\0wm\0\x09\0gamemode", b"\x07\0system\0\x09\0gamemode", 1)
+        data = data.replace(b"\x0f\0\x06\0BEFORE\0", b"\x0b\0\x02\0BE\0", 1)
+        struct.pack_into("<I", data, start - 16, 352)
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment).write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes((game / "mtropolis_boot_win.txt").read_bytes())
+    return copy
+
+
+def check(exe, name, directory, missing=None, variant=""):
     first, last, prefix, loop = CASES[name]
     game = FIXTURES / name
     expected_warning = None
+    failed_write = name == "ModeFix1" and not variant.endswith("read only")
+    if variant:
+        game = mode_copy(game, directory, variant)
+        name += " " + variant
+    if failed_write:
+        expected_warning = b"Miniscript error in (c35f 'First'): Can't write to attribute 'gamemode'!"
     if missing:
         # Exercise a deleted slot only in a temporary copy of our own export.
         # No player binaries or original game files are used.
@@ -66,7 +108,9 @@ def check(exe, name, directory, missing=None):
                 data = log.read_bytes() if log.exists() else b""
                 if proc.poll() is not None:
                     raise RuntimeError(f"{name} exited early ({proc.returncode})\n{data[-450:]!r}")
-                if b"Miniscript error" in data or (not missing and b"asset isn't loaded" in data):
+                # Only the 1.1 gameMode write must fail. A second error still fails the test.
+                checked = data.replace(expected_warning, b"", 1) if failed_write else data
+                if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
                 events = "".join("F" if event == b"4" else "L" for guid, event in EVENT.findall(data)
                                  if (guid.decode(), event) in ((first, b"4"), (last, b"5")))
@@ -78,7 +122,7 @@ def check(exe, name, directory, missing=None):
                 if first_time is not None and time.monotonic() - first_time > 1:
                     if len(events) >= len(prefix) * (2 if loop else 1):
                         if expected_warning and expected_warning not in data:
-                            raise RuntimeError(f"{name} did not report the missing reference")
+                            raise RuntimeError(f"{name} did not report the expected failure")
                         print(f"{name}  {events[:24]}  total={len(events)}")
                         return
             raise RuntimeError(f"{name} timed out with {events[:40]!r}. Check debug logging.")
@@ -101,6 +145,12 @@ def main():
     for name in CASES:
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
+    for name in ("ModeFix1", "Mode20"):
+        for variant in ("system write", "system read only", "wm false", "wm read only"):
+            if name == "Mode20" and variant.startswith("wm"):
+                continue
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
     for missing in ("mToon", "Text"):
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, "PairLog1", Path(out), missing)

@@ -2,6 +2,8 @@
 
 [Why count animation events?](idle-and-owners.md#the-bedroom-buttons) · [Open tests](../CHECKLIST.md) · [Diary](dev-diary.md)
 
+See [the next six controls](labels-and-numbers.md) for a bounded log, an equal subrange, both game mode spellings, numeric conversion and a styled empty field.
+
 ## Results on 906
 
 [Downloadable controls and run instructions](../fixtures/cel-events/README.md) · [Automated test](../tools/check-cel-fixtures.py) · [Engine register](implementation-api.md)
@@ -36,7 +38,7 @@ The test creates two temporary copies of PairLog1. It changes one little-endian 
 The gameplay runs used existing saves or replay input and diagnostic builds. They cover the changed paths. No complete game replay was attempted in this pass.
 
 - **Alberts, 904p** with the clock, text and palette changes. All 15 cold restores reached the expected pages and passed ordered page and release checks. Across the samples First posts fell from 510 to 384, with zero listeners in either run. Last posts were 255 and 252. All 37 consumptions matched per handler and save. The same missing sound and script warnings remained. In matched five-second windows Album’s Dragon delivery rond_mt (1a2baf) and Spiderweb toile_mt (1a057c) each fell from 68 First posts to one at Play. **905p** added the standalone boot and media guards. Asteroids, Cairo and Gallery C repeated with the same 3, 1 and 19 Last listener calls.
-- **World Broke, 905p**, original data at normal speed with audio muted. Both IronWorks combinations, Red Door and the Hall of Records passed over 78 replay inputs. Both Door borders consumed 222, 804, 802, 805, 801, 223. Hall reached 137ab. The four IronWorks First listeners still fired 5, 3, 13 and 5 times at 1d3c60, 1c3fb3, 1d6e44 and 1c8155. Sound dispatch was observed. No new warning strings.
+- **World Broke, 905p**, original data at normal speed with audio muted. Both IronWorks combinations, Red Door and the Hall of Records passed over 78 replay inputs. On the return ride Red Door 11f59 posted 222, 804, 802, 805, 801, 223 to itself. Hall reached 137ab. The four IronWorks First listeners still fired 5, 3, 13 and 5 times at 1d3c60, 1c3fb3, 1d6e44 and 1c8155. Sound dispatch was observed. No new warning strings.
 - **Maisy, 905p**, Train level 1, seed 42. All five animals and the return to the foyer passed with 14 Last events at 1197b1.
 - **906** adds the empty-slot name check to 905. All eight engine checks and six standalone cases passed. The clean Windows executable (SHA-256 `c4a5d5f84e9ebc672ae690501f2cd7219e94614fbfcf439607df744630bf44f0`) passed fresh launches for all eight games. Seven local previews switched to 906 with 889 retained. The ten patches applied to the pin with engine digest `53127d3b6e6d9cd6f927ad79575dc68e10202e2f164026b37f3a6cfed7126bf2`.
 

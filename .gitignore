@@ -90,6 +90,7 @@
 !/tools/journal-test-pictures.py
 !/tools/make-mtoon-cels.py
 !/tools/check-cel-fixtures.py
+!/tools/check-script-arithmetic.py
 
 # Independently authored cel projects. Exclude all other exports and software.
 !/fixtures/
@@ -117,3 +118,19 @@
 !/fixtures/cel-events/windows/CelOnce/
 !/fixtures/cel-events/windows/CelOnce/CelOnce.mfw
 !/fixtures/cel-events/windows/*/mtropolis_boot_win.txt
+!/fixtures/cel-events/mac/Studio/SpanCap
+!/fixtures/cel-events/mac/Studio/Nums20
+!/fixtures/cel-events/mac/Studio/Ints20
+!/fixtures/cel-events/windows/SpanCap1/
+!/fixtures/cel-events/windows/SpanCap1/SpanCap1.MPL
+!/fixtures/cel-events/windows/ModeFix1/
+!/fixtures/cel-events/windows/ModeFix1/ModeFix1.MPL
+!/fixtures/cel-events/windows/Mode20/
+!/fixtures/cel-events/windows/Mode20/Mode20.mfw
+!/fixtures/cel-events/windows/Nums20/
+!/fixtures/cel-events/windows/Nums20/Nums20.mfw
+!/fixtures/cel-events/windows/Ints20/
+!/fixtures/cel-events/windows/Ints20/Ints20.mfw
+!/fixtures/cel-events/mac/Studio/Empty20
+!/fixtures/cel-events/windows/Empty20/
+!/fixtures/cel-events/windows/Empty20/Empty20.mfw

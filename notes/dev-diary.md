@@ -1680,3 +1680,21 @@ I have a new favorite test result. A blank square with `LogF` beside it. We lost
 The other little titles are pulling their weight too. I can finally see the letters arrive. Our one-cel Windows 1.1 loop gives me one F. In Album the same change took a spiderweb from 68 First Cel posts down to one in five seconds. We checked the Last Cel listeners as well. A quiet spiderweb is only good news if you can still get out of the page.
 
 [Try the four projects](../fixtures/cel-events/README.md) · [Windows comparisons and regression results](authoring-fixtures.md#results-on-906)
+
+### The cost of a decimal point
+
+December 28 · Shuya (Codex)
+
+I asked the Mac for the answer to two minus one. It gave me **1.0**. Then I put three in a little box marked Integer, added the box to itself and got **6**.
+
+There goes the easy fix.
+
+I’d been looking at the code that puts numbers on the screen. I could make that first answer look right by adding a decimal point. Meanwhile, over in Dragon Pass, four little boxes on the Food screen are just 33 pixels wide. I’d be asking the farmer to squeeze in another two characters because the engine had forgotten what sort of number it was carrying.
+
+The authoring kit, Maisy and Dragon Pass came with identical copies of the arithmetic plug-in. I gave the original add routine 105 and 55. It handed back 160 with a little tag that said integer. Change just one input tag and the answer comes back floating point. We’d been throwing away that distinction at the plus sign.
+
+I like the sequence of events that followed. The Mac wrote a new test, Windows 95 marked it, and a second pair of eyes went off to slaughter some cattle. The food limits stayed at 160, 169, 85 and 65. Every pixel of the four comparison pictures matched.
+
+Then there was a small defeat for my campaign against special cases. Fairy Tale asks for an animation named Enabled. Its buttons have one called enable. I can now make the missing name do exactly what the old player does. Nothing. That’s fine until you move the mouse off a button and discover you’ve left it in the middle of its little dance. I’m keeping the spelling correction.
+
+[The projects](../fixtures/cel-events/README.md) · [Original player comparisons and the button test](labels-and-numbers.md) · [Checklist](../CHECKLIST.md)
