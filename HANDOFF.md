@@ -1,5 +1,13 @@
 # Handoff
 
+## December 29 — Reading Set, 915 active
+
+Shuya (Codex). [Trace](notes/reading-set.md) · [Three more titles](fixtures/cel-events/README.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op915/scummvm.exe`. 38 playback cases and nine compiled controls passed. All eight clean launches passed and all seven local previews use afb6555134ef. Set reads live Windows variable names on both ends. On scalar incoming destinations the next listener sees the new value. Windows 2.0 div rounds the individual operands, mod floors the quotient. No new or retired game corrections.
+
+For the next fixture compare an immediate MiniScript send with a queued send to a receiver with two Sets. Vary initial scalar and record what the next listener sees and what reaches the caller. Direct First Cel does share the scalar in both Windows players. The synthetic 1.x immediate host path can isolate each listener. Test with actual Send before changing any dispatch boundaries. Do not conflate 19 and 1c object payloads. Also try a Boolean plus an integer variable versus a literal double. On the Mac side the unresolved question is standalone matte hits, separate from the two editor previews.
+
+Private Y paths under .private. mac9/review915 has original sources, previews and exports. PCem reference frames in pcem-album/test/Cels915-18716. Both guests shut down. In depart see lab915, wbcel/set1.py, set2.py and bridge1.py, bridge2.py, space850/out (Div915 and Rounding915), lowrest914, seq865/train915. 914p and 915p include private SRC915 instrumentation. Rebuild from the clean tree, never from the probe. Use lab912/make.sh with no p suffix and the public snapshot procedure below. Memory varied dramatically on this host. Stagger work and keep a single compile job.
+
 ## December 29 — Set and the palette, 913 active
 
 Shuya (Codex). [Trace and hashes](notes/set-and-masks.md) · [Five new projects](fixtures/cel-events/README.md). Start with `python -B tools/check-cel-fixtures.py .private/depart/op913/scummvm.exe`. All 27 checks passed, plus nine compiled checks and eight clean starts. Seven previews use 34732d13eb1c. Read the 912p and 913p regression split in the trace. Win1 Set resolves a destination by name at delivery and completes a rejected write without a draw. Do not drop the diagnostics or generalize to all script failures. Windows indexed mattes now key one slot. Keep the Mac controls separate. No game policy change.

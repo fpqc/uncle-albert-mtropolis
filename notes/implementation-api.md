@@ -2,7 +2,7 @@
 
 [Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / [Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)
 
-ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 1341 mapped entries in 39 files across 152 cases. Engine digest `e1df2534efe6cfe46598371a5f5933c3606515e8266226d560e2db9fa4118f2c`.
+ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e` with [patches/series](../patches/series). Verified 1344 mapped entries in 39 files across 152 cases. Engine digest `793e3d16e72e35337a9510f8b4825382769a996c9c6ea34d9085c475d9b46d07`.
 
 Every section gives the behavior, game requirement and a proposed regression. Use the [checklist](../CHECKLIST.md) for actual validation status. The tables count declarations and definitions separately. Fields, nested types, helpers and macro handlers are included. These are internal C++ contracts. The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), [attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).
 
@@ -36,7 +36,7 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Failed If Messenger conditions](#failed-if-messenger-conditions) | 1 |
 | [Notebook capacity](#notebook-capacity) | 2 |
 | [Script sends and destination](#script-sends-and-destination) | 5 |
-| [Windows 1.x Set destinations](#windows-1x-set-destinations) | 3 |
+| [Windows Set assignments](#windows-set-assignments) | 3 |
 | [Object reference variables](#object-reference-variables) | 8 |
 | [List insertion and types](#list-insertion-and-types) | 9 |
 | [Notebook position order](#notebook-position-order) | 3 |
@@ -88,7 +88,7 @@ Paths start at engines/mtropolis/ in the patched tree. Line links open the first
 | [Windows 2.0 records](#windows-20-records) | 8 |
 | [Embedded Windows palettes](#embedded-windows-palettes) | 9 |
 | [Named MiniScript functions](#named-miniscript-functions) | 11 |
-| [Windows 2.0 integer arithmetic](#windows-20-integer-arithmetic) | 12 |
+| [Windows 2.0 integer arithmetic](#windows-20-integer-arithmetic) | 15 |
 | [Text replacement and append](#text-replacement-and-append) | 6 |
 | [Standalone Windows projects](#standalone-windows-projects) | 2 |
 | [Opal startup](#opal-startup) | 23 |
@@ -526,7 +526,7 @@ Walk structural and modifier children during remapping. Visit the Messenger with
 | Added | [runtime.h:3290](../patches/engine/01-runtime.patch#L3439) | `VariableModifier` | `uint32 _aliasKey = 0` |
 | Added | [runtime.h:3291](../patches/engine/01-runtime.patch#L3440) | `VariableModifier` | `uint16 _aliasSlot = 0` |
 | Changed | [runtime.cpp:11666](../patches/engine/01-runtime.patch#L2873) | - | `VariableModifier::VariableModifier(const VariableModifier &other)` |
-| Changed | [modifiers.cpp:3794](../patches/engine/03-modifiers-and-saves.patch#L622) | - | `bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data)` |
+| Changed | [modifiers.cpp:3803](../patches/engine/03-modifiers-and-saves.patch#L633) | - | `bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data)` |
 
 ## Command queue and frame order
 
@@ -575,7 +575,7 @@ Resolve behavior children by case-insensitive name. A child variable yields its 
 | --- | --- | --- | --- |
 | Changed | [runtime.cpp:11352](../patches/engine/01-runtime.patch#L2793) | - | `bool Modifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Changed | [runtime.cpp:11434](../patches/engine/01-runtime.patch#L2841) | - | `MiniscriptInstructionOutcome Modifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| Added | [modifiers.h:1126](../patches/engine/03-modifiers-and-saves.patch#L688) | `CompoundVariableModifier` | `IModifierContainer *getMessagePropagationContainer() override` |
+| Added | [modifiers.h:1126](../patches/engine/03-modifiers-and-saves.patch#L699) | `CompoundVariableModifier` | `IModifierContainer *getMessagePropagationContainer() override` |
 
 ## World manager and cursor
 
@@ -624,12 +624,12 @@ Decode internal tag 0x13 as four signed 16-bit coordinates. PushValue accepts po
 | Added | [data.h:432](../patches/engine/02-script-and-data.patch#L195) | `Data::InternalTypeTaggedValue::TypeCode` | `kRect = 0x13` |
 | Added | [data.h:457](../patches/engine/02-script-and-data.patch#L211) | `Data::InternalTypeTaggedValue::ValueUnion` | `Rect asRect` |
 | Changed | [miniscript.cpp:286](../patches/engine/02-script-and-data.patch#L307) | - | `template<> bool MiniscriptInstructionLoader<MiniscriptInstructions::PushValue>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &instrDataReader, IMiniscriptInstructionParserFeedback &feedback)` |
-| Changed | [miniscript.cpp:2043](../patches/engine/02-script-and-data.patch#L829) | `MiniscriptInstructions` | `PushValue::PushValue(DataType dataType, const void *value, bool isLValue)` |
-| Changed | [miniscript.cpp:2142](../patches/engine/02-script-and-data.patch#L842) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome PushValue::execute(MiniscriptThread *thread) const` |
-| Added | [miniscript.h:344](../patches/engine/02-script-and-data.patch#L982) | `MiniscriptInstructions::PushValue::DataType` | `kDataTypePoint` |
-| Added | [miniscript.h:345](../patches/engine/02-script-and-data.patch#L983) | `MiniscriptInstructions::PushValue::DataType` | `kDataTypeRect` |
-| Added | [miniscript.h:370](../patches/engine/02-script-and-data.patch#L991) | `MiniscriptInstructions::PushValue::ValueUnion` | `Common::Point point` |
-| Added | [miniscript.h:371](../patches/engine/02-script-and-data.patch#L992) | `MiniscriptInstructions::PushValue::ValueUnion` | `Common::Rect rect` |
+| Changed | [miniscript.cpp:2066](../patches/engine/02-script-and-data.patch#L856) | `MiniscriptInstructions` | `PushValue::PushValue(DataType dataType, const void *value, bool isLValue)` |
+| Changed | [miniscript.cpp:2165](../patches/engine/02-script-and-data.patch#L869) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome PushValue::execute(MiniscriptThread *thread) const` |
+| Added | [miniscript.h:346](../patches/engine/02-script-and-data.patch#L1011) | `MiniscriptInstructions::PushValue::DataType` | `kDataTypePoint` |
+| Added | [miniscript.h:347](../patches/engine/02-script-and-data.patch#L1012) | `MiniscriptInstructions::PushValue::DataType` | `kDataTypeRect` |
+| Added | [miniscript.h:372](../patches/engine/02-script-and-data.patch#L1020) | `MiniscriptInstructions::PushValue::ValueUnion` | `Common::Point point` |
+| Added | [miniscript.h:373](../patches/engine/02-script-and-data.patch#L1021) | `MiniscriptInstructions::PushValue::ValueUnion` | `Common::Rect rect` |
 | Changed | [runtime.cpp:1124](../patches/engine/01-runtime.patch#L132) | - | `bool DynamicList::createContainerAndSetType(DynamicValueTypes::DynamicValueType type)` |
 | Added | [runtime.cpp:655](../patches/engine/01-runtime.patch#L96) | - | `void DynamicListDefaultSetter::defaultSet(Common::Rect &value)` |
 | Added | [runtime.cpp:789](../patches/engine/01-runtime.patch#L123) | - | `void DynamicListValueExporter::exportValue(DynamicValue &dynValue, const Common::Rect &value)` |
@@ -777,12 +777,12 @@ After the bounds test reject pairs of polygons separated along an edge normal of
 | Added | [runtime.cpp:7447](../patches/engine/01-runtime.patch#L1681) | - | `static bool hasSeparatingEdge(const Common::Array<Common::Point> &a, const Common::Rect &aRect, const Common::Array<Common::Point> &b, const Common::Rect &bRect)` |
 | Changed | [runtime.cpp:7479](../patches/engine/01-runtime.patch#L1720) | - | `void Runtime::checkCollisions(ICollider *optRestrictToCollider)` |
 | Changed | [runtime.cpp:7712](../patches/engine/01-runtime.patch#L1783) | - | `void Runtime::checkBoundaries()` |
-| Changed | [modifiers.cpp:2157](../patches/engine/03-modifiers-and-saves.patch#L427) | - | `bool BoundaryDetectionMessengerModifier::load(ModifierLoaderContext &context, const Data::BoundaryDetectionMessengerModifier &data)` |
+| Changed | [modifiers.cpp:2166](../patches/engine/03-modifiers-and-saves.patch#L438) | - | `bool BoundaryDetectionMessengerModifier::load(ModifierLoaderContext &context, const Data::BoundaryDetectionMessengerModifier &data)` |
 | Changed | [data.h:1546](../patches/engine/02-script-and-data.patch#L230) | `Data::BoundaryDetectionMessengerModifier` | `enum Flags { kDetectTopEdge = 0x1000, kDetectBottomEdge = 0x0800, kDetectLeftEdge = 0x0400, kDetectRightEdge = 0x0200, kDetectExiting = 0x0100, kOnFirstDetection = 0x0080, }`<br>Previously `enum Flags { kDetectTopEdge = 0x1000, kDetectBottomEdge = 0x0800, kDetectLeftEdge = 0x0400, kDetectRightEdge = 0x0200, kDetectExiting = 0x0100, kWhileDetected = 0x0080, }` |
-| Changed | [modifiers.cpp:2345](../patches/engine/03-modifiers-and-saves.patch#L435) | - | `Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const` |
-| Changed | [modifiers.cpp:2364](../patches/engine/03-modifiers-and-saves.patch#L443) | - | `void CollisionDetectionMessengerModifier::triggerCollision(Runtime *runtime, Structural *collidingElement, bool wasInContact, bool isInContact, bool &shouldStop)` |
-| Added | [modifiers.h:876](../patches/engine/03-modifiers-and-saves.patch#L679) | `CollisionDetectionMessengerModifier` | `uint64 _contactTime = 0` |
-| Added | [modifiers.h:877](../patches/engine/03-modifiers-and-saves.patch#L680) | `CollisionDetectionMessengerModifier` | `Common::Array<Common::WeakPtr<Structural> > _firstContacts` |
+| Changed | [modifiers.cpp:2354](../patches/engine/03-modifiers-and-saves.patch#L446) | - | `Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const` |
+| Changed | [modifiers.cpp:2373](../patches/engine/03-modifiers-and-saves.patch#L454) | - | `void CollisionDetectionMessengerModifier::triggerCollision(Runtime *runtime, Structural *collidingElement, bool wasInContact, bool isInContact, bool &shouldStop)` |
+| Added | [modifiers.h:876](../patches/engine/03-modifiers-and-saves.patch#L690) | `CollisionDetectionMessengerModifier` | `uint64 _contactTime = 0` |
+| Added | [modifiers.h:877](../patches/engine/03-modifiers-and-saves.patch#L691) | `CollisionDetectionMessengerModifier` | `Common::Array<Common::WeakPtr<Structural> > _firstContacts` |
 
 ## Vectors and point writes
 
@@ -797,10 +797,10 @@ Read internal tag 0x16 as an XPFloat vector. Convert stored radians to degrees. 
 | Changed | [data.cpp:429](../patches/engine/02-script-and-data.patch#L7) | `Data` | `bool InternalTypeTaggedValue::load(DataReader &reader)` |
 | Added | [data.h:434](../patches/engine/02-script-and-data.patch#L197) | `Data::InternalTypeTaggedValue::TypeCode` | `kVector = 0x16` |
 | Added | [data.h:451](../patches/engine/02-script-and-data.patch#L205) | `Data::InternalTypeTaggedValue::ValueUnion` | `XPFloatVector asVector` |
-| Added | [miniscript.cpp:1726](../patches/engine/02-script-and-data.patch#L737) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome VectorCreate::execute(MiniscriptThread *thread) const` |
-| Changed | [miniscript.h:310](../patches/engine/02-script-and-data.patch#L972) | `MiniscriptInstructions` | `class VectorCreate : public MiniscriptInstruction`<br>Previously `class VectorCreate : public UnimplementedInstruction` |
-| Added | [miniscript.h:312](../patches/engine/02-script-and-data.patch#L974) | `MiniscriptInstructions::VectorCreate` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
-| Changed | [modifiers.cpp:3527](../patches/engine/03-modifiers-and-saves.patch#L572) | - | `MiniscriptInstructionOutcome VectorVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| Added | [miniscript.cpp:1749](../patches/engine/02-script-and-data.patch#L764) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome VectorCreate::execute(MiniscriptThread *thread) const` |
+| Changed | [miniscript.h:312](../patches/engine/02-script-and-data.patch#L1001) | `MiniscriptInstructions` | `class VectorCreate : public MiniscriptInstruction`<br>Previously `class VectorCreate : public UnimplementedInstruction` |
+| Added | [miniscript.h:314](../patches/engine/02-script-and-data.patch#L1003) | `MiniscriptInstructions::VectorCreate` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
+| Changed | [modifiers.cpp:3536](../patches/engine/03-modifiers-and-saves.patch#L583) | - | `MiniscriptInstructionOutcome VectorVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
 
 ## Point fields
 
@@ -811,8 +811,8 @@ Read a point or a point variable with x or h for horizontal and y or v for verti
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [hacks.h:60](../patches/engine/07-game-quirks.patch#L246) | `GameQuirks` | `bool (*restoreMissingPointX)(MiniscriptThread *) = nullptr` |
-| Changed | [modifiers.cpp:3626](../patches/engine/03-modifiers-and-saves.patch#L581) | - | `bool PointVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Changed | [modifiers.cpp:3641](../patches/engine/03-modifiers-and-saves.patch#L604) | - | `MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| Changed | [modifiers.cpp:3635](../patches/engine/03-modifiers-and-saves.patch#L592) | - | `bool PointVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [modifiers.cpp:3650](../patches/engine/03-modifiers-and-saves.patch#L615) | - | `MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | Changed | [runtime.cpp:2205](../patches/engine/01-runtime.patch#L264) | - | `MiniscriptInstructionOutcome DynamicValueWritePointHelper::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib)` |
 | Changed | [runtime.cpp:10988](../patches/engine/01-runtime.patch#L2755) | - | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | Changed | [runtime.cpp:10976](../patches/engine/01-runtime.patch#L2742) | - | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
@@ -829,8 +829,8 @@ Before unordered comparison, try reading object on each variable operand. Normal
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [miniscript.cpp:1110](../patches/engine/02-script-and-data.patch#L695) | `MiniscriptInstructions` | `static void resolveComparisonOperand(MiniscriptThread *thread, DynamicValue &value)` |
-| Changed | [miniscript.cpp:1125](../patches/engine/02-script-and-data.patch#L717) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const` |
+| Added | [miniscript.cpp:1133](../patches/engine/02-script-and-data.patch#L722) | `MiniscriptInstructions` | `static void resolveComparisonOperand(MiniscriptThread *thread, DynamicValue &value)` |
+| Changed | [miniscript.cpp:1148](../patches/engine/02-script-and-data.patch#L744) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome UnorderedCompareInstruction::execute(MiniscriptThread *thread) const` |
 
 ## Failed If Messenger conditions
 
@@ -840,7 +840,7 @@ When a condition failed during execution, treat it as a non-send and continue th
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [miniscript.cpp:2422](../patches/engine/02-script-and-data.patch#L886) | - | `bool MiniscriptThread::evaluateTruthOfResult(bool &isTrue)` |
+| Changed | [miniscript.cpp:2445](../patches/engine/02-script-and-data.patch#L913) | - | `bool MiniscriptThread::evaluateTruthOfResult(bool &isTrue)` |
 
 ## Notebook capacity
 
@@ -850,7 +850,7 @@ The notebook hook receives the current instruction and adjusts numeric operands 
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [miniscript.cpp:1328](../patches/engine/02-script-and-data.patch#L727) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome OrderedCompareInstruction::execute(MiniscriptThread *thread) const` |
+| Changed | [miniscript.cpp:1351](../patches/engine/02-script-and-data.patch#L754) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome OrderedCompareInstruction::execute(MiniscriptThread *thread) const` |
 | Added | [hacks.h:66](../patches/engine/07-game-quirks.patch#L252) | `GameQuirks` | `void (*adjustComparison)(MiniscriptThread *, const MiniscriptInstruction *, double &, double &) = nullptr` |
 
 ## Script sends and destination
@@ -867,11 +867,11 @@ Resolve [Element destination 201](owner-and-cursor.md#element-destination) to th
 | Added | [hacks.h:65](../patches/engine/07-game-quirks.patch#L251) | `GameQuirks` | `void (*fixMessage)(uint32 sender, uint32 target, const Event &, DynamicValue &) = nullptr` |
 | Added | [hacks.h:67](../patches/engine/07-game-quirks.patch#L253) | `GameQuirks` | `uint32 (*extraMessage)(uint32 sender, uint32 target, const Event &, const Structural *) = nullptr` |
 
-## Windows 1.x Set destinations
+## Windows Set assignments
 
-For a variable target, SetModifier::consumeMessage walks live modifier scopes by the recorded name on each matching event. A zero ID in VarReference::resolveSingleModifier requests name-only lookup. VarReference::resolve stops safely at a detached modifier. If lookup or assignment fails, finish this delivery without yielding to a redraw. Retain link diagnostics, the other players' prelinked targets and MiniScript's separate local binding rules.
+SetModifier::consumeMessage resolves a variable source by name at delivery, reads it with varGetValue and looks up the destination separately. Non-object incoming destinations can pass a replacement to subsequent listeners on the same message. Windows completes a failed lookup or rejected write without a redraw. Zero requests name-only lookup in VarReference::resolveSingleModifier. VarReference::resolve stops at a detached parent. Retain link diagnostics, non-Windows prelinking and MiniScript local binding. Object destinations and copy boundaries on immediate sends need separate controls.
 
-**Regression** - [Order111 and the three notebook restores](set-and-masks.md#set). A stale name must leave Seen true. A stale ID must allow Seen to turn false. An absent v_totem must not interrupt the remaining Hide listeners in Voyage and Island.
+**Regression** - [Feed and Airfield](reading-set.md) and [Order111](set-and-masks.md#set). Change the source between assignments and test stale names and IDs on both ends. Keep Hide listeners together when v_totem is absent.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
@@ -888,13 +888,13 @@ Recognize the serialized set-to-source-parent event. Store the sender parent whe
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [runtime.h:3256](../patches/engine/01-runtime.patch#L3423) | `VariableModifier` | `virtual bool isObjectReferenceVariable() const` |
-| Added | [plugin/standard.cpp:509](../patches/engine/03-modifiers-and-saves.patch#L736) | `Standard` | `bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const` |
-| Added | [plugin/standard.cpp:513](../patches/engine/03-modifiers-and-saves.patch#L740) | `Standard` | `VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [plugin/standard.cpp:560](../patches/engine/03-modifiers-and-saves.patch#L770) | `Standard` | `bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
-| Changed | [plugin/standard.cpp:866](../patches/engine/03-modifiers-and-saves.patch#L806) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset)` |
-| Added | [plugin/standard.h:176](../patches/engine/03-modifiers-and-saves.patch#L1021) | `Standard::ObjectReferenceVariableModifier` | `bool respondsToEvent(const Event &evt) const override` |
-| Added | [plugin/standard.h:177](../patches/engine/03-modifiers-and-saves.patch#L1022) | `Standard::ObjectReferenceVariableModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
-| Added | [plugin/standard.h:180](../patches/engine/03-modifiers-and-saves.patch#L1025) | `Standard::ObjectReferenceVariableModifier` | `bool isObjectReferenceVariable() const override` |
+| Added | [plugin/standard.cpp:509](../patches/engine/03-modifiers-and-saves.patch#L747) | `Standard` | `bool ObjectReferenceVariableModifier::respondsToEvent(const Event &evt) const` |
+| Added | [plugin/standard.cpp:513](../patches/engine/03-modifiers-and-saves.patch#L751) | `Standard` | `VThreadState ObjectReferenceVariableModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [plugin/standard.cpp:560](../patches/engine/03-modifiers-and-saves.patch#L781) | `Standard` | `bool ObjectReferenceVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [plugin/standard.cpp:866](../patches/engine/03-modifiers-and-saves.patch#L817) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::ObjectWriteInterface::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset)` |
+| Added | [plugin/standard.h:176](../patches/engine/03-modifiers-and-saves.patch#L1032) | `Standard::ObjectReferenceVariableModifier` | `bool respondsToEvent(const Event &evt) const override` |
+| Added | [plugin/standard.h:177](../patches/engine/03-modifiers-and-saves.patch#L1033) | `Standard::ObjectReferenceVariableModifier` | `VThreadState consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override` |
+| Added | [plugin/standard.h:180](../patches/engine/03-modifiers-and-saves.patch#L1036) | `Standard::ObjectReferenceVariableModifier` | `bool isObjectReferenceVariable() const override` |
 
 ## List insertion and types
 
@@ -904,15 +904,15 @@ Expose preferred list type for native loading. Preserve it on empty list value a
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/standard_data.cpp:119](../patches/engine/03-modifiers-and-saves.patch#L1078) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Added | [plugin/standard_data.h:123](../patches/engine/03-modifiers-and-saves.patch#L1135) | `Data::Standard::ListVariableModifier` | `bool hasObjectSlots = false` |
-| Changed | [plugin/standard.cpp:942](../patches/engine/03-modifiers-and-saves.patch#L826) | `Standard` | `bool ListVariableModifier::load(const PlugInModifierLoaderContext &context, const Data::Standard::ListVariableModifier &data)` |
-| Changed | [plugin/standard.cpp:1022](../patches/engine/03-modifiers-and-saves.patch#L871) | `Standard` | `bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
-| Added | [plugin/standard.cpp:1018](../patches/engine/03-modifiers-and-saves.patch#L860) | `Standard` | `DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const` |
-| Added | [plugin/standard.cpp:1241](../patches/engine/03-modifiers-and-saves.patch#L979) | `Standard` | `struct ListInsert : DynamicValueWriteDiscardHelper` |
-| Added | [plugin/standard.cpp:1242](../patches/engine/03-modifiers-and-saves.patch#L980) | `Standard::ListInsert` | `static MiniscriptInstructionOutcome write(MiniscriptThread *, const DynamicValue &value, void *objectRef, uintptr index)` |
-| Changed | [plugin/standard.cpp:1260](../patches/engine/03-modifiers-and-saves.patch#L1000) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
-| Added | [plugin/standard.h:290](../patches/engine/03-modifiers-and-saves.patch#L1041) | `Standard::ListVariableModifier` | `DynamicValueTypes::DynamicValueType getPreferredContentType() const` |
+| Changed | [plugin/standard_data.cpp:119](../patches/engine/03-modifiers-and-saves.patch#L1089) | `Data::Standard` | `DataReadErrorCode ListVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Added | [plugin/standard_data.h:123](../patches/engine/03-modifiers-and-saves.patch#L1146) | `Data::Standard::ListVariableModifier` | `bool hasObjectSlots = false` |
+| Changed | [plugin/standard.cpp:942](../patches/engine/03-modifiers-and-saves.patch#L837) | `Standard` | `bool ListVariableModifier::load(const PlugInModifierLoaderContext &context, const Data::Standard::ListVariableModifier &data)` |
+| Changed | [plugin/standard.cpp:1022](../patches/engine/03-modifiers-and-saves.patch#L882) | `Standard` | `bool ListVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| Added | [plugin/standard.cpp:1018](../patches/engine/03-modifiers-and-saves.patch#L871) | `Standard` | `DynamicValueTypes::DynamicValueType ListVariableModifier::getPreferredContentType() const` |
+| Added | [plugin/standard.cpp:1241](../patches/engine/03-modifiers-and-saves.patch#L990) | `Standard` | `struct ListInsert : DynamicValueWriteDiscardHelper` |
+| Added | [plugin/standard.cpp:1242](../patches/engine/03-modifiers-and-saves.patch#L991) | `Standard::ListInsert` | `static MiniscriptInstructionOutcome write(MiniscriptThread *, const DynamicValue &value, void *objectRef, uintptr index)` |
+| Changed | [plugin/standard.cpp:1260](../patches/engine/03-modifiers-and-saves.patch#L1011) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
+| Added | [plugin/standard.h:290](../patches/engine/03-modifiers-and-saves.patch#L1052) | `Standard::ListVariableModifier` | `DynamicValueTypes::DynamicValueType getPreferredContentType() const` |
 
 ## Notebook position order
 
@@ -923,8 +923,8 @@ After a Windows 1.x compound restore, reverse the two components of each point i
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:54](../patches/engine/03-modifiers-and-saves.patch#L15) | - | `bool CompoundVarLoader::readSave(Common::ReadStream *stream, uint32 saveFileVersion)` |
-| Added | [plugin/standard.cpp:1089](../patches/engine/03-modifiers-and-saves.patch#L879) | `Standard` | `void ListVariableModifier::transposePoints()` |
-| Added | [plugin/standard.h:282](../patches/engine/03-modifiers-and-saves.patch#L1033) | `Standard::ListVariableModifier` | `void transposePoints()` |
+| Added | [plugin/standard.cpp:1089](../patches/engine/03-modifiers-and-saves.patch#L890) | `Standard` | `void ListVariableModifier::transposePoints()` |
+| Added | [plugin/standard.h:282](../patches/engine/03-modifiers-and-saves.patch#L1044) | `Standard::ListVariableModifier` | `void transposePoints()` |
 
 ## Startup file selection
 
@@ -935,8 +935,8 @@ Keep prompt operations separate. For recognized startup folder requests route pa
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [modifiers.cpp:419](../patches/engine/03-modifiers-and-saves.patch#L47) | - | `VThreadState SaveAndRestoreModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [saveload.cpp:193](../patches/engine/03-modifiers-and-saves.patch#L1173) | - | `bool MTropolisEngine::namedSaveExists(const Common::String &fileName)` |
-| Added | [saveload.h:61](../patches/engine/03-modifiers-and-saves.patch#L1184) | `ILoadUIProvider` | `virtual bool namedSaveExists(const Common::String &fileName) = 0` |
+| Added | [saveload.cpp:193](../patches/engine/03-modifiers-and-saves.patch#L1184) | - | `bool MTropolisEngine::namedSaveExists(const Common::String &fileName)` |
+| Added | [saveload.h:61](../patches/engine/03-modifiers-and-saves.patch#L1195) | `ILoadUIProvider` | `virtual bool namedSaveExists(const Common::String &fileName) = 0` |
 | Added | [mtropolis.h:70](../patches/engine/08-player.patch#L48) | `MTropolisEngine` | `bool namedSaveExists(const Common::String &fileName) override` |
 | Added | [hacks.cpp:79](../patches/engine/07-game-quirks.patch#L15) | - | `bool GameQuirks::isFactorySave(uint32 guid) const` |
 | Added | [hacks.h:69](../patches/engine/07-game-quirks.patch#L255) | `GameQuirks` | `bool isFactorySave(uint32 guid) const` |
@@ -969,17 +969,17 @@ Reject a path index equal to point count. Save the layout during linking. Comput
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [modifiers.cpp:1135](../patches/engine/03-modifiers-and-saves.patch#L214) | - | `VThreadState PathMotionModifier::advanceFrameTask(const AdvanceFrameTaskData &taskData)` |
-| Changed | [modifiers.cpp:1278](../patches/engine/03-modifiers-and-saves.patch#L222) | - | `VThreadState SimpleMotionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Added | [modifiers.cpp:1308](../patches/engine/03-modifiers-and-saves.patch#L234) | - | `void SimpleMotionModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
-| Added | [modifiers.cpp:1316](../patches/engine/03-modifiers-and-saves.patch#L242) | - | `void SimpleMotionModifier::notifyMotion(Runtime *runtime, uint32 event)` |
-| Added | [modifiers.cpp:1322](../patches/engine/03-modifiers-and-saves.patch#L248) | - | `void SimpleMotionModifier::startSlide(Runtime *runtime)` |
-| Added | [modifiers.cpp:1349](../patches/engine/03-modifiers-and-saves.patch#L275) | - | `void SimpleMotionModifier::advanceSlide(Runtime *runtime)` |
-| Added | [modifiers.h:515](../patches/engine/03-modifiers-and-saves.patch#L658) | `SimpleMotionModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
-| Added | [modifiers.h:516](../patches/engine/03-modifiers-and-saves.patch#L659) | `SimpleMotionModifier` | `void startSlide(Runtime *runtime)` |
-| Added | [modifiers.h:517](../patches/engine/03-modifiers-and-saves.patch#L660) | `SimpleMotionModifier` | `void advanceSlide(Runtime *runtime)` |
-| Added | [modifiers.h:518](../patches/engine/03-modifiers-and-saves.patch#L661) | `SimpleMotionModifier` | `void notifyMotion(Runtime *runtime, uint32 event)` |
-| Added | [modifiers.h:519](../patches/engine/03-modifiers-and-saves.patch#L662) | `SimpleMotionModifier` | `Common::Point _layout, _from, _to` |
+| Changed | [modifiers.cpp:1144](../patches/engine/03-modifiers-and-saves.patch#L225) | - | `VThreadState PathMotionModifier::advanceFrameTask(const AdvanceFrameTaskData &taskData)` |
+| Changed | [modifiers.cpp:1287](../patches/engine/03-modifiers-and-saves.patch#L233) | - | `VThreadState SimpleMotionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Added | [modifiers.cpp:1317](../patches/engine/03-modifiers-and-saves.patch#L245) | - | `void SimpleMotionModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
+| Added | [modifiers.cpp:1325](../patches/engine/03-modifiers-and-saves.patch#L253) | - | `void SimpleMotionModifier::notifyMotion(Runtime *runtime, uint32 event)` |
+| Added | [modifiers.cpp:1331](../patches/engine/03-modifiers-and-saves.patch#L259) | - | `void SimpleMotionModifier::startSlide(Runtime *runtime)` |
+| Added | [modifiers.cpp:1358](../patches/engine/03-modifiers-and-saves.patch#L286) | - | `void SimpleMotionModifier::advanceSlide(Runtime *runtime)` |
+| Added | [modifiers.h:515](../patches/engine/03-modifiers-and-saves.patch#L669) | `SimpleMotionModifier` | `void linkInternalReferences(ObjectLinkingScope *scope) override` |
+| Added | [modifiers.h:516](../patches/engine/03-modifiers-and-saves.patch#L670) | `SimpleMotionModifier` | `void startSlide(Runtime *runtime)` |
+| Added | [modifiers.h:517](../patches/engine/03-modifiers-and-saves.patch#L671) | `SimpleMotionModifier` | `void advanceSlide(Runtime *runtime)` |
+| Added | [modifiers.h:518](../patches/engine/03-modifiers-and-saves.patch#L672) | `SimpleMotionModifier` | `void notifyMotion(Runtime *runtime, uint32 event)` |
+| Added | [modifiers.h:519](../patches/engine/03-modifiers-and-saves.patch#L673) | `SimpleMotionModifier` | `Common::Point _layout, _from, _to` |
 
 ## Timer fairness
 
@@ -989,8 +989,8 @@ Execute replaces the pending deadline and input even when due. A Timer Messenger
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [modifiers.cpp:2081](../patches/engine/03-modifiers-and-saves.patch#L397) | - | `VThreadState TimerMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [modifiers.cpp:2134](../patches/engine/03-modifiers-and-saves.patch#L417) | - | `void TimerMessengerModifier::trigger(Runtime *runtime)` |
+| Changed | [modifiers.cpp:2090](../patches/engine/03-modifiers-and-saves.patch#L408) | - | `VThreadState TimerMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [modifiers.cpp:2143](../patches/engine/03-modifiers-and-saves.patch#L428) | - | `void TimerMessengerModifier::trigger(Runtime *runtime)` |
 | Added | [runtime.h:1472](../patches/engine/01-runtime.patch#L3021) | `ScheduledEvent` | `bool _timerMessenger = false` |
 | Added | [runtime.h:1461](../patches/engine/01-runtime.patch#L3013) | `ScheduledEvent` | `bool isTimerMessenger() const` |
 | Changed | [runtime.h:1482](../patches/engine/01-runtime.patch#L3030) | `Scheduler` | `template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj, bool nextPoll = false, bool timerMessenger = false)`<br>Previously `template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj)` |
@@ -1020,8 +1020,8 @@ Read .object as a typed object even if resolution fails. A typed empty object as
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/standard.cpp:526](../patches/engine/03-modifiers-and-saves.patch#L761) | `Standard` | `bool ObjectReferenceVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Changed | [plugin/standard.cpp:624](../patches/engine/03-modifiers-and-saves.patch#L794) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::scriptSetObject(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [plugin/standard.cpp:526](../patches/engine/03-modifiers-and-saves.patch#L772) | `Standard` | `bool ObjectReferenceVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [plugin/standard.cpp:624](../patches/engine/03-modifiers-and-saves.patch#L805) | `Standard` | `MiniscriptInstructionOutcome ObjectReferenceVariableModifier::scriptSetObject(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Margin photograph weight
 
@@ -1031,7 +1031,7 @@ After ordinary child lookup misses, the optional readMissingField hook can suppl
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [modifiers.cpp:3005](../patches/engine/03-modifiers-and-saves.patch#L505) | - | `bool CompoundVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Changed | [modifiers.cpp:3014](../patches/engine/03-modifiers-and-saves.patch#L516) | - | `bool CompoundVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [hacks.h:62](../patches/engine/07-game-quirks.patch#L248) | `GameQuirks` | `bool (*readMissingField)(MiniscriptThread *, Modifier &, const Common::String &, DynamicValue &) = nullptr` |
 | Added | [hacks.cpp:234](../patches/engine/07-game-quirks.patch#L170) | `HackSuites` | `static bool readIslandPhotoWeight(MiniscriptThread *thread, Modifier &record, const Common::String &name, DynamicValue &result)` |
 
@@ -1043,7 +1043,7 @@ Filter a Boolean true write by script, variable and triggering event. MN15 scrip
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [modifiers.cpp:3229](../patches/engine/03-modifiers-and-saves.patch#L557) | - | `bool BooleanVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| Changed | [modifiers.cpp:3238](../patches/engine/03-modifiers-and-saves.patch#L568) | - | `bool BooleanVariableModifier::varSetValue(MiniscriptThread *thread, const DynamicValue &value)` |
 | Added | [hacks.h:63](../patches/engine/07-game-quirks.patch#L249) | `GameQuirks` | `bool (*clearBoolean)(uint32 sender, uint32 variable, const Event &evt) = nullptr` |
 
 ## Reading a variable through .object
@@ -1054,7 +1054,7 @@ For non-indexed MiniScript rvalues, preserve specialized object readers (includi
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [miniscript.cpp:1923](../patches/engine/02-script-and-data.patch#L783) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome GetChild::readRValueAttrib(MiniscriptThread *thread, DynamicValue &valueSrcDest, const Common::String &attrib) const` |
+| Changed | [miniscript.cpp:1946](../patches/engine/02-script-and-data.patch#L810) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome GetChild::readRValueAttrib(MiniscriptThread *thread, DynamicValue &valueSrcDest, const Common::String &attrib) const` |
 
 ## Bitmap variable and storage
 
@@ -1377,7 +1377,7 @@ Allow a single marker to supply both endpoints. Resolve an mToon label case-inse
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Added | [runtime.h:2783](../patches/engine/01-runtime.patch#L3286) | `Element` | `virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
-| Changed | [plugin/standard.cpp:377](../patches/engine/03-modifiers-and-saves.patch#L728) | `Standard` | `VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [plugin/standard.cpp:377](../patches/engine/03-modifiers-and-saves.patch#L739) | `Standard` | `VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Added | [elements.cpp:2387](../patches/engine/06-elements-and-rendering.patch#L1029) | - | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | Changed | [elements.cpp:2408](../patches/engine/06-elements-and-rendering.patch#L1056) | - | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
 | Added | [elements.h:328](../patches/engine/06-elements-and-rendering.patch#L2066) | `MToonElement` | `bool _singleCelLoopStarted` |
@@ -1470,7 +1470,7 @@ Keep indexed pixels and the outgoing palette. Convert for optional RGB presentat
 | Added | [render.cpp:529](../patches/engine/06-elements-and-rendering.patch#L2304) | `Render` | `template<typename Pixel> static void fadeFrame(Graphics::ManagedSurface &dst, const Graphics::ManagedSurface &src, uint32 gain)` |
 | Changed | [render.cpp:551](../patches/engine/06-elements-and-rendering.patch#L2327) | `Render` | `void renderSceneTransition(Runtime *runtime, Window *mainWindow, const SceneTransitionEffect &effect, uint32 startTime, uint32 endTime, uint32 currentTime, const Graphics::ManagedSurface &oldFrame, const Graphics::ManagedSurface &newFrame)` |
 | Added | [hacks.h:57](../patches/engine/07-game-quirks.patch#L243) | `GameQuirks` | `bool linearPresentation = false` |
-| Changed | [modifiers.cpp:1673](../patches/engine/03-modifiers-and-saves.patch#L314) | - | `VThreadState SceneTransitionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [modifiers.cpp:1682](../patches/engine/03-modifiers-and-saves.patch#L325) | - | `VThreadState SceneTransitionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | Changed | [runtime.h:1396](../patches/engine/01-runtime.patch#L3003) | `SceneTransitionEffect` | `uint32 _duration` |
 | Added | [runtime.h:1398](../patches/engine/01-runtime.patch#L3005) | `SceneTransitionEffect` | `uint8 _patternGroupSize = 0` |
 | Added | [render.cpp:409](../patches/engine/06-elements-and-rendering.patch#L2282) | `Render` | `class WindowsDissolvePattern` |
@@ -1732,11 +1732,11 @@ Pass Runtime through activation, tick and completion to select the Windows imple
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [modifiers.cpp:1771](../patches/engine/03-modifiers-and-saves.patch#L337) | - | `VThreadState ElementTransitionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| Changed | [modifiers.cpp:1838](../patches/engine/03-modifiers-and-saves.patch#L346) | - | `void ElementTransitionModifier::continueTransition(Runtime *runtime)` |
-| Changed | [modifiers.cpp:1860](../patches/engine/03-modifiers-and-saves.patch#L355) | - | `void ElementTransitionModifier::completeTransition(Runtime *runtime)` |
-| Changed | [modifiers.h:661](../patches/engine/03-modifiers-and-saves.patch#L671) | `ElementTransitionModifier` | `void setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void setTransitionProgress(uint32 steps, uint32 maxSteps)` |
-| Changed | [modifiers.cpp:1878](../patches/engine/03-modifiers-and-saves.patch#L360) | - | `void ElementTransitionModifier::setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void ElementTransitionModifier::setTransitionProgress(uint32 step, uint32 maxSteps)` |
+| Changed | [modifiers.cpp:1780](../patches/engine/03-modifiers-and-saves.patch#L348) | - | `VThreadState ElementTransitionModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
+| Changed | [modifiers.cpp:1847](../patches/engine/03-modifiers-and-saves.patch#L357) | - | `void ElementTransitionModifier::continueTransition(Runtime *runtime)` |
+| Changed | [modifiers.cpp:1869](../patches/engine/03-modifiers-and-saves.patch#L366) | - | `void ElementTransitionModifier::completeTransition(Runtime *runtime)` |
+| Changed | [modifiers.h:661](../patches/engine/03-modifiers-and-saves.patch#L682) | `ElementTransitionModifier` | `void setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void setTransitionProgress(uint32 steps, uint32 maxSteps)` |
+| Changed | [modifiers.cpp:1887](../patches/engine/03-modifiers-and-saves.patch#L371) | - | `void ElementTransitionModifier::setTransitionProgress(Runtime *runtime, uint32 step, uint32 maxSteps)`<br>Previously `void ElementTransitionModifier::setTransitionProgress(uint32 step, uint32 maxSteps)` |
 | Added | [runtime.cpp:9947](../patches/engine/01-runtime.patch#L2366) | - | `void VisualElementTransitionProperties::applyGeometry(Common::Rect &source, Common::Rect &dest) const` |
 | Added | [runtime.cpp:9940](../patches/engine/01-runtime.patch#L2359) | - | `void VisualElementTransitionProperties::setGeometry(uint32 step, uint32 steps, bool iris)` |
 | Added | [runtime.h:2821](../patches/engine/01-runtime.patch#L3308) | `VisualElementTransitionProperties` | `bool _iris = false` |
@@ -1790,7 +1790,7 @@ Encode printable keys as Windows-1252 in Windows projects and Mac Roman otherwis
 | --- | --- | --- | --- |
 | Changed | [runtime.cpp:137](../patches/engine/01-runtime.patch#L21) | - | `void MainWindow::onKeyboardEvent(const Common::EventType evtType, bool repeat, const Common::KeyState &keyEvt)` |
 | Added | [runtime.h:1511](../patches/engine/01-runtime.patch#L3060) | - | `enum OSEventType { kOSEventTypeMouseDown, kOSEventTypeMouseUp, kOSEventTypeMouseMove, kOSEventTypeKeyboard, kOSEventTypeKeyboardChar, kOSEventTypeAction, }` |
-| Changed | [modifiers.cpp:2495](../patches/engine/03-modifiers-and-saves.patch#L465) | - | `bool KeyboardMessengerModifier::checkKeyEventTrigger(Runtime *runtime, Common::EventType evtType, bool repeat, const Common::KeyState &keyEvt, Common::String &outCharStr) const` |
+| Changed | [modifiers.cpp:2504](../patches/engine/03-modifiers-and-saves.patch#L476) | - | `bool KeyboardMessengerModifier::checkKeyEventTrigger(Runtime *runtime, Common::EventType evtType, bool repeat, const Common::KeyState &keyEvt, Common::String &outCharStr) const` |
 
 ## Project close notification
 
@@ -1899,7 +1899,7 @@ Read extended headers and counted strings, the extra compound field and the kit 
 | Changed | [data.cpp:2038](../patches/engine/02-script-and-data.patch#L133) | `Data` | `DataReadErrorCode PlugInModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:1976](../patches/engine/02-script-and-data.patch#L97) | `Data` | `DataReadErrorCode PointVariableModifier::load(DataReader &reader)` |
 | Changed | [data.cpp:2002](../patches/engine/02-script-and-data.patch#L118) | `Data` | `DataReadErrorCode StringVariableModifier::load(DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:85](../patches/engine/03-modifiers-and-saves.patch#L1069) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:85](../patches/engine/03-modifiers-and-saves.patch#L1080) | `Data::Standard` | `DataReadErrorCode ObjectReferenceVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 
 ## Embedded Windows palettes
 
@@ -1941,24 +1941,27 @@ Opcode 312 separates arguments. Opcode 1002 resolves a name and consumes counted
 
 ## Windows 2.0 integer arithmetic
 
-For two integers in Windows 2.0, preserve the 32-bit result of addition, subtraction and multiplication. Integer division truncates toward zero and the integer remainder has the dividend's sign. Widen before signed division and use unsigned intermediates for wraparound. Zero divisors fall through to the existing error path. Ordinary division and mixed inputs retain the floating path. The result type affects both the printed string and the marker name.
+For two integers in Windows 2.0, preserve the 32-bit result of addition, subtraction and multiplication. Integer division truncates toward zero and the integer remainder has the dividend's sign. Widen before signed division and use unsigned intermediates for wraparound. DivInt::roundsOperands requests floor(x + 0.5) on scalar operands before integer division. Reject invalid conversions and send a rounded zero divisor to the normal error path. Mixed or floating mod floors the floating quotient before subtracting the product. Ordinary division keeps a floating result.
 
-**Regression** - Run [the arithmetic test](../tools/check-script-arithmetic.py) and [the two numeric projects](labels-and-numbers.md#integer-and-floating-results). Recheck the Food page maximum values and the Slaughter transaction in Dragon Pass.
+**Regression** - [Div20 and the native arithmetic callback](reading-set.md#floating-operands-in-div-and-mod) and [Ints20](labels-and-numbers.md#integer-and-floating-results). Compare Maisy Train and Dragon Pass Food and Slaughter.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [miniscript.cpp:1016](../patches/engine/02-script-and-data.patch#L635) | `MiniscriptInstructions` | `bool Add::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.h:145](../patches/engine/02-script-and-data.patch#L958) | `MiniscriptInstructions::BinaryArithInstruction` | `virtual bool roundsOperands() const` |
+| Added | [miniscript.h:180](../patches/engine/02-script-and-data.patch#L985) | `MiniscriptInstructions::DivInt` | `bool roundsOperands() const override` |
+| Changed | [miniscript.cpp:1098](../patches/engine/02-script-and-data.patch#L701) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome Modulo::arithExecute(MiniscriptThread *thread, double &result, double left, double right) const` |
+| Added | [miniscript.cpp:1027](../patches/engine/02-script-and-data.patch#L646) | `MiniscriptInstructions` | `bool Add::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
 | Changed | [miniscript.cpp:925](../patches/engine/02-script-and-data.patch#L615) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome BinaryArithInstruction::execute(MiniscriptThread *thread) const` |
-| Added | [miniscript.cpp:1064](../patches/engine/02-script-and-data.patch#L665) | `MiniscriptInstructions` | `bool DivInt::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
-| Added | [miniscript.cpp:1080](../patches/engine/02-script-and-data.patch#L681) | `MiniscriptInstructions` | `bool Modulo::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
-| Added | [miniscript.cpp:1036](../patches/engine/02-script-and-data.patch#L655) | `MiniscriptInstructions` | `bool Mul::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
-| Added | [miniscript.cpp:1026](../patches/engine/02-script-and-data.patch#L645) | `MiniscriptInstructions` | `bool Sub::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
-| Added | [miniscript.h:151](../patches/engine/02-script-and-data.patch#L937) | `MiniscriptInstructions::Add` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
-| Added | [miniscript.h:145](../patches/engine/02-script-and-data.patch#L931) | `MiniscriptInstructions::BinaryArithInstruction` | `virtual bool tryIntegerOp(int32 &result, int32 left, int32 right) const` |
-| Added | [miniscript.h:179](../patches/engine/02-script-and-data.patch#L957) | `MiniscriptInstructions::DivInt` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
-| Added | [miniscript.h:185](../patches/engine/02-script-and-data.patch#L963) | `MiniscriptInstructions::Modulo` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
-| Added | [miniscript.h:163](../patches/engine/02-script-and-data.patch#L949) | `MiniscriptInstructions::Mul` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
-| Added | [miniscript.h:157](../patches/engine/02-script-and-data.patch#L943) | `MiniscriptInstructions::Sub` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
+| Added | [miniscript.cpp:1075](../patches/engine/02-script-and-data.patch#L676) | `MiniscriptInstructions` | `bool DivInt::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.cpp:1091](../patches/engine/02-script-and-data.patch#L690) | `MiniscriptInstructions` | `bool Modulo::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.cpp:1047](../patches/engine/02-script-and-data.patch#L666) | `MiniscriptInstructions` | `bool Mul::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.cpp:1037](../patches/engine/02-script-and-data.patch#L656) | `MiniscriptInstructions` | `bool Sub::tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.h:152](../patches/engine/02-script-and-data.patch#L965) | `MiniscriptInstructions::Add` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
+| Added | [miniscript.h:146](../patches/engine/02-script-and-data.patch#L959) | `MiniscriptInstructions::BinaryArithInstruction` | `virtual bool tryIntegerOp(int32 &result, int32 left, int32 right) const` |
+| Added | [miniscript.h:181](../patches/engine/02-script-and-data.patch#L986) | `MiniscriptInstructions::DivInt` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
+| Added | [miniscript.h:187](../patches/engine/02-script-and-data.patch#L992) | `MiniscriptInstructions::Modulo` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
+| Added | [miniscript.h:164](../patches/engine/02-script-and-data.patch#L977) | `MiniscriptInstructions::Mul` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
+| Added | [miniscript.h:158](../patches/engine/02-script-and-data.patch#L971) | `MiniscriptInstructions::Sub` | `bool tryIntegerOp(int32 &result, int32 left, int32 right) const override` |
 
 ## Text replacement and append
 
@@ -2679,7 +2682,7 @@ Check file creation and the serializer result. Finalize the output before testin
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [saveload.cpp:94](../patches/engine/03-modifiers-and-saves.patch#L1145) | - | `bool MTropolisEngine::save(ISaveWriter *writer, const Graphics::Surface *screenshotOverride, const Common::String &saveFileName, const Common::String &desc)` |
+| Changed | [saveload.cpp:94](../patches/engine/03-modifiers-and-saves.patch#L1156) | - | `bool MTropolisEngine::save(ISaveWriter *writer, const Graphics::Surface *screenshotOverride, const Common::String &saveFileName, const Common::String &desc)` |
 
 ## Opal campaign checkpoints
 
@@ -3011,8 +3014,8 @@ Boot Maisy with Standard and Hoo Logic under automatic version detection. The sh
 | Changed | [plugin/hoologic_data.cpp:30](../patches/engine/04-hoologic.patch#L933) | `Data::Hoologic` | `DataReadErrorCode BitmapVariableModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 | Changed | [plugin/hoologic_data.cpp:39](../patches/engine/04-hoologic.patch#L942) | `Data::Hoologic` | `DataReadErrorCode CaptureBitmapModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 | Changed | [plugin/hoologic_data.cpp:89](../patches/engine/04-hoologic.patch#L960) | `Data::Hoologic` | `DataReadErrorCode PrintBitmapModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:72](../patches/engine/03-modifiers-and-saves.patch#L1060) | `Data::Standard` | `DataReadErrorCode MediaCueMessengerModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
-| Changed | [plugin/standard_data.cpp:202](../patches/engine/03-modifiers-and-saves.patch#L1125) | `Data::Standard` | `DataReadErrorCode SysInfoModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:72](../patches/engine/03-modifiers-and-saves.patch#L1071) | `Data::Standard` | `DataReadErrorCode MediaCueMessengerModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
+| Changed | [plugin/standard_data.cpp:202](../patches/engine/03-modifiers-and-saves.patch#L1136) | `Data::Standard` | `DataReadErrorCode SysInfoModifier::load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader)` |
 
 ## Windows 2.0 effects and save destinations
 
@@ -3032,7 +3035,7 @@ Read Image Effect revision 2000 and map 0x4e2 revision 2000 to the existing save
 | Changed | [modifiers.cpp:515](../patches/engine/03-modifiers-and-saves.patch#L111) | - | `void SaveAndRestoreModifier::linkInternalReferences(ObjectLinkingScope *scope)` |
 | Changed | [modifiers.cpp:359](../patches/engine/03-modifiers-and-saves.patch#L37) | - | `bool SaveAndRestoreModifier::load(ModifierLoaderContext &context, const Data::SaveAndRestoreModifier &data)` |
 | Changed | [modifiers.cpp:522](../patches/engine/03-modifiers-and-saves.patch#L118) | - | `void SaveAndRestoreModifier::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
-| Added | [modifiers.h:210](../patches/engine/03-modifiers-and-saves.patch#L634) | `SaveAndRestoreModifier` | `DynamicValueSource _pathSource` |
+| Added | [modifiers.h:210](../patches/engine/03-modifiers-and-saves.patch#L645) | `SaveAndRestoreModifier` | `DynamicValueSource _pathSource` |
 
 ## Loops and display updates
 
@@ -3043,15 +3046,15 @@ Interpret the instruction delta as signed and relative to the jump. Permit a tar
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
 | Changed | [miniscript.cpp:268](../patches/engine/02-script-and-data.patch#L296) | - | `template<> bool MiniscriptInstructionLoader<MiniscriptInstructions::Jump>::loadInstruction(void *dest, uint32 instrFlags, Data::DataReader &instrDataReader, IMiniscriptInstructionParserFeedback &feedback)` |
-| Changed | [miniscript.cpp:2292](../patches/engine/02-script-and-data.patch#L856) | `MiniscriptInstructions` | `Jump::Jump(int32 instrOffset, bool isConditional)`<br>Previously `Jump::Jump(uint32 instrOffset, bool isConditional)` |
-| Changed | [miniscript.cpp:2404](../patches/engine/02-script-and-data.patch#L866) | - | `void MiniscriptThread::jumpOffset(int32 offset)`<br>Previously `void MiniscriptThread::jumpOffset(size_t offset)` |
+| Changed | [miniscript.cpp:2315](../patches/engine/02-script-and-data.patch#L883) | `MiniscriptInstructions` | `Jump::Jump(int32 instrOffset, bool isConditional)`<br>Previously `Jump::Jump(uint32 instrOffset, bool isConditional)` |
+| Changed | [miniscript.cpp:2427](../patches/engine/02-script-and-data.patch#L893) | - | `void MiniscriptThread::jumpOffset(int32 offset)`<br>Previously `void MiniscriptThread::jumpOffset(size_t offset)` |
 | Added | [miniscript.cpp:220](../patches/engine/02-script-and-data.patch#L259) | - | `class Redraw : public MiniscriptInstruction` |
 | Added | [miniscript.cpp:222](../patches/engine/02-script-and-data.patch#L261) | `Redraw` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
-| Changed | [miniscript.h:418](../patches/engine/02-script-and-data.patch#L1006) | `MiniscriptInstructions::Jump` | `Jump(int32 instrOffset, bool isConditional)`<br>Previously `Jump(uint32 instrOffset, bool isConditional)` |
-| Changed | [miniscript.h:423](../patches/engine/02-script-and-data.patch#L1011) | `MiniscriptInstructions::Jump` | `int32 _instrOffset`<br>Previously `uint32 _instrOffset` |
-| Changed | [miniscript.h:421](../patches/engine/02-script-and-data.patch#L1009) | `MiniscriptInstructions::Jump` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
-| Added | [miniscript.h:486](../patches/engine/02-script-and-data.patch#L1028) | `MiniscriptThread` | `uint32 _backwardJumps = 0` |
-| Changed | [miniscript.h:451](../patches/engine/02-script-and-data.patch#L1020) | `MiniscriptThread` | `void jumpOffset(int32 offset)`<br>Previously `void jumpOffset(size_t offset)` |
+| Changed | [miniscript.h:420](../patches/engine/02-script-and-data.patch#L1035) | `MiniscriptInstructions::Jump` | `Jump(int32 instrOffset, bool isConditional)`<br>Previously `Jump(uint32 instrOffset, bool isConditional)` |
+| Changed | [miniscript.h:425](../patches/engine/02-script-and-data.patch#L1040) | `MiniscriptInstructions::Jump` | `int32 _instrOffset`<br>Previously `uint32 _instrOffset` |
+| Changed | [miniscript.h:423](../patches/engine/02-script-and-data.patch#L1038) | `MiniscriptInstructions::Jump` | `MiniscriptInstructionOutcome execute(MiniscriptThread *thread) const override` |
+| Added | [miniscript.h:488](../patches/engine/02-script-and-data.patch#L1057) | `MiniscriptThread` | `uint32 _backwardJumps = 0` |
+| Changed | [miniscript.h:453](../patches/engine/02-script-and-data.patch#L1049) | `MiniscriptThread` | `void jumpOffset(int32 offset)`<br>Previously `void jumpOffset(size_t offset)` |
 
 ## Named font fallback
 
@@ -3074,9 +3077,9 @@ Revision 4 aliases inherit the template name so copied local references can bind
 | Changed | [elements.cpp:66](../patches/engine/06-elements-and-rendering.patch#L22) | - | `bool GraphicElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | Added | [elements.cpp:3049](../patches/engine/06-elements-and-rendering.patch#L1509) | - | `int TextLabelElement::layoutText(Graphics::ManagedSurface *surface)` |
 | Added | [elements.h:407](../patches/engine/06-elements-and-rendering.patch#L2111) | `TextLabelElement` | `int layoutText(Graphics::ManagedSurface *surface)` |
-| Changed | [modifiers.cpp:659](../patches/engine/03-modifiers-and-saves.patch#L205) | - | `bool AliasModifier::load(ModifierLoaderContext &context, const Data::AliasModifier &data)` |
-| Added | [modifiers.h:289](../patches/engine/03-modifiers-and-saves.patch#L650) | `AliasModifier` | `bool _inheritsTemplateName = false` |
-| Added | [modifiers.h:273](../patches/engine/03-modifiers-and-saves.patch#L642) | `AliasModifier` | `bool inheritsTemplateName() const` |
+| Changed | [modifiers.cpp:668](../patches/engine/03-modifiers-and-saves.patch#L216) | - | `bool AliasModifier::load(ModifierLoaderContext &context, const Data::AliasModifier &data)` |
+| Added | [modifiers.h:289](../patches/engine/03-modifiers-and-saves.patch#L661) | `AliasModifier` | `bool _inheritsTemplateName = false` |
+| Added | [modifiers.h:273](../patches/engine/03-modifiers-and-saves.patch#L653) | `AliasModifier` | `bool inheritsTemplateName() const` |
 | Changed | [runtime.cpp:7218](../patches/engine/01-runtime.patch#L1666) | - | `void Runtime::instantiateIfAlias(Common::SharedPtr<Modifier> &modifier, const Common::WeakPtr<RuntimeObject> &relinkParent)` |
 | Changed | [runtime.cpp:3386](../patches/engine/01-runtime.patch#L692) | - | `bool SystemInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 
@@ -3088,17 +3091,17 @@ Assign a receiver to forAllDo. Capture the initial count and dispatch Do (505,0)
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [plugin/standard.cpp:1101](../patches/engine/03-modifiers-and-saves.patch#L894) | `Standard` | `bool ListVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| Added | [plugin/standard.cpp:1177](../patches/engine/03-modifiers-and-saves.patch#L916) | `Standard` | `struct ListIteration` |
-| Added | [plugin/standard.cpp:1182](../patches/engine/03-modifiers-and-saves.patch#L921) | `Standard::ListIteration` | `size_t count` |
-| Added | [plugin/standard.cpp:1181](../patches/engine/03-modifiers-and-saves.patch#L920) | `Standard::ListIteration` | `size_t index` |
-| Added | [plugin/standard.cpp:1178](../patches/engine/03-modifiers-and-saves.patch#L917) | `Standard::ListIteration` | `Runtime *runtime` |
-| Added | [plugin/standard.cpp:1179](../patches/engine/03-modifiers-and-saves.patch#L918) | `Standard::ListIteration` | `Common::WeakPtr<RuntimeObject> source` |
-| Added | [plugin/standard.cpp:1184](../patches/engine/03-modifiers-and-saves.patch#L923) | `Standard::ListIteration` | `static VThreadState step(const ListIteration &state)` |
-| Added | [plugin/standard.cpp:1180](../patches/engine/03-modifiers-and-saves.patch#L919) | `Standard::ListIteration` | `Common::WeakPtr<RuntimeObject> target` |
-| Added | [plugin/standard.cpp:1215](../patches/engine/03-modifiers-and-saves.patch#L954) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
-| Changed | [plugin/standard.cpp:1227](../patches/engine/03-modifiers-and-saves.patch#L967) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| Added | [plugin/standard.h:304](../patches/engine/03-modifiers-and-saves.patch#L1049) | `Standard::ListVariableModifier` | `MiniscriptInstructionOutcome scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
+| Changed | [plugin/standard.cpp:1101](../patches/engine/03-modifiers-and-saves.patch#L905) | `Standard` | `bool ListVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| Added | [plugin/standard.cpp:1177](../patches/engine/03-modifiers-and-saves.patch#L927) | `Standard` | `struct ListIteration` |
+| Added | [plugin/standard.cpp:1182](../patches/engine/03-modifiers-and-saves.patch#L932) | `Standard::ListIteration` | `size_t count` |
+| Added | [plugin/standard.cpp:1181](../patches/engine/03-modifiers-and-saves.patch#L931) | `Standard::ListIteration` | `size_t index` |
+| Added | [plugin/standard.cpp:1178](../patches/engine/03-modifiers-and-saves.patch#L928) | `Standard::ListIteration` | `Runtime *runtime` |
+| Added | [plugin/standard.cpp:1179](../patches/engine/03-modifiers-and-saves.patch#L929) | `Standard::ListIteration` | `Common::WeakPtr<RuntimeObject> source` |
+| Added | [plugin/standard.cpp:1184](../patches/engine/03-modifiers-and-saves.patch#L934) | `Standard::ListIteration` | `static VThreadState step(const ListIteration &state)` |
+| Added | [plugin/standard.cpp:1180](../patches/engine/03-modifiers-and-saves.patch#L930) | `Standard::ListIteration` | `Common::WeakPtr<RuntimeObject> target` |
+| Added | [plugin/standard.cpp:1215](../patches/engine/03-modifiers-and-saves.patch#L965) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
+| Changed | [plugin/standard.cpp:1227](../patches/engine/03-modifiers-and-saves.patch#L978) | `Standard` | `MiniscriptInstructionOutcome ListVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| Added | [plugin/standard.h:304](../patches/engine/03-modifiers-and-saves.patch#L1060) | `Standard::ListVariableModifier` | `MiniscriptInstructionOutcome scriptForAllDo(MiniscriptThread *thread, const DynamicValue &target)` |
 | Changed | [runtime.cpp:6493](../patches/engine/01-runtime.patch#L1597) | - | `void Runtime::sendMessageOnVThread(const Common::SharedPtr<MessageDispatch> &dispatch)` |
 | Added | [runtime.h:247](../patches/engine/01-runtime.patch#L2914) | `EventIDs` | `enum EventID { kNothing = 0, kElementEnableEdit = 207, kElementDisableEdit = 220, kElementSelect = 209, kElementDeselect = 210, kElementToggleSelect = 213, kElementUpdatedCalculated = 219, kElementShow = 222, kElementHide = 223, kElementScrollUp = 1001, kElementScrollDown = 1002, kElementScrollRight = 1005, kElementScrollLeft = 1006, kMotionStarted = 501, kMotionEnded = 502, kTransitionStarted = 503, kTransitionEnded = 504, kDo = 505, kMouseDown = 301, kMouseUp = 302, kMouseOver = 303, kMouseOutside = 304, kMouseTrackedInside = 305, kMouseTrackedOutside = 306, kMouseTracking = 307, kMouseUpInside = 309, kMouseUpOutside = 310, kSceneStarted = 101, kSceneEnded = 102, kSceneDeactivated = 103, kSceneReactivated = 104, kSceneTransitionEnded = 506, kSharedSceneReturnedToScene = 401, kSharedSceneSceneChanged = 402, kSharedSceneNoNextScene = 403, kSharedSceneNoPrevScene = 404, kParentEnabled = 2001, kParentDisabled = 2002, kParentChanged = 227, kPreloadMedia = 1701, kFlushMedia = 1703, kPrerollMedia = 1704, kCloseProject = 1601, kUserTimeout = 1801, kProjectStarted = 1802, kProjectEnded = 1803, kFlushAllMedia = 1804, kAttribGet = 1300, kAttribSet = 1200, kClone = 226, kKill = 228, kPlay = 201, kStop = 202, kPause = 801, kUnpause = 802, kTogglePause = 803, kAtFirstCel = 804, kAtLastCel = 805, kAuthorMessage = 900, }` |
 
@@ -3110,10 +3113,10 @@ Read childElem and childMod in separate one-based structural and modifier lists.
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Added | [modifiers.cpp:3018](../patches/engine/03-modifiers-and-saves.patch#L511) | - | `Modifier *CompoundVariableModifier::findChildByIndex(const DynamicValue &index) const` |
-| Changed | [modifiers.cpp:3028](../patches/engine/03-modifiers-and-saves.patch#L522) | - | `bool CompoundVariableModifier::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
-| Changed | [modifiers.cpp:3060](../patches/engine/03-modifiers-and-saves.patch#L538) | - | `MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
-| Added | [modifiers.h:1171](../patches/engine/03-modifiers-and-saves.patch#L697) | `CompoundVariableModifier` | `Modifier *findChildByIndex(const DynamicValue &index) const` |
+| Added | [modifiers.cpp:3027](../patches/engine/03-modifiers-and-saves.patch#L522) | - | `Modifier *CompoundVariableModifier::findChildByIndex(const DynamicValue &index) const` |
+| Changed | [modifiers.cpp:3037](../patches/engine/03-modifiers-and-saves.patch#L533) | - | `bool CompoundVariableModifier::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
+| Changed | [modifiers.cpp:3069](../patches/engine/03-modifiers-and-saves.patch#L549) | - | `MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
+| Added | [modifiers.h:1171](../patches/engine/03-modifiers-and-saves.patch#L708) | `CompoundVariableModifier` | `Modifier *findChildByIndex(const DynamicValue &index) const` |
 | Changed | [runtime.cpp:3877](../patches/engine/01-runtime.patch#L792) | - | `bool Structural::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
 | Changed | [runtime.cpp:2962](../patches/engine/01-runtime.patch#L388) | - | `bool RuntimeObject::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index)` |
 | Changed | [runtime.cpp:3016](../patches/engine/01-runtime.patch#L403) | - | `MiniscriptInstructionOutcome RuntimeObject::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index)` |
@@ -3128,11 +3131,11 @@ Forward a field or indexed write on incoming to the live object carried by the m
 
 | Change | Source | Scope | Signature or declaration |
 | --- | --- | --- | --- |
-| Changed | [miniscript.cpp:1815](../patches/engine/02-script-and-data.patch#L772) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome GetChild::execute(MiniscriptThread *thread) const` |
+| Changed | [miniscript.cpp:1838](../patches/engine/02-script-and-data.patch#L799) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome GetChild::execute(MiniscriptThread *thread) const` |
 | Changed | [miniscript.cpp:815](../patches/engine/02-script-and-data.patch#L567) | `MiniscriptInstructions` | `MiniscriptInstructionOutcome Set::execute(MiniscriptThread *thread) const` |
 | Added | [miniscript.cpp:783](../patches/engine/02-script-and-data.patch#L519) | `MiniscriptInstructions` | `static bool copyCompoundValue(Modifier *target, Modifier *source)` |
-| Changed | [miniscript.cpp:2462](../patches/engine/02-script-and-data.patch#L903) | - | `MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib)` |
-| Changed | [miniscript.cpp:2472](../patches/engine/02-script-and-data.patch#L915) | - | `MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttribIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib, const DynamicValue &index)` |
+| Changed | [miniscript.cpp:2485](../patches/engine/02-script-and-data.patch#L930) | - | `MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib)` |
+| Changed | [miniscript.cpp:2495](../patches/engine/02-script-and-data.patch#L942) | - | `MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttribIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib, const DynamicValue &index)` |
 | Changed | [runtime.cpp:1238](../patches/engine/01-runtime.patch#L143) | - | `MiniscriptInstructionOutcome DynamicList::WriteProxyInterface::refAttribIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib, const DynamicValue &index)` |
 
 ## Cursor hit testing and visual state

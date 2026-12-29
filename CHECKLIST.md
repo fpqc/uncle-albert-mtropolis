@@ -102,10 +102,14 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Accept a missing marker on a known animation label](notes/labels-and-numbers.md#a-real-label-with-no-marker). Verify why the Fairy Tale corrections still matter. Run nine compiled checks, 18 playback checks, eight clean starts and [targeted regressions](notes/labels-and-numbers.md#regression-checks). Refresh seven Windows previews.
 - [ ] Measure unconsumed event cost with tracing off. Use separate First and Last counters to time long-running loops.
 - [x] [Compare the built-in bold fallback](notes/set-and-masks.md#bold-text) with Empty20. It is still narrower than Windows.
-- [ ] Check mixed style spans and the 2.0 floating div and mod cases independently.
+- [x] [Check floating div and mod](notes/reading-set.md#floating-operands-in-div-and-mod) in Div20 and the original Windows math callback. Test a rounded zero divisor and signed halves.
+- [ ] Compare mixed text style spans independently.
 - [x] [Isolate an unbound Set](notes/set-and-masks.md#set) between First Cel listeners, then verify actual Hide delivery and page release on all 15 Albert restores. Check live wrong IDs, stale names and a zero ID.
 - [x] [Test three identical whites](notes/set-and-masks.md#palette) in both editors, both Windows players and ScummVM. Check all 12,288 inverse palette cells. Compare every changed Painting pixel with the source indices. Run 27 playback cases, nine compiled checks and eight clean starts on 913.
-- [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player. Test a variable source for Set separately from a variable destination.
+- [x] [Read a changing variable and relay two values through a message](notes/reading-set.md). Verify stale names and IDs in both Windows players and the actual Airfield route.
+- [x] [Verify 915](notes/reading-set.md#regression-results) on 38 playback cases, nine compiled checks and eight clean starts. Recheck Airfield, Gallery C, Food and Slaughter, Train, Door, Hall and both IronWorks routes. Refresh seven previews.
+- [ ] Compare the receiver and caller after immediate and queued script sends. Distinguish native object reference types before supporting indirect incoming Set targets.
+- [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
 - [x] Compare 219 on text and images, crop both masks against the Windows BASIC drawing calls and read all 732 World Broke object slots. Check 871 on eight launches and 15 Albert restores. [Checks and limits](notes/timer-poll.md#gameplay-checks).

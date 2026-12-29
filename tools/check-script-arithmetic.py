@@ -77,6 +77,21 @@ int main() {
     check(Div(), {kInteger,8}, {kInteger,2}, kFloat,4);
     check(DivInt(), {kInteger,-105}, b, kInteger,-1);
     check(Modulo(), {kInteger,-105}, b, kInteger,-50);
+    // 2.0 div rounds the individual operands with floor(x + 0.5).
+    check(DivInt(), {kFloat,-7.8}, {kFloat,2.8}, kInteger,-2);
+    check(DivInt(), {kFloat,-5.5}, {kInteger,2}, kInteger,-2);
+    check(DivInt(), {kInteger,5}, {kFloat,-1.5}, kInteger,-5);
+    check(DivInt(), {kFloat,5.5}, {kFloat,2}, kInteger,3);
+    check(DivInt(), {kFloat,1}, {kFloat,-0.5}, -1,0);
+    check(DivInt(), {kInteger,1}, {kFloat,0.499}, -1,0);
+    check(DivInt(), {kFloat,1e20}, b, -1,0);
+    check(DivInt(), {kFloat,-7.8}, {kFloat,2.8}, kFloat,-3,kMac);
+    check(DivInt(), {kFloat,-7.8}, {kFloat,2.8}, kFloat,-3,kProjectPlatformWindows,112);
+    // Mixed mod stays floating and floors the quotient, not each operand.
+    check(Modulo(), {kFloat,-5.5}, {kInteger,2}, kFloat,0.5);
+    check(Modulo(), {kFloat,-7.8}, {kFloat,2.8}, kFloat,0.5999999999999996);
+    check(Modulo(), {kInteger,1}, {kFloat,0.1}, kFloat,-5.551115123125783e-17);
+    check(Modulo(), {kInteger,1}, {kFloat,0.1}, kFloat,fmod(1.0,0.1),kMac);
     check(Modulo(), a, {kInteger,-55}, kInteger,50);
     check(DivInt(), a, {kInteger,0}, -1,0);
     check(Modulo(), a, {kInteger,0}, -1,0);

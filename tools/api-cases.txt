@@ -271,9 +271,9 @@ miniscript.cpp MiniscriptInstructions::Send::execute
 hacks.h GameQuirks::fixMessage
 hacks.h GameQuirks::extraMessage
 
-## Windows 1.x Set destinations
-For a variable target, SetModifier::consumeMessage walks live modifier scopes by the recorded name on each matching event. A zero ID in VarReference::resolveSingleModifier requests name-only lookup. VarReference::resolve stops safely at a detached modifier. If lookup or assignment fails, finish this delivery without yielding to a redraw. Retain link diagnostics, the other players' prelinked targets and MiniScript's separate local binding rules.
-[Order111 and the three notebook restores](set-and-masks.md#set). A stale name must leave Seen true. A stale ID must allow Seen to turn false. An absent v_totem must not interrupt the remaining Hide listeners in Voyage and Island.
+## Windows Set assignments
+SetModifier::consumeMessage resolves a variable source by name at delivery, reads it with varGetValue and looks up the destination separately. Non-object incoming destinations can pass a replacement to subsequent listeners on the same message. Windows completes a failed lookup or rejected write without a redraw. Zero requests name-only lookup in VarReference::resolveSingleModifier. VarReference::resolve stops at a detached parent. Retain link diagnostics, non-Windows prelinking and MiniScript local binding. Object destinations and copy boundaries on immediate sends need separate controls.
+[Feed and Airfield](reading-set.md) and [Order111](set-and-masks.md#set). Change the source between assignments and test stale names and IDs on both ends. Keep Hide listeners together when v_totem is absent.
 modifiers.cpp SetModifier::consumeMessage
 runtime.cpp VarReference::resolve
 runtime.cpp VarReference::resolveSingleModifier
@@ -1084,8 +1084,11 @@ miniscript.cpp NamedFunction::execute
 miniscript.cpp NamedFunction::execute (declaration)
 
 ## Windows 2.0 integer arithmetic
-For two integers in Windows 2.0, preserve the 32-bit result of addition, subtraction and multiplication. Integer division truncates toward zero and the integer remainder has the dividend's sign. Widen before signed division and use unsigned intermediates for wraparound. Zero divisors fall through to the existing error path. Ordinary division and mixed inputs retain the floating path. The result type affects both the printed string and the marker name.
-Run [the arithmetic test](../tools/check-script-arithmetic.py) and [the two numeric projects](labels-and-numbers.md#integer-and-floating-results). Recheck the Food page maximum values and the Slaughter transaction in Dragon Pass.
+For two integers in Windows 2.0, preserve the 32-bit result of addition, subtraction and multiplication. Integer division truncates toward zero and the integer remainder has the dividend's sign. Widen before signed division and use unsigned intermediates for wraparound. DivInt::roundsOperands requests floor(x + 0.5) on scalar operands before integer division. Reject invalid conversions and send a rounded zero divisor to the normal error path. Mixed or floating mod floors the floating quotient before subtracting the product. Ordinary division keeps a floating result.
+[Div20 and the native arithmetic callback](reading-set.md#floating-operands-in-div-and-mod) and [Ints20](labels-and-numbers.md#integer-and-floating-results). Compare Maisy Train and Dragon Pass Food and Slaughter.
+miniscript.h MiniscriptInstructions::BinaryArithInstruction::roundsOperands
+miniscript.h MiniscriptInstructions::DivInt::roundsOperands
+miniscript.cpp MiniscriptInstructions::Modulo::arithExecute
 miniscript.cpp MiniscriptInstructions::Add::tryIntegerOp
 miniscript.cpp MiniscriptInstructions::BinaryArithInstruction::execute
 miniscript.cpp MiniscriptInstructions::DivInt::tryIntegerOp

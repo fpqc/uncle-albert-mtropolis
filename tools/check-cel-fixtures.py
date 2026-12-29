@@ -23,6 +23,9 @@ CASES = {
     "Mode20": ("77d9", "8924", "FL", False),
     "Ints20": ("77d9", "8924", "FL", False),
     "Empty20": ("77d9", "8924", "FL", False),
+    "Feed111": ("c35f", "9cdd", "BSASF", False),
+    "Feed20": ("c35f", "9cdd", "BSASF", True),
+    "Div20": ("77d9", "8924", "FL", False),
     "Order111": ("c35f", "6f1a", "BSA", False),
     "Matte111": (None, None, "ST", False),
     "Plain111": (None, None, "S", False),
@@ -88,14 +91,52 @@ def order_copy(game, directory, variant):
     return copy
 
 
+FEED_VARIANTS = ("wrong IDs", "missing name", "relay false", "relay true")
+
+
+def feed_copy(game, directory, variant):
+    """Change only the two Sets and put guards in the unexpected branches."""
+    if game.name == "Feed111":
+        expected = "d78522a410117b44b9985936163b9f80a94466d486a483160d511fee0d76416c"
+        segment, first, second, name = "Feed111.MPL", 0xA0E, 0xCE1, 0xA74
+    else:
+        expected = "9eea3e2ba59a35685fb53bd792f97047069107e6321cab97f0eec5ff1d838cd6"
+        segment, first, second, name = "Feed20.mfw", 0x2E1C, 0x310C, 0x2E82
+    data = bytearray((game / segment).read_bytes())
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise RuntimeError("Recheck Feed offsets before varying this export")
+    if variant == "wrong IDs":
+        struct.pack_into("<I", data, first + 6, 0xC35F)
+        struct.pack_into("<I", data, second + 6, 0)
+    elif variant == "missing name":
+        data[name:name+4] = b"Lost"
+    else:
+        # First targets incoming data. Second uses it as a source.
+        struct.pack_into("<H", data, first + 46, 0x1B)
+        struct.pack_into("<H", data, second, 0x1B)
+        if variant == "relay true":
+            struct.pack_into("<HB", data, first, 0x1A, 1)
+    for wrong in (b"TB" if variant == "wrong IDs" else b"FB",
+                  b"TC" if variant == "relay false" else b"FC"):
+        # As in Order111, fail on the wrong branch without a tracing patch.
+        data[data.index(wrong + b"\0\xdb\0\0\0\x06\0") + 3] = 0xD9
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment).write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes((game / "mtropolis_boot_win.txt").read_bytes())
+    return copy
+
+
 def check(exe, name, directory, missing=None, variant=""):
     first, last, prefix, loop = CASES[name]
     game = FIXTURES / name
     expected_warning = None
     failed_write = name == "ModeFix1" and not variant.endswith("read only")
     order = name == "Order111"
+    feed = name in ("Feed111", "Feed20")
     if variant:
-        game = (order_copy if order else mode_copy)(game, directory, variant)
+        make_copy = feed_copy if feed else order_copy if order else mode_copy
+        game = make_copy(game, directory, variant)
         name += " " + variant
     if failed_write:
         expected_warning = b"Miniscript error in (c35f 'First'): Can't write to attribute 'gamemode'!"
@@ -144,8 +185,10 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                if order:
+                if order or feed:
                     roles = {b"c35f": "B", b"692b": "S", b"6f1a": "A"}
+                    if feed:
+                        roles.update({b"8b5e": "S", b"9cdd": "F"})
                     events = "".join(roles.get(guid, "") for guid, event in EVENT.findall(data) if event == b"4")
                 elif first is None:
                     # Static images. Actual mouse clicks are a separate visual check.
@@ -189,6 +232,10 @@ def main():
         for variant in ("system write", "system read only", "wm false", "wm read only"):
             if name == "Mode20" and variant.startswith("wm"):
                 continue
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
+    for name in ("Feed111", "Feed20"):
+        for variant in FEED_VARIANTS:
             with tempfile.TemporaryDirectory(dir=private) as out:
                 check(exe, name, Path(out), variant=variant)
     for variant in ORDER_TARGETS:
