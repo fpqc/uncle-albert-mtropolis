@@ -36,7 +36,7 @@ The [patch series](../patches/series) changes **1,384 entries in 39 files across
 
 File names start at `engines/mtropolis/`. A link shows the declaration line in the patched source and opens the first relevant patch line. Removed entries use the original line. Scope omits `MTropolis`. Field renames appear as removal and addition. For a changed signature the earlier form appears below the current one.
 
-Engine digest `c084bf7de85c94e555fe7802d0d7524f8833bc6f5bb7481d478a60761fea6853`.
+Engine digest `3fa6f7e26dc56978ae7628cf0a6ffd4c96866cf0b24d650bf82734322751e56f`.
 
 ## Plug-in dispatch
 

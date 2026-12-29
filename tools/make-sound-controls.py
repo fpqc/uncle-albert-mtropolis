@@ -40,7 +40,9 @@ def derive(game, directory, event):
     write(child + 2, "IH", 10, 3)
     write(child + 12, "I", 57)
     flags = 0 if event == 202 else 0x80000000
-    write(child + 20, "HIIIHHhI8x7s", 7, 0x2000, flags, 0, 50, 50, 0, 2, b"BlockB")
+    # Preserve the editor's layer word at sound offset +28. A zero
+    # here can allow playback while suppressing the listener in Windows.
+    write(child + 20, "HIIHHHHhI8x7s", 7, 0x2000, flags, 4, 0, 50, 50, 0, 2, b"BlockB")
     write(0xF03 if old else 0x3314, "I", event)
 
     # Replace asset 2, move the text definition directly after its new

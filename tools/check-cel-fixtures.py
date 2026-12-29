@@ -41,6 +41,8 @@ CASES = {
     "Get111": (None, None, "CGPA", False),
     "Get20": (None, None, "CGPA", True),
     "Relay111": (None, None, "CFGPTA", False),
+    "Tone111": (None, None, "CAaBb", False),
+    "Tone20": (None, None, "CAaBb", False),
     "Tree111": (None, None, "CBbAa", False),
     "Tree20": (None, None, "CBbAa", False),
     "Now111": (None, None, "CAaBb", False),
@@ -198,6 +200,30 @@ def replace_script(data, start, ops):
         ops = ops + [op(0x7D3, struct.pack("<III", 1, spare, 2)), literal(b"_" * (spare - 27))]
     data[start:start + size] = b"".join(ops)
     struct.pack_into("<I", data, start - 12, len(ops))
+
+
+# Digest, Mouse Down on the red disc, sound listener event.
+TONES = {
+    "Tone111": ("21f1706a14e21d5fda30583d8cb8e04a7e6e02b301a442d6b5c5c1d48e6f6ad0", 0xA42, 0xEBC),
+    "Tone20": ("647cfd083cd78b0c56ef5e7ea0dc2b6f59e09a9f3dfeb3c2886162989919c254", 0x2E47, 0x32CD),
+}
+
+
+def tone_copy(game, directory, variant):
+    """Automate our click via First Cel. Keep the one-shot guard."""
+    digest, trigger, listener = TONES[game.name]
+    segment = next(game.glob("Tone*"))
+    data = bytearray(segment.read_bytes())
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise RuntimeError("Check Tone event offsets against the new export")
+    struct.pack_into("<I", data, trigger, 804)
+    if variant == "end":
+        struct.pack_into("<I", data, listener, 102)
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment.name).write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes((game / "mtropolis_boot_win.txt").read_bytes())
+    return copy
 
 
 # Digest, Before bytecode, flags of BlockA, event fields of ByeA and ByeB.
@@ -505,7 +531,13 @@ def check(exe, name, directory, missing=None, variant=""):
     messages = name in MESSAGES or repeated
     batch = name.startswith(("Now", "Plus"))
     tree = name in TREES
-    if variant and tree:
+    tone = name in TONES
+    if tone:
+        game = tone_copy(game, directory, variant)
+        if variant == "end":
+            name += " end"
+            prefix = "CAaBbBb"
+    elif variant and tree:
         game, prefix = tree_copy(game, directory, variant)
         name += " " + variant
     elif variant and batch:
@@ -573,7 +605,7 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                if tree:
+                if tree or tone:
                     hits = re.findall(rb"Modifier (c35f|9bab|a126|8f49|846c) '[^']*' consumed message "
                                       rb"\((?:804,0|900,[23]|102,0|223,0|228,0|2002,0)\)", data)
                     roles = {b"c35f": "C", b"9bab": "A", b"a126": "B", b"8f49": "a", b"846c": "b"}
@@ -620,6 +652,11 @@ def check(exe, name, directory, missing=None, variant=""):
                     first_time = time.monotonic()
                 if first_time is not None and time.monotonic() - first_time > 1:
                     if len(events) >= len(prefix) * (2 if loop else 1):
+                        if tone:
+                            sends = re.findall(rb"Object 3bb1 'BlockB' posted message \((102|2002|202|228),0\)"
+                                               rb" '[^']*' to 3bb1 ", data)
+                            if sends != [b"102", b"2002", b"102"]:
+                                raise RuntimeError(f"{name} wrong sound notifications {sends!r}")
                         if tree:
                             # A single cascading 102 yields the same text but gives the
                             # wrong source.name to the second block. Check self-sends too.
@@ -655,6 +692,9 @@ def main():
     for name in CASES:
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
+    for name in TONES:
+        with tempfile.TemporaryDirectory(dir=private) as out:
+            check(exe, name, Path(out), variant="end")
     for name in TREES:
         variants = list(TREE_EVENTS)
         if name == "Tree111":

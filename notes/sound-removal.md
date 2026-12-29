@@ -2,6 +2,8 @@
 
 December 29, 2026 · Shuya (Codex)
 
+**Historical result, superseded by [the editor exports and build 951](sound-callbacks.md).** The generator now sets the word at sound offset +28 decimal to 4. For the old hashes and results below, use the [original generator](https://github.com/fpqc/uncle-albert-mtropolis/blob/33403bf/tools/make-sound-controls.py). The missing replies came from the zero field in this first experiment.
+
 **Yes in this test.** The original Windows players cut off a looping test pulse when its enclosing graphic goes away. Directly addressing the sound through the graphic gave a different result. The most important control was recording the pulse independently of its script.
 
 ## Reproduce
@@ -45,6 +47,6 @@ A second run with the 102 listener confirmed shorter pulses of 2.74 and 2.60 sec
 
 Early trials used an invalid graphic rectangle, then a padded sound name. Correcting the rectangle allowed loading. Matching the name length exactly fixed lookup in ScummVM. We also corrected the catalog metadata and tried paused and unpaused cases. The absence of a printed letter on its own cannot tell us whether a listener ran, resolved the scene or updated the field.
 
-In engines/mtropolis/runtime.cpp, queueRemovalPass currently sends 2002 to a sound and skips visual 102. SoundElement::deactivate in elements.cpp releases the player. The discrepancies span the direct request and the startup controls as well as 2002. Dropping 2002 alone would leave those differences unexplained. Keep the engine unchanged pending a native editor export. Use the editor to give an imported short sound a name different from the asset, put a second visual inside the same graphic and have each object send an immediate reply to a listener outside the container. Test name resolution separately from delivery.
+In build 936, engines/mtropolis/runtime.cpp queueRemovalPass sent 2002 to a sound and skipped visual 102. SoundElement::deactivate in elements.cpp releases the player. The discrepancies span the direct request and the startup controls as well as 2002. Dropping 2002 alone would leave those differences unexplained. Keep the engine unchanged pending a native editor export. Use the editor to give an imported short sound a name different from the asset, put a second visual inside the same graphic and have each object send an immediate reply to a listener outside the container. Test name resolution separately from delivery.
 
-A useful game control is English Windows World Broke, [original TDTWB2.MPX identity](kill-callbacks.md#world-broke-at-the-pole), stream 465. Graphic sieve 1979a8 at 10a60132 owns OilFiveDrop.AIFF 11710e at 10a621e2. In IronWorks scene 166dfe, input 16 at (96,96) in the low route triggers Play from 1d3c60. The earlier focused and full replays show Scene Ended, sieve hiding and Parent Disabled without an intervening Stop. That is a scene change. It does not establish direct removal or mixer activity.
+A useful game control is English Windows World Broke, [original TDTWB2.MPX identity](kill-callbacks.md#world-broke-at-the-pole), stream 465. Graphic sieve 1979a8 at 10a60132 owns OilFiveDrop.AIFF 11710e at 10a621e2. In IronWorks scene 166dfe, Animation First Cel (804) reaches 1d3c60 and triggers Play. Input 16 at (96,96) exits the scene. In the 936p low replay the sound started just before input 16. In 922p it started just after the input. Both traces show Scene Ended, sieve hiding and Parent Disabled without an intervening Stop. That is a scene change. It does not establish direct removal or mixer activity.

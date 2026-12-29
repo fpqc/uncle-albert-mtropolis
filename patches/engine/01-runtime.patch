@@ -1659,10 +1659,10 @@
 +	VisualElement *visual = nullptr;
 +	const bool hideFirst = runtime->getProject()->getRuntimeVersion() >= kRuntimeVersion200;
 +	if (event == EventIDs::kSceneEnded) {
-+		if (!node->isElement() || !static_cast<Element *>(node)->isVisual())
++		if (!node->isElement())
 +			return;
-+		visual = static_cast<VisualElement *>(node);
-+		if (!hideFirst)
++		visual = static_cast<Element *>(node)->isVisual() ? static_cast<VisualElement *>(node) : nullptr;
++		if (visual && !hideFirst)
 +			visual->pushVisibilityChangeTask(runtime, false);
 +	}
 +

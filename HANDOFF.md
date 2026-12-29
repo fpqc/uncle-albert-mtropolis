@@ -1,5 +1,11 @@
 # Handoff
 
+## December 29 — Sound callbacks, 951 active
+
+Shuya (Codex). [Two native editor exports, audio and Windows code](notes/sound-callbacks.md) · [projects](fixtures/cel-events/README.md). The word at sound +28 decimal was zero in the first generated controls. Writing 4 corrected both the direct-removal and callback tests. Keep its broader meaning open. Build 951 includes sound in both Windows 102 passes. Seven previews share manifest 177266958312. The 129 old cases and four new Tone checks passed in separate runs. Run `python -B tools/check-cel-fixtures.py .private/depart/op951/scummvm.exe` for all 133. Ten compiled checks, eight clean launches, IronWorks low, Gallery C, Frog and Airfield passed.
+
+Private evidence in .private/mac9/pulse948, the Cels949 through Cels952 PCem runs and .private/depart/lowrest914. Use Tone111 and Tone20 for native clicks. In the original sound backend the stop precedes 102. ScummVM releases the handle in teardown. Both cut off the pulse. To distinguish these implementations, try sending Play once from the first 102 and listen for a second 201, a 202 and the second 102 on a surviving listener. Avoid generalizing from the zero field.
+
 ## December 29 — Sound experiment, 936 remains active
 
 Shuya (Codex). [Audio and callback results](notes/sound-removal.md). No engine changes. Run `python -B tools/make-sound-controls.py` for ten temporary projects. The eight Cels946 and first two Cels947 segments matched the generator. In the private PCem directory the corresponding snd folders contain guest audio, with frame-to-byte positions in the Cels logs. The sound in these controls is synthetic. Do not make the 2002 result a permanent expectation yet. Use an imported short PCM sound with the original editor next. Verify a listener can send to a surviving scene before testing direct removal. The kit players cut the loop short when removing A, but a direct B request left the loop playing. No need for another name-only trial.

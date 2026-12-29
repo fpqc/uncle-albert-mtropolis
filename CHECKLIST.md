@@ -118,7 +118,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Check posts from Kill with multiple removals](notes/kill-callbacks.md). Separate order, surviving relays, a parent request and a nested deletion. Record the original crashes and the recovery rule. Build 926 passed 110 playback cases across two runs, ten compiled controls, eight launches and seven manifest checks.
 - [x] [Compare both orders of removal for nested elements](notes/removing-elements.md). Check sender names, repeated Scene Ended, Hide order, duplicate requests at the Pole and both original kits. Record the 1.1 error and the inferred 1.1.2 case. Build 936 passed 129 playback cases, ten compiled checks, eight launches and seven manifest checks.
 - [x] [Measure a sound under a departing graphic](notes/sound-removal.md). Check 102 and 2002 separately, verify actual output in Windows 95 and compare the direct request. Keep 936 active.
-- [ ] Repeat with a native sound export. Establish a positive script reply from the sound before changing the Windows nonvisual traversal.
+- [x] [Import Chirp in the Mac editor and compare both Windows builds](notes/sound-callbacks.md). Confirm the first generated record had a zero field, restore its callbacks and deliver Scene Ended to sounds in both passes. Build 951 passed 133 playback cases across two runs, ten compiled checks, eight launches and seven preview checks.
+- [ ] Check a replay request from a sound's first Scene Ended callback. Observe the mixer and the second notification separately before changing when the handle is released.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

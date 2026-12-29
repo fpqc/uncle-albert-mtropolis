@@ -48,9 +48,9 @@ Queue Clone and Kill for runtime handling. Before a move or clone, run eligible 
 
 ## Removing a tree of elements
 
-[Windows removal](../removing-elements.md) delivers 228 only to the target's modifiers. The virtual thread then stops each visual in parent-first order, delivers 2002 down the tree and stops the visuals again. Each object is its own source. The 1.1 family sends 102 before hiding, 2.0 hides before 102. The visibility task honors its Boolean argument. It reports 223 only on an actual change. An entry for an object already released with its owner expires before its turn. The modifier branch keeps its existing behavior.
+[Windows removal](../removing-elements.md) delivers 228 only to the target's modifiers. The virtual thread delivers 102 to each element in parent-first order, delivers 2002 down the tree and repeats 102. This includes [sounds](../sound-callbacks.md). Only visual elements change visibility. SoundElement::deactivate releases the mixer handle at teardown without synthesizing Stop. Each object is its own source. The 1.1 family sends 102 before hiding, 2.0 hides before 102. The visibility task honors its Boolean argument. It reports 223 only on an actual change. An entry for an object already released with its owner expires before its turn. The modifier branch keeps its existing behavior.
 
-**Regression** - In the two Tree projects the inner object goes first. Reverse the requests in ScummVM and only A responds to 228. Check source names, an initially hidden container, the two 102 passes and the two World Broke rides.
+**Regression** - In the two Tree projects the inner object goes first. Reverse the requests in ScummVM and only A responds to 228. Check source names, an initially hidden container, the two 102 passes and the two World Broke rides. Both Tone exports give IJAaBb on 2002 and IJAaBbBb on 102 with no 202 during removal.
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
