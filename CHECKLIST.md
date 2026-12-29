@@ -93,7 +93,10 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Account for all 141 World Broke warnings](notes/idle-and-owners.md#accounting-for-the-141-warnings). Replace the palette workaround with weak registrations for overlapping scene assets. Verify the reverse Hall of Records lookup.
 - [x] Verify [889](notes/idle-and-owners.md#build-and-gameplay-checks) on eight launches, 15 Albert restores, five Maisy controls, Dragon Pass, Architecture, Fairy Tale and the Hall of Records.
 - [ ] Listen to the reverse Hall of Records sequence. Compare the ambiguous color keys at dc175f and dca464 to retail. Check physical ampersand text entry.
-- [ ] When bootable classic Mac media is available, [export the two-counter fixture](notes/idle-and-owners.md#authoring-controls). Measure the cost of unconsumed one-cel events with tracing off.
+- [x] [Boot Mac OS 9.2.1 and both PowerPC editors](notes/authoring-fixtures.md). Generate original cels and export four Windows titles with First and Last listeners.
+- [x] [Compare the four titles](notes/authoring-fixtures.md#player-comparison) with the original Windows players and the 889 diagnostic. Two111 reproduced a player failure on two boots.
+- [ ] Resolve repeated 1.1 First Cel events, 2.0 append and missing output in the generic boot controls. Retest Two111 without conversion and with a fresh link.
+- [ ] Add a bounded two-counter log and a one-cel range inside a multi-cel title. Test gameMode readback and measure unconsumed event cost with tracing off.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.
 - [x] Compare 219 on text and images, crop both masks against the Windows BASIC drawing calls and read all 732 World Broke object slots. Check 871 on eight launches and 15 Albert restores. [Checks and limits](notes/timer-poll.md#gameplay-checks).

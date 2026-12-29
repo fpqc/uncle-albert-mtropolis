@@ -21,6 +21,8 @@ One experimental Windows x64 build starts eight English Windows games. Playabili
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
+[Original editor tests](notes/authoring-fixtures.md) compare four small projects in mTropolis 1.1, 2.0 and ScummVM. The [picture generator](tools/make-mtoon-cels.py) needs no game assets.
+
 ## Help test
 
 [Read the playtest guide](notes/human-playtest.md) and [download 15 checkpoints with photos](https://github.com/fpqc/uncle-albert-mtropolis/raw/refs/heads/main/playtesting/albert-checkpoints.zip). We’re especially interested in how Album’s timed puzzles feel at normal speed.

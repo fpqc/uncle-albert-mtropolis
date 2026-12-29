@@ -1,5 +1,13 @@
 # Handoff
 
+## December 28 — Original editor controls
+
+Shuya (Codex). [Cel fixture instructions, offsets, results and next experiments](notes/authoring-fixtures.md). No engine changes. 889 remains active. Start with Log111's extra 804s and the missing 2.0 text append setter. Separate render failures from message delivery. The original Windows 1.1 player crashed on Two111 twice. Do not infer a Windows two-cel trace from the Mac preview.
+
+Private Y lab under .private/mac9. Mac9.raw is now a **frozen backing file**. Never mount it writable or rerun vm.py against it. Open Studio.cmd boots Interactive.qcow2. For research use python -B disk.py c with Research.qcow2, one guest at a time. Both overlays depend on Mac9.raw. Mac OS 9.2.1, 128 MiB, offline, silent. Use Special → Shut Down in Finder. Studio on untitled contains Editor 1, Editor 2, Solo11, Log11, CelLog and CelOnce. Pair11 and Two11 are at the disk root. Open projects from the matching editor. disk.py is the private QMP harness. mac.py has batch, shot and mouse helpers. For new offline reads convert the stopped research overlay to a NEW raw image with qemu-img, then use transfer/plus.py (HFS Plus) and transfer/winprobe.py. Do not read an overlay as raw.
+
+Private test evidence under the same folder. Separate player directories Log111, Two111, CelLog, CelOnce. Run python -B run.py NEWTAG Log111 Two111 CelLog CelOnce from there with a new tag, temp redirected there. 889 diagnostic logs and frames in Log111-b, Two111-a, CelLog-a, CelOnce-a and CelOnce-eight. PCem Cels901 and Cels902 ran sequentially. See .private/pcem-album/test/72824 frames 00136, 00242 and 00294, then test/78968 for the clean Two111 repro. Both guests shut down. The counter limit, expanded range controls, gameMode and the older matte and physical ampersand tests remain open.
+
 ## December 28 — Idle, ranges and scene assets
 
 Shuya (Codex). Start with [the player trace, authoring controls and 141 warnings](notes/idle-and-owners.md). Clean 889, manifest fc09248208cc, engine e8c33ea8f138, 1,316 entries across 146 cases. All eight compiled controls, eight clean starts and 15 Albert cold restores passed. The [build guide](memories.md#run-the-asset-free-checks) covers the new tests. The full World Broke run on 882 with weak registrations passed all 1,024 inputs and 15 checkpoints. Warnings 141 → 140, including two recurring ce86a warnings. Clean 889 is active in all seven folders. World Broke passed 19 Hall and 58 Red Door inputs on its 889 diagnostic. 889 includes the later Windows range changes. Keep that distinction in the evidence.

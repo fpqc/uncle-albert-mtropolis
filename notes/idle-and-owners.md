@@ -83,6 +83,8 @@ Counts are occurrences in the full 871 diagnostic, including duplicate diagnosti
 
 ## Authoring controls
 
+**Later that day.** Both editors now run. See the [four authored Windows controls and the original player comparison](authoring-fixtures.md). The inventory below records the starting point.
+
 The 1.1 and 2.0 Toast images contain editors. Neither is bootable. No compatible Mac System Folder, boot disk or ROM was identified in the workspace. Neither editor was launched. The [kit inventory](../Uncle%20Albert%20ScummVM%20Technical%20Specification.md) describes the HFS media. A static CPU translation would still require the Mac Toolbox, event handling, resource forks, media and plug-in interfaces.
 
 Already useful without a guest, the 1.1 MOM Examples/Test Project/ExTitle, Macintosh ExTitle1 and Windows MOMSDK/EXAMPLES/TITLE/EXTITLE1.MPL contain matching records. Follow GUID 1e27e at 3a2e, 113a and 10f9 respectively for game mode. The Windows MPL SHA-256 is `b899f16c915b1275e1fb79a80ed0182f1e5f52ae726c5102df6d374ec33aae40`. 3b81d and 106d06 supply an example of a scene message driving a point-motion destination. In the 2.0 mServer Console Project, Mac export and Windows MSERVER.MFW, follow 5a1542 at 26398, 1f408 and 1ede2 for click count and list changes. No network session required. The 2.0 Windows file hashes to `b34ae32811933f5a8d6f0905fbdf7a57152c901018be370639839c838be704ae`.
