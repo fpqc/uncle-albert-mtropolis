@@ -36,6 +36,8 @@ CASES = {
     "Send20": (None, None, "CWRIwrQ", True),
     "Get111": (None, None, "CGPA", False),
     "Get20": (None, None, "CGPA", True),
+    "Relay111": (None, None, "CFGPTA", False),
+    "Relay20": (None, None, "CFGPTA", True),
 }
 EVENT = re.compile(rb"Modifier ([0-9a-f]+) '[^']*' consumed message \(80([45]),0\)")
 
@@ -133,17 +135,129 @@ def feed_copy(game, directory, variant):
 
 # Pin the instruction layouts before making a temporary assertion program.
 MESSAGES = {
+    "Relay111": ("7df7d129eb18393f17bec680c5dbcc60e94bf5dff2786800dc141f00d4923d58", 0xB49, 0xD68),
+    "Relay20": ("302cc64de0d0cbc8fec1e5b61f181d28edc32f2c37cdc9ef15692f85f2a39657", 0x2F52, 0x3179),
     "Get111": ("b558915d15018beefcc9110c2945e8edbb2e7edef29b40eb8dc4f60cf1553e65", 0xAB1, 0xB59),
     "Get20": ("c4dd42b89b5ed7f04cac429894b5af076b06b38a09d0502254555189283e18f5", 0x2EB6, 0x2F62),
     "Send111": ("d9d9df1d812886f65116ae95864a750e62fbf242d45e080b11f4426e0559592c", 0x9BA, 0xCE6),
     "Send20": ("b93ae10184f727c6a599711dba3e247ab4fb1d06edca6df8c00b49e61b4e265a", 0x2DB7, 0x310D),
 }
 DELIVERIES = {
+    (b"4a4c", b"804,0"): "F", (b"74e3", b"804,0"): "A",
+    (b"d303", b"900,2"): "G", (b"773c", b"900,2"): "T",
     (b"d303", b"1300,1"): "P",
     (b"c35f", b"804,0"): "C", (b"d303", b"804,0"): "G", (b"8508", b"804,0"): "A",
     (b"692b", b"900,2"): "W", (b"8b5e", b"900,2"): "R", (b"9cdd", b"900,2"): "I",
     (b"3458", b"900,3"): "w", (b"7c75", b"900,3"): "r", (b"9145", b"900,3"): "Q",
 }
+
+
+RELAY_VARIANTS = {
+    "value": "CFGPTA",
+    "post outer": "CFAGPT",
+    "post inner": "CFGTAP",
+    "rename": "CFAGPT",
+    "keep name": "CFAGPT",
+    "keep ID": "CFAGPT",
+    "script send": "CGPTA",
+    "script write": "CFTA",
+    "script send and write": "CTA",
+    "set variable": "CFWRT",
+    "set object": "CWRT",
+    "set next reader": "CWRT",
+}
+
+
+def op(code, body=b"", flags=0):
+    return struct.pack("<HHH", code, flags, len(body) + 6) + body
+
+
+def literal(value):
+    return op(0x193, struct.pack("<H", len(value)) + value + b"\0")
+
+
+def replace_script(data, start, ops):
+    # Leave the script's local references, attributes and enclosing record intact.
+    size = struct.unpack_from("<I", data, start - 16)[0]
+    spare = size - sum(map(len, ops))
+    if spare:
+        assert spare >= 27
+        ops = ops + [op(0x7D3, struct.pack("<III", 1, spare, 2)), literal(b"_" * (spare - 27))]
+    data[start:start + size] = b"".join(ops)
+    struct.pack_into("<I", data, start - 12, len(ops))
+
+
+def relay_sets(data, old, after, report):
+    """Fit two real Set records from Send into the space used by After."""
+    name = "Send111" if old else "Send20"
+    source = (FIXTURES / name / (name + (".MPL" if old else ".mfw"))).read_bytes()
+    if hashlib.sha256(source).hexdigest() != MESSAGES[name][0]:
+        raise RuntimeError("Recheck Set records in Send")
+    header, extra = (34, 41) if old else (38, 26)
+    records = bytearray()
+    for guid in (0x692B, 0x8B5E):
+        pos = source.index(struct.pack("<I", guid)) - 14
+        size = struct.unpack_from("<I", source, pos + 10)[0]
+        record = bytearray(source[pos:pos + size])
+        length = struct.unpack_from("<H", record, 32)[0]
+        record[header:header + length] = b"Set".ljust(length + extra - 1, b"x") + b"\0"
+        struct.pack_into("<H", record, 32, length + extra)
+        struct.pack_into("<I", record, 10, size + extra)
+        value = header + length + extra + 8
+        if guid == 0x692B:
+            struct.pack_into("<Hhh", record, value, 0x10, 33, 44)  # Set incoming to (33,44).
+        else:
+            struct.pack_into("<I", record, value + 46 + 6, 0x296F)  # Set Twin from incoming.
+            assert record[-4:] == b"Seen"
+            record[-4:] = b"Twin"
+        records.extend(record)
+    assert len(records) == report - after
+    data[after:report] = records
+
+
+def relay_condition(data, old, forward, report, variant):
+    before, after, query = (0x8C4, 0xBF1, 0xACB) if old else (0x2CC1, 0x2FFE, 0x2ED0)
+    point = (88, 39)
+    setup = []
+    spot = data[report + 76:report + 130]
+    if variant in ("post outer", "rename", "keep name", "keep ID"):
+        data[forward + 3] = 0x80
+        if variant != "post outer":
+            if variant != "keep ID":
+                struct.pack_into("<I", data, forward + 38, 0)
+            # Rename Spot between posting and delivery. Keep the script's local ID.
+            pos = data.index(b"text\0", after, report)
+            data[pos:pos + 4] = b"name"
+            rename = b"Spot" if variant == "keep name" else b"Else"
+            replace_script(data, after, [data[before:before + 54], op(0x135, struct.pack("<I", 1), 1),
+                                         literal(rename), op(0x834)])
+            if variant == "rename":
+                point = (5, 7)
+    elif variant == "post inner":
+        data[query + 3] = 0x80
+        point = (5, 7)
+    if variant in ("script send", "script send and write", "set object", "set next reader"):
+        # Disable Forward and send Pass with the same local variable from Before.
+        struct.pack_into("<I", data, forward + 4, 801)
+        offsets = [0, 54, 108, 162, 168, 174, 184, 194, 204]
+        init = [data[before + i:before + j] for i, j in zip(offsets, offsets[1:])]
+        replace_script(data, before, init + [literal(b"A"), op(0x834), spot,
+                                             op(0x192, struct.pack("<I", 1)), op(0x898, struct.pack("<II", 900, 2))])
+        point = (5, 7)
+    if variant in ("script write", "script send and write"):
+        struct.pack_into("<I", data, query + 4, 801)
+        point = (33, 44)
+        setup = [op(0x192, struct.pack("<I", 4), 1), op(0x191, struct.pack("<Hhh", 0x10, *point) + bytes(42)), op(0x834)]
+    elif variant.startswith("set "):
+        struct.pack_into("<I", data, query + 4, 801)
+        relay_sets(data, old, after - (80 if old else 84), report - (81 if old else 85))
+        if variant != "set object":
+            point = (33, 44)
+        if variant == "set next reader":
+            pos = data.index(b"Spot\0", report)
+            struct.pack_into("<I", data, pos - 6, 0x296F)
+            data[pos:pos + 4] = b"Twin"
+    return setup + [spot, op(0x191, struct.pack("<Hhh", 0x10, *point)), op(0xD3)]
 
 
 def message_copy(game, directory, variant):
@@ -154,13 +268,9 @@ def message_copy(game, directory, variant):
     if hashlib.sha256(data).hexdigest() != digest:
         raise RuntimeError(f"Recheck message offsets for {game.name}")
 
-    def op(code, body=b""):
-        return struct.pack("<HHH", code, 0, 6 + len(body)) + body
-
-    def literal(value):
-        return op(0x193, struct.pack("<H", len(value)) + value + b"\0")
-
-    if game.name.startswith("Get"):
+    if game.name.startswith("Relay"):
+        condition = relay_condition(data, game.name == "Relay111", flags, start, variant)
+    elif game.name.startswith("Get"):
         if variant == "posted":
             data[flags + 3] = 0x80
         elif variant != "value":
@@ -216,7 +326,9 @@ def check(exe, name, directory, missing=None, variant=""):
     messages = name in MESSAGES
     if variant and messages:
         game = message_copy(game, directory, variant)
-        if variant == "swap":
+        if name.startswith("Relay"):
+            prefix = RELAY_VARIANTS[variant]
+        elif variant == "swap":
             prefix = "CwrQWRI"
         elif variant == "posted":
             prefix = "CGAP"
@@ -322,6 +434,8 @@ def main():
             check(exe, name, Path(out))
     for name in MESSAGES:
         variants = ("value", "swap") if name.startswith("Send") else ("value", "posted", "wrong ID", "missing ID", "zero ID")
+        if name.startswith("Relay"):
+            variants = RELAY_VARIANTS
         if name == "Get111":
             variants += ("wrong ID 1.1.2",)
         for variant in variants:

@@ -2,6 +2,8 @@
 
 December 29, 2026 · Shuya (Codex)
 
+For the subsequent relay and rename experiments see [A variable through two messengers](message-relays.md).
+
 Two separate questions came out of [the Set experiment](reading-set.md). When is a packet copied? When is a value in that packet a destination? The first question confirmed ScummVM’s ordering. The second exposed a bug on the inventory bar of The Day the World Broke.
 
 ## Controls

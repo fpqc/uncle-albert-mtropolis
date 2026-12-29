@@ -875,7 +875,33 @@
  		break;
  	case DataType::kDataTypeDouble:
  		value.setFloat(_value.f);
-@@ -1878,7 +2312,7 @@
+@@ -1786,14 +2220,21 @@
+ 	case kGlobalRefModifier:
+ 		value.setObject(thread->getModifier()->getSelfReference());
+ 		break;
+-	case kGlobalRefIncomingData:
+-		if (_isLValue) {
++	case kGlobalRefIncomingData: {
++		const DynamicValue &incoming = thread->getMessageProperties()->getValue();
++		// BASIC pushes either reference tag as the same script object.
++		// An assignment to an incoming variable writes its value. Sending
++		// the object again from a script produces tag 0x19.
++		if (incoming.getType() == DynamicValueTypes::kObject && thread->getRuntime()->getProject()->getPlatform() == kProjectPlatformWindows)
++			value.setObject(incoming.getObject().object);
++		else if (_isLValue) {
+ 			DynamicValueWriteProxy proxy;
+ 			thread->createWriteIncomingDataProxy(proxy);
+ 			value.setWriteProxy(proxy);
+ 		} else
+-			value = thread->getMessageProperties()->getValue();
+-		break;
++			value = incoming;
++		break;
++	}
+ 	case kGlobalRefSource:
+ 		value.setObject(ObjectReference(thread->getMessageProperties()->getSource()));
+ 		break;
+@@ -1878,7 +2319,7 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -884,7 +910,7 @@
  }
  
  MiniscriptInstructionOutcome Jump::execute(MiniscriptThread *thread) const {
-@@ -1990,17 +2424,33 @@
+@@ -1990,17 +2431,33 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -921,7 +947,7 @@
  	if (_stack.size() != 1) {
  		this->error("Miniscript program didn't return a result");
  		return false;
-@@ -2033,13 +2483,23 @@
+@@ -2033,13 +2490,23 @@
  }
  
  MiniscriptInstructionOutcome MiniscriptThread::IncomingDataWriteInterface::refAttrib(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib) {

@@ -1,6 +1,6 @@
 # Animation and MiniScript controls
 
-Twenty-two tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
+Twenty-four tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
 
 From the repository root in PowerShell, set `$player` to your [patched build](../../memories.md). For example
 
@@ -10,7 +10,7 @@ python -B tools/check-cel-fixtures.py $player
 & $player --path=fixtures/cel-events/windows/CelOnce --platform=windows --no-fullscreen mtropolis:mtropolis
 ```
 
-The automated check uses level 3 logging and dummy SDL drivers. It runs 57 cases including 15 temporary Send and Get variants. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
+The automated check uses level 3 logging and dummy SDL drivers. It runs 83 cases including 15 temporary Send and Get variants and 24 relay variants. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
 
 | Folder | Editor source | Expected picture and text |
 |---|---|---|
@@ -32,10 +32,14 @@ The automated check uses level 3 logging and dummy SDL drivers. It runs 57 cases
 | [Send20](windows/Send20) | 2.0 [Send20](mac/Studio/Send20) | `AIFBCQF` each pass. |
 | [Get111](windows/Get111) | 1.1 [Get11](mac/Studio/Get11) | `A5,7B88,39`. Get Position writes the second point into Spot. |
 | [Get20](windows/Get20) | 2.0 [Get20](mac/Studio/Get20) | `A5,7B88,39` each pass. |
+| [Relay111](windows/Relay111) | 1.1 [Relay11](mac/Studio/Relay11) | `A5,7C88,39B88,39`. A Messenger passes Spot through a second Messenger. |
+| [Relay20](windows/Relay20) | 2.0 [Relay20](mac/Studio/Relay20) | `A5,7C88,39B88,39` each pass. |
 | [Matte111](windows/Matte111) | 1.1 [Matte11](mac/Studio/Matte11) | Black, white and white on a black background. |
 | [Plain111](windows/Plain111) | 1.1 [Plain11](mac/Studio/Plain11) | Black, red and blue. |
 | [Matte20](windows/Matte20) | 2.0 [Matte20](mac/Studio/Matte20) | Same test as Matte111. |
 | [Plain20](windows/Plain20) | 2.0 [Plain20](mac/Studio/Plain20) | Same test as Plain111. |
+
+The [relay tests](../../notes/message-relays.md) change one hop at a time. C runs inside Pass, B on return. Change a name while waiting, compare Set with a MiniScript assignment and check what a second reader sees. The temporary variants use code from our Send and Relay controls.
 
 The [message tests](../../notes/sending-messages.md#controls) check listener order and make temporary copies of the last readout script. A wrong value takes a branch that raises a script error. Swap the send flags to get `ABQFCIF`. Queue Get Position and the next listener still reads (5,7). The tests also cover missing, zero and conflicting variable IDs and the 1.1.2 lookup rule.
 
@@ -51,7 +55,7 @@ The files under [mac](mac) are unmodified **data forks**. Resource forks were em
 
 | Files | Type | Creator |
 |---|---|---|
-| Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20, Studio/Order11, Studio/Matte11, Studio/Plain11, Studio/Matte20, Studio/Plain20, Studio/Feed11, Studio/Feed20, Studio/Div20, Studio/Send11, Studio/Send20, Studio/Get11, Studio/Get20 | MFff | MfMf |
+| Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20, Studio/Order11, Studio/Matte11, Studio/Plain11, Studio/Matte20, Studio/Plain20, Studio/Feed11, Studio/Feed20, Studio/Div20, Studio/Send11, Studio/Send20, Studio/Get11, Studio/Get20, Studio/Relay11, Studio/Relay20 | MFff | MfMf |
 | [Studio/Tiles/Trio](mac/Studio/Tiles/Trio) | PICT | ttxt |
 | [Studio/Tiles/Equal](mac/Studio/Tiles/Equal) | 8BCT | 8BIM |
 | Studio/Solo11, Pair11 | Toon | MfMf |

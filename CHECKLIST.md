@@ -110,7 +110,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Verify 915](notes/reading-set.md#regression-results) on 38 playback cases, nine compiled checks and eight clean starts. Recheck Airfield, Gallery C, Food and Slaughter, Train, Door, Hall and both IronWorks routes. Refresh seven previews.
 - [x] [Compare immediate and queued script sends](notes/sending-messages.md) in both editors, both kit players and ScummVM. Check the caller’s native packet, swap send flags, and verify Get Position with conflicting IDs.
 - [x] Fix [World Broke inventory inspection](notes/sending-messages.md#a-click-that-became-a-drag). Check the medallion click and drag, circuit board use, Cairo print, Gallery C and Train. Run 57 playback cases, nine compiled checks and eight launches. Refresh seven previews on 917.
-- [ ] Distinguish forwarded 1c variables from ordinary 19 object references before extending incoming Set targets. Check a renamed result variable between post and delivery.
+- [x] [Distinguish 1c and 19 through a relay](notes/message-relays.md). Check Get Position, Set, script assignment, an intervening rename, both kits and 24 native host probes. Test Voyage photo cloning, Painting, Train and World Broke inventory. Run 83 playback cases, nine compiled checks and eight launches on 919.
+- [ ] Test whether a Messenger keeps its cached binding after an earlier delivery. Compare rename or reparent before first use with the same change before the second send.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

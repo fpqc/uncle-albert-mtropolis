@@ -1,5 +1,13 @@
 # Handoff
 
+## December 29 — Two messengers, 919 active
+
+Shuya (Codex). [Relay controls and gameplay evidence](notes/message-relays.md) · [24 projects](fixtures/cel-events/README.md). 0c55654839dd is active in all seven previews. Run `python -B tools/check-cel-fixtures.py .private/depart/op919/scummvm.exe`. 83 playback cases and nine compiled controls. Eight clean starts. See the trace for the separate 918p and 919p runs. The diagnostic builds use isolated input and capture hooks. Keep them out of public patches.
+
+Windows Get and Set now distinguish a 1c reference from a 19 object when forwarding. MiniScript assignment to an incoming variable writes through either form. Bind the variable when dispatching, preserve the bound tag through With Incoming Data. No new game-specific changes. We verified compatibility on live routes, with no additional visible game defect established this round.
+
+Next compare a second send after a rename with the first-use case. BASIC copies receiver and ID back into the descriptor after a synchronous send. Does a later send reuse that receiver? Have Spot and Twin exchange names after the first successful Get, trigger the exact same Messenger twice, report both points by stable references. Check reparent and destruction separately. Keep the first-use and zero-ID controls. The 2.0 Boolean arithmetic and standalone Mac matte questions remain open.
+
 ## December 29 — The medallion, 917 active
 
 Shuya (Codex). [Dispatch, Get Position and the click that looked like a drag](notes/sending-messages.md) · [22 original controls](fixtures/cel-events/README.md). Production 338acea8ca7a is in all seven previews. All eight fresh launches, nine compiled controls and 57 playback cases passed. Recheck with `python -B tools/check-cel-fixtures.py .private/depart/op917/scummvm.exe`. The assisted 917p medallion click opened the large view. Dragging took the collision path. The 916p circuit board reached UseArtifactReply. The Cairo photo transfer with both bitmaps reached the Nile. No game corrections added or removed.
