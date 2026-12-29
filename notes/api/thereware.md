@@ -16,8 +16,8 @@ Read degrees from field 4. Decode field 7 axisoffset, 8 ink, 15 sprite size, 16 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:3186](../../patches/engine/01-runtime.patch#L3807) | Added | `Modifier`<br>`virtual bool setRotationAngle(double degrees)` |
-| [runtime.h:3187](../../patches/engine/01-runtime.patch#L3808) | Added | `Modifier`<br>`virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
+| [runtime.h:3189](../../patches/engine/01-runtime.patch#L3836) | Added | `Modifier`<br>`virtual bool setRotationAngle(double degrees)` |
+| [runtime.h:3190](../../patches/engine/01-runtime.patch#L3837) | Added | `Modifier`<br>`virtual bool getRotation(double &degrees, Common::Point &size, Common::Point &pivot, bool &keyed) const` |
 | [plugin/thereware.cpp:30](../../patches/engine/05-thereware.patch#L14) | Changed | `Thereware`<br>`RotatorModifier::RotatorModifier()` |
 | [plugin/thereware.cpp:36](../../patches/engine/05-thereware.patch#L22) | Changed | `Thereware`<br>`bool RotatorModifier::load(const PlugInModifierLoaderContext &context, const Data::Thereware::RotatorModifier &data)` |
 | [plugin/thereware.cpp:185](../../patches/engine/05-thereware.patch#L170) | Added | `Thereware`<br>`MiniscriptInstructionOutcome RotatorModifier::scriptSetInk(MiniscriptThread *thread, const DynamicValue &value)` |

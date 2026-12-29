@@ -1,5 +1,9 @@
 # Handoff
 
+## December 29 — Ordinary scene exit, 955
+
+Shuya (Codex). [Comparison and World Broke record offsets](notes/scene-sound.md). All eight clean launches passed. Seven previews use 955, manifest ce9e57ab1959. Run `python -B tools/check-cel-fixtures.py .private/depart/op955/scummvm.exe` for 141 cases. Both old scene controls failed with CbBAa. 955 gives CbBa. The dispatch marker replaces the 954 stop task for both routes. Keep one 102 on exit and two for explicit removal. Private evidence lives under .private/mac9/scene955, PCem Cels955 and the low955exit replay. The first diagnostic screenshot request still addressed the outgoing scene. Use abc2 for screenshot and quit as in the old and fixed runs. Ten compiled checks passed using -static-libgcc -static-libstdc++. Next useful distinction if a game depends on it is whether an earlier sibling can still stop a later sound during 102. Test both sibling orders before changing the current per-recipient timing.
+
 ## December 29 — Sound restarts, 954 active
 
 Shuya (Codex). [Click controls and mixer measurements](notes/restart-sound.md). 954, manifest 0de4d3c79e7a, is active in seven previews. Eight clean launches and ten compiled checks passed. Use `python -B tools/check-cel-fixtures.py .private/depart/op954/scummvm.exe` for 139 cases. Both 951 controls reported an extra Stopped. Keep the silent stop on the virtual thread before each 102. The click controls use IJ and the automatic versions use IJb. Private click captures live under .private/mac9/echo953 and PCem Cels953. The direct-removal timing question is closed. Do not assume ordinary scene exits share this timing without a separate control.

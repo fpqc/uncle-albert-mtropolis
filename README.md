@@ -21,7 +21,7 @@ One experimental Windows x64 build starts eight English Windows games. Playabili
 
 The [notebook fixes](notes/phase-4-gameplay.md#forty-usable-photo-slots-and-a-gallery-d-save) protect all 40 photo slots and let Island save in Gallery D. Back up older notebooks. Previously overwritten photos cannot be recovered.
 
-[Run 36 tiny projects](fixtures/cel-events/README.md) without a game or authoring kit. Compare [sound restart and removal](notes/restart-sound.md), [nested objects](notes/removing-elements.md), [Kill callbacks and surviving messages](notes/kill-callbacks.md), [queued reads before deletion](notes/queued-kill.md), [bindings after a rename or move](notes/remembering-a-variable.md), [variable relays](notes/message-relays.md), [immediate and queued messages](notes/sending-messages.md) and [arithmetic](notes/reading-set.md).
+[Run 36 tiny projects](fixtures/cel-events/README.md) without a game or authoring kit. Compare [sound on scene exit](notes/scene-sound.md), [sound restart and removal](notes/restart-sound.md), [nested objects](notes/removing-elements.md), [Kill callbacks and surviving messages](notes/kill-callbacks.md), [queued reads before deletion](notes/queued-kill.md), [bindings after a rename or move](notes/remembering-a-variable.md), [variable relays](notes/message-relays.md), [immediate and queued messages](notes/sending-messages.md) and [arithmetic](notes/reading-set.md).
 
 ## Help test
 

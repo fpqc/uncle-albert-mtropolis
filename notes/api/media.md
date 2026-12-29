@@ -28,12 +28,12 @@ Read image and mToon asset names. In v2 read mediasize from the cached image dim
 | [elements.cpp:1373](../../patches/engine/06-elements-and-rendering.patch#L269) | Added | `MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1955](../../patches/engine/06-elements-and-rendering.patch#L784) | Added | `MiniscriptInstructionOutcome MToonElement::finishAssetAssignment(MiniscriptThread *thread)` |
 | [elements.h:305](../../patches/engine/06-elements-and-rendering.patch#L2064) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome finishAssetAssignment(MiniscriptThread *thread)` |
-| [runtime.cpp:10858](../../patches/engine/01-runtime.patch#L2941) | Added | `CORO_BEGIN_DEFINITION(VisualElement::RestartAssignedAssetCoroutine)` |
-| [runtime.cpp:10840](../../patches/engine/01-runtime.patch#L2923) | Added | `bool VisualElement::canRestartAssignedAsset() const` |
-| [runtime.cpp:10852](../../patches/engine/01-runtime.patch#L2935) | Added | `MiniscriptInstructionOutcome VisualElement::restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
-| [runtime.h:3041](../../patches/engine/01-runtime.patch#L3749) | Added | `VisualElement`<br>`struct RestartAssignedAssetCoroutine { CORO_DEFINE_RETURN_TYPE(void); CORO_DEFINE_PARAMS_3(VisualElement *, self, Runtime *, runtime, bool, firstCel); }` |
-| [runtime.h:3039](../../patches/engine/01-runtime.patch#L3747) | Added | `VisualElement`<br>`bool canRestartAssignedAsset() const` |
-| [runtime.h:3040](../../patches/engine/01-runtime.patch#L3748) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
+| [runtime.cpp:10858](../../patches/engine/01-runtime.patch#L2953) | Added | `CORO_BEGIN_DEFINITION(VisualElement::RestartAssignedAssetCoroutine)` |
+| [runtime.cpp:10840](../../patches/engine/01-runtime.patch#L2935) | Added | `bool VisualElement::canRestartAssignedAsset() const` |
+| [runtime.cpp:10852](../../patches/engine/01-runtime.patch#L2947) | Added | `MiniscriptInstructionOutcome VisualElement::restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
+| [runtime.h:3044](../../patches/engine/01-runtime.patch#L3778) | Added | `VisualElement`<br>`struct RestartAssignedAssetCoroutine { CORO_DEFINE_RETURN_TYPE(void); CORO_DEFINE_PARAMS_3(VisualElement *, self, Runtime *, runtime, bool, firstCel); }` |
+| [runtime.h:3042](../../patches/engine/01-runtime.patch#L3776) | Added | `VisualElement`<br>`bool canRestartAssignedAsset() const` |
+| [runtime.h:3043](../../patches/engine/01-runtime.patch#L3777) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
 | [elements.cpp:1382](../../patches/engine/06-elements-and-rendering.patch#L278) | Added | `MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1417](../../patches/engine/06-elements-and-rendering.patch#L314) | Changed | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [elements.cpp:1865](../../patches/engine/06-elements-and-rendering.patch#L706) | Changed | `bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
@@ -109,7 +109,7 @@ Allow a single marker to supply both endpoints. Resolve an mToon label case-inse
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:2797](../../patches/engine/01-runtime.patch#L3672) | Added | `Element`<br>`virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
+| [runtime.h:2800](../../patches/engine/01-runtime.patch#L3701) | Added | `Element`<br>`virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | [plugin/standard.cpp:377](../../patches/engine/03-modifiers-and-saves.patch#L742) | Changed | `Standard`<br>`VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | [elements.cpp:2387](../../patches/engine/06-elements-and-rendering.patch#L1029) | Added | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | [elements.cpp:2408](../../patches/engine/06-elements-and-rendering.patch#L1056) | Changed | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
@@ -137,6 +137,6 @@ Resolve a catalogued sound on assignment even if its stream has yet to load. Rej
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
 | [elements.cpp:3745](../../patches/engine/06-elements-and-rendering.patch#L1987) | Changed | `MiniscriptInstructionOutcome SoundElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:9216](../../patches/engine/01-runtime.patch#L2578) | Changed | `void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets)` |
+| [runtime.cpp:9216](../../patches/engine/01-runtime.patch#L2590) | Changed | `void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets)` |
 
 [API index](../implementation-api.md) · [Events](lookup.md#events-and-numeric-attributes) · [Attributes](lookup.md#script-attributes) · [Hacks](../implementation-api.md#hacks) · [Quirks](../implementation-api.md#quirks)

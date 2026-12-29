@@ -38,16 +38,16 @@ Parse bounded tagged plug-in records and typed lists. Load page paths and names,
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:8666](../../patches/engine/01-runtime.patch#L2268) | Added | `static bool readAlbumNativePlugin(Data::DataReader &reader, Data::PlugInModifier &header)` |
-| [runtime.cpp:8673](../../patches/engine/01-runtime.patch#L2275) | Added | `static bool readAlbumNativeList(Data::DataReader &reader, int64 fileEnd, const Data::PlugInModifier &header, DynamicValueTypes::DynamicValueType expectedType, DynamicList &list)` |
-| [runtime.cpp:8802](../../patches/engine/01-runtime.patch#L2404) | Added | `bool Project::loadAlbumPageLists(Modifier &target)` |
-| [runtime.cpp:8791](../../patches/engine/01-runtime.patch#L2393) | Added | `Common::SeekableReadStream *Project::openStartupFile(const Common::String &name) const` |
-| [runtime.cpp:8849](../../patches/engine/01-runtime.patch#L2451) | Added | `bool Project::loadNativeList(const Common::String &name, Modifier &target)` |
-| [runtime.cpp:8875](../../patches/engine/01-runtime.patch#L2477) | Added | `bool Project::loadAlbumFactoryState(Modifier &target)` |
-| [runtime.h:2561](../../patches/engine/01-runtime.patch#L3610) | Added | `Project`<br>`bool loadAlbumPageLists(Modifier &target)` |
-| [runtime.h:2562](../../patches/engine/01-runtime.patch#L3611) | Added | `Project`<br>`bool loadAlbumFactoryState(Modifier &target)` |
-| [runtime.h:2607](../../patches/engine/01-runtime.patch#L3641) | Added | `Project`<br>`Common::SeekableReadStream *openStartupFile(const Common::String &name) const` |
-| [runtime.h:2563](../../patches/engine/01-runtime.patch#L3612) | Added | `Project`<br>`bool loadNativeList(const Common::String &name, Modifier &target)` |
+| [runtime.cpp:8666](../../patches/engine/01-runtime.patch#L2280) | Added | `static bool readAlbumNativePlugin(Data::DataReader &reader, Data::PlugInModifier &header)` |
+| [runtime.cpp:8673](../../patches/engine/01-runtime.patch#L2287) | Added | `static bool readAlbumNativeList(Data::DataReader &reader, int64 fileEnd, const Data::PlugInModifier &header, DynamicValueTypes::DynamicValueType expectedType, DynamicList &list)` |
+| [runtime.cpp:8802](../../patches/engine/01-runtime.patch#L2416) | Added | `bool Project::loadAlbumPageLists(Modifier &target)` |
+| [runtime.cpp:8791](../../patches/engine/01-runtime.patch#L2405) | Added | `Common::SeekableReadStream *Project::openStartupFile(const Common::String &name) const` |
+| [runtime.cpp:8849](../../patches/engine/01-runtime.patch#L2463) | Added | `bool Project::loadNativeList(const Common::String &name, Modifier &target)` |
+| [runtime.cpp:8875](../../patches/engine/01-runtime.patch#L2489) | Added | `bool Project::loadAlbumFactoryState(Modifier &target)` |
+| [runtime.h:2564](../../patches/engine/01-runtime.patch#L3639) | Added | `Project`<br>`bool loadAlbumPageLists(Modifier &target)` |
+| [runtime.h:2565](../../patches/engine/01-runtime.patch#L3640) | Added | `Project`<br>`bool loadAlbumFactoryState(Modifier &target)` |
+| [runtime.h:2610](../../patches/engine/01-runtime.patch#L3670) | Added | `Project`<br>`Common::SeekableReadStream *openStartupFile(const Common::String &name) const` |
+| [runtime.h:2566](../../patches/engine/01-runtime.patch#L3641) | Added | `Project`<br>`bool loadNativeList(const Common::String &name, Modifier &target)` |
 | [hacks.h:54](../../patches/engine/07-game-quirks.patch#L240) | Added | `GameQuirks`<br>`const char *(*startupFileAlias)(const Common::String &) = nullptr` |
 
 ## Shared save errors
@@ -91,7 +91,7 @@ Project::loadModifierObject uses the integer factory for the configured zero poi
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:9604](../../patches/engine/01-runtime.patch#L2639) | Changed | `Common::SharedPtr<Modifier> Project::loadModifierObject(ModifierLoaderContext &loaderContext, const Data::DataObject &dataObject)` |
+| [runtime.cpp:9604](../../patches/engine/01-runtime.patch#L2651) | Changed | `Common::SharedPtr<Modifier> Project::loadModifierObject(ModifierLoaderContext &loaderContext, const Data::DataObject &dataObject)` |
 | [hacks.h:59](../../patches/engine/07-game-quirks.patch#L245) | Added | `GameQuirks`<br>`uint32 integerPointVariable = 0` |
 
 ## Margin photograph weight

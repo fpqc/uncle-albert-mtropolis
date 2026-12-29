@@ -254,6 +254,6 @@ Let a modifier paint inside an empty graphic or over a scrolled image after the 
 | [plugin/opal.cpp:5570](../../patches/engine/10-opal.patch#L5747) | Added | `Opal::Component`<br>`void visitInternalReferences(IStructuralReferenceVisitor *visitor) override` |
 | [plugin/opal.cpp:5575](../../patches/engine/10-opal.patch#L5752) | Added | `Opal::Component`<br>`~Component() override` |
 | [plugin/opal.cpp:5426](../../patches/engine/10-opal.patch#L5603) | Added | `Opal::ComponentData`<br>`Data::PlugInTypeTaggedValue delay, interval, send, destination, initial` |
-| [runtime.h:3175](../../patches/engine/01-runtime.patch#L3799) | Added | `Modifier`<br>`virtual bool drawGraphic(Window *, const Common::Rect &, const Common::Point &) const` |
+| [runtime.h:3178](../../patches/engine/01-runtime.patch#L3828) | Added | `Modifier`<br>`virtual bool drawGraphic(Window *, const Common::Rect &, const Common::Point &) const` |
 
 [API index](../implementation-api.md) · [Events](lookup.md#events-and-numeric-attributes) · [Attributes](lookup.md#script-attributes) · [Hacks](../implementation-api.md#hacks) · [Quirks](../implementation-api.md#quirks)

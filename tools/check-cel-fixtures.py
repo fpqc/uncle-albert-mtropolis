@@ -266,7 +266,67 @@ def sound_callback_copy(data, variant, automatic=True):
     return data
 
 
-SOUND_CALLBACKS = {"play": "CbBbaBa", "stop": "CbBaBa", "play stop": "CbBbAaBbAa"}
+def sound_scene_copy(data, version2):
+    """Switch scenes instead of removing BlockA. Start with sound_callback_copy."""
+    stride = 42 if version2 else 34
+
+    def field(stream):
+        # Last eight bytes in each catalog entry are the Windows stream range.
+        return 56 + stride * stream - 8
+
+    def word(offset):
+        return struct.unpack_from("<I", data, offset)[0]
+
+    def shared(script):
+        # Readout and the recipient of Pass now live on sharedScene (8).
+        for flags in (0, 1):
+            script = script.replace(op(0x192, struct.pack("<I", 7), flags),
+                                    op(0x192, struct.pack("<I", 8), flags))
+        return script
+
+    boot, common, main = (word(field(i)) for i in (2, 3, 4))
+    echo = main + 38
+    disc = echo + word(echo + 10)
+    before = disc + 68
+    twin = before + word(before + 10)
+    text = twin + word(twin + 10)
+    assets = data.index(struct.pack("<IH", 15, 1), text)
+    text_asset = assets + 204
+    assert word(text) == 21 and word(text_asset) == 31
+
+    # Replace Before with Readout.text = "IJ". Add Change Scene (Next)
+    # on the same event, Mouse Down for manual controls or First Cel here.
+    script = shared(data[before:twin])
+    event = script.index(b"Before") + 7
+    dest = script.index(literal(b"I")) - 30
+    address = [script[dest + i:dest + i + 10] for i in (0, 10, 20)]
+    replace_script(script, event + 40, address + [literal(b"IJ"), op(0x834)])
+    change = script[:event] + struct.pack("<I", 0x80000000) + script[event:event + 8] + bytes(12)
+    struct.pack_into("<IHIII", change, 0, 0x136, 2001 if version2 else 1001, 32, len(change), 0xABC1)
+
+    # Clone the outgoing scene definition for a blank destination. Reuse
+    # the empty asset stream slot for its background-only scene stream.
+    destination = data[common - 52:common]
+    data[common - 52 + 6] = 0  # outgoing scene is no longer the last sibling
+    struct.pack_into("<I", destination, 14, 0xABC2)
+    destination[44] = 1
+    data[56:72] = data[56 + 2 * stride:72 + 2 * stride]
+    readout = data[text:text + 66]
+    readout[6] = 8  # last sibling
+    background = data[common:main]
+    surviving = (background[:38] + shared(data[echo:disc]) + background[38:]
+                 + readout + data[text_asset:text_asset + 100])
+    outgoing = (data[main:echo] + data[disc:before] + script + change + data[twin:text]
+                + shared(data[text + 66:assets]) + data[assets:])
+    # Append replacement streams to keep all original media offsets valid.
+    streams = (background, data[boot:common] + destination, surviving, outgoing)
+    for index, stream in enumerate(streams, 1):
+        struct.pack_into("<II", data, field(index), len(data), len(stream))
+        data.extend(stream)
+    return data
+
+
+SOUND_CALLBACKS = {"play": "CbBbaBa", "stop": "CbBaBa", "play stop": "CbBbAaBbAa", "scene stop": "CbBa"}
 
 
 def tone_copy(game, directory, variant):
@@ -279,6 +339,8 @@ def tone_copy(game, directory, variant):
     struct.pack_into("<I", data, trigger, 804)
     if variant in SOUND_CALLBACKS:
         data = sound_callback_copy(data, variant)
+        if variant == "scene stop":
+            data = sound_scene_copy(data, game.name == "Tone20")
     elif variant == "end":
         struct.pack_into("<I", data, listener, 102)
     copy = directory / "standalone"
@@ -724,11 +786,16 @@ def check(exe, name, directory, missing=None, variant=""):
                                 # Silence counts only if the callback issued the command.
                                 commands = re.findall(rb"Object a126 'ByeB' posted message \((201|202),0\)"
                                                       rb" '[^']*' to 3bb1 ", data)
-                                expected_commands = {"play": [b"201"], "stop": [b"202"],
+                                expected_commands = {"play": [b"201"], "stop": [b"202"], "scene stop": [b"202"],
                                                      "play stop": [b"201", b"202"] * 2}
                                 if commands != expected_commands[variant]:
                                     raise RuntimeError(f"{name} wrong sound commands {commands!r}")
                             expected_sends = [b"102", b"2002", b"102"]
+                            if variant == "scene stop":
+                                # Only one cascade from the scene, no local removal passes.
+                                expected_sends = []
+                                if data.count(b"'Scene Ended' to bec5 ") != 1 or b"'Scene Started' to abc2 " not in data:
+                                    raise RuntimeError(f"{name} did not complete a single scene change")
                             if variant == "play stop":
                                 expected_sends += [b"202", b"202"]
                             if sends != expected_sends:

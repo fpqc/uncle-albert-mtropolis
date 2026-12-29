@@ -119,6 +119,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Compare both orders of removal for nested elements](notes/removing-elements.md). Check sender names, repeated Scene Ended, Hide order, duplicate requests at the Pole and both original kits. Record the 1.1 error and the inferred 1.1.2 case. Build 936 passed 129 playback cases, ten compiled checks, eight launches and seven manifest checks.
 - [x] [Measure a sound under a departing graphic](notes/sound-removal.md). Check 102 and 2002 separately, verify actual output in Windows 95 and compare the direct request. Keep 936 active.
 - [x] [Import Chirp in the Mac editor and compare both Windows builds](notes/sound-callbacks.md). Confirm the first generated record had a zero field, restore its callbacks and deliver Scene Ended to sounds in both passes. Build 951 passed 133 playback cases across two runs, ten compiled checks, eight launches and seven preview checks.
+- [x] [Leave a scene with a sound playing](notes/scene-sound.md). Both Windows versions deliver one callback. Stop inside it stays silent until Play. Build 955 matches all eight click controls.
 - [x] [Restart a sound from its first Scene Ended callback](notes/restart-sound.md). Confirm both Windows players accept Play and suppress redundant Stop. Build 954 stops playback silently on each pass. Six additional release controls cover both versions.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
