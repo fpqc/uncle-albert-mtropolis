@@ -1,5 +1,9 @@
 # Handoff
 
+## December 29 — Sound restarts, 954 active
+
+Shuya (Codex). [Click controls and mixer measurements](notes/restart-sound.md). 954, manifest 0de4d3c79e7a, is active in seven previews. Eight clean launches and ten compiled checks passed. Use `python -B tools/check-cel-fixtures.py .private/depart/op954/scummvm.exe` for 139 cases. Both 951 controls reported an extra Stopped. Keep the silent stop on the virtual thread before each 102. The click controls use IJ and the automatic versions use IJb. Private click captures live under .private/mac9/echo953 and PCem Cels953. The direct-removal timing question is closed. Do not assume ordinary scene exits share this timing without a separate control.
+
 ## December 29 — Sound callbacks, 951 active
 
 Shuya (Codex). [Two native editor exports, audio and Windows code](notes/sound-callbacks.md) · [projects](fixtures/cel-events/README.md). The word at sound +28 decimal was zero in the first generated controls. Writing 4 corrected both the direct-removal and callback tests. Keep its broader meaning open. Build 951 includes sound in both Windows 102 passes. Seven previews share manifest 177266958312. The 129 old cases and four new Tone checks passed in separate runs. Run `python -B tools/check-cel-fixtures.py .private/depart/op951/scummvm.exe` for all 133. Ten compiled checks, eight clean launches, IronWorks low, Gallery C, Frog and Airfield passed.

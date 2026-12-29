@@ -27,25 +27,25 @@ Read image and mToon asset names. In v2 read mediasize from the cached image dim
 | [elements.cpp:1364](../../patches/engine/06-elements-and-rendering.patch#L260) | Added | `AssetPreloadWriteProxy`<br>`static MiniscriptInstructionOutcome refAttrib(MiniscriptThread *, DynamicValueWriteProxy &proxy, void *objectRef, uintptr, const Common::String &attrib)` |
 | [elements.cpp:1373](../../patches/engine/06-elements-and-rendering.patch#L269) | Added | `MiniscriptInstructionOutcome ImageElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1955](../../patches/engine/06-elements-and-rendering.patch#L784) | Added | `MiniscriptInstructionOutcome MToonElement::finishAssetAssignment(MiniscriptThread *thread)` |
-| [elements.h:305](../../patches/engine/06-elements-and-rendering.patch#L2049) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome finishAssetAssignment(MiniscriptThread *thread)` |
-| [runtime.cpp:10849](../../patches/engine/01-runtime.patch#L2932) | Added | `CORO_BEGIN_DEFINITION(VisualElement::RestartAssignedAssetCoroutine)` |
-| [runtime.cpp:10831](../../patches/engine/01-runtime.patch#L2914) | Added | `bool VisualElement::canRestartAssignedAsset() const` |
-| [runtime.cpp:10843](../../patches/engine/01-runtime.patch#L2926) | Added | `MiniscriptInstructionOutcome VisualElement::restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
-| [runtime.h:3041](../../patches/engine/01-runtime.patch#L3740) | Added | `VisualElement`<br>`struct RestartAssignedAssetCoroutine { CORO_DEFINE_RETURN_TYPE(void); CORO_DEFINE_PARAMS_3(VisualElement *, self, Runtime *, runtime, bool, firstCel); }` |
-| [runtime.h:3039](../../patches/engine/01-runtime.patch#L3738) | Added | `VisualElement`<br>`bool canRestartAssignedAsset() const` |
-| [runtime.h:3040](../../patches/engine/01-runtime.patch#L3739) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
+| [elements.h:305](../../patches/engine/06-elements-and-rendering.patch#L2064) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome finishAssetAssignment(MiniscriptThread *thread)` |
+| [runtime.cpp:10858](../../patches/engine/01-runtime.patch#L2941) | Added | `CORO_BEGIN_DEFINITION(VisualElement::RestartAssignedAssetCoroutine)` |
+| [runtime.cpp:10840](../../patches/engine/01-runtime.patch#L2923) | Added | `bool VisualElement::canRestartAssignedAsset() const` |
+| [runtime.cpp:10852](../../patches/engine/01-runtime.patch#L2935) | Added | `MiniscriptInstructionOutcome VisualElement::restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
+| [runtime.h:3041](../../patches/engine/01-runtime.patch#L3749) | Added | `VisualElement`<br>`struct RestartAssignedAssetCoroutine { CORO_DEFINE_RETURN_TYPE(void); CORO_DEFINE_PARAMS_3(VisualElement *, self, Runtime *, runtime, bool, firstCel); }` |
+| [runtime.h:3039](../../patches/engine/01-runtime.patch#L3747) | Added | `VisualElement`<br>`bool canRestartAssignedAsset() const` |
+| [runtime.h:3040](../../patches/engine/01-runtime.patch#L3748) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome restartAssignedAsset(MiniscriptThread *thread, bool firstCel)` |
 | [elements.cpp:1382](../../patches/engine/06-elements-and-rendering.patch#L278) | Added | `MiniscriptInstructionOutcome ImageElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1417](../../patches/engine/06-elements-and-rendering.patch#L314) | Changed | `MiniscriptInstructionOutcome ImageElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 | [elements.cpp:1865](../../patches/engine/06-elements-and-rendering.patch#L706) | Changed | `bool MToonElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
 | [elements.cpp:1902](../../patches/engine/06-elements-and-rendering.patch#L731) | Added | `MiniscriptInstructionOutcome MToonElement::scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1911](../../patches/engine/06-elements-and-rendering.patch#L740) | Added | `MiniscriptInstructionOutcome MToonElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1978](../../patches/engine/06-elements-and-rendering.patch#L808) | Changed | `MiniscriptInstructionOutcome MToonElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| [elements.h:199](../../patches/engine/06-elements-and-rendering.patch#L1992) | Added | `ImageElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| [elements.h:222](../../patches/engine/06-elements-and-rendering.patch#L2008) | Added | `ImageElement`<br>`template<class T> friend struct AssetPreloadWriteProxy` |
-| [elements.h:223](../../patches/engine/06-elements-and-rendering.patch#L2009) | Added | `ImageElement`<br>`MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| [elements.h:302](../../patches/engine/06-elements-and-rendering.patch#L2046) | Added | `MToonElement`<br>`template<class T> friend struct AssetPreloadWriteProxy` |
-| [elements.h:303](../../patches/engine/06-elements-and-rendering.patch#L2047) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
-| [elements.h:306](../../patches/engine/06-elements-and-rendering.patch#L2050) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| [elements.h:199](../../patches/engine/06-elements-and-rendering.patch#L2007) | Added | `ImageElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| [elements.h:222](../../patches/engine/06-elements-and-rendering.patch#L2023) | Added | `ImageElement`<br>`template<class T> friend struct AssetPreloadWriteProxy` |
+| [elements.h:223](../../patches/engine/06-elements-and-rendering.patch#L2024) | Added | `ImageElement`<br>`MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| [elements.h:302](../../patches/engine/06-elements-and-rendering.patch#L2061) | Added | `MToonElement`<br>`template<class T> friend struct AssetPreloadWriteProxy` |
+| [elements.h:303](../../patches/engine/06-elements-and-rendering.patch#L2062) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome scriptSetPreload(MiniscriptThread *thread, const DynamicValue &value)` |
+| [elements.h:306](../../patches/engine/06-elements-and-rendering.patch#L2065) | Added | `MToonElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Animation range assignments
 
@@ -58,8 +58,8 @@ Windows range writes order and clip the endpoints, move to the first cel in the 
 | [elements.cpp:2605](../../patches/engine/06-elements-and-rendering.patch#L1205) | Changed | `MiniscriptInstructionOutcome MToonElement::scriptSetRange(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:2674](../../patches/engine/06-elements-and-rendering.patch#L1231) | Changed | `MiniscriptInstructionOutcome MToonElement::scriptSetRangeTyped(MiniscriptThread *thread, const IntRange &intRangeRef)` |
 | [elements.cpp:2395](../../patches/engine/06-elements-and-rendering.patch#L1037) | Added | `bool MToonElement::findFrameRange(const Common::String &name, int32 &first, int32 &last) const` |
-| [elements.h:315](../../patches/engine/06-elements-and-rendering.patch#L2058) | Added | `MToonElement`<br>`bool findFrameRange(const Common::String &name, int32 &first, int32 &last) const` |
-| [elements.h:245](../../patches/engine/06-elements-and-rendering.patch#L2030) | Added | `MToonElement`<br>`bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
+| [elements.h:315](../../patches/engine/06-elements-and-rendering.patch#L2073) | Added | `MToonElement`<br>`bool findFrameRange(const Common::String &name, int32 &first, int32 &last) const` |
+| [elements.h:245](../../patches/engine/06-elements-and-rendering.patch#L2045) | Added | `MToonElement`<br>`bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const override` |
 
 ## Missing host animation range
 
@@ -87,7 +87,7 @@ Expose asset by name. Resolve the new movie, reset playback and reactivate when 
 | [elements.cpp:610](../../patches/engine/06-elements-and-rendering.patch#L82) | Changed | `CORO_BEGIN_DEFINITION(MovieElement::MovieElementConsumeCommandCoroutine)` |
 | [elements.cpp:1105](../../patches/engine/06-elements-and-rendering.patch#L156) | Added | `MiniscriptInstructionOutcome MovieElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:1209](../../patches/engine/06-elements-and-rendering.patch#L201) | Changed | `MiniscriptInstructionOutcome MovieElement::scriptRangeWriteRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| [elements.h:145](../../patches/engine/06-elements-and-rendering.patch#L1984) | Added | `MovieElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| [elements.h:145](../../patches/engine/06-elements-and-rendering.patch#L1999) | Added | `MovieElement`<br>`MiniscriptInstructionOutcome scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Movie colors
 
@@ -109,11 +109,11 @@ Allow a single marker to supply both endpoints. Resolve an mToon label case-inse
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:2797](../../patches/engine/01-runtime.patch#L3663) | Added | `Element`<br>`virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
+| [runtime.h:2797](../../patches/engine/01-runtime.patch#L3672) | Added | `Element`<br>`virtual bool resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | [plugin/standard.cpp:377](../../patches/engine/03-modifiers-and-saves.patch#L742) | Changed | `Standard`<br>`VThreadState MediaCueMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | [elements.cpp:2387](../../patches/engine/06-elements-and-rendering.patch#L1029) | Added | `bool MToonElement::resolveMediaMarkerRange(const Label &label, int32 &first, int32 &last) const` |
 | [elements.cpp:2408](../../patches/engine/06-elements-and-rendering.patch#L1056) | Changed | `void MToonElement::playMedia(Runtime *runtime, Project *project)` |
-| [elements.h:328](../../patches/engine/06-elements-and-rendering.patch#L2066) | Added | `MToonElement`<br>`bool _singleCelLoopStarted` |
+| [elements.h:328](../../patches/engine/06-elements-and-rendering.patch#L2081) | Added | `MToonElement`<br>`bool _singleCelLoopStarted` |
 | [elements.cpp:2768](../../patches/engine/06-elements-and-rendering.patch#L1314) | Changed | `void MToonElement::onPauseStateChanged()` |
 | [elements.cpp:2773](../../patches/engine/06-elements-and-rendering.patch#L1322) | Changed | `MiniscriptInstructionOutcome MToonElement::scriptSetRate(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:2548](../../patches/engine/06-elements-and-rendering.patch#L1156) | Changed | `MiniscriptInstructionOutcome MToonElement::scriptSetCel(MiniscriptThread *thread, const DynamicValue &value)` |
@@ -136,7 +136,7 @@ Resolve a catalogued sound on assignment even if its stream has yet to load. Rej
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [elements.cpp:3737](../../patches/engine/06-elements-and-rendering.patch#L1972) | Changed | `MiniscriptInstructionOutcome SoundElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:9207](../../patches/engine/01-runtime.patch#L2569) | Changed | `void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets)` |
+| [elements.cpp:3745](../../patches/engine/06-elements-and-rendering.patch#L1987) | Changed | `MiniscriptInstructionOutcome SoundElement::scriptSetAsset(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:9216](../../patches/engine/01-runtime.patch#L2578) | Changed | `void Project::forceLoadAsset(uint32 assetID, Common::Array<Common::SharedPtr<Asset> > &outHoldAssets)` |
 
 [API index](../implementation-api.md) · [Events](lookup.md#events-and-numeric-attributes) · [Attributes](lookup.md#script-attributes) · [Hacks](../implementation-api.md#hacks) · [Quirks](../implementation-api.md#quirks)

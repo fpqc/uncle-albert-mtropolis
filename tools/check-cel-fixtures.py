@@ -209,6 +209,66 @@ TONES = {
 }
 
 
+def sound_callback_copy(data, variant, automatic=True):
+    """Rearrange only the digest-checked Tone scripts, preserving stream and asset offsets."""
+    data = bytearray(data)
+    echo_a, echo_b, before, bye_a, bye_b = [
+        m.start() for m in re.finditer(rb"\xc0\x03\0\0(?:\xeb\x03|\xd3\x07)", data)
+    ]
+
+    def size(start):
+        return struct.unpack_from("<I", data, start + 10)[0]
+
+    def listen(start, event):
+        name = start + (34 if data[start + 4] == 235 else 38)
+        field = data.index(0, name) + 1
+        struct.pack_into("<II", data, field, event, 0)
+        return field + 40
+
+    def send(dest, event, info=0):
+        return [literal(b"p"), op(0x192, struct.pack("<I", dest)),
+                op(0x898, struct.pack("<II", event, info))]
+
+    # Leave EchoA on the scene. Move EchoB and ByeA onto the sound as
+    # Played and Stopped listeners. ByeA should append A without sending.
+    graphic = bye_a - 59
+    sound = bye_b - 57
+    disc = before - 68
+    assert echo_b + size(echo_b) == disc and bye_a + size(bye_a) == sound
+    data[echo_a + 6] = 34
+    data[graphic + 6] = 12
+    data[bye_a + 6] = data[bye_b + 6] = 32
+    listen(echo_b, 201)
+    start = listen(bye_a, 202)
+    offsets = (0, 10, 20, 30, 40, 50, 60, 70, 76, 82)
+    replace_script(data, start, [data[start + i:start + j] for i, j in zip(offsets, offsets[1:])])
+
+    # Each Scene Ended sends Pass to the surviving scene. Guard a single
+    # command with the text before the first reply. Automated First Cel
+    # runs before autoplay, so its startup b follows IJ instead of preceding I.
+    start = listen(bye_b, 102)
+    reply = send(7, 900, 2)
+    if variant == "play stop":
+        instructions = send(1, 201) + send(1, 202) + reply
+    else:
+        condition = [data[start + i:start + i + 10] for i in (30, 40, 50)]
+        condition += [literal(b"IJb" if automatic else b"IJ"), op(0xD2)]
+        command = send(1, 201 if variant == "play" else 202)
+        branch = op(0x7D3, struct.pack("<III", 2, 18 + sum(map(len, command)), 1 + len(command)))
+        if automatic:
+            # Fill the record with an ignored payload instead of a 26-byte
+            # gap too small for a branch and a padding literal.
+            reply[0] = literal(b"p" * 27)
+        instructions = condition + [branch] + command + reply
+    replace_script(data, start, instructions)
+    end = bye_b + size(bye_b)
+    data[echo_b:end] = data[disc:bye_a] + data[sound:end] + data[bye_a:sound] + data[echo_b:disc]
+    return data
+
+
+SOUND_CALLBACKS = {"play": "CbBbaBa", "stop": "CbBaBa", "play stop": "CbBbAaBbAa"}
+
+
 def tone_copy(game, directory, variant):
     """Automate our click via First Cel. Keep the one-shot guard."""
     digest, trigger, listener = TONES[game.name]
@@ -217,7 +277,9 @@ def tone_copy(game, directory, variant):
     if hashlib.sha256(data).hexdigest() != digest:
         raise RuntimeError("Check Tone event offsets against the new export")
     struct.pack_into("<I", data, trigger, 804)
-    if variant == "end":
+    if variant in SOUND_CALLBACKS:
+        data = sound_callback_copy(data, variant)
+    elif variant == "end":
         struct.pack_into("<I", data, listener, 102)
     copy = directory / "standalone"
     copy.mkdir()
@@ -534,7 +596,10 @@ def check(exe, name, directory, missing=None, variant=""):
     tone = name in TONES
     if tone:
         game = tone_copy(game, directory, variant)
-        if variant == "end":
+        if variant in SOUND_CALLBACKS:
+            name += " " + variant
+            prefix = SOUND_CALLBACKS[variant]
+        elif variant == "end":
             name += " end"
             prefix = "CAaBbBb"
     elif variant and tree:
@@ -607,7 +672,7 @@ def check(exe, name, directory, missing=None, variant=""):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
                 if tree or tone:
                     hits = re.findall(rb"Modifier (c35f|9bab|a126|8f49|846c) '[^']*' consumed message "
-                                      rb"\((?:804,0|900,[23]|102,0|223,0|228,0|2002,0)\)", data)
+                                      rb"\((?:804,0|900,[23]|102,0|201,0|202,0|223,0|228,0|2002,0)\)", data)
                     roles = {b"c35f": "C", b"9bab": "A", b"a126": "B", b"8f49": "a", b"846c": "b"}
                     events = "".join(roles[hit] for hit in hits)
                     if len(events) > 1:
@@ -655,7 +720,18 @@ def check(exe, name, directory, missing=None, variant=""):
                         if tone:
                             sends = re.findall(rb"Object 3bb1 'BlockB' posted message \((102|2002|202|228),0\)"
                                                rb" '[^']*' to 3bb1 ", data)
-                            if sends != [b"102", b"2002", b"102"]:
+                            if variant in SOUND_CALLBACKS:
+                                # Silence counts only if the callback issued the command.
+                                commands = re.findall(rb"Object a126 'ByeB' posted message \((201|202),0\)"
+                                                      rb" '[^']*' to 3bb1 ", data)
+                                expected_commands = {"play": [b"201"], "stop": [b"202"],
+                                                     "play stop": [b"201", b"202"] * 2}
+                                if commands != expected_commands[variant]:
+                                    raise RuntimeError(f"{name} wrong sound commands {commands!r}")
+                            expected_sends = [b"102", b"2002", b"102"]
+                            if variant == "play stop":
+                                expected_sends += [b"202", b"202"]
+                            if sends != expected_sends:
                                 raise RuntimeError(f"{name} wrong sound notifications {sends!r}")
                         if tree:
                             # A single cascading 102 yields the same text but gives the
@@ -693,8 +769,9 @@ def main():
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
     for name in TONES:
-        with tempfile.TemporaryDirectory(dir=private) as out:
-            check(exe, name, Path(out), variant="end")
+        for variant in ("end", *SOUND_CALLBACKS):
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
     for name in TREES:
         variants = list(TREE_EVENTS)
         if name == "Tree111":

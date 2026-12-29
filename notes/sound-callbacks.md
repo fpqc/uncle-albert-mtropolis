@@ -62,6 +62,8 @@ Isolated calls to the original sound methods with a substitute listener and iner
 
 In engines/mtropolis/runtime.cpp, queueRemovalPass previously returned before scheduling 102 for every nonvisual element. It now schedules it for all elements, limiting the hide operation to visuals. Runtime::executeTeardown already reaches SoundElement::deactivate in elements.cpp, which releases the mixer handle. No synthetic Stop, new clock, platform override or game-specific exception. The original backend call precedes 102, whereas ScummVM releases the handle during teardown. A callback that changes playback during 102 is a useful further control.
 
+Build 954 follow-up — [Restarting a sound during removal](restart-sound.md) tests the mixer timing difference above and corrects it.
+
 ## Gameplay check
 
 Original English Windows World Broke, [segment, GUIDs and route](sound-removal.md#limits-and-next-experiment). In 951p input 16 occurred just before Animation First Cel on 1d3c60 started OilFiveDrop. All 23 clicks and quit, 82 selected records and 35 warnings matched 936p in sequence. The route returned to dccfa4. This is an ordinary scene change and serves as a regression control. It does not exercise the new direct removal path.

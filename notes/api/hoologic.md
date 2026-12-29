@@ -17,14 +17,14 @@ Read the Windows revision 1 brush table. Select paintbrush by name or index and 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:2975](../../patches/engine/01-runtime.patch#L3716) | Added | `VisualElement`<br>`virtual void queuePaintPane(int32 pane)` |
-| [elements.h:243](../../patches/engine/06-elements-and-rendering.patch#L2028) | Added | `MToonElement`<br>`void queuePaintPane(int32 pane) override` |
-| [elements.h:344](../../patches/engine/06-elements-and-rendering.patch#L2074) | Added | `MToonElement`<br>`int32 _pendingPaintPane = 0` |
+| [runtime.h:2975](../../patches/engine/01-runtime.patch#L3725) | Added | `VisualElement`<br>`virtual void queuePaintPane(int32 pane)` |
+| [elements.h:243](../../patches/engine/06-elements-and-rendering.patch#L2043) | Added | `MToonElement`<br>`void queuePaintPane(int32 pane) override` |
+| [elements.h:344](../../patches/engine/06-elements-and-rendering.patch#L2089) | Added | `MToonElement`<br>`int32 _pendingPaintPane = 0` |
 | [plugin/hoologic.cpp:820](../../patches/engine/04-hoologic.patch#L672) | Added | `Hoologic`<br>`MiniscriptInstructionOutcome PainterModifier::paintEntirePane(MiniscriptThread *thread, const DynamicValue &value)` |
 | [plugin/hoologic.h:245](../../patches/engine/04-hoologic.patch#L900) | Added | `Hoologic::PainterModifier`<br>`MiniscriptInstructionOutcome paintEntirePane(MiniscriptThread *thread, const DynamicValue &value)` |
 | [elements.cpp:2124](../../patches/engine/06-elements-and-rendering.patch#L862) | Added | `Graphics::ManagedSurface *MToonElement::getPaintCanvas(const Graphics::ManagedSurface *&source)` |
-| [elements.h:345](../../patches/engine/06-elements-and-rendering.patch#L2075) | Added | `MToonElement`<br>`Common::SharedPtr<Graphics::ManagedSurface> _paintCanvas` |
-| [elements.h:244](../../patches/engine/06-elements-and-rendering.patch#L2029) | Added | `MToonElement`<br>`Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) override` |
+| [elements.h:345](../../patches/engine/06-elements-and-rendering.patch#L2090) | Added | `MToonElement`<br>`Common::SharedPtr<Graphics::ManagedSurface> _paintCanvas` |
+| [elements.h:244](../../patches/engine/06-elements-and-rendering.patch#L2044) | Added | `MToonElement`<br>`Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source) override` |
 | [plugin/hoologic.cpp:851](../../patches/engine/04-hoologic.patch#L705) | Changed | `Hoologic`<br>`VThreadState PainterModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | [plugin/hoologic.cpp:886](../../patches/engine/04-hoologic.patch#L740) | Changed | `Hoologic`<br>`void PainterModifier::disable(Runtime *runtime)` |
 | [plugin/hoologic.cpp:798](../../patches/engine/04-hoologic.patch#L651) | Changed | `Hoologic`<br>`bool PainterModifier::load(const PlugInModifierLoaderContext &context, const Data::Hoologic::PainterModifier &data)` |
@@ -42,7 +42,7 @@ Read the Windows revision 1 brush table. Select paintbrush by name or index and 
 | [plugin/hoologic_data.h:116](../../patches/engine/04-hoologic.patch#L1013) | Added | `Data::Hoologic::PainterModifier`<br>`struct Brush { uint16 id, y, x; uint16 rows[16]; Common::String name; }` |
 | [plugin/hoologic_data.h:122](../../patches/engine/04-hoologic.patch#L1019) | Added | `Data::Hoologic::PainterModifier`<br>`Common::Array<Brush> brushes` |
 | [plugin/hoologic_data.h:121](../../patches/engine/04-hoologic.patch#L1018) | Added | `Data::Hoologic::PainterModifier`<br>`PlugInTypeTaggedValue start, stop, tool, pane, skip, drawFirst, color, enabled` |
-| [runtime.h:2976](../../patches/engine/01-runtime.patch#L3717) | Added | `VisualElement`<br>`virtual Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source)` |
+| [runtime.h:2976](../../patches/engine/01-runtime.patch#L3726) | Added | `VisualElement`<br>`virtual Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source)` |
 
 ## Hoo Logic modifier keys
 

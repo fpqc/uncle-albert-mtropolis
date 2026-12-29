@@ -32,11 +32,11 @@ Start with a [numeric event](api/lookup.md#events-and-numeric-attributes) or [sc
 
 ## Reading the tables
 
-The [patch series](../patches/series) changes **1,384 entries in 39 files across 155 cases** at ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e`. Declarations and definitions count separately. The script interface is a subset.
+The [patch series](../patches/series) changes **1,388 entries in 39 files across 155 cases** at ScummVM `2bbefad4a420d18cb50a67e18749df05638f1c9e`. Declarations and definitions count separately. The script interface is a subset.
 
 File names start at `engines/mtropolis/`. A link shows the declaration line in the patched source and opens the first relevant patch line. Removed entries use the original line. Scope omits `MTropolis`. Field renames appear as removal and addition. For a changed signature the earlier form appears below the current one.
 
-Engine digest `3fa6f7e26dc56978ae7628cf0a6ffd4c96866cf0b24d650bf82734322751e56f`.
+Engine digest `6a082f9dd38fa47fd02b61e33f371d89375a145e9774dc7bc7a75c622e73a8aa`.
 
 ## Plug-in dispatch
 

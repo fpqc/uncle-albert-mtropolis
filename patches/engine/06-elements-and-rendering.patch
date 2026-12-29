@@ -1961,7 +1961,22 @@
  	if (attrib == "loop") {
  		result.setBool(_loop);
  		return true;
-@@ -2725,10 +3757,9 @@
+@@ -2538,6 +3570,14 @@
+ }
+ 
+ 
++void SoundElement::stopForRemoval() {
++	// Shutdown is silent. An explicit Stop from the next Scene Ended
++	// handler must only report Stopped if that handler restarted us.
++	_shouldPlayIfNotPaused = false;
++	_needsReset = true;
++	stopPlayer();
++}
++
+ void SoundElement::deactivate() {
+ 	if (_playMediaSignaller) {
+ 		_playMediaSignaller->removeReceiver(this);
+@@ -2725,10 +3765,9 @@
  	Common::SharedPtr<Asset> asset = project->getAssetByID(assetID).lock();
  
  	if (!asset) {
@@ -2124,6 +2139,14 @@
  	uint32 _assetID;
  
  	Common::String _text;
+@@ -402,6 +437,7 @@
+ class SoundElement : public NonVisualElement, public IPlayMediaSignalReceiver {
+ public:
+ 	SoundElement();
++	void stopForRemoval() override;
+ 	~SoundElement();
+ 
+ 	bool load(ElementLoaderContext &context, const Data::SoundElement &data);
 --- a/engines/mtropolis/render.cpp
 +++ b/engines/mtropolis/render.cpp
 @@ -237,7 +237,7 @@

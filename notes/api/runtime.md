@@ -84,7 +84,7 @@ Mask the Windows RLE format flag while retaining depth checks. Read 256 BGRx ent
 | [elements.cpp:1435](../../patches/engine/06-elements-and-rendering.patch#L327) | Changed | `void ImageElement::activate()` |
 | [elements.cpp:2064](../../patches/engine/06-elements-and-rendering.patch#L838) | Changed | `void MToonElement::activate()` |
 | [elements.cpp:2054](../../patches/engine/06-elements-and-rendering.patch#L821) | Added | `void MToonElement::applyEmbeddedPalette()` |
-| [elements.h:277](../../patches/engine/06-elements-and-rendering.patch#L2038) | Added | `MToonElement`<br>`void applyEmbeddedPalette()` |
+| [elements.h:277](../../patches/engine/06-elements-and-rendering.patch#L2053) | Added | `MToonElement`<br>`void applyEmbeddedPalette()` |
 
 ## Overlapping scene assets
 
@@ -94,10 +94,10 @@ Project::getAssetNameByID returns an empty name for a deleted or out-of-bounds s
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:9712](../../patches/engine/01-runtime.patch#L2655) | Changed | `void Project::assignAssets(const Common::Array<Common::SharedPtr<Asset> >& assets, const Hacks &hacks)` |
-| [runtime.cpp:9184](../../patches/engine/01-runtime.patch#L2551) | Changed | `Common::String Project::getAssetNameByID(uint32 assetID) const` |
-| [runtime.cpp:9191](../../patches/engine/01-runtime.patch#L2560) | Changed | `Common::WeakPtr<Asset> Project::getAssetByID(uint32 assetID) const` |
-| [runtime.h:2657](../../patches/engine/01-runtime.patch#L3643) | Changed | `Project`<br>`struct AssetDesc { AssetDesc(); uint32 typeCode; uint32 streamID; uint32 filePosition; size_t id; Common::String name; Common::Array<Common::WeakPtr<Asset> > instances; }`<br>Previously `struct AssetDesc { AssetDesc(); uint32 typeCode; uint32 streamID; uint32 filePosition; size_t id; Common::String name; Common::WeakPtr<Asset> asset; }` |
+| [runtime.cpp:9721](../../patches/engine/01-runtime.patch#L2664) | Changed | `void Project::assignAssets(const Common::Array<Common::SharedPtr<Asset> >& assets, const Hacks &hacks)` |
+| [runtime.cpp:9193](../../patches/engine/01-runtime.patch#L2560) | Changed | `Common::String Project::getAssetNameByID(uint32 assetID) const` |
+| [runtime.cpp:9200](../../patches/engine/01-runtime.patch#L2569) | Changed | `Common::WeakPtr<Asset> Project::getAssetByID(uint32 assetID) const` |
+| [runtime.h:2657](../../patches/engine/01-runtime.patch#L3652) | Changed | `Project`<br>`struct AssetDesc { AssetDesc(); uint32 typeCode; uint32 streamID; uint32 filePosition; size_t id; Common::String name; Common::Array<Common::WeakPtr<Asset> > instances; }`<br>Previously `struct AssetDesc { AssetDesc(); uint32 typeCode; uint32 streamID; uint32 filePosition; size_t id; Common::String name; Common::WeakPtr<Asset> asset; }` |
 
 ## Scene stack and return
 
@@ -107,12 +107,12 @@ Preserve an additive caller while replacing its overlay. Allow no distinct share
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:6155](../../patches/engine/01-runtime.patch#L1722) | Changed | `void Runtime::executeCompleteTransitionToScene(const Common::SharedPtr<Structural> &targetScene)` |
-| [runtime.cpp:6293](../../patches/engine/01-runtime.patch#L1792) | Changed | `void Runtime::executeHighLevelSceneTransition(const HighLevelSceneTransition &transition)` |
-| [runtime.cpp:6435](../../patches/engine/01-runtime.patch#L1837) | Changed | `void Runtime::executeSharedScenePostSceneChangeActions()` |
-| [runtime.cpp:7368](../../patches/engine/01-runtime.patch#L1950) | Changed | `void Runtime::getScenesInRenderOrder(Common::Array<Structural*> &scenes) const` |
-| [runtime.cpp:8185](../../patches/engine/01-runtime.patch#L2140) | Changed | `void Runtime::addSceneStateTransition(const HighLevelSceneTransition &transition)` |
-| [runtime.cpp:8314](../../patches/engine/01-runtime.patch#L2179) | Changed | `void Runtime::getSceneStack(Common::Array<Common::SharedPtr<Structural> >& sceneStack) const` |
+| [runtime.cpp:6164](../../patches/engine/01-runtime.patch#L1731) | Changed | `void Runtime::executeCompleteTransitionToScene(const Common::SharedPtr<Structural> &targetScene)` |
+| [runtime.cpp:6302](../../patches/engine/01-runtime.patch#L1801) | Changed | `void Runtime::executeHighLevelSceneTransition(const HighLevelSceneTransition &transition)` |
+| [runtime.cpp:6444](../../patches/engine/01-runtime.patch#L1846) | Changed | `void Runtime::executeSharedScenePostSceneChangeActions()` |
+| [runtime.cpp:7377](../../patches/engine/01-runtime.patch#L1959) | Changed | `void Runtime::getScenesInRenderOrder(Common::Array<Structural*> &scenes) const` |
+| [runtime.cpp:8194](../../patches/engine/01-runtime.patch#L2149) | Changed | `void Runtime::addSceneStateTransition(const HighLevelSceneTransition &transition)` |
+| [runtime.cpp:8323](../../patches/engine/01-runtime.patch#L2188) | Changed | `void Runtime::getSceneStack(Common::Array<Common::SharedPtr<Structural> >& sceneStack) const` |
 
 ## World Manager return history
 
@@ -122,10 +122,10 @@ A true clearReturnList write empties the scene return list without changing the 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:8199](../../patches/engine/01-runtime.patch#L2153) | Added | `void Runtime::clearSceneReturnList()` |
+| [runtime.cpp:8208](../../patches/engine/01-runtime.patch#L2162) | Added | `void Runtime::clearSceneReturnList()` |
 | [runtime.cpp:3427](../../patches/engine/01-runtime.patch#L759) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setClearReturnList(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:1628](../../patches/engine/01-runtime.patch#L3425) | Added | `Runtime`<br>`void clearSceneReturnList()` |
-| [runtime.h:2202](../../patches/engine/01-runtime.patch#L3541) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setClearReturnList(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:1628](../../patches/engine/01-runtime.patch#L3434) | Added | `Runtime`<br>`void clearSceneReturnList()` |
+| [runtime.h:2202](../../patches/engine/01-runtime.patch#L3550) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setClearReturnList(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Nested returns
 
@@ -135,7 +135,7 @@ After copying the latest return destination, consume it in Windows 1.x and all v
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:6247](../../patches/engine/01-runtime.patch#L1768) | Changed | `void Runtime::executeHighLevelSceneReturn()` |
+| [runtime.cpp:6256](../../patches/engine/01-runtime.patch#L1777) | Changed | `void Runtime::executeHighLevelSceneReturn()` |
 
 ## Tree insertion and layers
 
@@ -150,7 +150,7 @@ Default addChild appends on load. A move prepends and can [reset visibility acro
 | [runtime.cpp:5942](../../patches/engine/01-runtime.patch#L1565) | Added | `static void collectSceneLayers(Structural *parent, Common::Array<VisualElement *> &layers)` |
 | [runtime.cpp:5950](../../patches/engine/01-runtime.patch#L1573) | Added | `static void insertCloneLayers(VisualElement *scene, Structural *copy)` |
 | [runtime.cpp:5982](../../patches/engine/01-runtime.patch#L1613) | Changed | `void Runtime::executeCloneObject(RuntimeObject *object)` |
-| [runtime.h:2280](../../patches/engine/01-runtime.patch#L3556) | Changed | `Structural`<br>`void addChild(const Common::SharedPtr<Structural> &child, const Structural *after = nullptr, bool prepend = false)`<br>Previously `void addChild(const Common::SharedPtr<Structural> &child)` |
+| [runtime.h:2280](../../patches/engine/01-runtime.patch#L3565) | Changed | `Structural`<br>`void addChild(const Common::SharedPtr<Structural> &child, const Structural *after = nullptr, bool prepend = false)`<br>Previously `void addChild(const Common::SharedPtr<Structural> &child)` |
 
 ## Aliases and clone ownership
 
@@ -168,12 +168,12 @@ Walk structural and modifier children during remapping. Visit the Messenger with
 | [runtime.cpp:356](../../patches/engine/01-runtime.patch#L87) | Removed | `void ObjectRefRemapper::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier)` |
 | [runtime.cpp:2364](../../patches/engine/01-runtime.patch#L304) | Changed | `void MessengerSendSpec::visitInternalReferences(IStructuralReferenceVisitor *visitor)` |
 | [runtime.cpp:4134](../../patches/engine/01-runtime.patch#L944) | Changed | `void Structural::materializeDescendents(Runtime *runtime, ObjectLinkingScope *outerScope)` |
-| [runtime.h:1140](../../patches/engine/01-runtime.patch#L3327) | Removed | `MessengerSendSpec`<br>`Common::WeakPtr<Modifier> _resolvedVarSource` |
-| [runtime.cpp:11850](../../patches/engine/01-runtime.patch#L3206) | Added | `void VariableModifier::linkSharedStorage(Project *project)` |
-| [runtime.h:3276](../../patches/engine/01-runtime.patch#L3806) | Added | `VariableModifier`<br>`void linkSharedStorage(Project *project)` |
-| [runtime.h:3304](../../patches/engine/01-runtime.patch#L3816) | Added | `VariableModifier`<br>`uint32 _aliasKey = 0` |
-| [runtime.h:3305](../../patches/engine/01-runtime.patch#L3817) | Added | `VariableModifier`<br>`uint16 _aliasSlot = 0` |
-| [runtime.cpp:11829](../../patches/engine/01-runtime.patch#L3195) | Changed | `VariableModifier::VariableModifier(const VariableModifier &other)` |
+| [runtime.h:1140](../../patches/engine/01-runtime.patch#L3336) | Removed | `MessengerSendSpec`<br>`Common::WeakPtr<Modifier> _resolvedVarSource` |
+| [runtime.cpp:11859](../../patches/engine/01-runtime.patch#L3215) | Added | `void VariableModifier::linkSharedStorage(Project *project)` |
+| [runtime.h:3277](../../patches/engine/01-runtime.patch#L3823) | Added | `VariableModifier`<br>`void linkSharedStorage(Project *project)` |
+| [runtime.h:3305](../../patches/engine/01-runtime.patch#L3833) | Added | `VariableModifier`<br>`uint32 _aliasKey = 0` |
+| [runtime.h:3306](../../patches/engine/01-runtime.patch#L3834) | Added | `VariableModifier`<br>`uint16 _aliasSlot = 0` |
+| [runtime.cpp:11838](../../patches/engine/01-runtime.patch#L3204) | Changed | `VariableModifier::VariableModifier(const VariableModifier &other)` |
 | [modifiers.cpp:3806](../../patches/engine/03-modifiers-and-saves.patch#L636) | Changed | `bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data)` |
 
 ## Element identity and loop
@@ -195,14 +195,14 @@ Keep the original hidden and paused bits separate from live state and copy both 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:10263](../../patches/engine/01-runtime.patch#L2721) | Changed | `VisualElement::VisualElement()` |
-| [runtime.cpp:10268](../../patches/engine/01-runtime.patch#L2728) | Changed | `VisualElement::VisualElement(const VisualElement &other)` |
-| [runtime.cpp:10902](../../patches/engine/01-runtime.patch#L2987) | Changed | `bool VisualElement::loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID)` |
+| [runtime.cpp:10272](../../patches/engine/01-runtime.patch#L2730) | Changed | `VisualElement::VisualElement()` |
+| [runtime.cpp:10277](../../patches/engine/01-runtime.patch#L2737) | Changed | `VisualElement::VisualElement(const VisualElement &other)` |
+| [runtime.cpp:10911](../../patches/engine/01-runtime.patch#L2996) | Changed | `bool VisualElement::loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID)` |
 | [runtime.cpp:5853](../../patches/engine/01-runtime.patch#L1524) | Added | `static void resetReparentedState(Runtime *runtime, Structural *root)` |
-| [runtime.cpp:10292](../../patches/engine/01-runtime.patch#L2739) | Added | `void VisualElement::resetStateOnSceneChange(Runtime *runtime)` |
-| [runtime.h:3093](../../patches/engine/01-runtime.patch#L3761) | Added | `VisualElement`<br>`bool _initiallyVisible` |
-| [runtime.h:3094](../../patches/engine/01-runtime.patch#L3762) | Added | `VisualElement`<br>`bool _initiallyPaused` |
-| [runtime.h:2950](../../patches/engine/01-runtime.patch#L3707) | Added | `VisualElement`<br>`void resetStateOnSceneChange(Runtime *runtime)` |
+| [runtime.cpp:10301](../../patches/engine/01-runtime.patch#L2748) | Added | `void VisualElement::resetStateOnSceneChange(Runtime *runtime)` |
+| [runtime.h:3093](../../patches/engine/01-runtime.patch#L3770) | Added | `VisualElement`<br>`bool _initiallyVisible` |
+| [runtime.h:3094](../../patches/engine/01-runtime.patch#L3771) | Added | `VisualElement`<br>`bool _initiallyPaused` |
+| [runtime.h:2950](../../patches/engine/01-runtime.patch#L3716) | Added | `VisualElement`<br>`void resetStateOnSceneChange(Runtime *runtime)` |
 
 ## Shared scene during teardown
 
@@ -213,11 +213,11 @@ In mTropolis 2.0, retain the outgoing shared scene for script lookup while the p
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
 | [runtime.cpp:5796](../../patches/engine/01-runtime.patch#L1512) | Changed | `void Runtime::executeLowLevelSceneStateTransition(const LowLevelSceneStateTransitionAction &action)` |
-| [runtime.cpp:8310](../../patches/engine/01-runtime.patch#L2172) | Changed | `const Common::SharedPtr<Structural> &Runtime::getActiveSharedScene() const` |
-| [runtime.cpp:8302](../../patches/engine/01-runtime.patch#L2162) | Added | `void Runtime::setTransitionSharedScene(const Common::SharedPtr<Structural> &scene)` |
-| [runtime.cpp:8112](../../patches/engine/01-runtime.patch#L2103) | Changed | `void Runtime::unloadProject()` |
-| [runtime.h:1963](../../patches/engine/01-runtime.patch#L3467) | Added | `Runtime`<br>`Common::SharedPtr<Structural> _outgoingSharedScene` |
-| [runtime.h:1964](../../patches/engine/01-runtime.patch#L3468) | Added | `Runtime`<br>`void setTransitionSharedScene(const Common::SharedPtr<Structural> &scene)` |
+| [runtime.cpp:8319](../../patches/engine/01-runtime.patch#L2181) | Changed | `const Common::SharedPtr<Structural> &Runtime::getActiveSharedScene() const` |
+| [runtime.cpp:8311](../../patches/engine/01-runtime.patch#L2171) | Added | `void Runtime::setTransitionSharedScene(const Common::SharedPtr<Structural> &scene)` |
+| [runtime.cpp:8121](../../patches/engine/01-runtime.patch#L2112) | Changed | `void Runtime::unloadProject()` |
+| [runtime.h:1963](../../patches/engine/01-runtime.patch#L3476) | Added | `Runtime`<br>`Common::SharedPtr<Structural> _outgoingSharedScene` |
+| [runtime.h:1964](../../patches/engine/01-runtime.patch#L3477) | Added | `Runtime`<br>`void setTransitionSharedScene(const Common::SharedPtr<Structural> &scene)` |
 
 ## Project close notification
 
@@ -227,6 +227,6 @@ On the first close command queue Project Ended on the root and drain messages be
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:8146](../../patches/engine/01-runtime.patch#L2123) | Changed | `void Runtime::closeProject()` |
+| [runtime.cpp:8155](../../patches/engine/01-runtime.patch#L2132) | Changed | `void Runtime::closeProject()` |
 
 [API index](../implementation-api.md) · [Events](lookup.md#events-and-numeric-attributes) · [Attributes](lookup.md#script-attributes) · [Hacks](../implementation-api.md#hacks) · [Quirks](../implementation-api.md#quirks)
