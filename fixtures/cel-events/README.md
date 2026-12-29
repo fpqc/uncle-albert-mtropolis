@@ -1,6 +1,6 @@
 # Animation and MiniScript controls
 
-Ten tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
+Fifteen tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
 
 From the repository root in PowerShell, set `$player` to your [patched build](../../memories.md). For example
 
@@ -10,7 +10,7 @@ python -B tools/check-cel-fixtures.py $player
 & $player --path=fixtures/cel-events/windows/CelOnce --platform=windows --no-fullscreen mtropolis:mtropolis
 ```
 
-The automated check uses level 3 logging and dummy SDL drivers. It runs 18 cases. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
+The automated check uses level 3 logging and dummy SDL drivers. It runs 27 cases. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Set destinations and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
 
 | Folder | Editor source | Expected picture and text |
 |---|---|---|
@@ -23,7 +23,14 @@ The automated check uses level 3 logging and dummy SDL drivers. It runs 18 cases
 | [Mode20](windows/Mode20) | 2.0 [script](../../notes/labels-and-numbers.md#game-mode) | `FALSE7.01.5trueX`. The numbers are adjacent. |
 | [Nums20](windows/Nums20) | 2.0 [Nums20](mac/Studio/Nums20) | `0.0 1.0 1.0 4.0X` from literals and arithmetic. |
 | [Ints20](windows/Ints20) | 2.0 [Ints20](mac/Studio/Ints20) | `6 2.0 1.0 3X` from an Integer Variable and mixed expressions. |
-| [Empty20](windows/Empty20) | 2.0 [Empty20](mac/Studio/Empty20) | `AfalseBL` after clearing the styled field. Stock Windows is bold. The ScummVM fallback is smaller. |
+| [Empty20](windows/Empty20) | 2.0 [Empty20](mac/Studio/Empty20) | `AfalseBL` after clearing the styled field. Stock Windows is bold. The ScummVM fallback is bold but narrower. |
+| [Order111](windows/Order111) | 1.1 [Order11](mac/Studio/Order11) | Red disc and AFB. Before, Set and After run on First Cel. |
+| [Matte111](windows/Matte111) | 1.1 [Matte11](mac/Studio/Matte11) | Black, white and white on a black background. |
+| [Plain111](windows/Plain111) | 1.1 [Plain11](mac/Studio/Plain11) | Black, red and blue. |
+| [Matte20](windows/Matte20) | 2.0 [Matte20](mac/Studio/Matte20) | Same test as Matte111. |
+| [Plain20](windows/Plain20) | 2.0 [Plain20](mac/Studio/Plain20) | Same test as Plain111. |
+
+For the last four, click the three lanes in order from left to right, then the cyan strip. In a 640 × 480 window use (100,63), (120,63), (140,63), (120,96). Windows should ignore the first click, then display H, HH and HHH. The automated test checks scene startup and color table activation. The [visual and click comparisons](../../notes/set-and-masks.md#editor-controls) use a separate input run. The [Set test](../../notes/set-and-masks.md#set) checks the actual branch in four temporary variations.
 
 The two Mode projects have Windows exports and the script listing only. **Avoid previewing the game mode writes on a classic Mac** because the setting can suspend Finder. See [the reference results and file offsets](../../notes/labels-and-numbers.md).
 
@@ -33,7 +40,9 @@ The files under [mac](mac) are unmodified **data forks**. Resource forks were em
 
 | Files | Type | Creator |
 |---|---|---|
-| Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20 | MFff | MfMf |
+| Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20, Studio/Order11, Studio/Matte11, Studio/Plain11, Studio/Matte20, Studio/Plain20 | MFff | MfMf |
+| [Studio/Tiles/Trio](mac/Studio/Tiles/Trio) | PICT | ttxt |
+| [Studio/Tiles/Equal](mac/Studio/Tiles/Equal) | 8BCT | 8BIM |
 | Studio/Solo11, Pair11 | Toon | MfMf |
 
 Use **File → Open** in the matching editor. Both versions share a creator code. Relink with Command-L if the volume or catalog identifiers changed. Solo11 lives in Studio. Pair11 lives at the volume root. The mToons already contain the pixel data. To recreate the source PICTs use [make-mtoon-cels.py](../../tools/make-mtoon-cels.py), transfer the results as Cel01 and Cel02 to Studio/Cels and set type PICT, creator ttxt.

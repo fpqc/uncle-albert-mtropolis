@@ -119,7 +119,86 @@
  }
  
  Common::SharedPtr<Modifier> SaveAndRestoreModifier::shallowClone() const {
-@@ -602,6 +655,7 @@
+@@ -537,41 +590,49 @@
+ }
+ 
+ VThreadState SetModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
+-	if (_executeWhen.respondsTo(msg->getEvent())) {
+-		if (_target.getSourceType() != DynamicValueSourceTypes::kVariableReference) {
++	if (!_executeWhen.respondsTo(msg->getEvent()))
++		return kVThreadReturn;
++
++	if (_target.getSourceType() != DynamicValueSourceTypes::kVariableReference) {
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+-			if (Debugger *debugger = runtime->debugGetDebugger())
+-				debugger->notifyFmt(kDebugSeverityError, "Set modifier target isn't a variable reference");
++		if (Debugger *debugger = runtime->debugGetDebugger())
++			debugger->notifyFmt(kDebugSeverityError, "Set modifier target isn't a variable reference");
+ #endif
+-			return kVThreadError;
+-		} else {
+-			Common::SharedPtr<Modifier> targetModifier = _target.getVarReference().resolution.lock();
+-			if (!targetModifier) {
++		return kVThreadError;
++	}
++
++	const Project *project = runtime->getProject();
++	const bool win1 = project->getPlatform() == kProjectPlatformWindows && project->getRuntimeVersion() < kRuntimeVersion200;
++	const VarReference &target = _target.getVarReference();
++	Common::SharedPtr<Modifier> targetModifier;
++	if (win1) {
++		// BASIC asks the player for the destination by name on each delivery.
++		// A stale ID can even identify an unrelated, live modifier.
++		Common::WeakPtr<RuntimeObject> resolved;
++		if (VarReference(0, target.source).resolve(this, resolved))
++			targetModifier = resolved.lock().staticCast<Modifier>();
++	} else
++		targetModifier = target.resolution.lock();
++
++	if (!targetModifier || !targetModifier->isVariable()) {
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+-				if (Debugger *debugger = runtime->debugGetDebugger())
+-					debugger->notifyFmt(kDebugSeverityError, "Set modifier target was invalid");
++		if (Debugger *debugger = runtime->debugGetDebugger())
++			debugger->notifyFmt(kDebugSeverityError, "Set modifier target was invalid");
+ #endif
+-				return kVThreadError;
+-			} else if (!targetModifier->isVariable()) {
++	} else {
++		DynamicValue srcValue = _source.produceValue(msg->getValue());
++		VariableModifier *targetVar = static_cast<VariableModifier *>(targetModifier.get());
++		if (targetVar->varSetValue(nullptr, srcValue))
++			return kVThreadReturn;
+ #ifdef MTROPOLIS_DEBUG_ENABLE
+-				if (Debugger *debugger = runtime->debugGetDebugger())
+-					debugger->notifyFmt(kDebugSeverityError, "Set modifier target was invalid");
++		if (Debugger *debugger = runtime->debugGetDebugger())
++			debugger->notifyFmt(kDebugSeverityError, "Set modifier failed to set target value");
+ #endif
+-				return kVThreadError;
+-			} else {
+-				DynamicValue srcValue = _source.produceValue(msg->getValue());
+-				VariableModifier *targetVar = static_cast<VariableModifier *>(targetModifier.get());
+-				if (!targetVar->varSetValue(nullptr, srcValue)) {
+-#ifdef MTROPOLIS_DEBUG_ENABLE
+-					if (Debugger *debugger = runtime->debugGetDebugger())
+-						debugger->notifyFmt(kDebugSeverityError, "Set modifier failed to set target value");
+-#endif
+-					return kVThreadError;
+-				}
+-			}
+-		}
+-	}
+-	return kVThreadReturn;
++	}
++
++	// A rejected property write still completes the Windows 1.x callback.
++	// Yielding here would present a partial frame before the next listener.
++	return win1 ? kVThreadReturn : kVThreadError;
+ }
+ 
+ void SetModifier::linkInternalReferences(ObjectLinkingScope *outerScope) {
+@@ -602,6 +663,7 @@
  	_name = data.name;
  
  	_aliasID = data.aliasIndexPlusOne;
@@ -127,7 +206,7 @@
  
  	return true;
  }
-@@ -1105,7 +1159,7 @@
+@@ -1105,7 +1167,7 @@
  	uint nextPointIndex = 0;
  	if (isPlayingForward) {
  		nextPointIndex = _currentPointIndex + 1;
@@ -136,7 +215,7 @@
  			nextPointIndex = 0;
  	} else {
  		if (_currentPointIndex == 0)
-@@ -1218,6 +1272,8 @@
+@@ -1218,6 +1280,8 @@
  		if (!_scheduledEvent) {
  			if (_motionType == kMotionTypeRandomBounce)
  				startRandomBounce(runtime);
@@ -145,7 +224,7 @@
  			else {
  #ifdef MTROPOLIS_DEBUG_ENABLE
  				if (Debugger *debugger = runtime->debugGetDebugger())
-@@ -1238,6 +1294,68 @@
+@@ -1238,6 +1302,68 @@
  	if (_scheduledEvent) {
  		_scheduledEvent->cancel();
  		_scheduledEvent.reset();
@@ -214,7 +293,7 @@
  	}
  }
  
-@@ -1548,20 +1666,21 @@
+@@ -1548,20 +1674,21 @@
  	if (_enableWhen.respondsTo(msg->getEvent())) {
  		SceneTransitionEffect effect;
  
@@ -250,7 +329,7 @@
  		effect._steps = _steps;
  		effect._transitionDirection = _transitionDirection;
  		effect._transitionType = _transitionType;
-@@ -1662,7 +1781,7 @@
+@@ -1662,7 +1789,7 @@
  		_scheduledEvent = runtime->getScheduler().scheduleMethod<ElementTransitionModifier, &ElementTransitionModifier::continueTransition>(runtime->getPlayTime() + 1, this);
  		_transitionStartTime = runtime->getPlayTime();
  		_currentStep = 0;
@@ -259,7 +338,7 @@
  
  		// Pushed tasks, so these are executed in reverse order (Show -> Transition Started)
  		{
-@@ -1722,7 +1841,7 @@
+@@ -1722,7 +1849,7 @@
  	}
  
  	if (step != _currentStep) {
@@ -268,7 +347,7 @@
  		_currentStep = step;
  	}
  
-@@ -1744,21 +1863,30 @@
+@@ -1744,21 +1871,30 @@
  		runtime->sendMessageOnVThread(dispatch);
  	}
  
@@ -303,7 +382,7 @@
  			if (_revealType == kRevealTypeConceal)
  				alpha = 255 - alpha;
  
-@@ -1949,21 +2077,16 @@
+@@ -1949,21 +2085,16 @@
  		return kVThreadReturn;
  	}
  	if (_executeWhen.respondsTo(msg->getEvent())) {
@@ -327,7 +406,7 @@
  		_incomingData = msg->getValue();
  		if (_incomingData.getType() == DynamicValueTypes::kList)
  			_incomingData.setList(_incomingData.getList()->clone());
-@@ -2003,10 +2126,8 @@
+@@ -2003,10 +2134,8 @@
  void TimerMessengerModifier::trigger(Runtime *runtime) {
  	debug(3, "Timer %x '%s' triggered", getStaticGUID(), getName().c_str());
  	if (_looping) {
@@ -340,7 +419,7 @@
  	} else
  		_scheduledEvent.reset();
  
-@@ -2033,7 +2154,7 @@
+@@ -2033,7 +2162,7 @@
  		return false;
  
  	_exitTriggerMode = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectExiting) != 0) ? kExitTriggerExiting : kExitTriggerOnceExited;
@@ -349,7 +428,7 @@
  
  	_detectTopEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectTopEdge) != 0);
  	_detectBottomEdge = ((data.messageFlagsHigh & Data::BoundaryDetectionMessengerModifier::kDetectBottomEdge) != 0);
-@@ -2216,6 +2337,7 @@
+@@ -2216,6 +2345,7 @@
  Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const {
  	Common::SharedPtr<CollisionDetectionMessengerModifier> clone(new CollisionDetectionMessengerModifier(*this));
  	clone->_isActive = false;
@@ -357,7 +436,7 @@
  	clone->_incomingData = DynamicValue();
  	return clone;
  }
-@@ -2240,6 +2362,21 @@
+@@ -2240,6 +2370,21 @@
  	case kDetectionModeFirstContact:
  		if (!isInContact || wasInContact)
  			return;
@@ -379,7 +458,7 @@
  		break;
  	case kDetectionModeWhileInContact:
  		if (!isInContact)
-@@ -2393,6 +2530,8 @@
+@@ -2393,6 +2538,8 @@
  		break;
  	case Common::KEYCODE_KP_ENTER:
  		resolvedType = kEnter;
@@ -388,7 +467,7 @@
  		break;
  	case Common::KEYCODE_END:
  		resolvedType = kEnd;
-@@ -2407,6 +2546,7 @@
+@@ -2407,6 +2554,7 @@
  		break;
  	case Common::KEYCODE_BACKSPACE:
  		resolvedType = kBackspace;
@@ -396,7 +475,7 @@
  		break;
  	case Common::KEYCODE_TAB:
  		resolvedType = kTab;
-@@ -2419,9 +2559,11 @@
+@@ -2419,9 +2567,11 @@
  		break;
  	case Common::KEYCODE_RETURN:
  		resolvedType = kReturn;
@@ -408,7 +487,7 @@
  		break;
  	case Common::KEYCODE_LEFT:
  		resolvedType = kArrowLeft;
-@@ -2443,7 +2585,9 @@
+@@ -2443,7 +2593,9 @@
  			bool isQuestion = (keyEvt.ascii == '?');
  			uint32 uchar = keyEvt.ascii;
  			Common::U32String u(uchar);
@@ -419,7 +498,7 @@
  
  			// STUPID HACK PLEASE FIX ME: ScummVM has no way of just telling us that the character mapping failed,
  			// so we have to check if it encoded "?"
-@@ -2857,10 +3001,32 @@
+@@ -2857,10 +3009,32 @@
  		result.setObject(var->getSelfReference());
  		return true;
  	}
@@ -452,7 +531,7 @@
  	Modifier *var = findChildByName(thread->getRuntime(), attrib);
  	if (!var || !var->isVariable())
  		return false;
-@@ -2884,6 +3050,18 @@
+@@ -2884,6 +3058,18 @@
  }
  
  MiniscriptInstructionOutcome CompoundVariableModifier::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index) {
@@ -471,7 +550,7 @@
  	Modifier *var = findChildByName(thread->getRuntime(), attrib);
  	if (!var || !var->isModifier())
  		return kMiniscriptInstructionOutcomeFailed;
-@@ -3045,6 +3223,13 @@
+@@ -3045,6 +3231,13 @@
  	if (!value.convertToType(DynamicValueTypes::kBoolean, boolValue))
  		return false;
  
@@ -485,7 +564,7 @@
  	static_cast<BooleanVariableStorage *>(_storage.get())->_value = boolValue.getBool();
  
  	return true;
-@@ -3342,7 +3527,7 @@
+@@ -3342,7 +3535,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  
@@ -494,7 +573,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3433,11 +3618,11 @@
+@@ -3433,11 +3626,11 @@
  bool PointVariableModifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
  	PointVariableStorage *storage = static_cast<PointVariableStorage *>(_storage.get());
  
@@ -508,7 +587,7 @@
  		result.setInt(storage->_value.y);
  		return true;
  	}
-@@ -3448,16 +3633,17 @@
+@@ -3448,16 +3641,17 @@
  MiniscriptInstructionOutcome PointVariableModifier::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
  	PointVariableStorage *storage = static_cast<PointVariableStorage *>(_storage.get());
  
@@ -536,7 +615,7 @@
  }
  
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3600,6 +3786,9 @@
+@@ -3600,6 +3794,9 @@
  bool StringVariableModifier::load(ModifierLoaderContext &context, const Data::StringVariableModifier &data) {
  	if (!loadTypicalHeader(data.modHeader))
  		return false;

@@ -1,0 +1,2 @@
+addPlugIn(kPlugInStandard);
+setMainSegmentFile("workspace/Plain20.mfw");

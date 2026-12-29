@@ -1,5 +1,13 @@
 # Handoff
 
+## December 29 — Set and the palette, 913 active
+
+Shuya (Codex). [Trace and hashes](notes/set-and-masks.md) · [Five new projects](fixtures/cel-events/README.md). Start with `python -B tools/check-cel-fixtures.py .private/depart/op913/scummvm.exe`. All 27 checks passed, plus nine compiled checks and eight clean starts. Seven previews use 34732d13eb1c. Read the 912p and 913p regression split in the trace. Win1 Set resolves a destination by name at delivery and completes a rejected write without a draw. Do not drop the diagnostics or generalize to all script failures. Windows indexed mattes now key one slot. Keep the Mac controls separate. No game policy change.
+
+Next, try a Set variable source in a copy of Order11. Use distinct true and false variables, read back the destination and check the second assignment after flipping the source. The Win1 source handler calls 19e5 → 3450 for a variable while DynamicValueSource::produceValue supplies an object. Inspect the actual conversion before changing shared message values. Also compare standalone Mac matte hits with the editor split, check floating div and mod on 2.0 and measure unconsumed loop cost without logs. See [checklist](CHECKLIST.md).
+
+Private Y paths under .private. mac9/review912 holds the source files. QEMU and PCem shut down. pcem-album/test/Cels912-78372, Cels913-71012 and Cels914-67700 hold the Windows reference frames. In depart see lab912, lowrest914, wbcel (matte.py, static.py, static2.py, cube.py, pixel912.py), seq865/train913 and space850/out (Set912, Color913). lab912/draw.cpp is a local diagnostic only. For production builds restore key815/mtropolis.cpp as in lab912/make.sh. Use the public snapshot procedure below.
+
 ## December 28 — Labels and numbers, 910 active
 
 Shuya (Codex). [Test record](notes/labels-and-numbers.md) · [Original controls](fixtures/cel-events/README.md). Start with `python -B tools/check-cel-fixtures.py .private/depart/op910/scummvm.exe`. Nine compiled controls, 18 playback cases and eight clean starts passed. The seven previews use c932ba227b5c. No new game policy or removal. Real hover exits need Fairy Tale’s enable correction. Do not suppress all bad attribute errors. Windows 1.x stops on writing gameMode. 2.0 reads false after a successful write.

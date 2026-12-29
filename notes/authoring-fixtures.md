@@ -2,7 +2,7 @@
 
 [Why count animation events?](idle-and-owners.md#the-bedroom-buttons) · [Open tests](../CHECKLIST.md) · [Diary](dev-diary.md)
 
-See [the next six controls](labels-and-numbers.md) for a bounded log, an equal subrange, both game mode spellings, numeric conversion and a styled empty field.
+See [Set and the four palette projects](set-and-masks.md) for destination binding, redraws and clickable matte pixels. See [the next six controls](labels-and-numbers.md) for a bounded log, an equal subrange, both game mode spellings, numeric conversion and a styled empty field.
 
 ## Results on 906
 

@@ -1,0 +1,2 @@
+addPlugIn(kPlugInStandard);
+setMainSegmentFile("workspace/Matte111.MPL");

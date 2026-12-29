@@ -23,6 +23,11 @@ CASES = {
     "Mode20": ("77d9", "8924", "FL", False),
     "Ints20": ("77d9", "8924", "FL", False),
     "Empty20": ("77d9", "8924", "FL", False),
+    "Order111": ("c35f", "6f1a", "BSA", False),
+    "Matte111": (None, None, "ST", False),
+    "Plain111": (None, None, "S", False),
+    "Matte20": (None, None, "ST", False),
+    "Plain20": (None, None, "S", False),
     "Nums20": ("77d9", "8924", "FL", False),
 }
 EVENT = re.compile(rb"Modifier ([0-9a-f]+) '[^']*' consumed message \(80([45]),0\)")
@@ -57,13 +62,40 @@ def mode_copy(game, directory, variant):
     return copy
 
 
+# The Set record is independent of the following script's own Seen reference.
+ORDER_TARGETS = {
+    "missing": (0x7777, b"Lost", True),
+    "stale name": (0x819D, b"Lost", True),
+    "live wrong ID": (0xC35F, b"Seen", False),
+    "zero ID": (0, b"Seen", False),
+}
+
+
+def order_copy(game, directory, variant):
+    data = bytearray((game / "Order111.MPL").read_bytes())
+    if hashlib.sha256(data).hexdigest() != "3c191c266dfe7291e72d68fe7cd76ebdc52269d62e62affef5668748bb2413c3":
+        raise RuntimeError("Recheck Set offsets before varying Order111")
+    guid, name, seen = ORDER_TARGETS[variant]
+    struct.pack_into("<I", data, 0x949, guid)
+    data[0x97B:0x97F] = name
+    # Only the unexpected branch divides two strings instead of appending.
+    # A wrong readout therefore trips the normal script-error check.
+    data[0xAC3 if seen else 0xA5E] = 0xD9
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / "Order111.MPL").write_bytes(data)
+    (copy / "mtropolis_boot_win.txt").write_bytes((game / "mtropolis_boot_win.txt").read_bytes())
+    return copy
+
+
 def check(exe, name, directory, missing=None, variant=""):
     first, last, prefix, loop = CASES[name]
     game = FIXTURES / name
     expected_warning = None
     failed_write = name == "ModeFix1" and not variant.endswith("read only")
+    order = name == "Order111"
     if variant:
-        game = mode_copy(game, directory, variant)
+        game = (order_copy if order else mode_copy)(game, directory, variant)
         name += " " + variant
     if failed_write:
         expected_warning = b"Miniscript error in (c35f 'First'): Can't write to attribute 'gamemode'!"
@@ -112,8 +144,16 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                events = "".join("F" if event == b"4" else "L" for guid, event in EVENT.findall(data)
-                                 if (guid.decode(), event) in ((first, b"4"), (last, b"5")))
+                if order:
+                    roles = {b"c35f": "B", b"692b": "S", b"6f1a": "A"}
+                    events = "".join(roles.get(guid, "") for guid, event in EVENT.findall(data) if event == b"4")
+                elif first is None:
+                    # Static images. Actual mouse clicks are a separate visual check.
+                    events = "".join("S" if tag.startswith(b"Scene") else "T" for tag in re.findall(
+                        rb"Scene Started' to bec5 |Modifier 6a53 'Table' consumed message \(101,0\)", data))
+                else:
+                    events = "".join("F" if event == b"4" else "L" for guid, event in EVENT.findall(data)
+                                     if (guid.decode(), event) in ((first, b"4"), (last, b"5")))
                 expected = prefix * (len(events) // len(prefix) + 1) if loop else prefix
                 if not expected.startswith(events):
                     raise RuntimeError(f"{name} unexpected event order {events[:40]}")
@@ -151,6 +191,9 @@ def main():
                 continue
             with tempfile.TemporaryDirectory(dir=private) as out:
                 check(exe, name, Path(out), variant=variant)
+    for variant in ORDER_TARGETS:
+        with tempfile.TemporaryDirectory(dir=private) as out:
+            check(exe, "Order111", Path(out), variant=variant)
     for missing in ("mToon", "Text"):
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, "PairLog1", Path(out), missing)

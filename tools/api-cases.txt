@@ -271,6 +271,13 @@ miniscript.cpp MiniscriptInstructions::Send::execute
 hacks.h GameQuirks::fixMessage
 hacks.h GameQuirks::extraMessage
 
+## Windows 1.x Set destinations
+For a variable target, SetModifier::consumeMessage walks live modifier scopes by the recorded name on each matching event. A zero ID in VarReference::resolveSingleModifier requests name-only lookup. VarReference::resolve stops safely at a detached modifier. If lookup or assignment fails, finish this delivery without yielding to a redraw. Retain link diagnostics, the other players' prelinked targets and MiniScript's separate local binding rules.
+[Order111 and the three notebook restores](set-and-masks.md#set). A stale name must leave Seen true. A stale ID must allow Seen to turn false. An absent v_totem must not interrupt the remaining Hide listeners in Voyage and Island.
+modifiers.cpp SetModifier::consumeMessage
+runtime.cpp VarReference::resolve
+runtime.cpp VarReference::resolveSingleModifier
+
 ## Object reference variables
 Recognize the serialized set-to-source-parent event. Store the sender parent when available. Set modifiers copy a reference value. A scalar write through object targets the referenced variable, while object or null assigns the reference itself.
 Album notebook. Copy a reference, mutate its target, clear the copy and check the source still addresses the original.
@@ -601,7 +608,7 @@ elements.h MToonElement::scriptSetPreload
 elements.h MToonElement::scriptSetAsset
 
 ## Image clipping and conversion
-Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. For matte ink map the pointer back to the source and ignore pixels matching the render key, including duplicate palette entries. Transparent ink remains interactive. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
+Keep the full origin for child and script coordinates. Check the far edges in 32 bits before constructing the signed 16-bit destination. Skip an empty, inverted or unrepresentable image destination without changing the script object. Apply a local image clip to rendering and mouse tests. For matte ink map the pointer back to the source. Windows indexed images ignore only the selected index. Retain the duplicate RGB remap on other static image paths. Transparent ink remains interactive. Cache indexed conversions by asset and palette to avoid copying packed RGB into an indexed window.
 Island notebook and telescope. Click on either side of a strip boundary and change palette without replacing the image. Also check an image moving beyond the positive coordinate range and ordinary partial clipping. See the [3x observation](scheduler.md#image-destination-assertion). Click the overlapping [Houdini locks](find-the-word.md#houdinis-locks).
 elements.cpp ImageElement::load
 elements.cpp imageColorKey
@@ -612,6 +619,12 @@ elements.h ImageElement::_imageClip
 elements.h ImageElement::_indexedImage
 elements.h ImageElement::_indexedAssetID
 elements.h ImageElement::_indexedPalette
+
+## Indexed transparent color
+indexedColorKey returns one exact RGB match. On Windows try slots 0 and 255 before intermediate indices in ascending order. Otherwise start at 0 and scan in order. A miss returns 0 except on Windows 2.0. There choose the closest palette entry to the center of the 4-bit-per-channel cell by squared RGB distance, breaking ties toward the lowest index. This replaces the duplicate warning and per-element warning flag. Share the result between mToon blitting and matte mouse tests, and with indexed Windows static images. Monochrome stills, packed pixels and rotation have separate rules.
+[Fairy Tale Painting](set-and-masks.md#palette). The arrows use slot 255, even though slot 10 also holds white. Verify both key priority and hit bits with check-element-geometry.py.
+elements.cpp indexedColorKey
+elements.h MToonElement::_hasIssuedRenderWarning
 
 ## Rotated drawing and hit tests
 Find active rotation, inverse-map destination coordinates through angle and pivot, and scale frame bounds. For default ink in indexed output, copy spans for Rotator ink 0 and skip index 255 for ink 1. Background transparent and matte use the explicit background color. See [the kit](generic-operations.md#rotator-ink). Exclude unused canvas from rotated default-ink hits while retaining white interior pixels. Adjust relative collision bounds for scaled animation.
@@ -625,7 +638,6 @@ elements.cpp RotatedCelTransform::_s
 elements.cpp renderRotatedCel
 elements.cpp isRotatedKeyedInk
 elements.cpp scaleMToonFrame
-elements.cpp mToonColorKey
 elements.cpp MToonElement::render
 elements.cpp MToonElement::isMouseCollisionAtPoint
 elements.cpp MToonElement::getRelativeCollisionRect
@@ -1844,6 +1856,11 @@ miniscript.h MiniscriptInstructions::Jump::_instrOffset
 miniscript.h MiniscriptInstructions::Jump::execute
 miniscript.h MiniscriptThread::_backwardJumps
 miniscript.h MiniscriptThread::jumpOffset
+
+## Named font fallback
+After registered fonts and available strikes, getDefaultUsageForNamedFont chooses ScummVM’s built-in big GUI font for bold 12-point Arial as well as 14-point Arial. Rendering and line height share the selection. Other sizes keep their former defaults.
+[Empty20](set-and-masks.md#bold-text) gains a bold face without distributing a Windows font. Compare ink height, width and the baseline.
+elements.cpp TextLabelElement::getDefaultUsageForNamedFont
 
 ## Names and display properties
 Revision 4 aliases inherit the template name so copied local references can bind. Element classid returns the player class string. In 2.0, a graphic without backing media reports a null asset. system.playerType identifies the player. Measure textheight at the field width using the drawing path without a target surface. Omit the empty line after a final carriage return.
