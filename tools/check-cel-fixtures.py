@@ -161,6 +161,7 @@ DELIVERIES = {
 RELAY_VARIANTS = {
     "value": "CFGPTA",
     "post outer": "CFAGPT",
+    "kill after posting": "CFAGPTK",
     "post inner": "CFGTAP",
     "rename": "CFAGPT",
     "keep name": "CFAGPT",
@@ -226,7 +227,17 @@ def relay_condition(data, old, forward, report, variant):
     point = (88, 39)
     setup = []
     spot = data[report + 76:report + 130]
-    if variant in ("post outer", "rename", "keep name", "keep ID"):
+    if variant == "kill after posting":
+        # One Parent Enabled delivery, including on the looping 2.0 control.
+        for offset in (before - 40, forward + 4, after - 40):
+            assert struct.unpack_from("<I", data, offset)[0] == 804
+            struct.pack_into("<I", data, offset, 2001)
+        data[forward + 3] = 0x80
+        pos = data.index(b"text\0", after, report)
+        data[pos:pos + 4] = b"kill"
+        replace_script(data, after, [data[before:before + 54], op(0x135, struct.pack("<I", 1), 1),
+                                     op(0x191, struct.pack("<HB", 0x1A, 1)), op(0x834)])
+    elif variant in ("post outer", "rename", "keep name", "keep ID"):
         data[forward + 3] = 0x80
         if variant != "post outer":
             if variant != "keep ID":
@@ -358,6 +369,8 @@ def check(exe, name, directory, missing=None, variant=""):
         game = message_copy(game, directory, variant)
         if name.startswith("Relay"):
             prefix = RELAY_VARIANTS[variant]
+            if variant == "kill after posting":
+                loop = False
         elif variant == "swap":
             prefix = "CwrQWRI"
         elif variant == "posted":
@@ -417,8 +430,14 @@ def check(exe, name, directory, missing=None, variant=""):
                 if messages:
                     # "posted message" is logged on dispatch, including synchronous sends.
                     hits = re.findall(rb"(?:Modifier|Object) ([0-9a-f]+) '[^']*' (?:consumed|posted) message "
-                                      rb"\((804,0|900,[23]|1300,1)\)", data)
-                    events = "".join(DELIVERIES.get(hit, "") for hit in hits)
+                                      rb"\((804,0|900,[23]|1300,1|2001,0|228,0)\)", data)
+                    roles = DELIVERIES
+                    if variant == "kill after posting":
+                        roles = dict(DELIVERIES)
+                        for guid in (b"c35f", b"4a4c", b"74e3"):
+                            roles[guid, b"2001,0"] = roles.pop((guid, b"804,0"))
+                        roles[b"6de1", b"228,0"] = "K"
+                    events = "".join(roles.get(hit, "") for hit in hits)
                     if repeated and "P" in events:
                         # Single cel polls continue. Extra Gets would still fail.
                         events = events.rstrip("C")

@@ -1,5 +1,13 @@
 # Handoff
 
+## December 29 — Deferred deletion, 924 active
+
+Shuya (Codex). [The two queues and the subsequent click](notes/queued-kill.md). Release 924, manifest 9d6bae2df34d, is active in all seven previews. The ten patches reproduce the working tree. Run `python -B tools/check-cel-fixtures.py .private/depart/op924/scummvm.exe` for 95 cases and the [ten compiled tests](memories.md#run-the-asset-free-checks) against the build tree. Eight clean launches passed. The 924p diagnostic routes used private hooks. See the trace for the normal-speed circuit board retry and the Albert checks.
+
+The Windows message queue drains before a new Kill batch. Keep the existing scene activation barrier. An expired, previously bound With variable retains weak identity until reset. Do not route its writes to a namesake. No additional reference owner or new policy. Build 923p only fixed the click. Parent Enabled still failed until 924.
+
+Private projects in .private/mac9/review923 can crash the original players. Leave those exports and editor files private. The public runner derives its two safe assertions from Relay and the separate C++ test exercises expiry. If extending this work, test a post created *inside* a Kill callback with two objects awaiting removal. Compare ordering and a possible same-turn reparent before changing the batch boundary. The earlier standalone Mac matte and 2.0 Boolean questions remain open.
+
 ## December 29 — Cache and Move, 922 active
 
 Shuya (Codex). [Reproduction, RVAs and games](notes/remembering-a-variable.md) · [28 projects](fixtures/cel-events/README.md) · [API index](notes/implementation-api.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op922/scummvm.exe`. Clean 922 (e97260ef1857) passed 93 playback tests, nine compiled checks and eight starts. All seven previews verified. 921p and 922p add private tracing and capture. Use 922p for diagnostic reruns. Source and test scratch in the ignored depart/lab922 and mac9/review921 folders.

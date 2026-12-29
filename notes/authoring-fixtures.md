@@ -2,7 +2,7 @@
 
 [Why count animation events?](idle-and-owners.md#the-bedroom-buttons) · [Open tests](../CHECKLIST.md) · [Diary](dev-diary.md)
 
-Start with [renames and moves](remembering-a-variable.md) for four new controls. See [variable relays](message-relays.md) for the earlier pair. See [sending now and later](sending-messages.md) for four projects comparing message order and Get Position. See [two Set assignments and arithmetic](reading-set.md) for three earlier projects. See [Set and the four palette projects](set-and-masks.md) for destination binding, redraws and clickable matte pixels. See [the next six controls](labels-and-numbers.md) for a bounded log, an equal subrange, both game mode spellings, numeric conversion and a styled empty field.
+See [queued messages and Kill](queued-kill.md) for the deletion tests. See [renames and moves](remembering-a-variable.md) for four new controls. See [variable relays](message-relays.md) for the earlier pair. See [sending now and later](sending-messages.md) for four projects comparing message order and Get Position. See [two Set assignments and arithmetic](reading-set.md) for three earlier projects. See [Set and the four palette projects](set-and-masks.md) for destination binding, redraws and clickable matte pixels. See [the next six controls](labels-and-numbers.md) for a bounded log, an equal subrange, both game mode spellings, numeric conversion and a styled empty field.
 
 ## Results on 906
 

@@ -17,6 +17,7 @@ CHECKS = (
     "timer-poll",
     "element-geometry",
     "object-slots",
+    "messenger-binding",
 )
 
 

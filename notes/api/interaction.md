@@ -25,15 +25,15 @@ Skip vacant scene slots for mouse state and motion. Runtime::applyDefaultVisibil
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:3137](../../patches/engine/01-runtime.patch#L499) | Changed | `MessageProperties::MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source, bool isDefaultVisibility)`<br>Previously `MessageProperties::MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source)` |
-| [runtime.cpp:7219](../../patches/engine/01-runtime.patch#L1774) | Changed | `VThreadState Runtime::applyDefaultVisibility(const ApplyDefaultVisibilityTaskData &data)` |
-| [runtime.h:2148](../../patches/engine/01-runtime.patch#L3298) | Changed | `MessageProperties`<br>`MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source, bool isDefaultVisibility = false)`<br>Previously `MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source)` |
-| [runtime.h:2162](../../patches/engine/01-runtime.patch#L3314) | Added | `MessageProperties`<br>`bool _isDefaultVisibility` |
-| [runtime.h:2155](../../patches/engine/01-runtime.patch#L3307) | Added | `MessageProperties`<br>`bool isDefaultVisibility() const` |
-| [runtime.cpp:7024](../../patches/engine/01-runtime.patch#L1752) | Changed | `VThreadState Runtime::updateMouseStateTask(const UpdateMouseStateTaskData &data)` |
-| [runtime.cpp:7098](../../patches/engine/01-runtime.patch#L1763) | Changed | `VThreadState Runtime::updateMousePositionTask(const UpdateMousePositionTaskData &data)` |
-| [runtime.cpp:10251](../../patches/engine/01-runtime.patch#L2586) | Changed | `CORO_BEGIN_DEFINITION(VisualElement::VisualElementConsumeCommandCoroutine)` |
-| [runtime.cpp:10800](../../patches/engine/01-runtime.patch#L2796) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetVisibility(MiniscriptThread *thread, const DynamicValue &result)` |
+| [runtime.cpp:3139](../../patches/engine/01-runtime.patch#L501) | Changed | `MessageProperties::MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source, bool isDefaultVisibility)`<br>Previously `MessageProperties::MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source)` |
+| [runtime.cpp:7226](../../patches/engine/01-runtime.patch#L1789) | Changed | `VThreadState Runtime::applyDefaultVisibility(const ApplyDefaultVisibilityTaskData &data)` |
+| [runtime.h:2148](../../patches/engine/01-runtime.patch#L3313) | Changed | `MessageProperties`<br>`MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source, bool isDefaultVisibility = false)`<br>Previously `MessageProperties(const Event &evt, const DynamicValue &value, const Common::WeakPtr<RuntimeObject> &source)` |
+| [runtime.h:2162](../../patches/engine/01-runtime.patch#L3329) | Added | `MessageProperties`<br>`bool _isDefaultVisibility` |
+| [runtime.h:2155](../../patches/engine/01-runtime.patch#L3322) | Added | `MessageProperties`<br>`bool isDefaultVisibility() const` |
+| [runtime.cpp:7031](../../patches/engine/01-runtime.patch#L1767) | Changed | `VThreadState Runtime::updateMouseStateTask(const UpdateMouseStateTaskData &data)` |
+| [runtime.cpp:7105](../../patches/engine/01-runtime.patch#L1778) | Changed | `VThreadState Runtime::updateMousePositionTask(const UpdateMousePositionTaskData &data)` |
+| [runtime.cpp:10258](../../patches/engine/01-runtime.patch#L2601) | Changed | `CORO_BEGIN_DEFINITION(VisualElement::VisualElementConsumeCommandCoroutine)` |
+| [runtime.cpp:10807](../../patches/engine/01-runtime.patch#L2811) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetVisibility(MiniscriptThread *thread, const DynamicValue &result)` |
 
 ## World manager and cursor
 
@@ -43,15 +43,15 @@ Accept Boolean autosharedscene, point cursorhotspot and cursor or cursorelement 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:3270](../../patches/engine/01-runtime.patch#L623) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| [runtime.cpp:3408](../../patches/engine/01-runtime.patch#L733) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setAutoSharedScene(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:3438](../../patches/engine/01-runtime.patch#L766) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::setCursor(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:7242](../../patches/engine/01-runtime.patch#L1782) | Changed | `void Runtime::updateMainWindowCursor()` |
-| [runtime.cpp:7713](../../patches/engine/01-runtime.patch#L1899) | Changed | `void Runtime::updateCursorElementPosition()` |
-| [runtime.h:1706](../../patches/engine/01-runtime.patch#L3255) | Added | `Runtime`<br>`void setAutoSharedScene(bool enabled)` |
-| [runtime.h:2190](../../patches/engine/01-runtime.patch#L3334) | Added | `WorldManagerInterface`<br>`const Common::Point &getCursorHotspot() const` |
-| [runtime.h:2202](../../patches/engine/01-runtime.patch#L3346) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setAutoSharedScene(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:2207](../../patches/engine/01-runtime.patch#L3351) | Added | `WorldManagerInterface`<br>`Common::Point _cursorHotspot` |
+| [runtime.cpp:3272](../../patches/engine/01-runtime.patch#L625) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| [runtime.cpp:3410](../../patches/engine/01-runtime.patch#L735) | Added | `MiniscriptInstructionOutcome WorldManagerInterface::setAutoSharedScene(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:3440](../../patches/engine/01-runtime.patch#L768) | Changed | `MiniscriptInstructionOutcome WorldManagerInterface::setCursor(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:7249](../../patches/engine/01-runtime.patch#L1797) | Changed | `void Runtime::updateMainWindowCursor()` |
+| [runtime.cpp:7720](../../patches/engine/01-runtime.patch#L1914) | Changed | `void Runtime::updateCursorElementPosition()` |
+| [runtime.h:1706](../../patches/engine/01-runtime.patch#L3270) | Added | `Runtime`<br>`void setAutoSharedScene(bool enabled)` |
+| [runtime.h:2190](../../patches/engine/01-runtime.patch#L3349) | Added | `WorldManagerInterface`<br>`const Common::Point &getCursorHotspot() const` |
+| [runtime.h:2202](../../patches/engine/01-runtime.patch#L3361) | Added | `WorldManagerInterface`<br>`MiniscriptInstructionOutcome setAutoSharedScene(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:2207](../../patches/engine/01-runtime.patch#L3366) | Added | `WorldManagerInterface`<br>`Common::Point _cursorHotspot` |
 
 ## Cursor hit testing and visual state
 
@@ -61,9 +61,9 @@ Pass the active cursor visual through the click and hover walks. Exclude that vi
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:6480](../../patches/engine/01-runtime.patch#L1703) | Changed | `void Runtime::recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType, const VisualElement *cursor)`<br>Previously `void Runtime::recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType)` |
-| [runtime.h:1895](../../patches/engine/01-runtime.patch#L3272) | Changed | `Runtime`<br>`static void recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType, const VisualElement *cursor)`<br>Previously `static void recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType)` |
-| [runtime.h:3091](../../patches/engine/01-runtime.patch#L3564) | Added | `VisualElement`<br>`bool _redraw = true` |
+| [runtime.cpp:6487](../../patches/engine/01-runtime.patch#L1718) | Changed | `void Runtime::recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType, const VisualElement *cursor)`<br>Previously `void Runtime::recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType)` |
+| [runtime.h:1895](../../patches/engine/01-runtime.patch#L3287) | Changed | `Runtime`<br>`static void recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType, const VisualElement *cursor)`<br>Previously `static void recursiveFindMouseCollision(Structural *&bestResult, int32 &bestLayer, int32 &bestStackHeight, bool &bestDirect, Structural *candidate, int32 stackHeight, int32 relativeX, int32 relativeY, MouseInteractivityTestType testType)` |
+| [runtime.h:3091](../../patches/engine/01-runtime.patch#L3579) | Added | `VisualElement`<br>`bool _redraw = true` |
 
 ## Geometry and dragging
 
@@ -73,18 +73,18 @@ Set globalposition from a point by subtracting the parent origin. Component writ
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:10531](../../patches/engine/01-runtime.patch#L2692) | Changed | `MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| [runtime.cpp:10627](../../patches/engine/01-runtime.patch#L2723) | Changed | `void VisualElement::handleDragMotion(Runtime *runtime, const Common::Point &initialPoint, const Common::Point &targetPointRef)` |
-| [runtime.cpp:10846](../../patches/engine/01-runtime.patch#L2820) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:10855](../../patches/engine/01-runtime.patch#L2829) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:10865](../../patches/engine/01-runtime.patch#L2839) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:10993](../../patches/engine/01-runtime.patch#L2854) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetWidth(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:11008](../../patches/engine/01-runtime.patch#L2862) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetHeight(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:11047](../../patches/engine/01-runtime.patch#L2872) | Added | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
-| [runtime.h:3031](../../patches/engine/01-runtime.patch#L3535) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:3033](../../patches/engine/01-runtime.patch#L3537) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &dest)` |
-| [runtime.h:3035](../../patches/engine/01-runtime.patch#L3539) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &dest)` |
-| [runtime.h:3052](../../patches/engine/01-runtime.patch#L3556) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:10538](../../patches/engine/01-runtime.patch#L2707) | Changed | `MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.cpp:10634](../../patches/engine/01-runtime.patch#L2738) | Changed | `void VisualElement::handleDragMotion(Runtime *runtime, const Common::Point &initialPoint, const Common::Point &targetPointRef)` |
+| [runtime.cpp:10853](../../patches/engine/01-runtime.patch#L2835) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:10862](../../patches/engine/01-runtime.patch#L2844) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:10872](../../patches/engine/01-runtime.patch#L2854) | Added | `MiniscriptInstructionOutcome VisualElement::scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:11000](../../patches/engine/01-runtime.patch#L2869) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetWidth(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:11015](../../patches/engine/01-runtime.patch#L2877) | Changed | `MiniscriptInstructionOutcome VisualElement::scriptSetHeight(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:11054](../../patches/engine/01-runtime.patch#L2887) | Added | `MiniscriptInstructionOutcome VisualElement::scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
+| [runtime.h:3031](../../patches/engine/01-runtime.patch#L3550) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPosition(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:3033](../../patches/engine/01-runtime.patch#L3552) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPositionX(MiniscriptThread *thread, const DynamicValue &dest)` |
+| [runtime.h:3035](../../patches/engine/01-runtime.patch#L3554) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptSetGlobalPositionY(MiniscriptThread *thread, const DynamicValue &dest)` |
+| [runtime.h:3052](../../patches/engine/01-runtime.patch#L3571) | Added | `VisualElement`<br>`MiniscriptInstructionOutcome scriptWriteRefGlobalPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib)` |
 
 ## Contacts and boundaries
 
@@ -94,9 +94,9 @@ After the bounds test reject pairs of polygons separated along an edge normal of
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:7530](../../patches/engine/01-runtime.patch#L1825) | Added | `static bool hasSeparatingEdge(const Common::Array<Common::Point> &a, const Common::Rect &aRect, const Common::Array<Common::Point> &b, const Common::Rect &bRect)` |
-| [runtime.cpp:7562](../../patches/engine/01-runtime.patch#L1864) | Changed | `void Runtime::checkCollisions(ICollider *optRestrictToCollider)` |
-| [runtime.cpp:7795](../../patches/engine/01-runtime.patch#L1927) | Changed | `void Runtime::checkBoundaries()` |
+| [runtime.cpp:7537](../../patches/engine/01-runtime.patch#L1840) | Added | `static bool hasSeparatingEdge(const Common::Array<Common::Point> &a, const Common::Rect &aRect, const Common::Array<Common::Point> &b, const Common::Rect &bRect)` |
+| [runtime.cpp:7569](../../patches/engine/01-runtime.patch#L1879) | Changed | `void Runtime::checkCollisions(ICollider *optRestrictToCollider)` |
+| [runtime.cpp:7802](../../patches/engine/01-runtime.patch#L1942) | Changed | `void Runtime::checkBoundaries()` |
 | [modifiers.cpp:2169](../../patches/engine/03-modifiers-and-saves.patch#L441) | Changed | `bool BoundaryDetectionMessengerModifier::load(ModifierLoaderContext &context, const Data::BoundaryDetectionMessengerModifier &data)` |
 | [data.h:1546](../../patches/engine/02-script-and-data.patch#L230) | Changed | `Data::BoundaryDetectionMessengerModifier`<br>`enum Flags { kDetectTopEdge = 0x1000, kDetectBottomEdge = 0x0800, kDetectLeftEdge = 0x0400, kDetectRightEdge = 0x0200, kDetectExiting = 0x0100, kOnFirstDetection = 0x0080, }`<br>Previously `enum Flags { kDetectTopEdge = 0x1000, kDetectBottomEdge = 0x0800, kDetectLeftEdge = 0x0400, kDetectRightEdge = 0x0200, kDetectExiting = 0x0100, kWhileDetected = 0x0080, }` |
 | [modifiers.cpp:2357](../../patches/engine/03-modifiers-and-saves.patch#L449) | Changed | `Common::SharedPtr<Modifier> CollisionDetectionMessengerModifier::shallowClone() const` |
@@ -136,10 +136,10 @@ Subscribe the label to keyboard events on Enable Edit. Select arms replacement a
 | [elements.cpp:2808](../../patches/engine/06-elements-and-rendering.patch#L1338) | Changed | `TextLabelElement::~TextLabelElement()` |
 | [elements.cpp:2914](../../patches/engine/06-elements-and-rendering.patch#L1391) | Changed | `void TextLabelElement::activate()` |
 | [elements.cpp:2993](../../patches/engine/06-elements-and-rendering.patch#L1453) | Added | `VThreadState TextLabelElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| [runtime.h:2475](../../patches/engine/01-runtime.patch#L3370) | Added | `IKeyboardEventReceiver`<br>`virtual bool isTextInput() const` |
-| [runtime.h:2484](../../patches/engine/01-runtime.patch#L3379) | Added | `KeyboardEventSignaller`<br>`bool hasTextInput() const` |
-| [runtime.cpp:8406](../../patches/engine/01-runtime.patch#L2021) | Added | `bool KeyboardEventSignaller::hasTextInput() const` |
-| [runtime.h:2585](../../patches/engine/01-runtime.patch#L3417) | Added | `Project`<br>`bool hasTextInput() const` |
+| [runtime.h:2475](../../patches/engine/01-runtime.patch#L3385) | Added | `IKeyboardEventReceiver`<br>`virtual bool isTextInput() const` |
+| [runtime.h:2484](../../patches/engine/01-runtime.patch#L3394) | Added | `KeyboardEventSignaller`<br>`bool hasTextInput() const` |
+| [runtime.cpp:8413](../../patches/engine/01-runtime.patch#L2036) | Added | `bool KeyboardEventSignaller::hasTextInput() const` |
+| [runtime.h:2585](../../patches/engine/01-runtime.patch#L3432) | Added | `Project`<br>`bool hasTextInput() const` |
 | [elements.h:361](../../patches/engine/06-elements-and-rendering.patch#L2096) | Added | `TextLabelElement`<br>`bool isTextInput() const override` |
 | [elements.cpp:3020](../../patches/engine/06-elements-and-rendering.patch#L1480) | Added | `void TextLabelElement::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &event)` |
 | [elements.cpp:3041](../../patches/engine/06-elements-and-rendering.patch#L1502) | Changed | `void TextLabelElement::deactivate()` |
@@ -159,7 +159,7 @@ Encode printable keys as Windows-1252 in Windows projects and Mac Roman otherwis
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
 | [runtime.cpp:137](../../patches/engine/01-runtime.patch#L21) | Changed | `void MainWindow::onKeyboardEvent(const Common::EventType evtType, bool repeat, const Common::KeyState &keyEvt)` |
-| [runtime.h:1520](../../patches/engine/01-runtime.patch#L3231) | Added | `enum OSEventType { kOSEventTypeMouseDown, kOSEventTypeMouseUp, kOSEventTypeMouseMove, kOSEventTypeKeyboard, kOSEventTypeKeyboardChar, kOSEventTypeAction, }` |
+| [runtime.h:1520](../../patches/engine/01-runtime.patch#L3246) | Added | `enum OSEventType { kOSEventTypeMouseDown, kOSEventTypeMouseUp, kOSEventTypeMouseMove, kOSEventTypeKeyboard, kOSEventTypeKeyboardChar, kOSEventTypeAction, }` |
 | [modifiers.cpp:2507](../../patches/engine/03-modifiers-and-saves.patch#L479) | Changed | `bool KeyboardMessengerModifier::checkKeyEventTrigger(Runtime *runtime, Common::EventType evtType, bool repeat, const Common::KeyState &keyEvt, Common::String &outCharStr) const` |
 
 ## Text replacement and append

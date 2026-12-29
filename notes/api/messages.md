@@ -17,14 +17,14 @@ Delivery order, binding, incoming values, timers and script sends.
 
 ## Command queue and frame order
 
-Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill still follows clone processing. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay. For 2.0 Attrib Set commands, return from this receiver if the named property has no writable reference. Preserve the enclosing message and normal proxy writes. Direct script assignment still uses normal error handling. For Pause (801), Unpause (802) and Toggle Pause (803), update the state on change and post the resulting 801 or 802 to the receiver’s modifiers. Redundant commands send no second notification. See [the IronWorks timers](../player-controls.md#pause-commands).
+Queue Clone and Kill for runtime handling. Before a move or clone, run eligible scheduled work. Deliver queued messages before a waiting move unless a low-level scene transition is pending. Drain moves in order, including moves enqueued by a move. Once cloning begins, further moves wait for the next poll. Default clone visibility waits for the move queue. Kill follows clone processing. In the Windows [posted Get control](../queued-kill.md), the variable remains in scope until the post has been delivered. Keep the regular scene activation barrier and avoid inserting another drain between Kill callbacks. Also revoke notebook policy on platform or project mismatch and gate transition presentation and autoplay. For 2.0 Attrib Set commands, return from this receiver if the named property has no writable reference. Preserve the enclosing message and normal proxy writes. Direct script assignment still uses normal error handling. For Pause (801), Unpause (802) and Toggle Pause (803), update the state on change and post the resulting 801 or 802 to the receiver’s modifiers. Redundant commands send no second notification. See [the IronWorks timers](../player-controls.md#pause-commands).
 
-**Regression** - Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](../scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4. In [Painting level 3](../maisy.md#the-placeholder-that-stopped-painting), verify that setting cel on graphic A303 does not prevent 2AF3F forwarding the answer.
+**Regression** - Run the Relay kill variant in both versions. Require the Report before Kill. Album 00-depart. Enumerate tools at zero delay, reparent one, kill its old owner and verify one visible surviving copy. Compare the [native restore trace](../scheduler.md#native-order). Verify Garden 9f8a8 sends 51, then 19e971 receives Parent Changed before Kill of 1a11a4. In [Painting level 3](../maisy.md#the-placeholder-that-stopped-painting), verify that setting cel on graphic A303 does not prevent 2AF3F forwarding the answer.
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:4185](../../patches/engine/01-runtime.patch#L946) | Changed | `CORO_BEGIN_DEFINITION(Structural::StructuralConsumeCommandCoroutine)` |
-| [runtime.cpp:5021](../../patches/engine/01-runtime.patch#L1103) | Changed | `bool Runtime::runFrame()` |
+| [runtime.cpp:4187](../../patches/engine/01-runtime.patch#L948) | Changed | `CORO_BEGIN_DEFINITION(Structural::StructuralConsumeCommandCoroutine)` |
+| [runtime.cpp:5023](../../patches/engine/01-runtime.patch#L1105) | Changed | `bool Runtime::runFrame()` |
 
 ## Timer fairness
 
@@ -36,15 +36,15 @@ Execute replaces the pending deadline and input even when due. A Timer Messenger
 | --- | --- | --- |
 | [modifiers.cpp:2093](../../patches/engine/03-modifiers-and-saves.patch#L411) | Changed | `VThreadState TimerMessengerModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
 | [modifiers.cpp:2146](../../patches/engine/03-modifiers-and-saves.patch#L431) | Changed | `void TimerMessengerModifier::trigger(Runtime *runtime)` |
-| [runtime.h:1481](../../patches/engine/01-runtime.patch#L3192) | Added | `ScheduledEvent`<br>`bool _timerMessenger = false` |
-| [runtime.h:1470](../../patches/engine/01-runtime.patch#L3184) | Added | `ScheduledEvent`<br>`bool isTimerMessenger() const` |
-| [runtime.h:1491](../../patches/engine/01-runtime.patch#L3201) | Changed | `Scheduler`<br>`template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj, bool nextPoll = false, bool timerMessenger = false)`<br>Previously `template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj)` |
-| [runtime.h:1505](../../patches/engine/01-runtime.patch#L3215) | Added | `Scheduler`<br>`void beginPoll()` |
-| [runtime.h:1504](../../patches/engine/01-runtime.patch#L3214) | Added | `Scheduler`<br>`bool hasPendingPoll() const` |
-| [runtime.h:1517](../../patches/engine/01-runtime.patch#L3223) | Added | `Scheduler`<br>`Common::Array<Common::SharedPtr<ScheduledEvent>> _nextPoll` |
-| [runtime.cpp:4663](../../patches/engine/01-runtime.patch#L1064) | Added | `void Scheduler::beginPoll()` |
-| [runtime.cpp:4700](../../patches/engine/01-runtime.patch#L1080) | Changed | `void Scheduler::removeEvent(const ScheduledEvent *evt)` |
-| [runtime.cpp:4669](../../patches/engine/01-runtime.patch#L1071) | Changed | `Scheduler::~Scheduler()` |
+| [runtime.h:1481](../../patches/engine/01-runtime.patch#L3207) | Added | `ScheduledEvent`<br>`bool _timerMessenger = false` |
+| [runtime.h:1470](../../patches/engine/01-runtime.patch#L3199) | Added | `ScheduledEvent`<br>`bool isTimerMessenger() const` |
+| [runtime.h:1491](../../patches/engine/01-runtime.patch#L3216) | Changed | `Scheduler`<br>`template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj, bool nextPoll = false, bool timerMessenger = false)`<br>Previously `template<class T, void (T::*TMethodPtr)(Runtime *)> Common::SharedPtr<ScheduledEvent> scheduleMethod(uint64 scheduledTime, T* obj)` |
+| [runtime.h:1505](../../patches/engine/01-runtime.patch#L3230) | Added | `Scheduler`<br>`void beginPoll()` |
+| [runtime.h:1504](../../patches/engine/01-runtime.patch#L3229) | Added | `Scheduler`<br>`bool hasPendingPoll() const` |
+| [runtime.h:1517](../../patches/engine/01-runtime.patch#L3238) | Added | `Scheduler`<br>`Common::Array<Common::SharedPtr<ScheduledEvent>> _nextPoll` |
+| [runtime.cpp:4665](../../patches/engine/01-runtime.patch#L1066) | Added | `void Scheduler::beginPoll()` |
+| [runtime.cpp:4702](../../patches/engine/01-runtime.patch#L1082) | Changed | `void Scheduler::removeEvent(const ScheduledEvent *evt)` |
+| [runtime.cpp:4671](../../patches/engine/01-runtime.patch#L1073) | Changed | `Scheduler::~Scheduler()` |
 
 ## Project inactivity timer
 
@@ -54,33 +54,33 @@ Read or write project.userTimeout in 60 Hz ticks. A positive value arms a repeat
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:8525](../../patches/engine/01-runtime.patch#L2038) | Added | `void Project::checkUserTimeout()` |
-| [runtime.cpp:8545](../../patches/engine/01-runtime.patch#L2058) | Added | `bool Project::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
-| [runtime.cpp:8521](../../patches/engine/01-runtime.patch#L2034) | Added | `void Project::resetUserTimeout()` |
-| [runtime.cpp:8553](../../patches/engine/01-runtime.patch#L2066) | Added | `MiniscriptInstructionOutcome Project::scriptSetUserTimeout(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.cpp:8562](../../patches/engine/01-runtime.patch#L2076) | Changed | `MiniscriptInstructionOutcome Project::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
-| [runtime.cpp:7284](../../patches/engine/01-runtime.patch#L1790) | Changed | `void Runtime::queueOSEvent(const Common::SharedPtr<OSEvent> &osEvent)` |
-| [runtime.h:2725](../../patches/engine/01-runtime.patch#L3460) | Added | `Project`<br>`uint32 _lastInputTick = 0` |
-| [runtime.h:2724](../../patches/engine/01-runtime.patch#L3459) | Added | `Project`<br>`int32 _userTimeout = 0` |
-| [runtime.h:2549](../../patches/engine/01-runtime.patch#L3398) | Added | `Project`<br>`void checkUserTimeout()` |
-| [runtime.h:2547](../../patches/engine/01-runtime.patch#L3396) | Added | `Project`<br>`bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
-| [runtime.h:2548](../../patches/engine/01-runtime.patch#L3397) | Added | `Project`<br>`void resetUserTimeout()` |
-| [runtime.h:2723](../../patches/engine/01-runtime.patch#L3458) | Added | `Project`<br>`MiniscriptInstructionOutcome scriptSetUserTimeout(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:8532](../../patches/engine/01-runtime.patch#L2053) | Added | `void Project::checkUserTimeout()` |
+| [runtime.cpp:8552](../../patches/engine/01-runtime.patch#L2073) | Added | `bool Project::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib)` |
+| [runtime.cpp:8528](../../patches/engine/01-runtime.patch#L2049) | Added | `void Project::resetUserTimeout()` |
+| [runtime.cpp:8560](../../patches/engine/01-runtime.patch#L2081) | Added | `MiniscriptInstructionOutcome Project::scriptSetUserTimeout(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:8569](../../patches/engine/01-runtime.patch#L2091) | Changed | `MiniscriptInstructionOutcome Project::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib)` |
+| [runtime.cpp:7291](../../patches/engine/01-runtime.patch#L1805) | Changed | `void Runtime::queueOSEvent(const Common::SharedPtr<OSEvent> &osEvent)` |
+| [runtime.h:2725](../../patches/engine/01-runtime.patch#L3475) | Added | `Project`<br>`uint32 _lastInputTick = 0` |
+| [runtime.h:2724](../../patches/engine/01-runtime.patch#L3474) | Added | `Project`<br>`int32 _userTimeout = 0` |
+| [runtime.h:2549](../../patches/engine/01-runtime.patch#L3413) | Added | `Project`<br>`void checkUserTimeout()` |
+| [runtime.h:2547](../../patches/engine/01-runtime.patch#L3411) | Added | `Project`<br>`bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override` |
+| [runtime.h:2548](../../patches/engine/01-runtime.patch#L3412) | Added | `Project`<br>`void resetUserTimeout()` |
+| [runtime.h:2723](../../patches/engine/01-runtime.patch#L3473) | Added | `Project`<br>`MiniscriptInstructionOutcome scriptSetUserTimeout(MiniscriptThread *thread, const DynamicValue &value)` |
 
 ## Messenger variables and incoming data
 
-A Windows Messenger [remembers its first successful immediate lookup](../remembering-a-variable.md) per send specification. deferMessengerVariable queues an unbound ID and name. resolveMessengerVariable searches current parents by ID and then by name on a miss. From 1.1.2 a conflicting name can override the ID. setMessengerVariable records the result as a 1c reference. Only immediate delivery writes the weak pointer and corrected ID back. A post resolves its own copy. Initialization across active scenes and clone remapping clear the pointer and keep the ID. The result passes through [With Incoming Data](../message-relays.md). ObjectReference::isMessengerVariable records tag 1c independently of object identity. writeIncomingValue implements Set and [Get Attribute](../sending-messages.md#a-click-that-became-a-drag) destination semantics. Write through 1c, replace a 19 payload in this message. MiniScript PushGlobal converts either tag to a script object and assignment to a variable writes its value.
+A Windows Messenger [remembers its first successful immediate lookup](../remembering-a-variable.md) per send specification. deferMessengerVariable queues an unbound ID and name. resolveMessengerVariable searches current parents by ID and then by name on a miss. From 1.1.2 a conflicting name can override the ID. setMessengerVariable records the result as a 1c reference. Only immediate delivery writes the weak pointer and corrected ID back. A post resolves its own copy. Initialization across active scenes and clone remapping clear the pointer and keep the ID. A first miss can retry. After a successful binding, compare weak ownership to distinguish [a deleted recipient](../queued-kill.md) from an empty slot. An expired target cannot receive writes or redirect them to a namesake before reset. The result passes through [With Incoming Data](../message-relays.md). ObjectReference::isMessengerVariable records tag 1c independently of object identity. writeIncomingValue implements Set and [Get Attribute](../sending-messages.md#a-click-that-became-a-drag) destination semantics. Write through 1c, replace a 19 payload in this message. MiniScript PushGlobal converts either tag to a script object and assignment to a variable writes its value.
 
-**Regression** - Run Cache and Move twice through the same Query. Check Relay with each hop delayed, change a variable name while waiting, compare Set with script assignment, and click and drag an inventory item in World Broke.
+**Regression** - Run the [compiled lifetime test](../../tools/check-messenger-binding.py) and trigger the same Query twice in Cache and Move. Check Relay with each hop delayed, change a variable name while waiting, compare Set with script assignment, and click and drag an inventory item in World Broke.
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:1165](../../patches/engine/01-runtime.patch#L3155) | Added | `MessengerSendSpec`<br>`mutable Common::WeakPtr<RuntimeObject> _boundVariable` |
-| [runtime.h:1166](../../patches/engine/01-runtime.patch#L3156) | Added | `MessengerSendSpec`<br>`mutable uint32 _boundGUID = 0` |
-| [runtime.h:2157](../../patches/engine/01-runtime.patch#L3309) | Added | `MessageProperties`<br>`void deferMessengerVariable(uint32 guid, const Common::String &name)` |
-| [runtime.cpp:3153](../../patches/engine/01-runtime.patch#L510) | Added | `void MessageProperties::setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable)` |
-| [runtime.cpp:3160](../../patches/engine/01-runtime.patch#L517) | Added | `void MessageProperties::resolveMessengerVariable(RuntimeVersion version)` |
-| [runtime.h:2170](../../patches/engine/01-runtime.patch#L3322) | Added | `IStructuralReferenceVisitor`<br>`virtual void visitMessengerBinding(Common::WeakPtr<RuntimeObject> &variable)` |
+| [runtime.h:1165](../../patches/engine/01-runtime.patch#L3170) | Added | `MessengerSendSpec`<br>`mutable Common::WeakPtr<RuntimeObject> _boundVariable` |
+| [runtime.h:1166](../../patches/engine/01-runtime.patch#L3171) | Added | `MessengerSendSpec`<br>`mutable uint32 _boundGUID = 0` |
+| [runtime.h:2157](../../patches/engine/01-runtime.patch#L3324) | Added | `MessageProperties`<br>`void deferMessengerVariable(uint32 guid, const Common::String &name)` |
+| [runtime.cpp:3155](../../patches/engine/01-runtime.patch#L512) | Added | `void MessageProperties::setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable)` |
+| [runtime.cpp:3162](../../patches/engine/01-runtime.patch#L519) | Added | `void MessageProperties::resolveMessengerVariable(RuntimeVersion version)` |
+| [runtime.h:2170](../../patches/engine/01-runtime.patch#L3337) | Added | `IStructuralReferenceVisitor`<br>`virtual void visitMessengerBinding(Common::WeakPtr<RuntimeObject> &variable)` |
 | [runtime.cpp:351](../../patches/engine/01-runtime.patch#L56) | Added | `class MessengerBindingReset : public IStructuralReferenceVisitor` |
 | [runtime.cpp:353](../../patches/engine/01-runtime.patch#L58) | Added | `MessengerBindingReset`<br>`void visitMessengerBinding(Common::WeakPtr<RuntimeObject> &variable) override` |
 | [runtime.cpp:354](../../patches/engine/01-runtime.patch#L59) | Added | `MessengerBindingReset`<br>`void visitChildStructuralRef(Common::SharedPtr<Structural> &structural) override` |
@@ -89,12 +89,12 @@ A Windows Messenger [remembers its first successful immediate lookup](../remembe
 | [runtime.cpp:381](../../patches/engine/01-runtime.patch#L101) | Added | `void MessengerBindingReset::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier)` |
 | [runtime.cpp:357](../../patches/engine/01-runtime.patch#L62) | Added | `MessengerBindingReset`<br>`void visitWeakModifierRef(Common::WeakPtr<Modifier> &) override` |
 | [runtime.cpp:356](../../patches/engine/01-runtime.patch#L61) | Added | `MessengerBindingReset`<br>`void visitWeakStructuralRef(Common::WeakPtr<Structural> &) override` |
-| [runtime.cpp:3174](../../patches/engine/01-runtime.patch#L531) | Added | `void MessageProperties::writeIncomingValue(MiniscriptThread *thread, const DynamicValue &value)` |
-| [runtime.h:435](../../patches/engine/01-runtime.patch#L3093) | Added | `ObjectReference`<br>`bool isMessengerVariable = false` |
-| [runtime.h:2163](../../patches/engine/01-runtime.patch#L3315) | Added | `MessageProperties`<br>`Common::ScopedPtr<VarReference> _pendingVariable` |
-| [runtime.h:2156](../../patches/engine/01-runtime.patch#L3308) | Added | `MessageProperties`<br>`void setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable)` |
-| [runtime.h:2158](../../patches/engine/01-runtime.patch#L3310) | Added | `MessageProperties`<br>`void resolveMessengerVariable(RuntimeVersion version)` |
-| [runtime.h:2159](../../patches/engine/01-runtime.patch#L3311) | Added | `MessageProperties`<br>`void writeIncomingValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.cpp:3176](../../patches/engine/01-runtime.patch#L533) | Added | `void MessageProperties::writeIncomingValue(MiniscriptThread *thread, const DynamicValue &value)` |
+| [runtime.h:435](../../patches/engine/01-runtime.patch#L3108) | Added | `ObjectReference`<br>`bool isMessengerVariable = false` |
+| [runtime.h:2163](../../patches/engine/01-runtime.patch#L3330) | Added | `MessageProperties`<br>`Common::ScopedPtr<VarReference> _pendingVariable` |
+| [runtime.h:2156](../../patches/engine/01-runtime.patch#L3323) | Added | `MessageProperties`<br>`void setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable)` |
+| [runtime.h:2158](../../patches/engine/01-runtime.patch#L3325) | Added | `MessageProperties`<br>`void resolveMessengerVariable(RuntimeVersion version)` |
+| [runtime.h:2159](../../patches/engine/01-runtime.patch#L3326) | Added | `MessageProperties`<br>`void writeIncomingValue(MiniscriptThread *thread, const DynamicValue &value)` |
 | [miniscript.cpp:2221](../../patches/engine/02-script-and-data.patch#L918) | Changed | `MiniscriptInstructions`<br>`MiniscriptInstructionOutcome PushGlobal::execute(MiniscriptThread *thread) const` |
 
 ## Windows Set assignments
@@ -106,8 +106,8 @@ SetModifier::consumeMessage resolves a variable source by name at delivery, read
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
 | [modifiers.cpp:592](../../patches/engine/03-modifiers-and-saves.patch#L128) | Changed | `VThreadState SetModifier::consumeMessage(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg)` |
-| [runtime.cpp:2651](../../patches/engine/01-runtime.patch#L394) | Changed | `bool VarReference::resolve(Modifier *modifierScope, Common::WeakPtr<RuntimeObject> &outObject) const` |
-| [runtime.cpp:2700](../../patches/engine/01-runtime.patch#L412) | Changed | `bool VarReference::resolveSingleModifier(Modifier *modifier, Common::WeakPtr<RuntimeObject> &outObject) const` |
+| [runtime.cpp:2653](../../patches/engine/01-runtime.patch#L396) | Changed | `bool VarReference::resolve(Modifier *modifierScope, Common::WeakPtr<RuntimeObject> &outObject) const` |
+| [runtime.cpp:2702](../../patches/engine/01-runtime.patch#L414) | Changed | `bool VarReference::resolveSingleModifier(Modifier *modifier, Common::WeakPtr<RuntimeObject> &outObject) const` |
 
 ## Script sends and destination
 
@@ -156,13 +156,13 @@ Forward a field or indexed write on incoming to the live object carried by the m
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.cpp:4478](../../patches/engine/01-runtime.patch#L1033) | Added | `Common::WeakPtr<RuntimeObject> ObjectLinkingScope::resolveLocal(uint32 guid, const Common::String &name) const` |
-| [runtime.h:1340](../../patches/engine/01-runtime.patch#L3165) | Added | `ObjectLinkingScope`<br>`Common::WeakPtr<RuntimeObject> resolveLocal(uint32 guid, const Common::String &name) const` |
+| [runtime.cpp:4480](../../patches/engine/01-runtime.patch#L1035) | Added | `Common::WeakPtr<RuntimeObject> ObjectLinkingScope::resolveLocal(uint32 guid, const Common::String &name) const` |
+| [runtime.h:1340](../../patches/engine/01-runtime.patch#L3180) | Added | `ObjectLinkingScope`<br>`Common::WeakPtr<RuntimeObject> resolveLocal(uint32 guid, const Common::String &name) const` |
 | [miniscript.cpp:93](../../patches/engine/02-script-and-data.patch#L241) | Changed | `void MiniscriptReferences::linkInternalReferences(ObjectLinkingScope *scope)` |
 | [miniscript.cpp:135](../../patches/engine/02-script-and-data.patch#L250) | Changed | `Common::WeakPtr<RuntimeObject> MiniscriptReferences::getRefByIndex(uint index, MiniscriptThread *thread)`<br>Previously `Common::WeakPtr<RuntimeObject> MiniscriptReferences::getRefByIndex(uint index) const` |
 | [miniscript.h:72](../../patches/engine/02-script-and-data.patch#L1019) | Changed | `MiniscriptReferences`<br>`Common::WeakPtr<RuntimeObject> getRefByIndex(uint index, MiniscriptThread *thread)`<br>Previously `Common::WeakPtr<RuntimeObject> getRefByIndex(uint index) const` |
-| [runtime.cpp:2626](../../patches/engine/01-runtime.patch#L372) | Added | `Common::WeakPtr<RuntimeObject> VarReference::resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version)` |
-| [runtime.h:403](../../patches/engine/01-runtime.patch#L3082) | Added | `VarReference`<br>`static Common::WeakPtr<RuntimeObject> resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version)` |
+| [runtime.cpp:2628](../../patches/engine/01-runtime.patch#L374) | Added | `Common::WeakPtr<RuntimeObject> VarReference::resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version)` |
+| [runtime.h:403](../../patches/engine/01-runtime.patch#L3097) | Added | `VarReference`<br>`static Common::WeakPtr<RuntimeObject> resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version)` |
 
 ## Reading a variable through .object
 

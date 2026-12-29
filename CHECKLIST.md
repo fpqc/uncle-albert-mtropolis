@@ -114,7 +114,8 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Compare first and repeated sends after renames and moves](notes/remembering-a-variable.md). Separate MiniScript local lookup from Messenger binding. Reproduce both editor versions and ten Windows kit results. Check the fresh and prebound paths in both native hosts.
 - [x] [Split the API reference](notes/implementation-api.md) into engine and plug-in guides. Keep all assignments, signature links, regression cases and the separate hack and quirk sections.
 - [x] Verify 922 on 93 fixture cases, nine compiled checks, eight isolated launches and all seven preview manifests. [Focused gameplay checks](notes/remembering-a-variable.md#game-checks).
-- [ ] Compare a killed target still retained by a queued message with one released before the next lookup. Verify the native high-bit exclusion independently.
+- [x] [Check deferred deletion and the native high-bit filter](notes/queued-kill.md). Compare the pending post, the last native callbacks, a fresh lookup and a cached recipient. Verify the readout on both Windows kit players. Build 924 passed 95 playback cases, ten compiled controls, eight launches and seven manifest checks.
+- [ ] Check posts originating in a Kill callback with two pending removals. Avoid changing order within the batch on the strength of a preexisting post.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

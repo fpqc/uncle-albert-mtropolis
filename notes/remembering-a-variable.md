@@ -78,7 +78,7 @@ d52dda21c41daaf84828d7dc32c95da7ec6a783e2be2c53fdcc2916f9108e5f9  kit and game B
 - `VarReference::resolveLocal` searches live modifier scopes. `MiniscriptReferences::getRefByIndex` uses it for Windows modifier locals and keeps the corrected ID. Global references and linked structurals retain their existing paths.
 - `MessengerSendSpec::sendFromMessengerWithCustomData` keeps a weak binding per send specification. `MessageProperties::resolveMessengerVariable` resolves an unbound post at delivery. A failed lookup can retry. The [relay rule](message-relays.md) still preserves the tag.
 - `MessengerBindingReset` visits owned children on clone remapping and on the existing initialization path for structural moves between active Windows scenes. A plain variable move or rename does not broadcast a reset. No new owner, save entry or shared cache keyed by script ID.
-- Destruction is a separate test. A weak reference avoids extending the lifetime. Native behavior when a killed object is still retained by a queued message remains open. The host’s high-bit list filter also needs a dedicated control before assigning it a meaning.
+- See [a message and a disappearing point](queued-kill.md) for the follow-up on the kill list, high-bit filter and the next click.
 
 The [fixture runner](../tools/check-cel-fixtures.py) checks the first Move send automatically. Click for the second. For Cache it replaces the last display assignment in a temporary copy with checks on the displayed names and both points. The 919 zero-ID Cache111 test and the 921 Cache20 test both failed their assertions as intended.
 

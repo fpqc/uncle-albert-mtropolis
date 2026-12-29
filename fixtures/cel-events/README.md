@@ -10,7 +10,7 @@ python -B tools/check-cel-fixtures.py $player
 & $player --path=fixtures/cel-events/windows/CelOnce --platform=windows --no-fullscreen mtropolis:mtropolis
 ```
 
-The automated check uses level 3 logging and dummy SDL drivers. It runs 93 cases including six Cache variants, 15 temporary Send and Get variants and 24 relay variants. Check the second Move send manually. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
+The automated check uses level 3 logging and dummy SDL drivers. It runs 95 cases including six Cache variants, 15 temporary Send and Get variants and 26 relay variants. Two relay tests [request deletion while a message is waiting](../../notes/queued-kill.md). Check the second Move send manually. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
 
 | Folder | Editor source | Expected picture and text |
 |---|---|---|

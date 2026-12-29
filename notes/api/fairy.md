@@ -127,7 +127,7 @@ The activation event installs an effect. Read or set rate, radiusmin, radiusmax,
 | [plugin/ftts_data.h:61](../../patches/engine/09-fairy-tale.patch#L1037) | Removed | `Data::FTTS::SparkleModifier`<br>`PlugInTypeTaggedValue unknown6Int` |
 | [plugin/ftts_data.h:62](../../patches/engine/09-fairy-tale.patch#L1038) | Removed | `Data::FTTS::SparkleModifier`<br>`PlugInTypeTaggedValue unknown7Int` |
 | [plugin/ftts_data.h:63](../../patches/engine/09-fairy-tale.patch#L1039) | Removed | `Data::FTTS::SparkleModifier`<br>`PlugInTypeTaggedValue unknown8Int` |
-| [runtime.h:2514](../../patches/engine/01-runtime.patch#L3388) | Added | `IPostEffect`<br>`virtual bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask)` |
+| [runtime.h:2514](../../patches/engine/01-runtime.patch#L3403) | Added | `IPostEffect`<br>`virtual bool useImageMask(const VisualElement *element, const Graphics::ManagedSurface &mask)` |
 
 ## AlienWriter and ACod
 
@@ -174,8 +174,8 @@ Decode the Windows revision-one envelope. Interpret ACod with bounded operands, 
 | [plugin/ftts_data.h:48](../../patches/engine/09-fairy-tale.patch#L998) | Added | `Data::FTTS::AlienWriterModifier`<br>`DataReadErrorCode load(PlugIn &plugIn, const PlugInModifier &prefix, DataReader &reader) override` |
 | [plugin/ftts_data.h:46](../../patches/engine/09-fairy-tale.patch#L996) | Added | `Data::FTTS::AlienWriterModifier`<br>`Common::Array<byte> program` |
 | [plugin/ftts_data.h:45](../../patches/engine/09-fairy-tale.patch#L995) | Added | `Data::FTTS::AlienWriterModifier`<br>`PlugInTypeTaggedValue execute, stop` |
-| [runtime.cpp:9298](../../patches/engine/01-runtime.patch#L2440) | Added | `bool Project::findAuthorMessage(const Common::String &name, Event &event) const` |
-| [runtime.h:2590](../../patches/engine/01-runtime.patch#L3422) | Added | `Project`<br>`bool findAuthorMessage(const Common::String &name, Event &event) const` |
+| [runtime.cpp:9305](../../patches/engine/01-runtime.patch#L2455) | Added | `bool Project::findAuthorMessage(const Common::String &name, Event &event) const` |
+| [runtime.h:2590](../../patches/engine/01-runtime.patch#L3437) | Added | `Project`<br>`bool findAuthorMessage(const Common::String &name, Event &event) const` |
 
 ## Rubber band selection
 

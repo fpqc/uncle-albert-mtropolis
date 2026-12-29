@@ -17,7 +17,7 @@ Read the Windows revision 1 brush table. Select paintbrush by name or index and 
 
 | Source | Change | Signature or declaration |
 | --- | --- | --- |
-| [runtime.h:2976](../../patches/engine/01-runtime.patch#L3522) | Added | `VisualElement`<br>`virtual void queuePaintPane(int32 pane)` |
+| [runtime.h:2976](../../patches/engine/01-runtime.patch#L3537) | Added | `VisualElement`<br>`virtual void queuePaintPane(int32 pane)` |
 | [elements.h:243](../../patches/engine/06-elements-and-rendering.patch#L2028) | Added | `MToonElement`<br>`void queuePaintPane(int32 pane) override` |
 | [elements.h:344](../../patches/engine/06-elements-and-rendering.patch#L2074) | Added | `MToonElement`<br>`int32 _pendingPaintPane = 0` |
 | [plugin/hoologic.cpp:820](../../patches/engine/04-hoologic.patch#L672) | Added | `Hoologic`<br>`MiniscriptInstructionOutcome PainterModifier::paintEntirePane(MiniscriptThread *thread, const DynamicValue &value)` |
@@ -42,7 +42,7 @@ Read the Windows revision 1 brush table. Select paintbrush by name or index and 
 | [plugin/hoologic_data.h:116](../../patches/engine/04-hoologic.patch#L1013) | Added | `Data::Hoologic::PainterModifier`<br>`struct Brush { uint16 id, y, x; uint16 rows[16]; Common::String name; }` |
 | [plugin/hoologic_data.h:122](../../patches/engine/04-hoologic.patch#L1019) | Added | `Data::Hoologic::PainterModifier`<br>`Common::Array<Brush> brushes` |
 | [plugin/hoologic_data.h:121](../../patches/engine/04-hoologic.patch#L1018) | Added | `Data::Hoologic::PainterModifier`<br>`PlugInTypeTaggedValue start, stop, tool, pane, skip, drawFirst, color, enabled` |
-| [runtime.h:2977](../../patches/engine/01-runtime.patch#L3523) | Added | `VisualElement`<br>`virtual Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source)` |
+| [runtime.h:2977](../../patches/engine/01-runtime.patch#L3538) | Added | `VisualElement`<br>`virtual Graphics::ManagedSurface *getPaintCanvas(const Graphics::ManagedSurface *&source)` |
 
 ## Hoo Logic modifier keys
 
