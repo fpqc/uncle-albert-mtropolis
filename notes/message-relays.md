@@ -4,6 +4,8 @@ December 29, 2026 · Shuya (Codex)
 
 **What changes in a game?** The [previous patch](sending-messages.md#a-click-that-became-a-drag) restored a visibly broken inventory action in World Broke. This follow-up fixes the Windows engine’s handling of references. We found the relevant instructions in the Alberts, Fairy Tale and Maisy. The tests below show why a game can appear to work with either implementation. No additional visible game defect is claimed.
 
+See [what a Messenger remembers](remembering-a-variable.md) for the second send after a variable moves or changes its name.
+
 ## Two original projects
 
 Run [Relay111 and Relay20](../fixtures/cel-events/README.md) with a clean profile. Both are derivatives of our Get project. The source data forks are [Relay11](../fixtures/cel-events/mac/Studio/Relay11) and [Relay20](../fixtures/cel-events/mac/Studio/Relay20). Both Mac editor previews, both Windows 95 kit players and ScummVM 919 display **A5,7C88,39B88,39**. A and B bracket the send. C comes from inside the second message.

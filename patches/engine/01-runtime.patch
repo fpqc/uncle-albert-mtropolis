@@ -46,36 +46,65 @@
  
  	modifier->setSelfReference(modifier);
  	modifier->setParent(_relinkParent);
-@@ -344,22 +362,16 @@
+@@ -328,12 +346,21 @@
+ 
+ 
+ 
+-class ObjectRefRemapper : public IStructuralReferenceVisitor {
++// A clone or Windows initialization (221) starts with a fresh lookup.
++// The descriptor retains its last resolved ID, even after a name repair.
++class MessengerBindingReset : public IStructuralReferenceVisitor {
++public:
++	void visitMessengerBinding(Common::WeakPtr<RuntimeObject> &variable) override { variable.reset(); }
++	void visitChildStructuralRef(Common::SharedPtr<Structural> &structural) override;
++	void visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) override;
++	void visitWeakStructuralRef(Common::WeakPtr<Structural> &) override {}
++	void visitWeakModifierRef(Common::WeakPtr<Modifier> &) override {}
++};
++
++class ObjectRefRemapper : public MessengerBindingReset {
+ public:
+ 	explicit ObjectRefRemapper(const Common::HashMap<RuntimeObject *, RuntimeObject *> &objectRemaps);
+ 
+-	void visitChildStructuralRef(Common::SharedPtr<Structural> &structural) override;
+-	void visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) override;
+ 	void visitWeakStructuralRef(Common::WeakPtr<Structural> &structural) override;
+ 	void visitWeakModifierRef(Common::WeakPtr<Modifier> &modifier) override;
+ 
+@@ -344,22 +371,16 @@
  ObjectRefRemapper::ObjectRefRemapper(const Common::HashMap<RuntimeObject *, RuntimeObject *> &objectRemaps) : _objectRemaps(objectRemaps) {
  }
  
-+// ObjectCloner has already replaced the owned children. Walk that new tree
-+// after the entire mapping exists so sibling and forward references resolve.
- void ObjectRefRemapper::visitChildStructuralRef(Common::SharedPtr<Structural> &structural) {
+-void ObjectRefRemapper::visitChildStructuralRef(Common::SharedPtr<Structural> &structural) {
 -	RuntimeObject *obj = structural.get();
 -	if (obj) {
 -		Common::HashMap<RuntimeObject *, RuntimeObject *> ::const_iterator it = _objectRemaps.find(obj);
 -		if (it != _objectRemaps.end())
 -			structural = it->_value->getSelfReference().lock().staticCast<Structural>();
 -	}
-+	if (structural)
-+		structural->visitInternalReferences(this);
- }
- 
- void ObjectRefRemapper::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) {
+-}
+-
+-void ObjectRefRemapper::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) {
 -	RuntimeObject *obj = modifier.get();
 -	if (obj) {
 -		Common::HashMap<RuntimeObject *, RuntimeObject *>::const_iterator it = _objectRemaps.find(obj);
 -		if (it != _objectRemaps.end())
 -			modifier = it->_value->getSelfReference().lock().staticCast<Modifier>();
 -	}
++// ObjectCloner has already replaced the owned children. Walk that new tree
++// after the entire mapping exists so sibling and forward references resolve.
++void MessengerBindingReset::visitChildStructuralRef(Common::SharedPtr<Structural> &structural) {
++	if (structural)
++		structural->visitInternalReferences(this);
++}
++
++void MessengerBindingReset::visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) {
 +	if (modifier)
 +		modifier->visitInternalReferences(this);
  }
  
  void ObjectRefRemapper::visitWeakStructuralRef(Common::WeakPtr<Structural> &structural) {
-@@ -531,11 +543,11 @@
+@@ -531,11 +552,11 @@
  
  
  MiniscriptInstructionOutcome pointWriteRefAttrib(Common::Point &point, MiniscriptThread *thread, DynamicValueWriteProxy &proxy, const Common::String &attrib) {
@@ -89,7 +118,7 @@
  		DynamicValueWriteIntegerHelper<int16>::create(&point.y, proxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -640,6 +652,10 @@
+@@ -640,6 +661,10 @@
  	value.y = 0;
  }
  
@@ -100,7 +129,7 @@
  void DynamicListDefaultSetter::defaultSet(IntRange &value) {
  	value.min = 0;
  	value.max = 0;
-@@ -694,6 +710,13 @@
+@@ -694,6 +719,13 @@
  	return true;
  }
  
@@ -114,7 +143,7 @@
  bool DynamicListValueImporter::importValue(const DynamicValue &dynValue, const IntRange *&outPtr) {
  	if (dynValue.getType() != DynamicValueTypes::kIntegerRange)
  		return false;
-@@ -761,6 +784,10 @@
+@@ -761,6 +793,10 @@
  
  void DynamicListValueExporter::exportValue(DynamicValue &dynValue, const Common::Point &value) {
  	dynValue.setPoint(value);
@@ -125,7 +154,7 @@
  }
  
  void DynamicListValueExporter::exportValue(DynamicValue &dynValue, const IntRange &value) {
-@@ -1110,6 +1137,9 @@
+@@ -1110,6 +1146,9 @@
  		break;
  	case DynamicValueTypes::kPoint:
  		_container = new DynamicListContainer<Common::Point>();
@@ -135,7 +164,7 @@
  		break;
  	case DynamicValueTypes::kIntegerRange:
  		_container = new DynamicListContainer<IntRange>();
-@@ -1228,10 +1258,9 @@
+@@ -1228,10 +1267,9 @@
  
  			Common::SharedPtr<RuntimeObject> obj = list->getObjectReference()[ptrOrOffset].object.lock();
  			proxy.containerList.reset();
@@ -148,7 +177,7 @@
  		} break;
  	default:
  		return kMiniscriptInstructionOutcomeFailed;
-@@ -1306,6 +1335,12 @@
+@@ -1306,6 +1344,12 @@
  		_type = DynamicValueTypes::kPoint;
  		_value.construct<Common::Point, &ValueUnion::asPoint>(Common::Point(data.value.asPoint.x, data.value.asPoint.y));
  		break;
@@ -161,7 +190,7 @@
  	case Data::InternalTypeTaggedValue::kIntegerRange:
  		_type = DynamicValueTypes::kIntegerRange;
  		_value.construct<IntRange, &ValueUnion::asIntRange>(IntRange(0, 0));
-@@ -1316,6 +1351,13 @@
+@@ -1316,6 +1360,13 @@
  		_type = DynamicValueTypes::kFloat;
  		_value.construct<double, &ValueUnion::asFloat>(data.value.asFloat.toXPFloat().toDouble());
  		break;
@@ -175,7 +204,7 @@
  	case Data::InternalTypeTaggedValue::kBool:
  		_type = DynamicValueTypes::kBoolean;
  		_value.construct<bool, &ValueUnion::asBool>(data.value.asBool != 0);
-@@ -1408,6 +1450,11 @@
+@@ -1408,6 +1459,11 @@
  	return _value.asPoint;
  }
  
@@ -187,7 +216,7 @@
  const IntRange &DynamicValue::getIntRange() const {
  	assert(_type == DynamicValueTypes::kIntegerRange);
  	return _value.asIntRange;
-@@ -1480,6 +1527,16 @@
+@@ -1480,6 +1536,16 @@
  		_value.construct<Common::Point, &ValueUnion::asPoint>(value);
  	} else {
  		_value.assign<Common::Point, &ValueUnion::asPoint>(value);
@@ -204,7 +233,7 @@
  	}
  }
  
-@@ -1686,6 +1743,8 @@
+@@ -1686,6 +1752,8 @@
  		return _value.asFloat == other._value.asFloat;
  	case DynamicValueTypes::kPoint:
  		return _value.asPoint.x == other._value.asPoint.x && _value.asPoint.y == other._value.asPoint.y;
@@ -213,7 +242,7 @@
  	case DynamicValueTypes::kIntegerRange:
  		return _value.asIntRange == other._value.asIntRange;
  	case DynamicValueTypes::kVector:
-@@ -1724,6 +1783,9 @@
+@@ -1724,6 +1792,9 @@
  		break;
  	case DynamicValueTypes::kPoint:
  		_value.destruct<Common::Point, &ValueUnion::asPoint>();
@@ -223,7 +252,7 @@
  		break;
  	case DynamicValueTypes::kIntegerRange:
  		_value.destruct<IntRange, &ValueUnion::asIntRange>();
-@@ -1870,6 +1932,9 @@
+@@ -1870,6 +1941,9 @@
  	case DynamicValueTypes::kPoint:
  		setPoint(other._value.asPoint);
  		break;
@@ -233,7 +262,7 @@
  	case DynamicValueTypes::kIntegerRange:
  		setIntRange(other._value.asIntRange);
  		break;
-@@ -2127,28 +2192,21 @@
+@@ -2127,28 +2201,21 @@
  MiniscriptInstructionOutcome DynamicValueWritePointHelper::write(MiniscriptThread *thread, const DynamicValue &value, void *objectRef, uintptr ptrOrOffset) {
  	DynamicValue derefValue = value.dereference();
  
@@ -268,8 +297,11 @@
  }
  
  MiniscriptInstructionOutcome DynamicValueWritePointHelper::refAttribIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &proxy, void *objectRef, uintptr ptrOrOffset, const Common::String &attrib, const DynamicValue &index) {
-@@ -2297,7 +2355,7 @@
+@@ -2295,9 +2362,10 @@
+ }
+ 
  void MessengerSendSpec::visitInternalReferences(IStructuralReferenceVisitor *visitor) {
++	visitor->visitMessengerBinding(_boundVariable);
  	visitor->visitWeakModifierRef(_resolvedModifierDest);
  	visitor->visitWeakStructuralRef(_resolvedStructuralDest);
 -	visitor->visitWeakModifierRef(_resolvedVarSource);
@@ -277,7 +309,7 @@
  }
  
  void MessengerSendSpec::resolveDestination(Runtime *runtime, Modifier *sender, RuntimeObject *triggerSource, Common::WeakPtr<Structural> &outStructuralDest, Common::WeakPtr<Modifier> &outModifierDest, RuntimeObject *customDestination) const {
-@@ -2339,7 +2397,15 @@
+@@ -2339,7 +2407,15 @@
  			outStructuralDest = runtime->getActiveMainScene();
  			break;
  		case kMessageDestElement:
@@ -294,19 +326,27 @@
  			break;
  		case kMessageDestModifiersParent:
  			resolveVariableObjectType(sender->getParent().lock().get(), outStructuralDest, outModifierDest);
-@@ -2432,6 +2498,8 @@
- 
- void MessengerSendSpec::sendFromMessengerWithCustomData(Runtime *runtime, Modifier *sender, RuntimeObject *triggerSource, const DynamicValue &data, RuntimeObject *customDestination) const {
- 	Common::SharedPtr<MessageProperties> props(new MessageProperties(this->send, data, sender->getSelfReference()));
-+	if (with.getSourceType() == DynamicValueSourceTypes::kVariableReference && runtime->getProject()->getPlatform() == kProjectPlatformWindows)
-+		props->setMessengerVariable(with.getVarReference());
- 
- 	Common::WeakPtr<Modifier> modifierDestRef;
- 	Common::WeakPtr<Structural> structuralDestRef;
-@@ -2448,6 +2516,19 @@
+@@ -2448,6 +2524,36 @@
  		dispatch.reset(new MessageDispatch(props, modifierDest.get(), messageFlags.cascade, messageFlags.relay, true));
  
  	if (dispatch) {
++		if (with.getSourceType() == DynamicValueSourceTypes::kVariableReference && runtime->getProject()->getPlatform() == kProjectPlatformWindows) {
++			// Immediate delivery writes the resolved pointer and ID back
++			// to BASIC. A posted message resolves its own copy later.
++			if (!_boundVariable.expired()) {
++				props->setMessengerVariable(_boundVariable);
++			} else {
++				const VarReference &ref = with.getVarReference();
++				props->deferMessengerVariable(_boundGUID ? _boundGUID : ref.guid, ref.source);
++				if (messageFlags.immediate) {
++					props->resolveMessengerVariable(runtime->getProject()->getRuntimeVersion());
++					_boundVariable = props->getValue().getObject().object;
++					if (Common::SharedPtr<RuntimeObject> bound = _boundVariable.lock())
++						_boundGUID = bound->getStaticGUID();
++				}
++			}
++		}
++
 +		const GameQuirks &game = runtime->getHacks().game;
 +		if (messageFlags.immediate && structuralDest && game.extraMessage) {
 +			const uint32 extra = game.extraMessage(sender->getStaticGUID(), structuralDest->getStaticGUID(),
@@ -323,7 +363,30 @@
  		if (messageFlags.immediate)
  			runtime->sendMessageOnVThread(dispatch);
  		else
-@@ -2530,12 +2611,14 @@
+@@ -2515,6 +2621,22 @@
+ VarReference::VarReference(uint32 pguid, const Common::String &psource) : guid(pguid), source(psource) {
+ }
+ 
++// Windows service 0x1c5 searches the current parents, not the scopes
++// that existed at load time. A surviving ID is also the last fallback.
++Common::WeakPtr<RuntimeObject> VarReference::resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version) {
++	Common::WeakPtr<RuntimeObject> target;
++	if (id)
++		VarReference(id, Common::String()).resolve(sender, target);
++
++	// The older kit keeps any matching ID. Starting with 1.1.2,
++	// a copied reference with a stale ID can be repaired by name.
++	Common::SharedPtr<Modifier> linked = target.lock().staticCast<Modifier>();
++	if (!name.empty() && (!linked || (version >= kRuntimeVersion112 && !caseInsensitiveEqual(linked->getName(), name))))
++		VarReference(0, name).resolve(sender, target);
++
++	return target;
++}
++
+ bool VarReference::resolve(Structural *structuralScope, Common::WeakPtr<RuntimeObject> &outObject) const {
+ 	if (resolveContainer(structuralScope, outObject))
+ 		return true;
+@@ -2530,12 +2652,14 @@
  	if (resolveSingleModifier(modifierScope, outObject))
  		return true;
  
@@ -341,7 +404,7 @@
  		IModifierContainer *parentContainer = parentModifier->getChildContainer();
  		if (parentContainer && resolveContainer(parentContainer, outObject))
  			return true;
-@@ -2574,7 +2657,7 @@
+@@ -2574,7 +2698,7 @@
  }
  
  bool VarReference::resolveSingleModifier(Modifier *modifier, Common::WeakPtr<RuntimeObject> &outObject) const {
@@ -350,7 +413,7 @@
  		outObject = modifier->getSelfReference();
  		return true;
  	}
-@@ -2839,7 +2922,54 @@
+@@ -2839,7 +2963,54 @@
  	return false;
  }
  
@@ -405,7 +468,7 @@
  	return false;
  }
  
-@@ -2886,6 +3016,21 @@
+@@ -2886,6 +3057,21 @@
  }
  
  MiniscriptInstructionOutcome RuntimeObject::writeRefAttributeIndexed(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib, const DynamicValue &index) {
@@ -427,7 +490,7 @@
  	return kMiniscriptInstructionOutcomeFailed;
  }
  
-@@ -2948,8 +3093,8 @@
+@@ -2948,8 +3134,8 @@
  	return tempProxy.pod.ifc->refAttribIndexed(thread, proxy, tempProxy.pod.objectRef, tempProxy.pod.ptrOrOffset, attrib, index);
  }
  
@@ -438,36 +501,30 @@
  }
  
  const Event &MessageProperties::getEvent() const {
-@@ -2962,6 +3107,46 @@
+@@ -2962,6 +3148,40 @@
  
  const Common::WeakPtr<RuntimeObject>& MessageProperties::getSource() const {
  	return _source;
++}
++
++void MessageProperties::setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable) {
++	ObjectReference target;
++	target.object = variable;
++	target.isMessengerVariable = true;
++	_value.setObject(target);
 +}
 +
 +void MessageProperties::resolveMessengerVariable(RuntimeVersion version) {
 +	if (!_pendingVariable)
 +		return;
 +
-+	// Resolve an explicit With variable at delivery. A queued name can
-+	// change before the message runs. A relay copies the bound reference.
 +	const VarReference &ref = *_pendingVariable;
-+	Common::SharedPtr<Modifier> linked = ref.resolution.lock();
-+	if (linked && (!ref.guid || linked->getStaticGUID() != ref.guid))
-+		linked.reset(); // Link-time name fallback is not an ID match.
++	Common::SharedPtr<RuntimeObject> source = _source.lock();
++	Common::WeakPtr<RuntimeObject> target;
++	if (source && source->isModifier())
++		target = VarReference::resolveLocal(static_cast<Modifier *>(source.get()), ref.guid, ref.source, version);
 +
-+	// The older kit player keeps a valid ID. In 1.1.2 and 2.0 a copied
-+	// messenger can recover by name even when the old ID is still live.
-+	ObjectReference target;
-+	target.object = linked;
-+	if (!ref.source.empty() && (!linked || (version >= kRuntimeVersion112 && !caseInsensitiveEqual(linked->getName(), ref.source)))) {
-+		Common::SharedPtr<RuntimeObject> sender = _source.lock();
-+		Common::WeakPtr<RuntimeObject> named;
-+		if (sender && sender->isModifier() && VarReference(0, ref.source).resolve(static_cast<Modifier *>(sender.get()), named))
-+			target.object = named;
-+	}
-+
-+	target.isMessengerVariable = true;
-+	_value.setObject(target);
++	setMessengerVariable(target);
 +	_pendingVariable.reset();
 +}
 +
@@ -485,7 +542,7 @@
  }
  
  void MessageProperties::setValue(const DynamicValue &value) {
-@@ -2971,7 +3156,15 @@
+@@ -2971,7 +3191,15 @@
  		_value = value;
  }
  
@@ -502,7 +559,7 @@
  }
  
  bool WorldManagerInterface::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
-@@ -2982,6 +3175,20 @@
+@@ -2982,6 +3210,20 @@
  		else
  			result.clear();
  		return true;
@@ -523,7 +580,7 @@
  	} else if (attrib == "monitordepth") {
  		int bitDepth = displayModeToBitDepth(thread->getRuntime()->getFakeColorDepth());
  		if (bitDepth <= 0)
-@@ -2990,7 +3197,8 @@
+@@ -2990,7 +3232,8 @@
  		result.setInt(bitDepth);
  		return true;
  	} else if (attrib == "gamemode") {
@@ -533,7 +590,7 @@
  		return true;
  	} else if (attrib == "combineredraws") {
  		result.setBool(_combineRedraws);
-@@ -3006,6 +3214,24 @@
+@@ -3006,6 +3249,24 @@
  	return RuntimeObject::readAttribute(thread, result, attrib);
  }
  
@@ -558,7 +615,7 @@
  MiniscriptInstructionOutcome WorldManagerInterface::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) {
  	if (attrib == "currentscene") {
  		DynamicValueWriteFuncHelper<WorldManagerInterface, &WorldManagerInterface::setCurrentScene, true>::create(this, result);
-@@ -3016,10 +3242,20 @@
+@@ -3016,10 +3277,20 @@
  	} else if (attrib == "autoresetcursor") {
  		DynamicValueWriteFuncHelper<WorldManagerInterface, &WorldManagerInterface::setAutoResetCursor, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
@@ -580,7 +637,7 @@
  		DynamicValueWriteBoolHelper::create(&_gameMode, result);
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "combineredraws") {
-@@ -3032,9 +3268,16 @@
+@@ -3032,9 +3303,16 @@
  		DynamicValueWriteDiscardHelper::create(result);
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "opint") {
@@ -600,7 +657,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "scenefades") {
  #ifdef MTROPOLIS_DEBUG_ENABLE
-@@ -3043,11 +3286,36 @@
+@@ -3043,11 +3321,36 @@
  #endif
  		DynamicValueWriteDiscardHelper::create(result);
  		return kMiniscriptInstructionOutcomeContinue;
@@ -638,7 +695,7 @@
  }
  
  MiniscriptInstructionOutcome WorldManagerInterface::setCurrentScene(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -3067,17 +3335,25 @@
+@@ -3067,17 +3370,25 @@
  
  	Structural *scene = static_cast<Structural *>(sceneObj.get());
  	Structural *subsection = scene->getParent();
@@ -669,7 +726,7 @@
  
  	thread->getRuntime()->addSceneStateTransition(HighLevelSceneTransition(scene->getSelfReference().lock().staticCast<Structural>(), HighLevelSceneTransition::kTypeChangeToScene, addToDest, addToReturnList));
  
-@@ -3094,6 +3370,14 @@
+@@ -3094,6 +3405,14 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -684,7 +741,7 @@
  MiniscriptInstructionOutcome WorldManagerInterface::setAutoResetCursor(MiniscriptThread *thread, const DynamicValue &value) {
  	if (value.getType() != DynamicValueTypes::kBoolean)
  		return kMiniscriptInstructionOutcomeFailed;
-@@ -3103,37 +3387,52 @@
+@@ -3103,37 +3422,52 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -755,7 +812,7 @@
  	if (attrib == "mastervolume") {
  		result.setInt(_masterVolume);
  		return true;
-@@ -3180,6 +3479,9 @@
+@@ -3180,6 +3514,9 @@
  		DynamicValueWriteFuncHelper<SystemInterface, &SystemInterface::setEjectCD, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "gamemode") {
@@ -765,7 +822,7 @@
  		DynamicValueWriteFuncHelper<SystemInterface, &SystemInterface::setGameMode, true>::create(this, result);
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "mastervolume") {
-@@ -3351,6 +3653,22 @@
+@@ -3351,6 +3688,22 @@
  
  
  bool Structural::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -788,7 +845,7 @@
  	if (attrib == "name") {
  		result.setString(_name);
  		return true;
-@@ -3358,7 +3676,7 @@
+@@ -3358,7 +3711,7 @@
  		result.setBool(_paused);
  		return true;
  	} else if (attrib == "loop") {
@@ -797,7 +854,7 @@
  		return true;
  	} else if (attrib == "this") {
  		// Yes, "this" is an attribute
-@@ -3490,19 +3808,17 @@
+@@ -3490,19 +3843,17 @@
  	} else if (attrib == "element") {
  		result.setObject(getSelfReference());
  		return true;
@@ -828,7 +885,7 @@
  		return true;
  	}
  
-@@ -3510,10 +3826,7 @@
+@@ -3510,10 +3861,7 @@
  		return true;
  
  	if (_sceneLoadState == Structural::SceneLoadState::kSceneNotLoaded) {
@@ -840,7 +897,7 @@
  	}
  
  	// Traverse children (modifiers must be first)
-@@ -3604,7 +3917,7 @@
+@@ -3604,7 +3952,7 @@
  }
  
  bool Structural::readAttributeIndexed(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib, const DynamicValue &index) {
@@ -849,7 +906,7 @@
  		if (_sceneLoadState == Structural::SceneLoadState::kSceneNotLoaded) {
  #ifdef MTROPOLIS_DEBUG_ENABLE
  			if (Debugger *debugger = thread->getRuntime()->debugGetDebugger())
-@@ -3637,8 +3950,17 @@
+@@ -3637,8 +3985,17 @@
  	return _children;
  }
  
@@ -869,7 +926,7 @@
  	child->setParent(this);
  }
  
-@@ -3797,7 +4119,12 @@
+@@ -3797,7 +4154,12 @@
  	for (Common::Array<Common::SharedPtr<Modifier> >::iterator it = _modifiers.begin(), itEnd = _modifiers.end(); it != itEnd; ++it) {
  		Common::SharedPtr<Modifier> &modifierRef = *it;
  
@@ -882,7 +939,7 @@
  		modifierScope->addObject(modifierRef->getStaticGUID(), modifierRef->getName(), modifierRef);
  	}
  
-@@ -3826,30 +4153,25 @@
+@@ -3826,30 +4188,25 @@
  		uint32 attribID;
  		const Common::String *attribName;
  		DynamicValueWriteProxy writeProxy;
@@ -927,7 +984,7 @@
  			Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(msgProps, params->self, false, true, false));
  
  			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
-@@ -3870,10 +4192,22 @@
+@@ -3870,10 +4227,22 @@
  
  			locals->miniscriptThread.reset(new MiniscriptThread(params->runtime, params->msg, nullptr, nullptr, nullptr));
  
@@ -951,7 +1008,7 @@
  			CORO_RETURN;
  		CORO_ELSE_IF(params->msg->getEvent().eventType == EventIDs::kAttribGet)
  			locals->attribID = params->msg->getEvent().eventInfo;
-@@ -3882,7 +4216,7 @@
+@@ -3882,7 +4251,7 @@
  			CORO_IF(locals->attribName == nullptr)
  #ifdef MTROPOLIS_DEBUG_ENABLE
  				if (Debugger *debugger = params->runtime->debugGetDebugger())
@@ -960,7 +1017,7 @@
  #endif
  				CORO_ERROR;
  			CORO_END_IF
-@@ -3893,7 +4227,7 @@
+@@ -3893,7 +4262,7 @@
  				CORO_ERROR;
  			CORO_END_IF
  
@@ -969,7 +1026,7 @@
  
  			CORO_RETURN;
  		CORO_END_IF
-@@ -4106,6 +4440,30 @@
+@@ -4106,6 +4475,30 @@
  	}
  }
  
@@ -1000,7 +1057,7 @@
  void ObjectLinkingScope::reset() {
  	_parent = nullptr;
  	_guidToObject.clear(true);
-@@ -4267,7 +4625,15 @@
+@@ -4267,7 +4660,15 @@
  Scheduler::Scheduler() {
  }
  
@@ -1016,7 +1073,7 @@
  	for (const Common::SharedPtr<ScheduledEvent> &evt : _events)
  		evt->_scheduler = nullptr;
  
-@@ -4297,6 +4663,13 @@
+@@ -4297,6 +4698,13 @@
  }
  
  void Scheduler::removeEvent(const ScheduledEvent *evt) {
@@ -1030,7 +1087,7 @@
  	for (size_t i = 0; i < _events.size(); i++) {
  		if (_events[i].get() == evt) {
  			_events[i].get()->_scheduler = nullptr;
-@@ -4584,7 +4957,7 @@
+@@ -4584,7 +4992,7 @@
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribVisible] = "visible";
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribLayer] = "layer";
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribPaused] = "paused";
@@ -1039,7 +1096,7 @@
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribPosition] = "position";
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribWidth] = "width";
  	_getSetAttribIDsToAttribName[AttributeIDs::kAttribHeight] = "height";
-@@ -4618,6 +4991,31 @@
+@@ -4618,6 +5026,31 @@
  	_realTime = timeMillis - _realTimeBase;
  	_playTime = timeMillis - _playTimeBase;
  
@@ -1071,7 +1128,7 @@
  	for (;;) {
  #ifdef MTROPOLIS_DEBUG_ENABLE
  		if (_debugger && _debugger->isPaused())
-@@ -4630,6 +5028,9 @@
+@@ -4630,6 +5063,9 @@
  			break;
  		}
  
@@ -1081,7 +1138,7 @@
  		if (_sceneTransitionState != kSceneTransitionStateTransitioning && _osEventQueue.size() > 0) {
  			Common::SharedPtr<OSEvent> evt = _osEventQueue[0];
  			_osEventQueue.remove_at(0);
-@@ -4637,6 +5038,7 @@
+@@ -4637,6 +5073,7 @@
  			OSEventType evtType = evt->getEventType();
  			switch (evtType) {
  			case kOSEventTypeKeyboard:
@@ -1089,7 +1146,7 @@
  				if (_project) {
  					Common::SharedPtr<KeyEventDispatch> dispatch(new KeyEventDispatch(evt.staticCast<KeyboardInputEvent>()));
  
-@@ -4651,7 +5053,9 @@
+@@ -4651,7 +5088,9 @@
  						taskData->dispatch = dispatch;
  					}
  
@@ -1100,7 +1157,7 @@
  				}
  				break;
  			case kOSEventTypeMouseDown:
-@@ -4714,6 +5118,20 @@
+@@ -4714,6 +5153,20 @@
  
  			_project->loadFromDescription(*desc, getHacks());
  
@@ -1121,7 +1178,7 @@
  			ensureMainWindowExists();
  
  			_rootLinkingScope.addObject(_project->getStaticGUID(), _project->getName(), _project);
-@@ -4764,7 +5182,18 @@
+@@ -4764,7 +5217,18 @@
  		// - Parent Enabled -> Clone for each cloned object
  		// - Show for each cloned object that is visible
  		// - Hide -> Kill -> Parent Disabled for each killed object
@@ -1141,7 +1198,7 @@
  			ObjectParentChange parentChange = _pendingParentChanges.remove_at(0);
  
  			RuntimeObject *obj = parentChange._object.lock().get();
-@@ -4781,6 +5210,7 @@
+@@ -4781,6 +5245,7 @@
  		}
  
  		if (_pendingClones.size() > 0) {
@@ -1149,7 +1206,7 @@
  			RuntimeObject *objectToClone = _pendingClones.remove_at(0).lock().get();
  
  			if (objectToClone)
-@@ -4789,12 +5219,20 @@
+@@ -4789,12 +5254,20 @@
  			continue;
  		}
  
@@ -1173,7 +1230,7 @@
  				sendMessageOnVThread(dispatch);
  			}
  
-@@ -4887,9 +5325,10 @@
+@@ -4887,9 +5360,10 @@
  
  			if (_activeSceneTransitionEffect) {
  				transitionDuration = _activeSceneTransitionEffect->_duration;
@@ -1185,7 +1242,7 @@
  			}
  
  			if (transitionDuration == 0) {
-@@ -4918,14 +5357,22 @@
+@@ -4918,14 +5392,22 @@
  			if (_sceneTransitionNewFrame && !_mainWindow.expired())
  				_mainWindow.lock()->getSurface()->copyFrom(*_sceneTransitionNewFrame);
  
@@ -1209,7 +1266,7 @@
  
  			for (const Common::SharedPtr<SceneTransitionHooks> &hooks : _hacks.sceneTransitionHooks)
  				hooks->onSceneTransitionEnded(this, _activeMainScene);
-@@ -4939,14 +5386,15 @@
+@@ -4939,14 +5421,15 @@
  			break;
  		}
  
@@ -1233,7 +1290,7 @@
  		}
  
  		if (_collisionCheckTime < _playTime) {
-@@ -4994,7 +5442,83 @@
+@@ -4994,7 +5477,83 @@
  	}
  };
  
@@ -1317,7 +1374,7 @@
  	int width = _system->getWidth();
  	int height = _system->getHeight();
  
-@@ -5009,9 +5533,32 @@
+@@ -5009,9 +5568,32 @@
  		if (mainWindow) {
  			if (_sceneTransitionState == kSceneTransitionStateTransitioning) {
  				assert(_activeSceneTransitionEffect != nullptr);
@@ -1352,7 +1409,7 @@
  				bool skipped = false;
  				Render::renderProject(this, mainWindow.get(), &skipped);
  
-@@ -5087,6 +5634,14 @@
+@@ -5087,6 +5669,14 @@
  		if (destLeft >= destRight || destTop >= destBottom || destLeft >= width || destTop >= height || destRight <= 0 || destBottom <= 0)
  			continue;
  
@@ -1367,7 +1424,7 @@
  		_system->copyRectToScreen(surface.getBasePtr(srcLeft, srcTop), surface.pitch, destLeft, destTop, destRight - destLeft, destBottom - destTop);
  	}
  
-@@ -5111,6 +5666,8 @@
+@@ -5111,6 +5701,8 @@
  	if ((cursor != _lastFrameCursor || !_lastFrameMouseVisible) && mouseVisible) {
  		CursorMan.showMouse(true);
  		CursorMan.replaceCursor(cursor->getCursor());
@@ -1376,7 +1433,7 @@
  
  		_lastFrameCursor = cursor;
  		_lastFrameMouseVisible = true;
-@@ -5118,9 +5675,6 @@
+@@ -5118,9 +5710,6 @@
  		CursorMan.showMouse(false);
  		_lastFrameMouseVisible = false;
  	}
@@ -1386,7 +1443,7 @@
  }
  
  Common::SharedPtr<Structural> Runtime::findDefaultSharedSceneForScene(Structural *scene) {
-@@ -5188,6 +5742,9 @@
+@@ -5188,6 +5777,9 @@
  		refreshPlayTime();
  		break;
  	case LowLevelSceneStateTransitionAction::kUnload: {
@@ -1396,7 +1453,7 @@
  			Teardown teardown;
  			teardown.onlyRemoveChildren = true;
  			teardown.structural = action.getScene();
-@@ -5228,6 +5785,15 @@
+@@ -5228,6 +5820,15 @@
  	}
  }
  
@@ -1412,7 +1469,7 @@
  void Runtime::executeChangeObjectParent(RuntimeObject *object, RuntimeObject *newParent) {
  	// TODO: Should do circularity checks
  
-@@ -5284,8 +5850,17 @@
+@@ -5284,8 +5885,20 @@
  
  		Structural *newParentStructural = static_cast<Structural *>(newParent);
  
@@ -1426,12 +1483,15 @@
 +		VisualElement *newScene = structural->findScene();
 +		if (oldScene && newScene && oldScene != newScene && _project->getPlatform() == kProjectPlatformWindows &&
 +				(oldScene == getActiveMainScene().get() || oldScene == getActiveSharedScene().get()) &&
-+				(newScene == getActiveMainScene().get() || newScene == getActiveSharedScene().get()))
++				(newScene == getActiveMainScene().get() || newScene == getActiveSharedScene().get())) {
++			MessengerBindingReset reset;
++			structural->visitInternalReferences(&reset);
 +			resetReparentedState(this, structural.get());
++		}
  
  		{
  			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kParentChanged, 0), DynamicValue(), structural->getSelfReference()));
-@@ -5293,6 +5868,49 @@
+@@ -5293,6 +5906,49 @@
  			sendMessageOnVThread(dispatch);
  		}
  	}
@@ -1481,7 +1541,7 @@
  }
  
  void Runtime::executeCloneObject(RuntimeObject *object) {
-@@ -5343,9 +5961,19 @@
+@@ -5343,9 +5999,19 @@
  		ObjectRefRemapper remapper(objectRemaps);
  		remapper.visitChildStructuralRef(structuralRef);
  
@@ -1504,7 +1564,7 @@
  
  		{
  			Common::SharedPtr<MessageProperties> msgProps(new MessageProperties(Event(EventIDs::kClone, 0), DynamicValue(), structuralRef));
-@@ -5435,7 +6063,10 @@
+@@ -5435,7 +6101,10 @@
  	if (_activeMainScene == targetSharedScene)
  		error("Transitioned into scene currently being used as a target scene, this is not supported");
  
@@ -1516,7 +1576,7 @@
  		Common::SharedPtr<Structural> stackedScene = _sceneStack[i].scene;
  
  		queueEventAsLowLevelSceneStateTransitionAction(Event(EventIDs::kSceneEnded, 0), _activeMainScene.get(), true, true);
-@@ -5457,11 +6088,13 @@
+@@ -5457,11 +6126,13 @@
  			_pendingLowLevelTransitions.push_back(LowLevelSceneStateTransitionAction(_activeSharedScene, LowLevelSceneStateTransitionAction::kUnload));
  		}
  
@@ -1535,7 +1595,7 @@
  
  		SceneStackEntry sharedSceneEntry;
  		sharedSceneEntry.scene = targetSharedScene;
-@@ -5486,10 +6119,13 @@
+@@ -5486,10 +6157,13 @@
  	// cleared by the scene transition starting and the cursor reset happens after.  Fix this later...
  	_pendingLowLevelTransitions.push_back(LowLevelSceneStateTransitionAction(targetScene, LowLevelSceneStateTransitionAction::kAutoResetCursor));
  
@@ -1550,7 +1610,7 @@
  	_sceneTransitionState = kSceneTransitionStateWaitingForDraw;
  	_activeSceneTransitionEffect = nullptr;
  
-@@ -5505,7 +6141,10 @@
+@@ -5505,7 +6179,10 @@
  		return;
  	}
  
@@ -1562,7 +1622,7 @@
  
  	if (sceneReturn.scene == _activeSharedScene)
  		error("Transitioned into the active shared scene as the main scene, this is not supported");
-@@ -5528,6 +6167,8 @@
+@@ -5528,6 +6205,8 @@
  				}
  			}
  
@@ -1571,7 +1631,7 @@
  			_activeMainScene = sceneReturn.scene;
  
  			executeSharedScenePostSceneChangeActions();
-@@ -5584,13 +6225,16 @@
+@@ -5584,13 +6263,16 @@
  							_pendingLowLevelTransitions.push_back(LowLevelSceneStateTransitionAction(_activeSharedScene, LowLevelSceneStateTransitionAction::kUnload));
  						}
  
@@ -1593,7 +1653,7 @@
  
  						_sceneStack[0] = sharedSceneEntry;
  					}
-@@ -5617,8 +6261,10 @@
+@@ -5617,8 +6299,10 @@
  						_sceneStack.push_back(sceneEntry);
  					}
  
@@ -1605,7 +1665,7 @@
  
  					executeSharedScenePostSceneChangeActions();
  				}
-@@ -5646,7 +6292,7 @@
+@@ -5646,7 +6330,7 @@
  
  				_sceneStack[0] = sharedSceneEntry;
  
@@ -1614,7 +1674,7 @@
  			}
  
  			_sharedSceneWasSetExplicitly = true;
-@@ -5679,12 +6325,14 @@
+@@ -5679,12 +6363,14 @@
  
  	const Common::Array<Common::SharedPtr<Structural> > &subsectionScenes = subsection->getChildren();
  
@@ -1635,7 +1695,7 @@
  	}
  
  	_pendingLowLevelTransitions.push_back(LowLevelSceneStateTransitionAction(_activeMainScene, LowLevelSceneStateTransitionAction::kShowDefaultVisibleElements));
-@@ -5791,7 +6439,7 @@
+@@ -5791,7 +6477,7 @@
  	return false;
  }
  
@@ -1644,7 +1704,7 @@
  	int32 childRelativeX = relativeX;
  	int32 childRelativeY = relativeY;
  	if (candidate->isElement()) {
-@@ -5799,7 +6447,9 @@
+@@ -5799,7 +6485,9 @@
  		if (element->isVisual()) {
  			VisualElement *visual = static_cast<VisualElement *>(candidate);
  
@@ -1655,7 +1715,7 @@
  				int layer = visual->getLayer();
  				bool isDirect = visual->isDirectToScreen();
  
-@@ -5831,7 +6481,7 @@
+@@ -5831,7 +6519,7 @@
  	}
  
  	for (const Common::SharedPtr<Structural> &child : candidate->getChildren())
@@ -1664,7 +1724,7 @@
  }
  
  void Runtime::queueEventAsLowLevelSceneStateTransitionAction(const Event &evt, Structural *root, bool cascade, bool relay) {
-@@ -5883,6 +6533,9 @@
+@@ -5883,6 +6571,9 @@
  CORO_END_DEFINITION
  
  void Runtime::sendMessageOnVThread(const Common::SharedPtr<MessageDispatch> &dispatch) {
@@ -1674,7 +1734,7 @@
  	EventIDs::EventID eventID = dispatch->getMsg()->getEvent().eventType;
  
  	// 0 is normally not produced and is invalid, 1 is "None" and is an invalid message
-@@ -5976,6 +6629,9 @@
+@@ -5976,6 +6667,9 @@
  			case EventIDs::kTransitionStarted:
  				extType = "Transition Started";
  				break;
@@ -1684,7 +1744,7 @@
  			case EventIDs::kTransitionEnded:
  				extType = "Transition Ended";
  				break;
-@@ -6344,7 +7000,9 @@
+@@ -6344,7 +7038,9 @@
  
  		for (size_t ri = 0; ri < _sceneStack.size(); ri++) {
  			const SceneStackEntry &sceneStackEntry = _sceneStack[_sceneStack.size() - 1 - ri];
@@ -1695,7 +1755,7 @@
  		}
  
  		if (tracked) {
-@@ -6420,7 +7078,9 @@
+@@ -6420,7 +7116,9 @@
  	if (_numMouseBlockers == 0) {
  		for (size_t ri = 0; ri < _sceneStack.size(); ri++) {
  			const SceneStackEntry &sceneStackEntry = _sceneStack[_sceneStack.size() - 1 - ri];
@@ -1706,7 +1766,7 @@
  		}
  	}
  
-@@ -6533,7 +7193,7 @@
+@@ -6533,7 +7231,7 @@
  	}
  
  	// Visibility change events are sourced from the element
@@ -1715,7 +1775,7 @@
  	Common::SharedPtr<MessageDispatch> dispatch(new MessageDispatch(props, data.element, false, false, true));
  
  	sendMessageOnVThread(dispatch);
-@@ -6568,6 +7228,7 @@
+@@ -6568,6 +7266,7 @@
  			Common::SharedPtr<CursorGraphicCollection> cursorGraphics = _project->getCursorGraphics();
  			if (cursorGraphics) {
  				Common::SharedPtr<CursorGraphic> graphic = cursorGraphics->getGraphicByID(selectedCursor);
@@ -1723,7 +1783,7 @@
  				if (graphic) {
  					Common::SharedPtr<Window> mainWindow = _mainWindow.lock();
  					mainWindow->setCursorGraphic(graphic);
-@@ -6583,6 +7244,8 @@
+@@ -6583,6 +7282,8 @@
  }
  
  void Runtime::queueOSEvent(const Common::SharedPtr<OSEvent> &osEvent) {
@@ -1732,7 +1792,7 @@
  	_osEventQueue.push_back(osEvent);
  }
  
-@@ -6592,7 +7255,8 @@
+@@ -6592,7 +7293,8 @@
  
  void Runtime::getScenesInRenderOrder(Common::Array<Structural*> &scenes) const {
  	for (Common::Array<SceneStackEntry>::const_iterator it = _sceneStack.begin(), itEnd = _sceneStack.end(); it != itEnd; ++it) {
@@ -1742,7 +1802,7 @@
  	}
  }
  
-@@ -6607,7 +7271,10 @@
+@@ -6607,7 +7309,10 @@
  		clonedModifier->setSelfReference(clonedModifier);
  		clonedModifier->setRuntimeGUID(allocateRuntimeGUID());
  
@@ -1754,7 +1814,7 @@
  
  		modifier = clonedModifier;
  		clonedModifier->setParent(relinkParent);
-@@ -6818,13 +7485,50 @@
+@@ -6818,13 +7523,50 @@
  	}
  }
  
@@ -1806,7 +1866,7 @@
  
  	Common::sort(collisionObjects.begin(), collisionObjects.end(), sortColliderPredicate);
  
-@@ -6890,6 +7594,15 @@
+@@ -6890,6 +7632,15 @@
  					if (!collisionObject.absRect.intersects(selfRect))
  						continue;
  
@@ -1822,7 +1882,7 @@
  					if (excludeParents) {
  						bool isParent = false;
  
-@@ -6918,7 +7631,7 @@
+@@ -6918,7 +7669,7 @@
  		for (size_t oldIndex = 0; oldIndex < oldCollidingElements.size();) {
  			Common::SharedPtr<VisualElement> oldColElement = oldCollidingElements[oldIndex].lock();
  			if (oldColElement.get() == nullptr) {
@@ -1831,7 +1891,7 @@
  				continue;
  			}
  
-@@ -6965,10 +7678,11 @@
+@@ -6965,10 +7716,11 @@
  		return;
  
  	Common::Point elementPos = element->getGlobalPosition();
@@ -1846,7 +1906,7 @@
  	}
  }
  
-@@ -7021,8 +7735,10 @@
+@@ -7021,8 +7773,10 @@
  }
  
  void Runtime::setGlobalPalette(const Palette &palette) {
@@ -1859,7 +1919,7 @@
  	else
  		setSceneGraphDirty();
  
-@@ -7082,12 +7798,12 @@
+@@ -7082,12 +7836,12 @@
  		uint contacts = 0;
  		if (delta.x < 0) {
  			int16 edge = mustBeCompletelyOutside ? thisRect.right : thisRect.left;
@@ -1874,7 +1934,7 @@
  				contacts |= IBoundaryDetector::kEdgeTop;
  		}
  		if (delta.x > 0) {
-@@ -7277,7 +7993,9 @@
+@@ -7277,7 +8031,9 @@
  }
  
  void Runtime::unloadProject() {
@@ -1884,7 +1944,7 @@
  	_activeSharedScene.reset();
  	_sceneStack.clear();
  	_sceneReturnList.clear();
-@@ -7308,10 +8026,16 @@
+@@ -7308,10 +8064,16 @@
  }
  
  void Runtime::closeProject() {
@@ -1904,7 +1964,7 @@
  }
  
  void Runtime::addVolume(int volumeID, const char *name, bool isMounted) {
-@@ -7341,7 +8065,21 @@
+@@ -7341,7 +8103,21 @@
  }
  
  void Runtime::addSceneStateTransition(const HighLevelSceneTransition &transition) {
@@ -1926,7 +1986,7 @@
  }
  
  void Runtime::addSceneReturn() {
-@@ -7443,14 +8181,23 @@
+@@ -7443,14 +8219,23 @@
  	return _activeMainScene;
  }
  
@@ -1952,7 +2012,7 @@
  }
  
  bool Runtime::mustDraw() const {
-@@ -7616,6 +8363,14 @@
+@@ -7616,6 +8401,14 @@
  }
  
  KeyboardEventSignaller::~KeyboardEventSignaller() {
@@ -1967,7 +2027,7 @@
  }
  
  void KeyboardEventSignaller::onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &keyEvt) {
-@@ -7725,13 +8480,346 @@
+@@ -7725,13 +8518,346 @@
  	return Structural::asyncConsumeCommand(runtime, msg);
  }
  
@@ -2314,7 +2374,7 @@
  }
  
  void Project::loadFromDescription(const ProjectDescription &desc, const Hacks &hacks) {
-@@ -7976,7 +9064,7 @@
+@@ -7976,7 +9102,7 @@
  }
  
  Common::String Project::getAssetNameByID(uint32 assetID) const {
@@ -2323,7 +2383,7 @@
  		return Common::String();
  
  	return _assetsByID[assetID]->name;
-@@ -7990,12 +9078,21 @@
+@@ -7990,12 +9116,21 @@
  	if (desc == nullptr)
  		return Common::WeakPtr<Asset>();
  
@@ -2346,7 +2406,7 @@
  
  	size_t streamIndex = streamID - 1;
  
-@@ -8009,20 +9106,15 @@
+@@ -8009,20 +9144,15 @@
  
  	const Data::PlugInModifierRegistry &plugInDataLoaderRegistry = _plugInRegistry.getDataLoaderRegistry();
  
@@ -2371,7 +2431,7 @@
  
  	AssetDefLoaderContext assetDefLoader;
  	loadAssetDef(streamIndex, assetDefLoader, *dataObject.get());
-@@ -8163,6 +9255,21 @@
+@@ -8163,6 +9293,21 @@
  Common::SharedPtr<KeyboardEventSignaller> Project::notifyOnKeyboardEvent(IKeyboardEventReceiver *receiver) {
  	_keyboardEventSignaller->addReceiver(receiver);
  	return _keyboardEventSignaller;
@@ -2393,7 +2453,7 @@
  }
  
  const char *Project::findAuthorMessageName(uint32 id) const {
-@@ -8389,7 +9496,18 @@
+@@ -8389,7 +9534,18 @@
  		if (!factory)
  			error("Unknown or unsupported modifier type, or non-modifier encountered where a modifier was expected");
  
@@ -2413,7 +2473,7 @@
  	}
  	if (!modifier)
  		error("Modifier object failed to load");
-@@ -8489,12 +9607,16 @@
+@@ -8489,12 +9645,16 @@
  			continue;
  		}
  
@@ -2436,7 +2496,7 @@
  	}
  }
  
-@@ -8860,6 +9982,47 @@
+@@ -8860,6 +10020,47 @@
  	_alpha = alpha;
  }
  
@@ -2484,7 +2544,7 @@
  bool VisualElementTransitionProperties::isDirty() const {
  	return _isDirty;
  }
-@@ -8980,13 +10143,13 @@
+@@ -8980,13 +10181,13 @@
  }
  
  VisualElement::VisualElement()
@@ -2501,7 +2561,7 @@
  	, _bottomRightBevelShading(other._bottomRightBevelShading), _interiorShading(other._interiorShading), _bevelSize(other._bevelSize)
  	, _dragProps(nullptr), _renderProps(other._renderProps), _primaryGraphicModifier(nullptr), _transitionProps(other._transitionProps)
  	, _palette(other._palette), _prevRect(other._prevRect), _contentsDirty(true) {
-@@ -9006,6 +10169,16 @@
+@@ -9006,6 +10207,16 @@
  
  bool VisualElement::isVisibleByDefault() const {
  	return _visibleByDefault;
@@ -2518,7 +2578,7 @@
  }
  
  void VisualElement::setVisible(Runtime *runtime, bool visible) {
-@@ -9043,7 +10216,10 @@
+@@ -9043,7 +10254,10 @@
  
  	CORO_BEGIN_FUNCTION
  		CORO_IF(Event(EventIDs::kElementShow, 0).respondsTo(params->msg->getEvent()))
@@ -2530,7 +2590,7 @@
  				params->self->_visible = true;
  				params->runtime->setSceneGraphDirty();
  			}
-@@ -9055,7 +10231,16 @@
+@@ -9055,7 +10269,16 @@
  
  			CORO_RETURN;
  		CORO_ELSE_IF(Event(EventIDs::kElementHide, 0).respondsTo(params->msg->getEvent()))
@@ -2548,7 +2608,7 @@
  				params->self->_visible = false;
  
  				if (params->self->_hooks)
-@@ -9069,6 +10254,12 @@
+@@ -9069,6 +10292,12 @@
  
  			CORO_CALL(Runtime::SendMessageOnVThreadCoroutine, params->runtime, dispatch);
  
@@ -2561,7 +2621,7 @@
  			CORO_RETURN;
  		CORO_END_IF
  
-@@ -9077,6 +10268,24 @@
+@@ -9077,6 +10306,24 @@
  CORO_END_DEFINITION
  
  VThreadState VisualElement::asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) {
@@ -2586,7 +2646,7 @@
  	runtime->getVThread().pushCoroutine<VisualElementConsumeCommandCoroutine>(this, runtime, msg);
  	return kVThreadReturn;
  }
-@@ -9105,6 +10314,11 @@
+@@ -9105,6 +10352,11 @@
  }
  
  bool VisualElement::isMouseInsideDrawableArea(int32 relativeX, int32 relativeY) const {
@@ -2598,7 +2658,7 @@
  	if (relativeX < _rect.left || relativeX >= _rect.right || relativeY < _rect.top || relativeY >= _rect.bottom)
  		return false;
  
-@@ -9233,6 +10447,14 @@
+@@ -9233,6 +10485,14 @@
  }
  
  bool VisualElement::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -2613,7 +2673,7 @@
  	if (attrib == "visible") {
  		result.setBool(_visible);
  		return true;
-@@ -9254,7 +10476,10 @@
+@@ -9254,7 +10514,10 @@
  	} else if (attrib == "height") {
  		result.setInt(_rect.bottom - _rect.top);
  		return true;
@@ -2625,7 +2685,7 @@
  		result.setPoint(getGlobalPosition());
  		return true;
  	} else if (attrib == "layer") {
-@@ -9266,11 +10491,24 @@
+@@ -9266,11 +10529,24 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2650,7 +2710,7 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	} else if (attrib == "position") {
  		DynamicValueWriteOrRefAttribFuncHelper<VisualElement, &VisualElement::scriptSetPosition, &VisualElement::scriptWriteRefPositionAttribute>::create(this, writeProxy);
-@@ -9383,12 +10621,12 @@
+@@ -9383,12 +10659,12 @@
  
  		if (targetPoint.y > maxY)
  			targetPoint.y = maxY;
@@ -2669,7 +2729,7 @@
  }
  
  VThreadState VisualElement::offsetTranslateTask(const OffsetTranslateTaskData &data) {
-@@ -9472,8 +10710,56 @@
+@@ -9472,8 +10748,56 @@
  }
  #endif
  
@@ -2727,7 +2787,7 @@
  	if (result.getType() == DynamicValueTypes::kBoolean) {
  		const bool targetValue = result.getBool();
  
-@@ -9483,8 +10769,11 @@
+@@ -9483,8 +10807,11 @@
  		_visibleByDefault = targetValue;
  
  		if (_visible != targetValue) {
@@ -2741,7 +2801,7 @@
  		}
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9498,7 +10787,8 @@
+@@ -9498,7 +10825,8 @@
  
  	_name = name;
  	_guid = guid;
@@ -2751,7 +2811,7 @@
  	_directToScreen = ((elementFlags & Data::ElementFlags::kNotDirectToScreen) == 0);
  	_streamLocator = streamLocator;
  	_sectionID = sectionID;
-@@ -9513,6 +10803,35 @@
+@@ -9513,6 +10841,35 @@
  		return kMiniscriptInstructionOutcomeContinue;
  	}
  	return kMiniscriptInstructionOutcomeFailed;
@@ -2787,7 +2847,7 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptSetPosition(MiniscriptThread *thread, const DynamicValue &value) {
-@@ -9638,6 +10957,7 @@
+@@ -9638,6 +10995,7 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -2795,7 +2855,7 @@
  	if (_rect.right - _rect.left != asInteger) {
  		_rect.right = _rect.left + asInteger;
  
-@@ -9652,6 +10972,9 @@
+@@ -9652,6 +11010,9 @@
  	if (!value.roundToInt(asInteger))
  		return kMiniscriptInstructionOutcomeFailed;
  
@@ -2805,7 +2865,7 @@
  	if (_rect.bottom - _rect.top != asInteger) {
  		_rect.bottom = _rect.top + asInteger;
  
-@@ -9683,11 +11006,23 @@
+@@ -9683,11 +11044,23 @@
  	return kMiniscriptInstructionOutcomeContinue;
  }
  
@@ -2831,7 +2891,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetPositionY, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9696,10 +11031,10 @@
+@@ -9696,10 +11069,10 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2844,7 +2904,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetCenterPositionY, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9708,10 +11043,10 @@
+@@ -9708,10 +11081,10 @@
  }
  
  MiniscriptInstructionOutcome VisualElement::scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) {
@@ -2857,7 +2917,7 @@
  		DynamicValueWriteFuncHelper<VisualElement, &VisualElement::scriptSetHeight, true>::create(this, writeProxy);
  		return kMiniscriptInstructionOutcomeContinue;
  	}
-@@ -9738,8 +11073,11 @@
+@@ -9738,8 +11111,11 @@
  		}
  	}
  
@@ -2870,7 +2930,7 @@
  }
  
  Common::Point VisualElement::getCenterPosition() const {
-@@ -10057,6 +11395,32 @@
+@@ -10057,6 +11433,32 @@
  }
  
  bool Modifier::readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) {
@@ -2903,7 +2963,7 @@
  	if (attrib == "parent") {
  		result.setObject(_parent);
  		return true;
-@@ -10100,16 +11464,44 @@
+@@ -10100,16 +11502,44 @@
  		return true;
  	}
  
@@ -2949,7 +3009,7 @@
  	}
  
  	return RuntimeObject::writeRefAttribute(thread, writeProxy, attrib);
-@@ -10316,7 +11708,8 @@
+@@ -10316,7 +11746,8 @@
  VariableModifier::VariableModifier(const Common::SharedPtr<VariableStorage> &storage) : _storage(storage) {
  }
  
@@ -2959,7 +3019,7 @@
  }
  
  bool VariableModifier::isVariable() const {
-@@ -10334,6 +11727,21 @@
+@@ -10334,6 +11765,21 @@
  
  const Common::SharedPtr<VariableStorage> &VariableModifier::getStorage() const {
  	return _storage;
@@ -3015,7 +3075,16 @@
  MiniscriptInstructionOutcome pointWriteRefAttrib(Common::Point &point, MiniscriptThread *thread, DynamicValueWriteProxy &proxy, const Common::String &attrib);
  Common::String pointToString(const Common::Point &point);
  
-@@ -417,6 +428,9 @@
+@@ -389,6 +400,8 @@
+ };
+ 
+ struct VarReference {
++	static Common::WeakPtr<RuntimeObject> resolveLocal(Modifier *sender, uint32 id, const Common::String &name, RuntimeVersion version);
++
+ 	VarReference();
+ 	VarReference(uint32 pguid, const Common::String &psource);
+ 
+@@ -417,6 +430,9 @@
  
  struct ObjectReference {
  	Common::WeakPtr<RuntimeObject> object;
@@ -3025,7 +3094,7 @@
  
  	inline ObjectReference() {
  	}
-@@ -575,6 +589,7 @@
+@@ -575,6 +591,7 @@
  	static void defaultSet(int32 &value);
  	static void defaultSet(double &value);
  	static void defaultSet(Common::Point &value);
@@ -3033,7 +3102,7 @@
  	static void defaultSet(IntRange &value);
  	static void defaultSet(bool &value);
  	static void defaultSet(AngleMagVector &value);
-@@ -596,6 +611,7 @@
+@@ -596,6 +613,7 @@
  	static bool importValue(const DynamicValue &dynValue, const int32 *&outPtr);
  	static bool importValue(const DynamicValue &dynValue, const double *&outPtr);
  	static bool importValue(const DynamicValue &dynValue, const Common::Point *&outPtr);
@@ -3041,7 +3110,7 @@
  	static bool importValue(const DynamicValue &dynValue, const IntRange *&outPtr);
  	static bool importValue(const DynamicValue &dynValue, const bool *&outPtr);
  	static bool importValue(const DynamicValue &dynValue, const AngleMagVector *&outPtr);
-@@ -610,6 +626,7 @@
+@@ -610,6 +628,7 @@
  	static void exportValue(DynamicValue &dynValue, const int32 &value);
  	static void exportValue(DynamicValue &dynValue, const double &value);
  	static void exportValue(DynamicValue &dynValue, const Common::Point &value);
@@ -3049,7 +3118,7 @@
  	static void exportValue(DynamicValue &dynValue, const IntRange &value);
  	static void exportValue(DynamicValue &dynValue, const bool &value);
  	static void exportValue(DynamicValue &dynValue, const AngleMagVector &value);
-@@ -826,6 +843,7 @@
+@@ -826,6 +845,7 @@
  	const int32 &getInt() const;
  	const double &getFloat() const;
  	const Common::Point &getPoint() const;
@@ -3057,7 +3126,7 @@
  	const IntRange &getIntRange() const;
  	const AngleMagVector &getVector() const;
  	const Label &getLabel() const;
-@@ -841,6 +859,7 @@
+@@ -841,6 +861,7 @@
  	void setInt(int32 value);
  	void setFloat(double value);
  	void setPoint(const Common::Point &value);
@@ -3065,7 +3134,7 @@
  	void setIntRange(const IntRange &value);
  	void setVector(const AngleMagVector &value);
  	void setLabel(const Label &value);
-@@ -877,6 +896,7 @@
+@@ -877,6 +898,7 @@
  		Label asLabel;
  		Event asEvent;
  		Common::Point asPoint;
@@ -3073,15 +3142,23 @@
  		bool asBool;
  		DynamicValueWriteProxy asWriteProxy;
  		Common::String asString;
-@@ -1137,7 +1157,6 @@
+@@ -1137,9 +1159,12 @@
  	LinkType _linkType;
  	Common::WeakPtr<Structural> _resolvedStructuralDest;
  	Common::WeakPtr<Modifier> _resolvedModifierDest;
 -	Common::WeakPtr<Modifier> _resolvedVarSource;
- 
- private:
+-
+-private:
++
++private:
++	// Windows With Variable (0x1c) has a live binding per send spec.
++	mutable Common::WeakPtr<RuntimeObject> _boundVariable;
++	mutable uint32 _boundGUID = 0;
++
  	void resolveHierarchyStructuralDestination(Runtime *runtime, Modifier *sender, Common::WeakPtr<Structural> &outStructuralDest, Common::WeakPtr<Modifier> &outModifierDest, bool (*compareFunc)(Structural *structural)) const;
-@@ -1312,6 +1331,7 @@
+ 	static bool isSceneFilter(Structural *section);
+ 	static bool isSectionFilter(Structural *section);
+@@ -1312,6 +1337,7 @@
  	void setParent(ObjectLinkingScope *parent);
  	void addObject(uint32 guid, const Common::String &name, const Common::WeakPtr<RuntimeObject> &object);
  	Common::WeakPtr<RuntimeObject> resolve(uint32 staticGUID) const;
@@ -3089,7 +3166,7 @@
  	Common::WeakPtr<RuntimeObject> resolve(const Common::String &name, bool isNameAlreadyInsensitive) const;
  	Common::WeakPtr<RuntimeObject> resolve(uint32 staticGUID, const Common::String &name, bool isNameAlreadyInsensitive) const;
  
-@@ -1376,8 +1396,9 @@
+@@ -1376,8 +1402,9 @@
  struct SceneTransitionEffect {
  	SceneTransitionEffect();
  
@@ -3100,7 +3177,7 @@
  	SceneTransitionTypes::SceneTransitionType _transitionType;
  	SceneTransitionDirections::SceneTransitionDirection _transitionDirection;
  };
-@@ -1440,6 +1461,7 @@
+@@ -1440,6 +1467,7 @@
  public:
  	void cancel();
  	uint64 getScheduledTime() const;
@@ -3108,7 +3185,7 @@
  	void activate(Runtime *runtime) const;
  
  private:
-@@ -1450,6 +1472,7 @@
+@@ -1450,6 +1478,7 @@
  
  	uint64 _scheduledTime;
  	Scheduler *_scheduler;
@@ -3116,7 +3193,7 @@
  };
  
  class Scheduler {
-@@ -1460,14 +1483,20 @@
+@@ -1460,14 +1489,20 @@
  	~Scheduler();
  
  	template<class T, void (T::*TMethodPtr)(Runtime *)>
@@ -3139,7 +3216,7 @@
  
  private:
  	template<class T, void (T::*TMethodPtr)(Runtime *)>
-@@ -1479,6 +1508,7 @@
+@@ -1479,6 +1514,7 @@
  	void removeEvent(const ScheduledEvent *evt);
  
  	Common::Array<Common::SharedPtr<ScheduledEvent>> _events;
@@ -3147,7 +3224,7 @@
  };
  
  enum OSEventType {
-@@ -1487,6 +1517,7 @@
+@@ -1487,6 +1523,7 @@
  	kOSEventTypeMouseMove,
  
  	kOSEventTypeKeyboard,
@@ -3155,7 +3232,7 @@
  
  	kOSEventTypeAction,
  };
-@@ -1579,6 +1610,7 @@
+@@ -1579,6 +1616,7 @@
  
  	bool runFrame();
  	void drawFrame();
@@ -3163,7 +3240,7 @@
  
  	void queueProject(const Common::SharedPtr<ProjectDescription> &desc);
  	void closeProject();
-@@ -1587,6 +1619,7 @@
+@@ -1587,6 +1625,7 @@
  	bool getVolumeState(const Common::String &name, int &outVolumeID, bool &outIsMounted) const;
  
  	void addSceneReturn();
@@ -3171,7 +3248,7 @@
  	void addSceneStateTransition(const HighLevelSceneTransition &transition);
  
  	void setSceneTransitionEffect(bool isInDestinationScene, SceneTransitionEffect *effect);
-@@ -1664,6 +1697,7 @@
+@@ -1664,6 +1703,7 @@
  	void clearModifierCursorOverride();
  	void forceCursorRefreshOnce();
  	void setAutoResetCursor(bool enabled);
@@ -3179,7 +3256,7 @@
  
  	uint getMultiClickCount() const;
  
-@@ -1834,6 +1868,7 @@
+@@ -1834,6 +1874,7 @@
  	};
  
  	static Common::SharedPtr<Structural> findDefaultSharedSceneForScene(Structural *scene);
@@ -3187,7 +3264,7 @@
  	void executeTeardown(const Teardown &teardown);
  	void executeLowLevelSceneStateTransition(const LowLevelSceneStateTransitionAction &transitionAction);
  	void executeHighLevelSceneReturn();
-@@ -1851,7 +1886,7 @@
+@@ -1851,7 +1892,7 @@
  
  	static bool isStructuralMouseInteractive(Structural *structural, MouseInteractivityTestType testType);
  	static bool isModifierMouseInteractive(Modifier *modifier, MouseInteractivityTestType testType);
@@ -3196,7 +3273,7 @@
  
  	void queueEventAsLowLevelSceneStateTransitionAction(const Event &evt, Structural *root, bool cascade, bool relay);
  
-@@ -1917,6 +1952,8 @@
+@@ -1917,6 +1958,8 @@
  	Common::Array<SceneStackEntry> _sceneStack;
  	Common::SharedPtr<Structural> _activeMainScene;
  	Common::SharedPtr<Structural> _activeSharedScene;
@@ -3205,7 +3282,7 @@
  	Common::Array<SceneReturnListEntry> _sceneReturnList;
  
  	SceneTransitionState _sceneTransitionState;
-@@ -2019,6 +2056,7 @@
+@@ -2019,6 +2062,7 @@
  	Common::Array<IPostEffect *> _postEffects;
  
  	Palette _globalPalette;
@@ -3213,7 +3290,7 @@
  
  	Common::SharedPtr<SubtitleRenderer> _subtitleRenderer;
  
-@@ -2101,15 +2139,21 @@
+@@ -2101,21 +2145,29 @@
  };
  
  struct MessageProperties {
@@ -3228,7 +3305,8 @@
 -
 -private:
 +	bool isDefaultVisibility() const { return _isDefaultVisibility; }
-+	void setMessengerVariable(const VarReference &ref) { _pendingVariable.reset(new VarReference(ref)); }
++	void setMessengerVariable(const Common::WeakPtr<RuntimeObject> &variable);
++	void deferMessengerVariable(uint32 guid, const Common::String &name) { _pendingVariable.reset(new VarReference(guid, name)); }
 +	void resolveMessengerVariable(RuntimeVersion version);
 +	void writeIncomingValue(MiniscriptThread *thread, const DynamicValue &value);
 +
@@ -3238,7 +3316,14 @@
  	Event _evt;
  	DynamicValue _value;
  	Common::WeakPtr<RuntimeObject> _source;
-@@ -2131,17 +2175,30 @@
+ };
+ 
+ struct IStructuralReferenceVisitor : public IInterfaceBase {
++	virtual void visitMessengerBinding(Common::WeakPtr<RuntimeObject> &variable) {}
+ 	virtual void visitChildStructuralRef(Common::SharedPtr<Structural> &structural) = 0;
+ 	virtual void visitChildModifierRef(Common::SharedPtr<Modifier> &modifier) = 0;
+ 	virtual void visitWeakStructuralRef(Common::WeakPtr<Structural> &structural) = 0;
+@@ -2131,17 +2183,30 @@
  class WorldManagerInterface : public RuntimeObject {
  public:
  	WorldManagerInterface();
@@ -3269,7 +3354,7 @@
  	int32 _opInt;
  	bool _gameMode;
  	bool _combineRedraws;
-@@ -2213,7 +2270,7 @@
+@@ -2213,7 +2278,7 @@
  	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
  
  	const Common::Array<Common::SharedPtr<Structural> > &getChildren() const;
@@ -3278,7 +3363,7 @@
  	void removeAllChildren();
  	void removeAllModifiers();
  	void removeChild(Structural *child);
-@@ -2407,6 +2464,7 @@
+@@ -2407,6 +2472,7 @@
  };
  
  struct IKeyboardEventReceiver : public IInterfaceBase {
@@ -3286,7 +3371,7 @@
  	virtual void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &keyEvt) = 0;
  };
  
-@@ -2414,6 +2472,8 @@
+@@ -2414,6 +2480,8 @@
  public:
  	KeyboardEventSignaller();
  	~KeyboardEventSignaller();
@@ -3295,7 +3380,7 @@
  
  	void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &keyEvt);
  	void addReceiver(IKeyboardEventReceiver *receiver);
-@@ -2442,6 +2502,8 @@
+@@ -2442,6 +2510,8 @@
  };
  
  struct IPostEffect : public IInterfaceBase {
@@ -3304,7 +3389,7 @@
  	virtual void renderPostEffect(Graphics::ManagedSurface &surface) const = 0;
  };
  
-@@ -2474,6 +2536,10 @@
+@@ -2474,6 +2544,10 @@
  	explicit Project(Runtime *runtime);
  	~Project();
  
@@ -3315,7 +3400,7 @@
  	VThreadState asyncConsumeCommand(Runtime *runtime, const Common::SharedPtr<MessageProperties> &msg) override;
  
  	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &result, const Common::String &attrib) override;
-@@ -2485,6 +2551,9 @@
+@@ -2485,6 +2559,9 @@
  	Common::SharedPtr<Modifier> findGlobalVarWithName(const Common::String &name) const;
  	void materializeGlobalVariables(Runtime *runtime, ObjectLinkingScope *scope);
  
@@ -3325,7 +3410,7 @@
  	const ProjectPresentationSettings &getPresentationSettings() const;
  
  	bool isProject() const override;
-@@ -2505,10 +2574,12 @@
+@@ -2505,10 +2582,12 @@
  	void onKeyboardEvent(Runtime *runtime, const KeyboardInputEvent &keyEvt);
  
  	Common::SharedPtr<SegmentUnloadSignaller> notifyOnSegmentUnload(int segmentIndex, ISegmentUnloadSignalReceiver *receiver);
@@ -3338,7 +3423,7 @@
  
  	const Common::SharedPtr<CursorGraphicCollection> &getCursorGraphics() const;
  
-@@ -2516,6 +2587,7 @@
+@@ -2516,6 +2595,7 @@
  
  	RuntimeVersion getRuntimeVersion() const;
  	ProjectPlatform getPlatform() const;
@@ -3346,7 +3431,7 @@
  
  	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
  	Common::SharedPtr<Structural> shallowClone() const override;
-@@ -2525,6 +2597,8 @@
+@@ -2525,6 +2605,8 @@
  #endif
  
  private:
@@ -3355,7 +3440,7 @@
  	struct LabelSuperGroup {
  		LabelSuperGroup();
  
-@@ -2582,8 +2656,8 @@
+@@ -2582,8 +2664,8 @@
  		size_t id;
  		Common::String name;
  
@@ -3366,7 +3451,7 @@
  	};
  
  	void loadBootStream(size_t streamIndex, const Hacks &hacks);
-@@ -2638,6 +2712,10 @@
+@@ -2638,6 +2720,10 @@
  	ProjectPlatform _platform;
  
  	Common::Archive *_rootArchive;
@@ -3377,7 +3462,7 @@
  	Common::Path _projectRootDir;
  
  	RuntimeVersion _runtimeVersion;
-@@ -2709,6 +2787,12 @@
+@@ -2709,6 +2795,12 @@
  	virtual void tryAutoSetName(Runtime *runtime, Project *project);
  
  	virtual bool resolveMediaMarkerLabel(const Label &label, int32 &outResolution) const;
@@ -3390,7 +3475,7 @@
  
  	void visitInternalReferences(IStructuralReferenceVisitor *visitor) override;
  
-@@ -2732,10 +2816,16 @@
+@@ -2732,10 +2824,16 @@
  	uint8 getAlpha() const;
  	void setAlpha(uint8 alpha);
  
@@ -3407,7 +3492,7 @@
  	uint8 _alpha;
  	bool _isDirty;
  };
-@@ -2824,6 +2914,13 @@
+@@ -2824,6 +2922,13 @@
  	bool _isDirty;
  };
  
@@ -3421,7 +3506,7 @@
  class VisualElement : public Element {
  public:
  	VisualElement();
-@@ -2843,6 +2940,7 @@
+@@ -2843,6 +2948,7 @@
  
  	bool isVisible() const;
  	bool isVisibleByDefault() const;
@@ -3429,7 +3514,7 @@
  	void setVisible(Runtime *runtime, bool visible);
  
  	bool isDirectToScreen() const;
-@@ -2866,6 +2964,13 @@
+@@ -2866,6 +2972,13 @@
  
  	void setRelativeRect(const Common::Rect &rect);
  
@@ -3443,7 +3528,7 @@
  	// The cached absolute origin is from the last time the element was rendered.
  	// Do not rely on it mid-frame.
  	const Common::Point &getCachedAbsoluteOrigin() const;
-@@ -2915,18 +3020,28 @@
+@@ -2915,18 +3028,28 @@
  	bool loadCommon(const Common::String &name, uint32 guid, const Data::Rect &rect, uint32 elementFlags, uint16 layer, uint32 streamLocator, uint16 sectionID);
  
  	MiniscriptInstructionOutcome scriptSetDirect(MiniscriptThread *thread, const DynamicValue &dest);
@@ -3472,7 +3557,7 @@
  	MiniscriptInstructionOutcome scriptWriteRefPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefSizeAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
  	MiniscriptInstructionOutcome scriptWriteRefCenterPositionAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib);
-@@ -2965,10 +3080,21 @@
+@@ -2965,10 +3088,21 @@
  	static void renderDarkenScanline(TElement *element, size_t numElements, TElement rMask, TElement rSub, TElement gMask, TElement gSub, TElement bMask, TElement bSub);
  
  	bool _directToScreen;
@@ -3494,7 +3579,7 @@
  	uint16 _layer;
  
  	int16 _topLeftBevelShading;
-@@ -3037,6 +3163,9 @@
+@@ -3037,6 +3171,9 @@
  	Modifier();
  	virtual ~Modifier();
  
@@ -3504,7 +3589,7 @@
  	bool readAttribute(MiniscriptThread *thread, DynamicValue &result, const Common::String &attrib) override;
  	MiniscriptInstructionOutcome writeRefAttribute(MiniscriptThread *thread, DynamicValueWriteProxy &writeProxy, const Common::String &attrib) override;
  
-@@ -3046,6 +3175,9 @@
+@@ -3046,6 +3183,9 @@
  	virtual bool isVariable() const;
  	virtual bool isBehavior() const;
  	virtual bool isCompoundVariable() const;
@@ -3514,7 +3599,7 @@
  	virtual bool isKeyboardMessenger() const;
  	virtual Common::SharedPtr<ModifierSaveLoad> getSaveLoad(Runtime *runtime);
  
-@@ -3128,11 +3260,13 @@
+@@ -3128,11 +3268,13 @@
  
  	virtual bool isVariable() const override;
  	virtual bool isListVariable() const;
@@ -3528,7 +3613,7 @@
  
  	virtual bool varSetValue(MiniscriptThread *thread, const DynamicValue &value) = 0;
  	virtual void varGetValue(DynamicValue &dest) const = 0;
-@@ -3158,6 +3292,10 @@
+@@ -3158,6 +3300,10 @@
  
  protected:
  	Common::SharedPtr<VariableStorage> _storage;

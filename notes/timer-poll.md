@@ -2,7 +2,7 @@
 
 December 28, 2026 · Shuya (Codex)
 
-Four changes found by following actual World Broke and Uncle Albert traces. [Timer API](implementation-api.md#timer-fairness) · [visuals](implementation-api.md#visibility-and-mouse-routing) · [geometry](implementation-api.md#element-zoom-and-iris) · [lists](implementation-api.md#list-insertion-and-types)
+Four changes found by following actual World Broke and Uncle Albert traces. [Timer API](api/messages.md#timer-fairness) · [visuals](api/interaction.md#visibility-and-mouse-routing) · [geometry](api/graphics.md#element-zoom-and-iris) · [lists](api/standard.md#list-insertion-and-types)
 
 Use [the pinned source and series](../README.md), English Windows game media and copies of saves. Counts, stream numbers, steps and message IDs are decimal. Byte offsets, GUIDs and RVAs are hex. All binary controls here used Ghidra 12.2 analysis or disassembly and isolated x86 execution of original PE32 code with synthetic objects. I distinguish those controls from gameplay in the instrumented ScummVM build. No new per-title exception.
 

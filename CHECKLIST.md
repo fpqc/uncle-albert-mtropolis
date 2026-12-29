@@ -30,7 +30,7 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 
 ## 3. Implementation inventory
 
-[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The 646 entries include fields, declarations and definitions across 63 cases. Executing the regression cases remains separate.
+[Generated reference](notes/implementation-api.md) and [coverage results](notes/dev-diary.md#following-a-photograph). The current index maps 1,372 entries across 153 cases. See the [plug-in guides](notes/implementation-api.md#plug-ins) and [event lookup](notes/api/lookup.md). Executing the regression cases remains separate.
 
 - [x] Generate an inventory of new and changed symbols from the pinned source diff. Include signatures, source paths, attributes and event IDs.
 - [x] Map each symbol to a subsystem, game requirement and regression case. Check documentation coverage against the generated list.
@@ -111,7 +111,10 @@ This tracks the English Windows editions of The Day the World Broke, Magical Alb
 - [x] [Compare immediate and queued script sends](notes/sending-messages.md) in both editors, both kit players and ScummVM. Check the caller’s native packet, swap send flags, and verify Get Position with conflicting IDs.
 - [x] Fix [World Broke inventory inspection](notes/sending-messages.md#a-click-that-became-a-drag). Check the medallion click and drag, circuit board use, Cairo print, Gallery C and Train. Run 57 playback cases, nine compiled checks and eight launches. Refresh seven previews on 917.
 - [x] [Distinguish 1c and 19 through a relay](notes/message-relays.md). Check Get Position, Set, script assignment, an intervening rename, both kits and 24 native host probes. Test Voyage photo cloning, Painting, Train and World Broke inventory. Run 83 playback cases, nine compiled checks and eight launches on 919.
-- [ ] Test whether a Messenger keeps its cached binding after an earlier delivery. Compare rename or reparent before first use with the same change before the second send.
+- [x] [Compare first and repeated sends after renames and moves](notes/remembering-a-variable.md). Separate MiniScript local lookup from Messenger binding. Reproduce both editor versions and ten Windows kit results. Check the fresh and prebound paths in both native hosts.
+- [x] [Split the API reference](notes/implementation-api.md) into engine and plug-in guides. Keep all assignments, signature links, regression cases and the separate hack and quirk sections.
+- [x] Verify 922 on 93 fixture cases, nine compiled checks, eight isolated launches and all seven preview manifests. [Focused gameplay checks](notes/remembering-a-variable.md#game-checks).
+- [ ] Compare a killed target still retained by a queued message with one released before the next lookup. Verify the native high-bit exclusion independently.
 - [ ] Check the Mac editor’s split between visible and clickable white stripes in a standalone Mac player.
 
 - [x] [Check posted versus immediate timer delivery](notes/timer-poll.md), remove the due-loop exception and test the Spiderweb, Garden, Secret Cache, Marseille and both cow timers.

@@ -15,16 +15,23 @@ hacks.h HackSuites::addMysteriousIslandQuirks
 mtropolis.cpp MTropolisEngine::run
 
 ## Binding copied locals
-For MiniScript locals, keep an ID match with the expected name. For a mismatched modifier, look up a named modifier from the nearest scope outwards, keeping the ID if no candidate exists. Preserve the existing fallback on missing IDs. Global references and structural matches keep their old path. Album retains the same-name sound-effect modifier. [The card returns to its initial hidden state](retail-binding.md#the-ball) on the scene move. No title policy participates in binding. See the [original player trace](player-binding.md).
+[PushValue](#rectangle-values-and-spatial-literals) calls getRefByIndex for each local operand (1f9). Windows modifier locals use the current sender’s scope on every push. Keep the repaired ID in this instance’s local table. Discard the pointer after use. The [two-name control](remembering-a-variable.md) shows why. VarReference::resolveLocal checks ID first, then searches current parents by name on a miss. From 1.1.2 a name mismatch also triggers that search. Keep the ID hit if no name fits. Global references and structural matches keep their old path. Album retains the same-name sound-effect modifier. [The card returns to its initial hidden state](retail-binding.md#the-ball) on the scene move. No title policy participates in binding. See the [original player trace](player-binding.md).
 Album ball expansion after restoring Frog, Voyage frog restart and World Broke garden. On expansion require Parent Changed and no extra Hide from the local. Return the ball to the margin and reload.
 runtime.cpp ObjectLinkingScope::resolveLocal
 runtime.h ObjectLinkingScope::resolveLocal
 miniscript.cpp MiniscriptReferences::linkInternalReferences
+miniscript.cpp MiniscriptReferences::getRefByIndex
+miniscript.h MiniscriptReferences::getRefByIndex
+runtime.cpp VarReference::resolveLocal
+runtime.h VarReference::resolveLocal
 
 ## Aliases and clone ownership
 Walk structural and modifier children during remapping. Visit the Messenger with-value rather than relying on a cached source. Register instantiated aliases under the authored ID. When instantiating a Windows alias, let nested string and list copies share storage only with a project variable matching the header key, one-based slot, kind and name. Copy the header fields with the variable. A missing or stale slot keeps the clone private.
 World Broke terminal and Album copied tools. Change a shared terminal value, revisit and check that ordinary clone-local variables remain separate.
 runtime.cpp ModifierChildCloner::visitChildModifierRef
+runtime.cpp ObjectRefRemapper
+runtime.cpp ObjectRefRemapper::visitChildStructuralRef (declaration)
+runtime.cpp ObjectRefRemapper::visitChildModifierRef (declaration)
 runtime.cpp ObjectRefRemapper::visitChildStructuralRef
 runtime.cpp ObjectRefRemapper::visitChildModifierRef
 runtime.cpp MessengerSendSpec::visitInternalReferences
@@ -93,7 +100,7 @@ runtime.h WorldManagerInterface::resetOperands
 runtime.h WorldManagerInterface::setOpInt
 
 ## Rectangle values and spatial literals
-Decode internal tag 0x13 as four signed 16-bit coordinates. PushValue accepts points (0x10) and rectangles (0x13) via the existing platform readers. Retain inverted corners. DynamicValue appends a distinct rectangle kind with value equality, copying, destruction and homogeneous list storage. This is an in-memory kind, with no new saved-list tag. See [native conversion and limits](player-controls.md#spatial-queries).
+Decode internal tag 0x13 as four signed 16-bit coordinates. For local variables see [binding copied locals](#binding-copied-locals). PushValue accepts points (0x10) and rectangles (0x13) via the existing platform readers. Retain inverted corners. DynamicValue appends a distinct rectangle kind with value equality, copying, destruction and homogeneous list storage. This is an in-memory kind, with no new saved-list tag. See [native conversion and limits](player-controls.md#spatial-queries).
 Run a two-instruction script with a negative top and left. Read back the cached operand and copy it through a list. No direct game use found in the eight-project scan.
 data.h Data::InternalTypeTaggedValue::TypeCode::kRect
 data.h Data::InternalTypeTaggedValue::ValueUnion::asRect
@@ -263,9 +270,22 @@ miniscript.cpp MiniscriptInstructions::OrderedCompareInstruction::execute
 hacks.h GameQuirks::adjustComparison
 
 ## Messenger variables and incoming data
-Windows Messenger [copies a bound reference through With Incoming Data](message-relays.md). setMessengerVariable saves the variable descriptor until dispatch. resolveMessengerVariable searches by name on a missing ID. In 1.1.2 and 2.0 it checks a live ID against the name and retains an unmatched ID as fallback. ObjectReference::isMessengerVariable records tag 1c independently of object identity. writeIncomingValue implements Set and [Get Attribute](sending-messages.md#a-click-that-became-a-drag) destination semantics. Write through 1c, replace a 19 payload in this message. MiniScript PushGlobal converts either tag to a script object and assignment to a variable writes its value.
-Check Relay with each hop delayed, change a variable name while waiting, compare Set with script assignment, and click and drag an inventory item in World Broke.
+A Windows Messenger [remembers its first successful immediate lookup](remembering-a-variable.md) per send specification. deferMessengerVariable queues an unbound ID and name. resolveMessengerVariable searches current parents by ID and then by name on a miss. From 1.1.2 a conflicting name can override the ID. setMessengerVariable records the result as a 1c reference. Only immediate delivery writes the weak pointer and corrected ID back. A post resolves its own copy. Initialization across active scenes and clone remapping clear the pointer and keep the ID. The result passes through [With Incoming Data](message-relays.md). ObjectReference::isMessengerVariable records tag 1c independently of object identity. writeIncomingValue implements Set and [Get Attribute](sending-messages.md#a-click-that-became-a-drag) destination semantics. Write through 1c, replace a 19 payload in this message. MiniScript PushGlobal converts either tag to a script object and assignment to a variable writes its value.
+Run Cache and Move twice through the same Query. Check Relay with each hop delayed, change a variable name while waiting, compare Set with script assignment, and click and drag an inventory item in World Broke.
+runtime.h MessengerSendSpec::_boundVariable
+runtime.h MessengerSendSpec::_boundGUID
+runtime.h MessageProperties::deferMessengerVariable
+runtime.cpp MessageProperties::setMessengerVariable
 runtime.cpp MessageProperties::resolveMessengerVariable
+runtime.h IStructuralReferenceVisitor::visitMessengerBinding
+runtime.cpp MessengerBindingReset
+runtime.cpp MessengerBindingReset::visitMessengerBinding
+runtime.cpp MessengerBindingReset::visitChildStructuralRef (declaration)
+runtime.cpp MessengerBindingReset::visitChildStructuralRef
+runtime.cpp MessengerBindingReset::visitChildModifierRef (declaration)
+runtime.cpp MessengerBindingReset::visitChildModifierRef
+runtime.cpp MessengerBindingReset::visitWeakModifierRef
+runtime.cpp MessengerBindingReset::visitWeakStructuralRef
 runtime.cpp MessageProperties::writeIncomingValue
 runtime.h ObjectReference::isMessengerVariable
 runtime.h MessageProperties::_pendingVariable
@@ -284,7 +304,7 @@ hacks.h GameQuirks::fixMessage
 hacks.h GameQuirks::extraMessage
 
 ## Windows Set assignments
-SetModifier::consumeMessage resolves a variable source by name at delivery, reads it with varGetValue and looks up the destination separately. Set reads an incoming variable through varGetValue. A 1c destination writes through the variable while other incoming destinations pass a replacement to subsequent listeners. Windows completes a failed lookup or rejected write without a redraw. Zero requests name-only lookup in VarReference::resolveSingleModifier. VarReference::resolve stops at a detached parent. Retain link diagnostics, non-Windows prelinking and MiniScript local binding. See [object and variable controls](message-relays.md).
+SetModifier::consumeMessage resolves a variable source by name at delivery, reads it with varGetValue and looks up the destination separately. Set reads an incoming variable through varGetValue. A 1c destination writes through the variable while other incoming destinations pass a replacement to subsequent listeners. Windows completes a failed lookup or rejected write without a redraw. Zero requests name-only lookup in VarReference::resolveSingleModifier. VarReference::resolve stops at a detached parent. Retain link diagnostics and non-Windows prelinking. See [MiniScript locals](#binding-copied-locals) for the separate script path. See [object and variable controls](message-relays.md).
 [Feed and Airfield](reading-set.md) and [Order111](set-and-masks.md#set). Change the source between assignments and test stale names and IDs on both ends. Keep Hide listeners together when v_totem is absent.
 modifiers.cpp SetModifier::consumeMessage
 runtime.cpp VarReference::resolve
@@ -1832,7 +1852,7 @@ King of Dragon Pass. [A fraction of Combat](king-of-dragon-pass.md#a-fraction-of
 plugin/opal.cpp Opal::Encounter::skillAmount
 
 ## Windows 2.0 cue, system and printing records
-Boot Maisy with Standard and Hoo Logic under automatic version detection. The shared reader checks the repeated revision when a payload exists. Revision 2001 records may use MediaCue 2, empty SysInfo 1 and revision 1 of Bitmap Variable, Capture and Print. The loaders retain the existing typed fields. These checks cover decoding. For actual dispatch and PDF checks see [the full disc](maisy.md#full-disc).
+The Maisy row in `Boot::Games::games` now selects `bootMaisyWin` in place of `bootGeneric`. Boot Maisy with Standard and Hoo Logic under automatic version detection. The shared reader checks the repeated revision when a payload exists. Revision 2001 records may use MediaCue 2, empty SysInfo 1 and revision 1 of Bitmap Variable, Capture and Print. The loaders retain the existing typed fields. These checks cover decoding. For actual dispatch and PDF checks see [the full disc](maisy.md#full-disc).
 Maisy's Playhouse. See [loader replay and negative controls](maisy.md#loader-replay).
 boot.cpp Boot::BootScriptContext::bootMaisyWin
 boot.cpp Boot::BootScriptContext::bootMaisyWin (declaration)
@@ -1849,7 +1869,7 @@ Maisy's Playhouse. See [the Windows startup trace](maisy.md#the-front-door).
 data.cpp Data::ImageEffectModifier::load
 data.cpp Data::SaveAndRestoreModifier::load
 data.cpp Data::loadDataObject
-data.h Data::DataObjectTypes::DataObjectType
+data.h Data::DataObjectTypes::DataObjectType::kSaveAndRestoreModifierV2
 data.h Data::SaveAndRestoreModifier::pathName
 data.h Data::SaveAndRestoreModifier::pathSource
 data.h Data::SaveAndRestoreModifier::pathString
@@ -1904,7 +1924,7 @@ plugin/standard.cpp Standard::ListVariableModifier::scriptForAllDo
 plugin/standard.cpp Standard::ListVariableModifier::writeRefAttribute
 plugin/standard.h Standard::ListVariableModifier::scriptForAllDo
 runtime.cpp Runtime::sendMessageOnVThread
-runtime.h EventIDs::EventID
+runtime.h EventIDs::EventID::kDo
 
 ## Indexed children
 Read childElem and childMod in separate one-based structural and modifier lists. The unindexed form selects the first. childIndex gives the sibling ordinal or zero when detached. Missing modifier slots yield null. Resolve a named list on a scene or behavior for indexed reads and writes. Compound variables expose childObjectCount and one-based childObject references. Writes preserve the child variable or object as the target of subsequent access. See [the level selector](maisy.md#seven-doors-on-one-easel).

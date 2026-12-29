@@ -14,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures" / "cel-events" / "windows"
 # Keep the two controls with identical listener GUIDs independent.
 CASES = {
+    "Cache111": (None, None, "CGPGP", False),
+    "Cache20": (None, None, "CGPGP", False),
+    "Move111": (None, None, "CGP", False),
+    "Move20": (None, None, "CGP", False),
     "Log111": ("c35f", "f090", "F", False),
     "PairLog1": ("c35f", "f090", "FL", True),
     "CelOnce": ("77d9", "8924", "FL", False),
@@ -135,6 +139,8 @@ def feed_copy(game, directory, variant):
 
 # Pin the instruction layouts before making a temporary assertion program.
 MESSAGES = {
+    "Cache111": ("fe3e817d6ebbc5ff434ad527afaadc23b2b5bc36958de9657671677d6e9e71d1", 0x10DA, 0x8C4),
+    "Cache20": ("7acb5e84f59202ebab917b2491235025d545917fd00a2c0fc9587666ab6588c9", 0x34DF, 0x2CC1),
     "Relay111": ("7df7d129eb18393f17bec680c5dbcc60e94bf5dff2786800dc141f00d4923d58", 0xB49, 0xD68),
     "Relay20": ("302cc64de0d0cbc8fec1e5b61f181d28edc32f2c37cdc9ef15692f85f2a39657", 0x2F52, 0x3179),
     "Get111": ("b558915d15018beefcc9110c2945e8edbb2e7edef29b40eb8dc4f60cf1553e65", 0xAB1, 0xB59),
@@ -268,7 +274,26 @@ def message_copy(game, directory, variant):
     if hashlib.sha256(data).hexdigest() != digest:
         raise RuntimeError(f"Recheck message offsets for {game.name}")
 
-    if game.name.startswith("Relay"):
+    skip = 0
+    if game.name.startswith("Cache"):
+        # The final assignment follows the second Get. Preserve both sends and
+        # the original one-shot guard around them. Test the names and both points.
+        if variant != "value":
+            struct.pack_into("<I", data, flags + 38, 0)
+        stable = game.name == "Cache111" or variant == "ID locals"
+        if variant == "ID locals":
+            # Give both local descriptors unmatched names. The variables and the
+            # Messenger still carry the authored names, so the IDs isolate BASIC.
+            data[start + 0x78F:start + 0x793] = b"Also"
+            data[start + 0x79A:start + 0x79E] = b"Orig"
+        skip = 0x687
+        tail = start + skip
+        condition = [data[tail + i:tail + i + 10] for i in (30, 40, 50)]
+        condition += [literal(b"A88,3TwinSpot" if stable else b"A88,3TwinTwin"), op(0xD3)]
+        for index, point in ((1, (88, 39) if stable else (3, 4)), (0, (3, 4))):
+            condition += [op(0x191, struct.pack("<HI", 0x1F9, index)),
+                          op(0x191, struct.pack("<Hhh", 0x10, *point)), op(0xD3), op(0xCF)]
+    elif game.name.startswith("Relay"):
         condition = relay_condition(data, game.name == "Relay111", flags, start, variant)
     elif game.name.startswith("Get"):
         if variant == "posted":
@@ -296,7 +321,7 @@ def message_copy(game, directory, variant):
 
     # Replace only the last readout, retaining its references and exact footprint.
     # A mismatch takes the error arm, where subtracting strings raises a script error.
-    size = struct.unpack_from("<I", data, start - 16)[0]
+    size = struct.unpack_from("<I", data, start - 16)[0] - skip
     error = literal(b"mismatch") + op(0xCA)
     padding = size - sum(map(len, condition)) - 18 - 9 - len(error)
     assert padding > 0
@@ -304,8 +329,12 @@ def message_copy(game, directory, variant):
     branch = op(0x7D3, struct.pack("<III", 2, 18 + len(body), 4))
     code = b"".join(condition) + branch + body
     assert len(code) == size
-    data[start:start + size] = code
-    struct.pack_into("<I", data, start - 12, len(condition) + 4)
+    data[start + skip:start + skip + size] = code
+    count = len(condition) + 4
+    if skip:
+        count += 71
+        struct.pack_into("<I", data, start + 0x7C + 14, count - 4)
+    struct.pack_into("<I", data, start - 12, count)
     copy = directory / "standalone"
     copy.mkdir()
     (copy / segment).write_bytes(data)
@@ -323,7 +352,8 @@ def check(exe, name, directory, missing=None, variant=""):
     failed_write = name == "ModeFix1" and not variant.endswith("read only")
     order = name == "Order111"
     feed = name in ("Feed111", "Feed20")
-    messages = name in MESSAGES
+    repeated = name.startswith(("Cache", "Move"))
+    messages = name in MESSAGES or repeated
     if variant and messages:
         game = message_copy(game, directory, variant)
         if name.startswith("Relay"):
@@ -389,6 +419,9 @@ def check(exe, name, directory, missing=None, variant=""):
                     hits = re.findall(rb"(?:Modifier|Object) ([0-9a-f]+) '[^']*' (?:consumed|posted) message "
                                       rb"\((804,0|900,[23]|1300,1)\)", data)
                     events = "".join(DELIVERIES.get(hit, "") for hit in hits)
+                    if repeated and "P" in events:
+                        # Single cel polls continue. Extra Gets would still fail.
+                        events = events.rstrip("C")
                 elif order or feed:
                     roles = {b"c35f": "B", b"692b": "S", b"6f1a": "A"}
                     if feed:
@@ -436,6 +469,8 @@ def main():
         variants = ("value", "swap") if name.startswith("Send") else ("value", "posted", "wrong ID", "missing ID", "zero ID")
         if name.startswith("Relay"):
             variants = RELAY_VARIANTS
+        if name.startswith("Cache"):
+            variants = ("value", "zero ID", "ID locals")
         if name == "Get111":
             variants += ("wrong ID 1.1.2",)
         for variant in variants:

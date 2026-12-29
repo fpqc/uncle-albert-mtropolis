@@ -1,0 +1,184 @@
+engine | runtime | Project and scene lifecycle | Loading, scene changes, parent changes, cloning and teardown
+Boot and project policy
+Standalone Windows projects
+Windows 2.0 records
+Embedded Windows palettes
+Overlapping scene assets
+Scene stack and return
+World Manager return history
+Nested returns
+Tree insertion and layers
+Aliases and clone ownership
+Element identity and loop
+Visibility across a parent change
+Shared scene during teardown
+Project close notification
+
+engine | messages | Messages and scheduling | Delivery order, binding, incoming values, timers and script sends
+Command queue and frame order
+Timer fairness
+Project inactivity timer
+Messenger variables and incoming data
+Windows Set assignments
+Script sends and destination
+Failed If Messenger conditions
+Write through a message or list
+Binding copied locals
+Reading a variable through .object
+
+engine | scripting | MiniScript and object access | Functions, arithmetic, comparisons, child lookup, world manager and geometry
+Named MiniScript functions
+Windows 2.0 integer arithmetic
+Reference comparison
+Indexed children
+Behavior navigation
+Names and display properties
+World manager operands
+Rectangle values and spatial literals
+World manager spatial queries
+Vectors and point writes
+Point fields
+
+engine | interaction | Input, motion and text | Mouse routing, cursors, collisions, focus, text editing and fonts
+Visibility and mouse routing
+World manager and cursor
+Cursor hit testing and visual state
+Geometry and dragging
+Contacts and boundaries
+Motion and path endpoints
+Text focus and editing
+Keyboard control characters
+Text replacement and append
+Calculated labels and fonts
+Named font fallback
+Journal line access
+
+engine | graphics | Rendering and scrolling | Frame updates, transitions, image conversion, viewports and effects
+Project redraw timing
+Loops and display updates
+Transitions and palettes
+Image clipping and conversion
+Indexed transparent color
+Opaque color conversion
+Scrolled media and viewport geometry
+Cropped scrolling images
+Element Zoom and Iris
+Windows 2.0 effects and save destinations
+
+engine | media | Animation, video and sound | Media loading, ranges, movie commands, cues and audio
+Asset writes and preloading
+Animation range assignments
+Missing host animation range
+Movie commands and ranges
+Movie colors
+Media cue ranges
+Sound activation
+On-demand sound selection
+
+engine | saves | Saves and game integration | Files, notebook order, capacity and title-specific callbacks
+Startup file selection
+Native records and notebook data
+Shared save errors
+Notebook position order
+Notebook capacity
+Cabin photograph weight
+Margin photograph weight
+Manny kit state
+World Broke registration
+Island legacy props
+
+plugin | standard | Standard | Lists, object references and Windows 2.0 records
+Object reference variables
+Empty object references
+List insertion and types
+List iteration
+Windows 2.0 cue, system and printing records
+
+plugin | bitmap | Hoo Logic Bitmap | Capture, copy, scale, save and display a photograph
+Bitmap variable and storage
+Bitmap capture and compositing
+Bitmap scaling
+Bitmap files
+Bitmap display and removal
+
+plugin | hoologic | Hoo Logic tools | Painting, key state, picture export and printing
+Painter and writable cels
+Hoo Logic modifier keys
+Hoo Logic picture export
+Printable bitmap pages
+
+plugin | thereware | Thereware | Rotator, Tracker, drawing and hit tests
+Rotator fields and geometry
+Tracker input
+Rotated drawing and hit tests
+
+plugin | fairy | Fairy Tale | Motion, Sparkle, AlienWriter and selection
+Motion destination and completion
+Sparkle and image masks
+AlienWriter and ACod
+Rubber band selection
+
+plugin | opal | Opal · Clan and seasons | Startup, founding a clan, population, food and annual decisions
+Opal startup
+Opal founding snapshot and turns
+Opal names
+Opal clan selection
+Opal council generation and advice
+Opal land and herd projections
+Opal hunting and clan state
+Opal age cohorts and births
+Opal markets and craft production
+Opal farming and rations
+Opal health changes
+Opal temples
+Opal Sacred Time comparison
+Opal Sacred Time allocations
+Opal annual duties
+
+plugin | opal-events | Opal · Encounters and news | Event panels, scripting, outcomes, delayed news and the Saga
+Opal encounter preview
+Opal encounter panels
+Opal encounter setup
+Opal encounter effects
+Opal nested encounters
+Opal partial random events and referrals
+Opal triggers and news
+Opal fractional news effects
+Opal interactive news
+Opal script variables
+Opal set iteration
+Opal in-memory Saga
+Graphic overlays and Mercury timers
+
+plugin | opal-trade | Opal · Missions and trade | Barter, caravans, diplomacy, treasure and competing orders
+Opal map and mission controls
+Opal clan names on the map
+Opal emissaries and trade orders
+Opal barter
+Opal caravan dispatch and return
+Opal treasure inventory
+Opal treasure transactions
+Opal disputed treasure
+Opal escort choices and leaders
+Opal mission contests
+Opal mission dialogue
+Opal interception on the map
+Opal mission priority
+Opal scheduled reports and missions
+Opal relations
+Opal negotiation context
+Opal diplomacy and membership
+
+plugin | opal-campaign | Opal · Skills and campaign | Tests, injuries, quests, checkpoints and endings
+Opal divination
+Opal personal injuries
+Opal skill changes
+Opal skill descriptions
+Opal opposed tests
+Opal skill amounts
+Opal heroquests
+Opal prophecy
+Opal nominees
+Opal campaign tests
+Opal campaign checkpoints
+Opal ending

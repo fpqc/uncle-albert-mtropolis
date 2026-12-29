@@ -1,6 +1,6 @@
 # Timers and clone ordering in the Windows player
 
-[API](implementation-api.md#timer-fairness) · [Earlier static analysis and image hashes](player-binding.md#reproducing-the-static-analysis) · [Island failure](sequel-launch.md#restore-race-reproduced)
+[API](api/messages.md#timer-fairness) · [Earlier static analysis and image hashes](player-binding.md#reproducing-the-static-analysis) · [Island failure](sequel-launch.md#restore-race-reproduced)
 
 ## Equal deadlines
 
@@ -70,7 +70,7 @@ python -B tools/check-scheduler.py island $coldLog $saved $resaved
 
 In a loaded 3× Windows diagnostic run the world stopped in 2caf0e after input 76. The runtime dialog reported `common/rect.h:201`, isValidRect(). In that local x64 build the thread stack contained RVA b784b, immediately after the call to _wassert at b7845 in ImageElement::render. The preceding signed word comparisons check the origin against the computed far edges. This is the destination constructor. The failure does not establish an object ID or whether motion, a malformed size or clock behavior produced the invalid rectangle.
 
-[Image clipping and conversion](implementation-api.md#image-clipping-and-conversion) now computes the right and bottom in 32 bits and skips a draw if either edge is unrepresentable or the extent is nonpositive. The object's script state is unchanged. A normal negative origin can still be partially visible. A pathological image extending beyond 32767 is skipped as a whole. The replay cleared the scene on retry. That result alone cannot prove that a particular out-of-range value recurred. In a private first-frame test on a loaded visible image, call render with X set to 32767, then with Y set to 32767, then with the right edge equal to the left. Restore the original geometry after each trial. All three calls returned without asserting. The independent scheduler controls passed on the same build.
+[Image clipping and conversion](api/graphics.md#image-clipping-and-conversion) now computes the right and bottom in 32 bits and skips a draw if either edge is unrepresentable or the extent is nonpositive. The object's script state is unchanged. A normal negative origin can still be partially visible. A pathological image extending beyond 32767 is skipped as a whole. The replay cleared the scene on retry. That result alone cannot prove that a particular out-of-range value recurred. In a private first-frame test on a loaded visible image, call render with X set to 32767, then with Y set to 32767, then with the right edge equal to the left. Restore the original geometry after each trial. All three calls returned without asserting. The independent scheduler controls passed on the same build.
 
 ## Regression results
 

@@ -1,6 +1,6 @@
 # Animation and MiniScript controls
 
-Twenty-four tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
+Twenty-eight tiny Windows titles use original pictures and scripts. Use the patched ScummVM engine from this repository. **No game, editor or original player is needed for playback.** For each Windows test, keep its `mtropolis_boot_win.txt` beside its single exported segment.
 
 From the repository root in PowerShell, set `$player` to your [patched build](../../memories.md). For example
 
@@ -10,10 +10,14 @@ python -B tools/check-cel-fixtures.py $player
 & $player --path=fixtures/cel-events/windows/CelOnce --platform=windows --no-fullscreen mtropolis:mtropolis
 ```
 
-The automated check uses level 3 logging and dummy SDL drivers. It runs 83 cases including 15 temporary Send and Get variants and 24 relay variants. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
+The automated check uses level 3 logging and dummy SDL drivers. It runs 93 cases including six Cache variants, 15 temporary Send and Get variants and 24 relay variants. Check the second Move send manually. It checks event order, requires the expected Windows 1.1 gameMode failure, rejects other script errors and exercises six game mode variations, four Order destination variants, eight Feed variants and two missing references in temporary copies. Check the pictures and displayed text separately. The script stops each test after a short sample. For a visual check change the folder in the last command. Exit promptly on looping controls as the field keeps growing. Exact speeds and letter counts vary.
 
 | Folder | Editor source | Expected picture and text |
 |---|---|---|
+| [Cache111](windows/Cache111) | [Cache11](mac/Studio/Cache11) | A88,3TwinSpotB88,3 |
+| [Cache20](windows/Cache20) | [Cache20](mac/Studio/Cache20) | A88,3TwinTwinB3,3. [Why the script sees Twin twice](../../notes/remembering-a-variable.md). |
+| [Move111](windows/Move111) | [Move11](mac/Studio/Move11) | Wait for A88,3Solo11. Click the red disc at (107,70) to append ReadoutB88,3. |
+| [Move20](windows/Move20) | [Move20](mac/Studio/Move20) | Same two stages as Move111. |
 | [Log111](windows/Log111) | 1.1 [Log11](mac/Studio/Log11) | Red disc. `LogF` stays put even with Loop checked. |
 | [PairLog1](windows/PairLog1) | 1.1 [PairLog](mac/Studio/PairLog) | Red disc alternates with a blue diamond. `LogFLFL…` grows. |
 | [CelLog](windows/CelLog) | 2.0 [CelLog](mac/Studio/CelLog) | Red disc stays put. `LogFLFL…` grows. |
@@ -55,6 +59,7 @@ The files under [mac](mac) are unmodified **data forks**. Resource forks were em
 
 | Files | Type | Creator |
 |---|---|---|
+| Studio/Cache11, Studio/Cache20, Studio/Move11, Studio/Move20 | MFff | MfMf |
 | Studio/Log11, Studio/PairLog, Studio/CelLog, Studio/CelOnce, Studio/SpanCap, Studio/Nums20, Studio/Ints20, Studio/Empty20, Studio/Order11, Studio/Matte11, Studio/Plain11, Studio/Matte20, Studio/Plain20, Studio/Feed11, Studio/Feed20, Studio/Div20, Studio/Send11, Studio/Send20, Studio/Get11, Studio/Get20, Studio/Relay11, Studio/Relay20 | MFff | MfMf |
 | [Studio/Tiles/Trio](mac/Studio/Tiles/Trio) | PICT | ttxt |
 | [Studio/Tiles/Equal](mac/Studio/Tiles/Equal) | 8BCT | 8BIM |

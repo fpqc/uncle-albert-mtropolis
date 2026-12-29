@@ -34,7 +34,7 @@ The manager's opPoint is ordinary stored point data at +14e in 1.x. Both players
 
 ## What changed in ScummVM
 
-[Runtime patch](../patches/engine/01-runtime.patch) · [Manager API](implementation-api.md#world-manager-operands) · [Return API](implementation-api.md#nested-returns)
+[Runtime patch](../patches/engine/01-runtime.patch) · [Manager API](api/scripting.md#world-manager-operands) · [Return API](api/runtime.md#nested-returns)
 
 * WorldManagerInterface exposes opInt and opPoint reads and writes. Windows currentScene samples the persistent integer. Keep the existing validation, with a null-parent guard. For other platforms preserve the old one-shot flag calculation.
 * Runtime::executeHighLevelSceneReturn consumes the copied destination for Windows 1.x too. Change Scene modifier flags, ordering of requests, same-scene rules and the [single pending slot](six-cases.md#one-pending-destination) are untouched. Each real visit can grow the history, even in projects that rarely return. The native append grows storage. No arbitrary cap or new save field.

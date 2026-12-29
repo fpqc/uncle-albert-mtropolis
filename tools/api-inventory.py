@@ -52,6 +52,9 @@ def declarations(data):
     yield from macros
     for lo, hi, prefix, raw in walk(tree.root_node, ""):
         sig = " ".join(re.sub(rb"//[^\n]*", b"", raw).decode().split()).rstrip(";")
+        # A boot table is one declaration. Its initializer is data, not a signature.
+        if sig.startswith("const Game games[] = {"):
+            sig = sig.split(" = ", 1)[0]
         yield lo, hi, prefix, sig
 
 
@@ -84,11 +87,11 @@ def collect(data, edits):
         if lines:
             # Existing tagged unions and enums can gain several independent
             # members in one patch. Each needs its own signature and link.
-            if sig.startswith(("enum TypeCode ", "union ValueUnion ")) or (
+            if sig.startswith(("enum TypeCode ", "union ValueUnion ", "enum DataObjectType ", "enum EventID ")) or (
                     prefix.endswith("PushValue::") and sig.startswith("enum DataType ")):
                 for n in lines:
                     result.append((n, n, prefix + sig.split()[1] + "::",
-                                   data.splitlines()[n - 1].decode().strip().rstrip(",;"),
+                                   " ".join(data.splitlines()[n - 1].decode().split()).rstrip(",;"),
                                    remaining[n], [n]))
             else:
                 result.append((lo, hi, prefix, sig, remaining[lines[0]], lines))
@@ -152,7 +155,7 @@ def inventory(archive):
                         continue
                     ident = key(name, prefix, sig)
                     # A private class can declare and define a method in one translation unit.
-                    if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith((");", "const override;")) and "(*" not in sig:
+                    if name.endswith(".cpp") and "(" in sig and lines[hi - 1].strip().endswith((");", "override;")) and "(*" not in sig:
                         ident += " (declaration)"
                     if side == "old":
                         if ident in before:
@@ -217,6 +220,46 @@ def quirk_register(owners):
     return re.sub(r"@([A-Za-z_]\w*)", reference, text).splitlines()
 
 
+def guide(titles):
+    """Each API case has one home, independent of the order of the source notes."""
+    pages = {}
+    location = {}
+    text = (ROOT / "tools/api-pages.txt").read_text(encoding="utf-8")
+    for block in text.strip().split("\n\n"):
+        heading, *names = block.splitlines()
+        group, slug, title, summary = heading.split(" | ")
+        if (group not in ("engine", "plugin") or not re.fullmatch("[a-z-]+", slug)
+                or slug in pages or slug == "lookup" or not names):
+            raise ValueError(heading)
+        pages[slug] = group, title, summary, names
+        for name in names:
+            if name not in titles or name in location:
+                raise ValueError(f"Unknown or duplicate API page entry: {name}")
+            location[name] = slug
+    if titles - location.keys():
+        raise ValueError(f"Unassigned API cases: {titles - location.keys()}")
+    return pages, location
+
+
+def page_links(text, destinations, current):
+    # Case descriptions use notes/ as their base. Route fragments to their new page.
+    def update(match):
+        url = match[1]
+        if url.startswith("#"):
+            page = destinations.get(url[1:])
+            if page == current:
+                return match[0]
+            if not current:
+                url = f"api/{page}.md{url}"
+            else:
+                url = (f"{page}.md" if page else "../implementation-api.md") + url
+        elif current and not url.startswith(("https:", "http:")):
+            url = "../" + url
+        return "](" + url + ")"
+
+    return re.sub(r"\]\(([^)]+)\)", update, text)
+
+
 def render(archive):
     rows, events, ids, attributes, digest = inventory(archive)
     cases = (ROOT / "tools/api-cases.txt").read_text(encoding="utf-8").strip()
@@ -237,27 +280,47 @@ def render(archive):
     def code(s):
         return chr(96) + s.replace("|", "&#124;") + chr(96)
 
+    pages, location = guide(titles)
+    by_title = {title: (description, test, members) for title, description, test, members in sections}
+    destinations = {section_anchor(title): page for title, page in location.items()}
+    destinations.update(dict.fromkeys(["script-attributes", "events-and-numeric-attributes"], "lookup"))
+    result = {}
+
+    def emit(slug, lines):
+        name = f"api/{slug}.md" if slug else "implementation-api.md"
+        body = "\n".join(lines).rstrip() + "\n"
+        result[name] = page_links(body, destinations, slug)
+
+    nav = ("[API index](implementation-api.md) · [Events](#events-and-numeric-attributes) · "
+           "[Attributes](#script-attributes) · [Hacks](#hacks) · [Quirks](#quirks)")
+    stats = (f"{len(rows):,} entries in {len({k.split()[0] for k in rows})} files "
+             f"across {len(sections)} cases")
+    home = [
+        "# mTropolis engine reference", "",
+        "[Build](../README.md) · [Engine](#engine) · [Plug-ins](#plug-ins) · "
+        "[Game policies](#game-policies) · [Hacks](#hacks) · [Quirks](#quirks) · [Regenerate](#regeneration)", "",
+        "Start with a [numeric event](#events-and-numeric-attributes) or [script attribute](#script-attributes) "
+        "to find the code behind a project record. Each case describes the behavior, a test to try and "
+        "the affected C++ declarations. The [checklist](../CHECKLIST.md) records actual test results.", "",
+    ]
+    for group, heading in (("engine", "Engine"), ("plugin", "Plug-ins")):
+        home += [f"## {heading}", "", "| Guide | What to look for |", "| --- | --- |"]
+        for slug, (kind, title, summary, names) in pages.items():
+            if group == kind:
+                home.append(f"| [{title}](api/{slug}.md) | {summary} |")
+        home.append("")
+    home += [
+        "## Reading the tables", "",
+        f"The [patch series](../patches/series) changes **{stats}** at ScummVM {code(CHECK['PIN'])}. "
+        "Declarations and definitions count separately. The script interface is a subset.", "",
+        "File names start at `engines/mtropolis/`. A link shows the declaration line in the "
+        "patched source and opens the first relevant patch line. Removed entries use the original line. "
+        "Scope omits `MTropolis`. Field renames appear as removal and addition. "
+        "For a changed signature the earlier form appears below the current one.", "",
+        f"Engine digest {code(digest)}.", "",
+    ]
     output = [
-        "# mTropolis implementation and API inventory", "",
-        "[Build](../README.md) / [Game policies](#game-policies) / [Hacks](#hacks) / [Quirks](#quirks) / [Phase 2 audit](phase-2-audit.md) / "
-        "[Reproduction](#regeneration) / [Diary](dev-diary.md#following-a-photograph)", "",
-        f"ScummVM {code(CHECK['PIN'])} with [patches/series](../patches/series). "
-        f"Verified {len(rows)} mapped entries in {len({k.split()[0] for k in rows})} files "
-        f"across {len(sections)} cases. Engine digest {code(digest)}.", "",
-        "Every section gives the behavior, game requirement and a proposed regression. "
-        "Use the [checklist](../CHECKLIST.md) for actual validation status. "
-        "The tables count declarations and definitions separately. Fields, nested types, "
-        "helpers and macro handlers are included. These are internal C++ contracts. "
-        "The script interface is a smaller subset. Jump to [events](#events-and-numeric-attributes), "
-        "[attributes](#script-attributes), [plug-ins](#plug-in-dispatch) or [integration](#c-integration-notes).", "",
-        "Paths start at engines/mtropolis/ in the patched tree. Line links open the first "
-        "changed line in the corresponding patch. The source number is the declaration start. "
-        "Scope omits MTropolis. Inside a namespace or class, combine Scope with the name in "
-        "the signature. A previous signature is shown only when it differs. Removed rows use "
-        "the original source line. A field rename appears as removal plus addition.", "",
-        "## Find a subsystem", "",
-        "| Cases | Entries |", "| --- | ---: |",
-        *(f"| {link(title)} | {len(members)} |" for title, _, _, members in sections), "",
+        "# Event and attribute lookup", "", nav, "",
         "## Events and numeric attributes", "",
         "Direct EventIDs and AttributeIDs references in added lines, resolved against runtime.h. "
         "These IDs already exist at the pin. An event type and its eventInfo are separate.", "",
@@ -282,7 +345,11 @@ def render(archive):
     for attr in sorted(attributes):
         output.append(f"| {code(attr)} | {references(attributes[attr])} |")
     output.extend([
-        "", "## Plug-in dispatch", "",
+    ])
+    emit("lookup", output)
+    output = home
+    output.extend([
+        "## Plug-in dispatch", "",
         "For the Hoo Logic operations, load validates tagged fields and reads the trigger. "
         "linkInternalReferences resolves the variable in scope. visitInternalReferences exposes "
         "that binding for clone remapping. respondsToEvent matches the stored trigger and "
@@ -316,24 +383,6 @@ def render(archive):
             "Tracker input", "Rotator fields and geometry", "Rotated drawing and hit tests")) +
         ". See [field identification and rounding](phase-2-audit.md#rotator-field-identification).", "",
     ])
-    for title, description, test, members in sections:
-        output.extend([f"## {title}", "", description, "", "**Regression** - " + test, "",
-                       "| Change | Source | Scope | Signature or declaration |",
-                       "| --- | --- | --- | --- |"])
-        for member in members:
-            patch, line, prefix, sig, pos, prior = rows[member]
-            kind = "Changed" if prior else "Added"
-            if not line:
-                kind = "Removed"
-                line, prefix, sig, _ = prior
-            display = code(sig)
-            if kind == "Changed" and prior[2] != sig:
-                display += "<br>Previously " + code(prior[2])
-            scope = code(prefix[:-2]) if prefix else "-"
-            filename = member.split()[0]
-            target = "../" + patch.relative_to(ROOT).as_posix() + f"#L{pos}"
-            output.append(f"| {kind} | [{filename}:{line}]({target}) | {scope} | {display} |")
-        output.append("")
     output.extend([
         "## Regression evidence", "",
         "Compare the cases above with [World Broke playback](quirks.md#synchronized-3x-replay-on-original-media), "
@@ -341,7 +390,7 @@ def render(archive):
         "[Voyage rings](voyage.md#istanbul-rings-and-frog), [Nile](voyage.md#from-the-archives-to-the-nile), "
         "[Island telescope](sequel-launch.md#tracking-the-telescope) and "
         "[restore race](sequel-launch.md#restore-race-reproduced). These traces span different builds. "
-        "Use the [four-title checklist](../CHECKLIST.md) to plan a new run.", "",
+        "Use the [checklist](../CHECKLIST.md) to plan a new run.", "",
         "## C++ integration notes", "",
         "* ILoadUIProvider::namedSaveExists is pure virtual. Update test doubles and other "
         "providers alongside MTropolisEngine. A negative answer enables a factory fallback "
@@ -372,7 +421,7 @@ def render(archive):
         "python -B tools/api-inventory.py .private/source.tar --check",
         "~~~", "",
         "Edit [case assignments](../tools/api-cases.txt) in blocks of heading, behavior, "
-        "regression and one file-qualified key per line. In the [quirk register](../tools/api-quirks.txt) "
+        "regression and one file-qualified key per line. Assign each heading once in [page order](../tools/api-pages.txt). In the [quirk register](../tools/api-quirks.txt) "
         "use @member for each GameQuirks field and method. Generation checks the names and "
         "links them to the signature tables. Review individual callback branches manually. "
         "Omit --check to regenerate. "
@@ -380,12 +429,38 @@ def render(archive):
         "with Tree-sitter and checks changed lines against declarations. It rejects unknown "
         "edited code, duplicate assignments, missing keys and stale entries. It treats "
         "CORO_BEGIN_DEFINITION blocks as single handlers and nested lambdas as part of their "
-        "owner. Signatures omit bodies, initializer lists and comments. The two data containers "
-        "show their edited members. Includes, access labels, forward declarations and brace-only "
+        "owner. Signatures omit bodies, initializer lists and comments. Edited enums and unions "
+        "show just the relevant members. The game table omits its initializer. Includes, access labels, forward declarations and brace-only "
         "edits are excluded. This checks source coverage. ABI and gameplay tests remain separate.", "",
     ])
     output.extend([*quirk_register(owners), ""])
-    return "\n".join(output)
+    emit(None, output)
+    for slug, (group, heading, summary, names) in pages.items():
+        output = [f"# {heading}", "", nav, "", summary + ".", ""]
+        output.extend(f"- {link(name)}" for name in names)
+        output.append("")
+        for title in names:
+            description, test, members = by_title[title]
+            output.extend([f"## {title}", "", description, "", "**Regression** - " + test, "",
+                           "| Source | Change | Signature or declaration |",
+                           "| --- | --- | --- |"])
+            for member in members:
+                patch, line, prefix, sig, pos, prior = rows[member]
+                kind = "Changed" if prior else "Added"
+                if not line:
+                    kind = "Removed"
+                    line, prefix, sig, _ = prior
+                display = code(sig)
+                if kind == "Changed" and prior[2] != sig:
+                    display += "<br>Previously " + code(prior[2])
+                scope = code(prefix[:-2]) + "<br>" if prefix else ""
+                filename = member.split()[0]
+                target = "../" + patch.relative_to(ROOT).as_posix() + f"#L{pos}"
+                output.append(f"| [{filename}:{line}]({target}) | {kind} | {scope}{display} |")
+            output.append("")
+        output.append(nav)
+        emit(slug, output)
+    return result
 
 
 if __name__ == "__main__":
@@ -393,11 +468,17 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    document = ROOT / "notes/implementation-api.md"
-    content = render(args.archive)
-    if args.check:
-        if document.read_text(encoding="utf-8") != content:
-            raise SystemExit("Stale API inventory")
-    else:
-        document.write_bytes(content.encode())
-    print(content.splitlines()[4])
+    documents = render(args.archive)
+    notes = ROOT / "notes"
+    for name, content in documents.items():
+        path = notes / name
+        if args.check:
+            if not path.exists() or path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"Stale API inventory: {name}")
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(content.encode())
+    for path in (notes / "api").glob("*.md"):
+        if "api/" + path.name not in documents:
+            raise SystemExit(f"Obsolete API page: {path.name}")
+    print(f"Verified {len(documents)} API documents")

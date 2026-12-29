@@ -21,7 +21,7 @@ Start with Magical Album's Asteroids, Woodlice, Factory and scorpion puzzles at 
 
 ## Engine reference
 
-The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 46 game and regression cases. Find [numeric events](notes/implementation-api.md#events-and-numeric-attributes), [script attributes](notes/implementation-api.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
+The [implementation inventory](notes/implementation-api.md) maps the changes in 27 engine files to 46 game and regression cases. Find [numeric events](notes/api/lookup.md#events-and-numeric-attributes), [script attributes](notes/api/lookup.md#script-attributes), or [follow a photograph through the engine](notes/implementation-api.md#plug-in-dispatch). Each signature links to its patch. The [exception register](notes/phase-2-audit.md#exception-register) explains which behaviors remain title-specific.
 
 ## Validation status
 

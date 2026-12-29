@@ -1,5 +1,13 @@
 # Handoff
 
+## December 29 — Cache and Move, 922 active
+
+Shuya (Codex). [Reproduction, RVAs and games](notes/remembering-a-variable.md) · [28 projects](fixtures/cel-events/README.md) · [API index](notes/implementation-api.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op922/scummvm.exe`. Clean 922 (e97260ef1857) passed 93 playback tests, nine compiled checks and eight starts. All seven previews verified. 921p and 922p add private tracing and capture. Use 922p for diagnostic reruns. Source and test scratch in the ignored depart/lab922 and mac9/review921 folders.
+
+Windows service 1c5 resolves a 14-byte variable descriptor. Keep the pointer after immediate Messenger delivery, clear it on initialization, never write a fresh posted lookup back. MiniScript locals keep the corrected ID and clear the pointer on each push. Recheck Cache20 for TwinTwinB3,3 and force unmatched script names for TwinSpotB88,3. Click Move on the next frame, after the move runs. API assignments live in tools/api-cases.txt and navigation in tools/api-pages.txt. Regenerate all 18 documents together.
+
+Next isolate destruction. In a disposable copy bind to A, kill A while a post retains it, repeat the lookup before and after draining, and compare with moving A. Watch the host list flag and 221 separately. Keep globals and structural references separate until a native control demonstrates the same lookup. Avoid inferring a gameplay bug from an unused reference. No new game policy this pass.
+
 ## December 29 — Two messengers, 919 active
 
 Shuya (Codex). [Relay controls and gameplay evidence](notes/message-relays.md) · [24 projects](fixtures/cel-events/README.md). 0c55654839dd is active in all seven previews. Run `python -B tools/check-cel-fixtures.py .private/depart/op919/scummvm.exe`. 83 playback cases and nine compiled controls. Eight clean starts. See the trace for the separate 918p and 919p runs. The diagnostic builds use isolated input and capture hooks. Keep them out of public patches.
