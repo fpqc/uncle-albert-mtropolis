@@ -1,0 +1,2 @@
+addPlugIn(kPlugInStandard);
+setMainSegmentFile("workspace/Get20.mfw");

@@ -262,6 +262,15 @@ All three Alberts. Fill the last slot, refuse another picture, save, restart, de
 miniscript.cpp MiniscriptInstructions::OrderedCompareInstruction::execute
 hacks.h GameQuirks::adjustComparison
 
+## Get Attribute into a variable
+On Windows an explicit Messenger Get Attribute with a variable in With [writes the result through that reference](sending-messages.md#a-click-that-became-a-drag). setAttributeOutput marks it, searches by name for a missing link and keeps a live ID in the older kit. In 1.1.2 and 2.0 a name mismatch also triggers that search with ID fallback. setAttributeResult writes only to a surviving variable and retains the reference. Ordinary payloads still use setValue. This flag is independent of visibility.
+Check Get Position with immediate and queued deliveries. World Broke should enlarge the medallion on a click and check collisions after a drag.
+runtime.cpp MessageProperties::setAttributeOutput
+runtime.cpp MessageProperties::setAttributeResult
+runtime.h MessageProperties::_hasAttributeOutput
+runtime.h MessageProperties::setAttributeOutput
+runtime.h MessageProperties::setAttributeResult
+
 ## Script sends and destination
 Resolve [Element destination 201](owner-and-cursor.md#element-destination) to the nearest structural owner of a Windows 1.x modifier. An owner can be a subsection. Other versions retain the element filter. A script send may fix the payload or queue an extra author message based on sender, destination, scene and event. For immediate Messenger sends in Island Gallery D only, schedule the missing list replies 255 and 254 behind requests 65 and 58 on the virtual thread. The shared save still performs the writes.
 World Broke CR01NN, PodRoom and BM03WWPush. Check one timer delivery, ambient playback and control recovery after return. In Island confirm both list completions, save and reopen D.

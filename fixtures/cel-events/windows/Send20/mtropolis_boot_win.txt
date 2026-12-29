@@ -1,0 +1,2 @@
+addPlugIn(kPlugInStandard);
+setMainSegmentFile("workspace/Send20.mfw");

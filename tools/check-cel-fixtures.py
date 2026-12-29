@@ -32,6 +32,10 @@ CASES = {
     "Matte20": (None, None, "ST", False),
     "Plain20": (None, None, "S", False),
     "Nums20": ("77d9", "8924", "FL", False),
+    "Send111": (None, None, "CWRIwrQ", False),
+    "Send20": (None, None, "CWRIwrQ", True),
+    "Get111": (None, None, "CGPA", False),
+    "Get20": (None, None, "CGPA", True),
 }
 EVENT = re.compile(rb"Modifier ([0-9a-f]+) '[^']*' consumed message \(80([45]),0\)")
 
@@ -127,6 +131,81 @@ def feed_copy(game, directory, variant):
     return copy
 
 
+# Pin the instruction layouts before making a temporary assertion program.
+MESSAGES = {
+    "Get111": ("b558915d15018beefcc9110c2945e8edbb2e7edef29b40eb8dc4f60cf1553e65", 0xAB1, 0xB59),
+    "Get20": ("c4dd42b89b5ed7f04cac429894b5af076b06b38a09d0502254555189283e18f5", 0x2EB6, 0x2F62),
+    "Send111": ("d9d9df1d812886f65116ae95864a750e62fbf242d45e080b11f4426e0559592c", 0x9BA, 0xCE6),
+    "Send20": ("b93ae10184f727c6a599711dba3e247ab4fb1d06edca6df8c00b49e61b4e265a", 0x2DB7, 0x310D),
+}
+DELIVERIES = {
+    (b"d303", b"1300,1"): "P",
+    (b"c35f", b"804,0"): "C", (b"d303", b"804,0"): "G", (b"8508", b"804,0"): "A",
+    (b"692b", b"900,2"): "W", (b"8b5e", b"900,2"): "R", (b"9cdd", b"900,2"): "I",
+    (b"3458", b"900,3"): "w", (b"7c75", b"900,3"): "r", (b"9145", b"900,3"): "Q",
+}
+
+
+def message_copy(game, directory, variant):
+    """Check actual values with the stock level 3 logger, without a player hook."""
+    segment = game.name + (".MPL" if game.name.endswith("111") else ".mfw")
+    data = bytearray((game / segment).read_bytes())
+    digest, flags, start = MESSAGES[game.name]
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise RuntimeError(f"Recheck message offsets for {game.name}")
+
+    def op(code, body=b""):
+        return struct.pack("<HHH", code, 0, 6 + len(body)) + body
+
+    def literal(value):
+        return op(0x193, struct.pack("<H", len(value)) + value + b"\0")
+
+    if game.name.startswith("Get"):
+        if variant == "posted":
+            data[flags + 3] = 0x80
+        elif variant != "value":
+            ids = {"wrong ID": 0xC35F, "wrong ID 1.1.2": 0xC35F, "missing ID": 0x234567, "zero ID": 0}
+            struct.pack_into("<I", data, flags + 38, ids[variant])
+        # A post hasn't run yet. The older kit player also accepts an unrelated live ID.
+        unchanged = variant == "posted" or (game.name == "Get111" and variant == "wrong ID")
+        point = (5, 7) if unchanged else (88, 39)
+        spot = data[start + 76:start + 130]
+        condition = [spot, op(0x191, struct.pack("<Hhh", 0x10, *point)), op(0xD3)]
+    else:
+        # Test the field just before the delayed reply. Also require Seen=false.
+        if variant == "swap":
+            data[flags + 2] = 4
+            data[flags + 0x112 + 2] = 0
+            expected = b"ABQFC"
+        else:
+            start = 0xF77 if game.name == "Send111" else 0x33C4
+            expected = b"AIFBC"
+        seen = data[start:start + 54]
+        field = [data[start + i:start + i + 10] for i in (102, 112, 122)]
+        condition = field + [literal(expected), op(0xD3), seen, op(0xCF)]
+
+    # Replace only the last readout, retaining its references and exact footprint.
+    # A mismatch takes the error arm, where subtracting strings raises a script error.
+    size = struct.unpack_from("<I", data, start - 16)[0]
+    error = literal(b"mismatch") + op(0xCA)
+    padding = size - sum(map(len, condition)) - 18 - 9 - len(error)
+    assert padding > 0
+    body = literal(b"!" * padding) + error
+    branch = op(0x7D3, struct.pack("<III", 2, 18 + len(body), 4))
+    code = b"".join(condition) + branch + body
+    assert len(code) == size
+    data[start:start + size] = code
+    struct.pack_into("<I", data, start - 12, len(condition) + 4)
+    copy = directory / "standalone"
+    copy.mkdir()
+    (copy / segment).write_bytes(data)
+    boot = (game / "mtropolis_boot_win.txt").read_bytes()
+    if variant == "wrong ID 1.1.2":
+        boot = b"setRuntimeVersion(kRuntimeVersion112);\n" + boot
+    (copy / "mtropolis_boot_win.txt").write_bytes(boot)
+    return copy
+
+
 def check(exe, name, directory, missing=None, variant=""):
     first, last, prefix, loop = CASES[name]
     game = FIXTURES / name
@@ -134,7 +213,15 @@ def check(exe, name, directory, missing=None, variant=""):
     failed_write = name == "ModeFix1" and not variant.endswith("read only")
     order = name == "Order111"
     feed = name in ("Feed111", "Feed20")
-    if variant:
+    messages = name in MESSAGES
+    if variant and messages:
+        game = message_copy(game, directory, variant)
+        if variant == "swap":
+            prefix = "CwrQWRI"
+        elif variant == "posted":
+            prefix = "CGAP"
+        name += " " + variant
+    elif variant:
         make_copy = feed_copy if feed else order_copy if order else mode_copy
         game = make_copy(game, directory, variant)
         name += " " + variant
@@ -185,7 +272,12 @@ def check(exe, name, directory, missing=None, variant=""):
                 checked = data.replace(expected_warning, b"", 1) if failed_write else data
                 if b"Miniscript error" in checked or (not missing and b"asset isn't loaded" in data):
                     raise RuntimeError(f"{name} failed to load or update its field\n{data[-450:]!r}")
-                if order or feed:
+                if messages:
+                    # "posted message" is logged on dispatch, including synchronous sends.
+                    hits = re.findall(rb"(?:Modifier|Object) ([0-9a-f]+) '[^']*' (?:consumed|posted) message "
+                                      rb"\((804,0|900,[23]|1300,1)\)", data)
+                    events = "".join(DELIVERIES.get(hit, "") for hit in hits)
+                elif order or feed:
                     roles = {b"c35f": "B", b"692b": "S", b"6f1a": "A"}
                     if feed:
                         roles.update({b"8b5e": "S", b"9cdd": "F"})
@@ -228,6 +320,13 @@ def main():
     for name in CASES:
         with tempfile.TemporaryDirectory(dir=private) as out:
             check(exe, name, Path(out))
+    for name in MESSAGES:
+        variants = ("value", "swap") if name.startswith("Send") else ("value", "posted", "wrong ID", "missing ID", "zero ID")
+        if name == "Get111":
+            variants += ("wrong ID 1.1.2",)
+        for variant in variants:
+            with tempfile.TemporaryDirectory(dir=private) as out:
+                check(exe, name, Path(out), variant=variant)
     for name in ("ModeFix1", "Mode20"):
         for variant in ("system write", "system read only", "wm false", "wm read only"):
             if name == "Mode20" and variant.startswith("wm"):

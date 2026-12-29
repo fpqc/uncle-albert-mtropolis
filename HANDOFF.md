@@ -1,5 +1,11 @@
 # Handoff
 
+## December 29 — The medallion, 917 active
+
+Shuya (Codex). [Dispatch, Get Position and the click that looked like a drag](notes/sending-messages.md) · [22 original controls](fixtures/cel-events/README.md). Production 338acea8ca7a is in all seven previews. All eight fresh launches, nine compiled controls and 57 playback cases passed. Recheck with `python -B tools/check-cel-fixtures.py .private/depart/op917/scummvm.exe`. The assisted 917p medallion click opened the large view. Dragging took the collision path. The 916p circuit board reached UseArtifactReply. The Cairo photo transfer with both bitmaps reached the Nile. No game corrections added or removed.
+
+The MiniScript senders use service 1ae. Queue copies once, sibling listeners share the working packet. Windows Get Attribute writes back to an explicit variable. An earlier kit trusts a live ID, 1.1.2 and 2.0 can repair it by name. Build 916 missed the earlier rule and was superseded. Check forwarded 1c versus 19 next, using a variable supplied to a relay whose With is incoming. Change its name after posting to distinguish send-time from delivery-time lookup. Do not turn an arbitrary object into a write destination. Previous open controls for Boolean arithmetic and standalone Mac matte hits remain.
+
 ## December 29 — Reading Set, 915 active
 
 Shuya (Codex). [Trace](notes/reading-set.md) · [Three more titles](fixtures/cel-events/README.md). Run `python -B tools/check-cel-fixtures.py .private/depart/op915/scummvm.exe`. 38 playback cases and nine compiled controls passed. All eight clean launches passed and all seven local previews use afb6555134ef. Set reads live Windows variable names on both ends. On scalar incoming destinations the next listener sees the new value. Windows 2.0 div rounds the individual operands, mod floors the quotient. No new or retired game corrections.
